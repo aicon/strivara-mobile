@@ -192,17 +192,14 @@ jobs:
             certs="$("$apksigner" verify --print-certs "$apk")"
             printf '%s\n' "$certs"
             # apksigner wording varies: "Signer #1 certificate SHA-256 digest:"
-            # or "V2 Signer: certificate SHA-256 digest:".
+            # or "V2 Signer: certificate SHA-256 digest:". Keep this as one
+            # shell pipeline — bare Python lines break YAML block indentation.
             actual_fingerprint="$(
               printf '%s\n' "$certs" |
-                python3 -c '
-import re, sys
-text = sys.stdin.read()
-m = re.search(r"certificate SHA-256 digest:\s*([0-9A-Fa-f:]+)", text, re.I)
-if not m:
-    sys.exit(0)
-print(m.group(1).replace(":", "").upper())
-'
+                sed -n 's/.*[Cc]ertificate SHA-256 digest:[[:space:]]*\([0-9A-Fa-f:][0-9A-Fa-f:]*\).*/\1/p' |
+                head -n 1 |
+                tr -d ':' |
+                tr '[:lower:]' '[:upper:]'
             )"
             if [[ ! "$actual_fingerprint" =~ ^[0-9A-F]{64}$ ]]; then
               echo "Could not parse APK signer SHA-256 from apksigner output" >&2
