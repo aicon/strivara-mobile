@@ -289,7 +289,7 @@ void main() {
         expect(controller.state.error!.code, AppErrorCode.healthReadFailed);
       });
 
-      test('returns to authorization when reading health data fails', () async {
+      test('keeps granted auth when reading health data fails', () async {
         service.authStatus = HealthAuthorizationStatus.granted;
         await controller.loadStatus();
         service.nextError = const AppException(AppErrorCode.healthReadFailed);
@@ -298,8 +298,9 @@ void main() {
 
         expect(
           controller.state.authStatus,
-          HealthAuthorizationStatus.notDetermined,
+          HealthAuthorizationStatus.granted,
         );
+        expect(controller.state.error!.code, AppErrorCode.healthReadFailed);
       });
     });
 

@@ -88,7 +88,9 @@ class _SettingsScreenState extends State<SettingsScreen>
     if (_healthSyncEnabled && !widget.isGuest) {
       _healthMenuController = services.createHealthSyncController()
         ..addListener(_onControllerChanged);
-      unawaited(_healthMenuController!.loadStatus());
+      unawaited(
+        _healthMenuController!.loadStatus(discoverImportable: false),
+      );
     }
   }
 
@@ -107,7 +109,9 @@ class _SettingsScreenState extends State<SettingsScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      unawaited(_healthMenuController?.loadStatus());
+      unawaited(
+        _healthMenuController?.loadStatus(discoverImportable: false),
+      );
     }
   }
 

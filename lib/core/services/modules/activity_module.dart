@@ -141,6 +141,11 @@ class ActivityModule {
     controller.addListener(
       () => _handleRecordingStatusForSensors(controller.state.status),
     );
+    // Background drain can mark the row uploaded while the map overlay still
+    // says "ready" — sync UI from SQLite when the queue finishes.
+    uploadQueue.onDrainCompleted.listen((_) {
+      unawaited(controller.syncUploadUiFromLocalRecord());
+    });
     return controller;
   }
 

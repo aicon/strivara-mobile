@@ -53,9 +53,11 @@ class HealthSyncController extends SafeNotifier {
   ///
   /// Safe to call on every screen mount; no-ops if the SDK is unsupported.
   ///
-  /// When access is already granted, the importable workout list is fetched
-  /// automatically so the screen never requires a manual "find workouts" tap.
-  Future<void> loadStatus() async {
+  /// When [discoverImportable] is true and access is granted, the importable
+  /// workout list is fetched automatically (Health Sync). Device Access /
+  /// Health Access should pass `false` so a transient read error cannot
+  /// poison the connection card.
+  Future<void> loadStatus({bool discoverImportable = true}) async {
     _update(_state.copyWith(isCheckingStatus: true, error: null));
     try {
       final sdkStatus = await _service.status();
@@ -65,7 +67,7 @@ class HealthSyncController extends SafeNotifier {
       var autoSyncOnResume = false;
       DateTime? lastSyncAt;
       if (sdkStatus == HealthSdkStatus.available) {
-        authStatus = await _service.currentAuthorizationStatus();
+        authStatus = await _service.reconcileAuthorizationStatus();
         accessDetails = await _service.accessDetails();
         autoSyncOnResume = await _service.isAutoSyncOnResumeEnabled();
         lastSyncAt = await _service.lastSyncAt();
@@ -81,7 +83,8 @@ class HealthSyncController extends SafeNotifier {
           error: null,
         ),
       );
-      if (sdkStatus == HealthSdkStatus.available &&
+      if (discoverImportable &&
+          sdkStatus == HealthSdkStatus.available &&
           authStatus == HealthAuthorizationStatus.granted) {
         await loadImportableWorkouts();
       }
@@ -208,7 +211,8 @@ class HealthSyncController extends SafeNotifier {
   /// If grants are missing, prompts for them first — without flipping the
   /// Health Access screen into a full-screen loader or discovering workouts
   /// (that belongs on Health Sync). When already granted, opens HC immediately
-  /// so the button always has visible feedback.
+  /// so the button always has visible feedback. Reconciles auth afterward so
+  /// the card shows the real HC grant state.
   Future<void> openHealthConnectForApp() async {
     if (_state.authStatus != HealthAuthorizationStatus.granted) {
       try {
@@ -233,6 +237,7 @@ class HealthSyncController extends SafeNotifier {
       }
     }
     await openHealthConnectSettings();
+    await loadStatus(discoverImportable: false);
   }
 
   Future<void> disconnect() async {
@@ -283,11 +288,10 @@ class HealthSyncController extends SafeNotifier {
         DiagnosticsEvents.healthLoadImportableFailed,
         details: {'code': e.code.name},
       );
+      // Keep prior authStatus — a transient read failure must not flip the
+      // Device Access / Health Access card to "not connected".
       _update(
         _state.copyWith(
-          authStatus: e.code == AppErrorCode.healthReadFailed
-              ? HealthAuthorizationStatus.notDetermined
-              : _state.authStatus,
           isLoadingWorkouts: false,
           error: e,
         ),

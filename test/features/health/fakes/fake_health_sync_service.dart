@@ -63,6 +63,12 @@ class FakeHealthSyncService implements HealthSyncService {
   }
 
   @override
+  Future<HealthAuthorizationStatus> reconcileAuthorizationStatus() async {
+    _maybeThrow();
+    return authStatus;
+  }
+
+  @override
   Future<HealthDataAccessDetails> accessDetails() async {
     _maybeThrow();
     return accessDetailsValue;

@@ -58,7 +58,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // Bootstrap the initial session only for controllers we own; an injected
     // controller (in tests) is set up by whoever supplied it.
     if (_ownsSessionController) {
-      _sessionController.initialize();
+      unawaited(_bootstrapOwnedSession());
     }
     // Cold-start revalidate / unreadable→authenticated promotion must refresh
     // the home widget (JWT weekly summaries) without waiting for another resume.
@@ -77,6 +77,19 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       _services.activityRecordingController.recoverActiveRecording(),
     );
     unawaited(_startHomeWidgetBridge());
+  }
+
+  /// Heals prefs URL, imports any WebView-rotated refresh cookie, then
+  /// initializes session so the first revalidate does not clear a still-valid
+  /// peer-rotated login.
+  Future<void> _bootstrapOwnedSession() async {
+    try {
+      await _services.secureStorage.getServerUrl();
+    } catch (_) {
+      // Prefs/Keystore heal is best-effort.
+    }
+    await _importWebViewSessionToNative();
+    await _sessionController.initialize();
   }
 
   Future<void> _requestIosStartupLocationPermission() async {

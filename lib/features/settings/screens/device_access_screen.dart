@@ -69,7 +69,9 @@ class _DeviceAccessScreenState extends State<DeviceAccessScreen>
   Future<void> _refresh() async {
     await _controller.load();
     if (widget.healthSyncEnabled) {
-      await _healthController.loadStatus();
+      // Status only — do not discover importable workouts here (avoids
+      // poisoning the connection card on a transient HC read error).
+      await _healthController.loadStatus(discoverImportable: false);
     }
   }
 

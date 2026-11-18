@@ -41,7 +41,7 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
         listen: false,
       ).createHealthSyncController(),
     );
-    _controller.loadStatus();
+    _controller.loadStatus(discoverImportable: false);
   }
 
   @override
@@ -60,7 +60,9 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
               ? _StatusErrorBody(
                   error: state.error!,
                   onRetry: () {
-                    unawaited(_controller.loadStatus());
+                    unawaited(
+                      _controller.loadStatus(discoverImportable: false),
+                    );
                   },
                 )
               : switch (state.sdkStatus) {

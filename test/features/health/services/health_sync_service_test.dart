@@ -338,7 +338,7 @@ void main() {
       expect(await service.listImportable(), isEmpty);
     });
 
-    test('clears a stale connection when reading health data fails', () async {
+    test('keeps connection flag when reading health data fails', () async {
       final settings = makeSyncSettings();
       await settings.setConnected(profile.id, true);
       adapter.readWorkoutsError = const AppException(
@@ -347,7 +347,7 @@ void main() {
 
       await expectLater(service.listImportable(), throwsA(isA<AppException>()));
 
-      expect(await settings.isConnected(profile.id), isFalse);
+      expect(await settings.isConnected(profile.id), isTrue);
     });
   });
 

@@ -624,6 +624,44 @@ class ActivityRecordingController extends SafeNotifier {
           : AppException(AppErrorCode.activityUploadFailed, cause: error);
       _uploadError = appError;
       _setUploadState(ActivityUploadStatus.failed, error: appError);
+    } finally {
+      // Queue drain may have won the race; prefer durable DB truth.
+      await syncUploadUiFromLocalRecord();
+    }
+  }
+
+  /// Aligns the map completion overlay with SQLite after a background drain
+  /// (or a concurrent upload) marked the local row uploaded/failed.
+  Future<void> syncUploadUiFromLocalRecord() async {
+    if (_state.status != ActivityRecordingStatus.completed) return;
+    final id = _completedLocalActivityId ?? _state.localActivityId;
+    if (id == null) return;
+    if (_uploadStatus == ActivityUploadStatus.uploading) return;
+
+    final record = await _localActivityRepository.get(id);
+    if (record == null) return;
+    _completedLocalActivityRecord = record;
+
+    switch (record.uploadStatus) {
+      case LocalActivityUploadStatus.uploaded:
+        if (record.lastUploadErrorCode ==
+            AppErrorCode.activityGpxCleanupFailed) {
+          _setUploadState(
+            ActivityUploadStatus.cleanupFailed,
+            error: const AppException(AppErrorCode.activityGpxCleanupFailed),
+          );
+        } else {
+          _setUploadState(ActivityUploadStatus.uploaded);
+        }
+      case LocalActivityUploadStatus.failed:
+        _setUploadState(
+          ActivityUploadStatus.failed,
+          error: record.lastUploadErrorCode != null
+              ? AppException(record.lastUploadErrorCode!)
+              : _uploadError,
+        );
+      case LocalActivityUploadStatus.pending:
+        break;
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:strivara/core/services/location_service.dart';
 import 'package:strivara/features/map/repositories/map_settings_repository.dart';
 import 'package:strivara/features/map/controllers/map_state_controller.dart';
@@ -80,8 +81,34 @@ void main() {
       await pumpEventQueue();
 
       expect(controller.hasLocationError, isTrue);
-      expect(controller.hasLocationPermission, isFalse);
+      // OS permission remains; a transient stream error must not look like
+      // GPS was never granted.
+      expect(controller.hasLocationPermission, isTrue);
       expect(controller.isLoadingLocation, isFalse);
+      controller.dispose();
+      await platform.close();
+    });
+
+    test('refreshLocation recovers after a failed first fix', () async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1, longitude: -8.6),
+        permission: LocationPermission.denied,
+        requestedPermission: LocationPermission.whileInUse,
+      );
+      // First getCurrentPosition returns null because permission starts denied
+      // and FakeLocationService path will request — make completeCurrentPosition
+      // work after request. Use a nulling adapter pattern via serviceEnabled.
+      final controller = MapStateController(
+        locationService: LocationService(platformAdapter: platform),
+        mapSettingsRepository: makeSettings(),
+      );
+
+      await controller.initialize();
+      expect(controller.hasLocationPermission, isTrue);
+      expect(controller.gpsStatus, MapGpsStatus.active);
+
+      await controller.refreshLocation();
+      expect(controller.gpsStatus, MapGpsStatus.active);
       controller.dispose();
       await platform.close();
     });

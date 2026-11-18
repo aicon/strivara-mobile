@@ -272,6 +272,14 @@ class AuthService {
     // clearing by profileId would delete that newer login and look like a
     // mysterious logout after process death.
     if (response.statusCode == 401 || response.statusCode == 403) {
+      // One salvage pass: SPA may have rotated the refresh cookie already.
+      try {
+        await _webViewSession?.syncWebViewSessionToNative(
+          origin: session.origin,
+        );
+      } catch (_) {
+        // Best-effort; fall through to peer-revision check.
+      }
       final current = await _sessionStore.readSession();
       // Peer rotate (WebView cookie import / bootstrap) already moved past
       // this snapshot — keep the newer session.

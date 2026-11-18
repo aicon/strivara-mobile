@@ -108,6 +108,20 @@ class HealthSyncService {
     return _currentAuthorizationStatusFor(profile);
   }
 
+  /// Like [currentAuthorizationStatus], but also persists `isConnected` when
+  /// Android reports a core workout grant (e.g. user granted only in HC UI).
+  Future<HealthAuthorizationStatus> reconcileAuthorizationStatus() async {
+    if (!_healthSyncEnabled) return HealthAuthorizationStatus.denied;
+    final profile = await _activeConnectionProfile();
+    if (profile == null) return HealthAuthorizationStatus.notDetermined;
+    final status = await _currentAuthorizationStatusFor(profile);
+    if (status == HealthAuthorizationStatus.granted) {
+      await _syncSettings.setConnected(profile.id, true);
+      await _ensureProfileUnchanged(profile);
+    }
+    return status;
+  }
+
   Future<HealthAuthorizationStatus> _currentAuthorizationStatusFor(
     ConnectionProfile profile,
   ) async {
@@ -120,6 +134,17 @@ class HealthSyncService {
         await _syncSettings.isConnected(profile.id)) {
       await _ensureProfileUnchanged(profile);
       return HealthAuthorizationStatus.granted;
+    }
+    // Android: combined hasPermissions may be null after grants in HC UI.
+    // Fall back to per-type workout access so the card is not stuck on
+    // "not connected".
+    if (raw == HealthAuthorizationStatus.notDetermined) {
+      final details = await _adapter.getAccessDetails();
+      await _ensureProfileUnchanged(profile);
+      if (details.canInspectIndividualPermissions &&
+          details.workouts == HealthDataAccessStatus.allowed) {
+        return HealthAuthorizationStatus.granted;
+      }
     }
     return raw;
   }
@@ -332,10 +357,10 @@ class HealthSyncService {
     try {
       return await _adapter.readWorkouts(start: start, end: end);
     } on AppException catch (error) {
-      // HealthKit does not reveal read authorization status. If a persisted
-      // connection can no longer read, require the user to reconnect so the
-      // next explicit action can request authorization again.
-      if (error.code == AppErrorCode.healthReadFailed) {
+      // Do not clear isConnected on a transient read failure — that flips the
+      // Device Access card to "not connected" even when HC grants are intact.
+      // Explicit deny / disconnect paths clear the flag elsewhere.
+      if (error.code == AppErrorCode.healthPermissionDenied) {
         await _syncSettings.setConnected(profile.id, false);
       }
       rethrow;

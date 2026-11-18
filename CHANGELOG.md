@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.11.3+37] - 2026-11-18
+
+### Fixed
+
+- Health Access / Device Access card no longer flips to “not connected” after a transient HC read failure; Android status reconciles from WORKOUT grant; open-HC refreshes status without auto-import.
+- Map GPS recovers after startup permission dialogs (`refreshLocation` on resume) and shows a GPS pill (fixed / acquiring).
+- Map completion overlay syncs from SQLite after background upload drain (no sticky “ready to upload” when the server already has the activity).
+- Cold-start session bootstrap imports WebView refresh cookie and heals prefs URL before the first revalidate; 401 refresh attempts one cookie salvage before clearing login.
+
+### Notes
+
+- Release tag must match pubspec: `v0.11.3+37`.
+- Install over 0.11.2; re-check login, Device Access HC card, map GPS pill, and a short recording upload.
+
 ## [v0.11.2+36] - 2026-11-18
 
 ### Fixed

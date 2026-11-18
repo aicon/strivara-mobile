@@ -200,11 +200,27 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         _readTypes,
         permissions: List.filled(_readTypes.length, HealthDataAccess.READ),
       );
-      return switch (hasPermissions) {
-        true => HealthAuthorizationStatus.granted,
-        false => HealthAuthorizationStatus.denied,
-        null => HealthAuthorizationStatus.notDetermined,
-      };
+      if (hasPermissions == true) {
+        return HealthAuthorizationStatus.granted;
+      }
+      if (hasPermissions == false) {
+        return HealthAuthorizationStatus.denied;
+      }
+      // Combined check often returns null on Android after grants done in the
+      // HC settings UI. Treat WORKOUT read as the coarse connection signal.
+      if (_targetPlatform() == TargetPlatform.android) {
+        final workout = await _health.hasPermissions(
+          [HealthDataType.WORKOUT],
+          permissions: const [HealthDataAccess.READ],
+        );
+        if (workout == true) {
+          return HealthAuthorizationStatus.granted;
+        }
+        if (workout == false) {
+          return HealthAuthorizationStatus.denied;
+        }
+      }
+      return HealthAuthorizationStatus.notDetermined;
     } catch (_) {
       return HealthAuthorizationStatus.denied;
     }
