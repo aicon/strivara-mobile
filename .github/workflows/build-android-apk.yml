@@ -180,7 +180,13 @@ jobs:
             "$apksigner" verify --verbose --print-certs "$apk"
             actual_fingerprint="$(
               "$apksigner" verify --print-certs "$apk" |
-                awk -F': ' '/Signer #1 certificate SHA-256 digest:/{gsub(":", "", $2); print toupper($2); exit}'
+                awk -F': ' '
+                  /certificate SHA-256 digest:/ {
+                    gsub(":", "", $NF);
+                    print toupper($NF);
+                    exit
+                  }
+                '
             )"
             [[ "$actual_fingerprint" == "$EXPECTED_CERT_SHA256" ]]
             echo "Verified: $apk"
