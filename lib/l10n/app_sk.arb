@@ -1,0 +1,563 @@
+{
+  "@@locale": "sk",
+  "activityStatMaxSpeed": "Najvyššia rýchlosť",
+  "activityStatElevationGain": "Prevýšenie",
+  "error": "Chyba",
+  "ok": "OK",
+  "cancel": "Zrušiť",
+  "save": "Uložiť",
+  "back": "Späť",
+  "requiredField": "Toto pole je povinné",
+  "invalidUrl": "Zadajte platnú adresu URL",
+  "errorActivityUploadFailed": "Aktivitu sa nepodarilo nahrať",
+  "errorActivityUploadFailedWithDetails": "Aktivitu sa nepodarilo nahrať: {details}",
+  "errorActivityIngestionUnsupportedFormat": "Formát súboru nie je podporovaný",
+  "errorActivityIngestionInvalidFile": "Súbor je poškodený alebo sa nedá prečítať",
+  "errorActivityIngestionNoActivitiesFound": "V súbore sa nenašli žiadne aktivity",
+  "errorActivityIngestionProcessingFailed": "Pri importe aktivity sa vyskytla chyba. Skúste to znova.",
+  "errorActivityIngestionProviderUnavailable": "Poskytovateľ aktivít momentálne nie je dostupný. Skúste to neskôr.",
+  "errorActivityUploadNotConfigured": "Nahrávanie aktivít ešte nie je nastavené",
+  "errorActivityGpxCleanupFailed": "Dočasný súbor aktivity sa nepodarilo odstrániť",
+  "errorActivityGpxFileWriteFailed": "Súbor na nahranie aktivity sa nepodarilo pripraviť",
+  "errorActivityLocalActivityNotFound": "Túto miestnu aktivitu sa nepodarilo nájsť",
+  "errorActivityLocalDeleteFailed": "Miestnu aktivitu sa nepodarilo odstrániť",
+  "errorActivityLocalGpxMissing": "Miestny súbor GPX nie je k dispozícii",
+  "errorActivityLocalLoadFailed": "Miestne aktivity sa nepodarilo načítať",
+  "errorActivityLocalRecordInvalid": "Túto aktivitu sa nepodarilo uložiť",
+  "errorActivityLocalSaveFailed": "Aktivitu sa nepodarilo uložiť miestne",
+  "errorFetchProvidersFailed": "Poskytovateľov prihlásenia sa nepodarilo načítať",
+  "errorFetchProvidersFailedWithDetails": "Poskytovateľov prihlásenia sa nepodarilo načítať: {details}",
+  "errorFetchServerSettingsFailed": "Nastavenia servera sa nepodarilo načítať",
+  "errorFetchServerSettingsFailedWithDetails": "Nastavenia servera sa nepodarilo načítať: {details}",
+  "errorLoginError": "Nepodarilo sa prihlásiť",
+  "errorLoginErrorWithDetails": "Nepodarilo sa prihlásiť: {details}",
+  "errorLoginFailed": "Prihlásenie zlyhalo",
+  "errorLoginFailedWithDetails": "Prihlásenie zlyhalo: {details}",
+  "errorMfaVerificationError": "Kód MFA sa nepodarilo overiť",
+  "errorMfaVerificationErrorWithDetails": "Kód MFA sa nepodarilo overiť: {details}",
+  "errorMfaVerificationFailed": "Overenie MFA zlyhalo",
+  "errorMfaVerificationFailedWithDetails": "Overenie MFA zlyhalo: {details}",
+  "errorNoSessionIdReceived": "Zo servera nebolo prijaté žiadne ID relácie",
+  "errorNotAuthenticated": "Nie ste prihlásení",
+  "errorPkceVerifierMissingRestartLogin": "Overovateľ prihlásenia sa nenašiel. Začnite prihlásenie znova.",
+  "errorServerUrlNotConfigured": "Adresa URL servera nie je nastavená",
+  "errorInsecureTransportNotAllowed": "Tento server vyžaduje zabezpečené pripojenie (HTTPS)",
+  "errorSessionExpired": "Platnosť vašej relácie vypršala. Prihláste sa znova.",
+  "errorSsoTokenExchangeError": "Prihlásenie cez SSO sa nepodarilo dokončiť",
+  "errorSsoTokenExchangeErrorWithDetails": "Prihlásenie cez SSO sa nepodarilo dokončiť: {details}",
+  "errorTokenExchangeFailed": "Výmena tokenov zlyhala",
+  "errorTokenExchangeFailedWithDetails": "Výmena tokenov zlyhala: {details}",
+  "errorRequestTimeout": "Vypršal časový limit požiadavky. Skontrolujte pripojenie a skúste to znova.",
+  "errorSecureStorageDeleteFailed": "Zo zabezpečeného úložiska nie je možné odstrániť. Úložisko zariadenia nemusí byť dostupné.",
+  "errorSecureStorageReadFailed": "Zo zabezpečeného úložiska nie je možné čítať. Úložisko zariadenia nemusí byť dostupné.",
+  "errorSecureStorageWriteFailed": "Do zabezpečeného úložiska nie je možné zapisovať. Úložisko zariadenia nemusí byť dostupné.",
+  "errorUnexpectedResponseFormat": "Server vrátil neočakávanú odpoveď",
+  "errorUnsupportedHttpMethod": "Nepodporovaná metóda HTTP",
+  "errorUnsupportedHttpMethodWithDetails": "Nepodporovaná metóda HTTP: {details}",
+  "loginTitle": "Prihlásenie",
+  "login": "Prihlásiť sa",
+  "logout": "Odhlásiť sa",
+  "logoutConfirmTitle": "Odhlásiť sa",
+  "logoutConfirmMessage": "Naozaj sa chcete odhlásiť?",
+  "logoutServerFailedWarning": "Odhlásenie zo servera zlyhalo, ale odhlásenie prebehlo miestne",
+  "ssoBrowserLaunchFailed": "Prihlásenie cez SSO sa nepodarilo otvoriť v systémovom prehliadači",
+  "ssoSignInWith": "Prihlásiť sa cez {provider}",
+  "ssoOrDivider": "ALEBO",
+  "next": "Ďalej",
+  "username": "Používateľské meno",
+  "usernameHint": "Zadajte svoje používateľské meno",
+  "password": "Heslo",
+  "passwordHint": "Zadajte svoje heslo",
+  "showPassword": "Zobraziť heslo",
+  "mfaTitle": "Dvojfaktorové overenie",
+  "mfaCode": "Kód MFA",
+  "mfaCodeHint": "Zadajte 6-miestny kód",
+  "mfaCodeRequired": "Zadajte kód MFA",
+  "verify": "Overiť",
+  "activityDiscard": "Zahodiť",
+  "activityDiscardConfirmMessage": "Týmto sa odstránia zaznamenané body tejto aktivity.",
+  "activityDiscardConfirmTitle": "Zahodiť aktivitu?",
+  "activityLocationPermissionDenied": "Na zaznamenanie aktivity sa vyžaduje povolenie polohy.",
+  "activityLocationPermissionDeniedForever": "Povolenie polohy je zablokované. Otvorte nastavenia a povoľte prístup k polohe.",
+  "activityLocationServiceDisabled": "Služby určovania polohy sú vypnuté.",
+  "activityLocationStreamFailed": "Aktualizácie polohy sa neočakávane zastavili.",
+  "activityGpxGenerationFailed": "Súbor GPX aktivity sa nepodarilo vytvoriť.",
+  "activityLocalSaveFailed": "Túto aktivitu sa nepodarilo uložiť do tohto zariadenia.",
+  "activityOpenSettings": "Otvoriť nastavenia",
+  "activityPause": "Pozastaviť",
+  "activityRecordingEmpty": "Nezaznamenali sa žiadne body GPS.",
+  "activityRecordingFailed": "Záznam zlyhal.",
+  "activityResume": "Pokračovať",
+  "activityRetryUpload": "Skúsiť nahrať znova",
+  "activityDone": "Hotovo",
+  "activityViewHistory": "Zobraziť históriu",
+  "activityDeleteLocal": "Odstrániť miestnu kópiu",
+  "activityExportGpx": "Zdieľať súbor GPX",
+  "activityExportGpxSubject": "GPX aktivity Strivara",
+  "activityDeleteLocalConfirmTitle": "Odstrániť miestnu aktivitu?",
+  "activityDeleteLocalConfirmMessage": "Týmto sa z tohto zariadenia odstráni záznam miestnej aktivity a súbor GPX.",
+  "activityStart": "Spustiť",
+  "activityBackgroundPermissionTitle": "Povoliť sledovanie na pozadí?",
+  "activityBackgroundPermissionMessage": "Strivara vyžaduje polohu na pozadí nastavenú na Vždy, aby záznam pokračoval, keď je aplikácia na pozadí, obrazovka je uzamknutá alebo prepnete aplikáciu.",
+  "activityBackgroundPermissionContinue": "Pokračovať",
+  "activityBackgroundPermissionRequired": "Sledovanie na pozadí na iPhone a iPad vyžaduje polohu nastavenú na Vždy.",
+  "activityBackgroundPermissionSettingsTitle": "Sledovanie na pozadí je vypnuté",
+  "activityBackgroundPermissionSettingsMessage": "Ak chcete spoľahlivo zaznamenávať na pozadí alebo pri uzamknutej obrazovke, otvorte Nastavenia a nastavte Polohu na Vždy pre Strivara.",
+  "activityTrackingNotificationTitle": "Zaznamenávanie aktivity",
+  "activityTrackingNotificationText": "Strivara sleduje vašu polohu, aby zaznamenal túto aktivitu.",
+  "activityStatDistance": "Vzdialenosť",
+  "activityStatDuration": "Čas",
+  "activityStatSpeed": "Rýchlosť",
+  "activityStatPace": "Tempo",
+  "activityStop": "Zastaviť",
+  "activityStopAndSave": "Zastaviť a uložiť",
+  "activityStopConfirmMessage": "Vyberte, či chcete tento záznam ponechať, alebo zahodiť.",
+  "activityStopConfirmTitle": "Ukončiť aktivitu?",
+  "activityStopping": "Zastavovanie",
+  "activityTypeHike": "Turistika",
+  "activityTypeLabel": "Typ aktivity",
+  "activityTypeOther": "Iné",
+  "activityTypeRide": "Cyklistika",
+  "activityTypeRun": "Beh",
+  "activityTypeWalk": "Chôdza",
+  "activityUploadFailed": "Nahrávanie zlyhalo",
+  "activityUploadCleanupFailed": "Nahraté, ale čistenie zlyhalo",
+  "activityUploadReady": "Pripravené na nahranie",
+  "activityUploaded": "Nahraté",
+  "activityUploading": "Nahrávanie",
+  "activityUploadStatusPending": "Čaká",
+  "activityUploadStatusUploaded": "Nahraté",
+  "activityUploadStatusFailed": "Zlyhalo",
+  "activityHistoryTitle": "História aktivít",
+  "activityHistorySettingsSubtitle": "Dokončené aktivity uložené v tomto zariadení",
+  "activityRetainUploadedGpx": "Ponechať nahraté súbory GPX",
+  "activityRetainUploadedGpxSubtitle": "Po nahraní ukladá dokončené súbory trás do súkromného úložiska aplikácie.",
+  "activityAutoPauseTitle": "Automatická pauza",
+  "activityAutoPauseSubtitle": "Automaticky pozastaví, keď sa prestanete pohybovať",
+  "activityAutoPauseToggleLabel": "Automaticky pozastaviť",
+  "activityAutoPauseToggleDescription": "Nahrávanie sa automaticky pozastaví, keď sa prestanete pohybovať, a obnoví sa, keď sa znova začnete pohybovať.",
+  "activityAutoPauseDelayHelperText": "Vyberte, ako dlho čakať bez pohybu pred pozastavením.",
+  "activityAutoPauseDelayOptionLabel": "{seconds} sekúnd",
+  "activityAutoPausedIndicator": "Automaticky pozastavené",
+  "audioAnnouncementsAutoPaused": "Nahrávanie pozastavené",
+  "audioAnnouncementsAutoResumed": "Nahrávanie obnovené",
+  "activityHistoryEmpty": "V tomto zariadení nie sú uložené žiadne dokončené aktivity.",
+  "activityHistoryLoadFailed": "Miestne aktivity sa nepodarilo načítať.",
+  "activityHistoryRefresh": "Obnoviť",
+  "activityHistoryLocalActivities": "Miestne aktivity",
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryDuration": "Trvanie: {duration}",
+  "activityHistoryDistance": "Vzdialenosť: {distance}",
+  "activityHistoryUploadStatus": "Nahranie: {status}",
+  "activityHistoryLoadMore": "Načítať viac",
+  "activityHistoryDetailsTitle": "Podrobnosti aktivity",
+  "activityHistoryDetailsMissing": "Táto miestna aktivita už nie je k dispozícii.",
+  "activityHistorySummary": "Súhrn",
+  "activityHistoryActions": "Akcie",
+  "activityHistoryType": "Typ",
+  "activityHistoryStartedAt": "Začaté",
+  "activityHistoryEndedAt": "Ukončené",
+  "activityHistoryDurationLabel": "Trvanie",
+  "activityHistoryDistanceLabel": "Vzdialenosť",
+  "activityHistoryAverageSpeed": "Priemerná rýchlosť",
+  "activityHistoryPointCount": "Body GPS",
+  "activityHistoryUploadStatusLabel": "Nahranie",
+  "activityHistoryGpxStatus": "Súbor GPX",
+  "activityHistoryGpxAvailable": "Uložené v tomto zariadení",
+  "activityHistoryGpxMissing": "Nie je k dispozícii v tomto zariadení",
+  "mapTab": "Mapa",
+  "myLocation": "Moja poloha",
+  "settingsTab": "Nastavenia",
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "settingsScreen": "Nastavenia",
+  "language": "Jazyk",
+  "languageSystemDefault": "Predvolené podľa systému",
+  "serverSettings": "Server",
+  "signInConnectServer": "Prihlásiť sa",
+  "signInConnectServerSubtitle": "Zaznamenávajte offline teraz a aktivity synchronizujte neskôr",
+  "serverSettingsTitle": "Nastavenia servera",
+  "loggedIn": "Prihlásené",
+  "notConfigured": "Nenastavené",
+  "notLoggedIn": "Neprihlásené",
+  "serverUrl": "Adresa URL servera",
+  "serverUrlHint": "priklad.com",
+  "warnHttpServerUrlTitle": "Nezabezpečené pripojenie",
+  "warnHttpServerUrlMessage": "Táto adresa URL servera používa nešifrované HTTP. Vaše prihlasovacie údaje a údaje budú prenášané bez šifrovania. Pokračujte iba vtedy, ak rozumiete riziku a prijímate ho.",
+  "warnHttpServerUrlConfirm": "Napriek tomu pokračovať",
+  "tileServerUrl": "Adresa URL servera mapových dlaždíc",
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "tileServerHostWarningTitle": "Iný hostiteľ servera dlaždíc",
+  "tileServerHostWarningMessage": "Hostiteľ servera dlaždíc sa líši od hostiteľa vášho servera Strivara. Dlaždice sa načítajú zo servera tretej strany. Chcete pokračovať?",
+  "savedSuccessfully": "Nastavenia boli úspešne uložené",
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "diagnostics": "Diagnostika",
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "Odkaz sa nepodarilo otvoriť",
+  "diagnosticsTitle": "Diagnostika",
+  "diagnosticsCollection": "Zhromažďovanie",
+  "diagnosticsEnable": "Zhromažďovať diagnostiku",
+  "diagnosticsEnableSubtitle": "Ukladať nedávne udalosti a chyby aplikácie v tomto zariadení",
+  "diagnosticsDisabled": "Zhromažďovanie diagnostiky je vypnuté. Zapnite ho, ak chcete začať zaznamenávať udalosti a chyby aplikácie v tomto zariadení.",
+  "diagnosticsEmpty": "Zatiaľ neboli zachytené žiadne diagnostické údaje.",
+  "diagnosticsCopy": "Kopírovať",
+  "diagnosticsCopied": "Diagnostika skopírovaná",
+  "diagnosticsClear": "Vymazať",
+  "diagnosticsCleared": "Diagnostika vymazaná",
+  "diagnosticsSummary": "Súhrn",
+  "diagnosticsLastUpdated": "Naposledy aktualizované",
+  "diagnosticsEventsCount": "Udalosti: {count}",
+  "diagnosticsErrorsCount": "Chyby: {count}",
+  "diagnosticsEvents": "Udalosti",
+  "diagnosticsNoEvents": "Nezachytené žiadne udalosti",
+  "diagnosticsEventTitle": "Udalosť: {event}",
+  "diagnosticsErrors": "Chyby",
+  "diagnosticsErrorTitle": "Chyba: {type}",
+  "diagnosticsActions": "Akcie",
+  "diagnosticsRawReport": "Nespracovaná správa",
+  "errorHealthGpxBuildFailed": "Cvičenie sa nepodarilo previesť na GPX",
+  "errorHealthImportFailed": "Cvičenie sa nepodarilo importovať",
+  "errorHealthImportFailedWithDetails": "Nepodarilo sa importovať cvičenie: {details}",
+  "errorHealthPermissionDenied": "Prístup k zdravotným údajom bol odmietnutý",
+  "errorHealthReadFailed": "Nepodarilo sa prečítať zdravotné údaje",
+  "healthSyncSettingsTitle": "Synchronizácia zdravia",
+  "healthSyncSettingsSubtitle": "Importujte tréningy z vašej zdravotnej platformy",
+  "healthSyncScreenTitle": "Synchronizácia zdravia",
+  "healthSyncAuthorize": "Pripojte sa k zdravotným údajom",
+  "healthSyncInstallProvider": "Nainštalujte Health Connect",
+  "healthSyncInstallProviderDescription": "Na synchronizáciu tréningov sa vyžaduje Health Connect. Ak chcete pokračovať, nainštalujte ho.",
+  "healthSyncUnsupported": "Synchronizácia stavu nie je na tomto zariadení k dispozícii.",
+  "healthSyncSelectAll": "Vybrať všetko",
+  "healthSyncClearSelection": "Jasné",
+  "healthSyncImportSelected": "Importovať vybraté ({count})",
+  "healthSyncImportedCount": "Počet importovaných cvičení: {count}.",
+  "healthSyncNoRouteLabel": "Žiadna trasa GPS",
+  "healthSyncEmptyState": "Vo vybranom období sa nenašli žiadne tréningy.",
+  "healthSyncRouteConsentGuidance": "Niektoré tréningy boli vynechané, pretože nebol povolený prístup k cvičebnej trase. Otvorte Health Connect → Povolenia a povoľte trasy cvičenia pre Strivara.",
+  "healthSyncAutoSyncTitle": "Automatická synchronizácia pri obnovení",
+  "healthSyncAutoSyncSubtitle": "Importujte nové tréningy automaticky po otvorení aplikácie.",
+  "healthSyncNoRoutesExplanation": "Tieto tréningy neobsahujú trasu GPS, takže ich nemožno importovať. Niektoré aplikácie (napríklad Garmin Connect) zaznamenávajú aktivity do Apple Health bez zdieľania trasy. Tréningy zaznamenané pomocou Apple Watch zahŕňajú trasy a možno ich importovať.",
+  "healthSyncBadgeNonImportable": "Neimportovateľné",
+  "deviceAccessTitle": "Prístup k zariadeniu",
+  "deviceAccessSubtitle": "Spravujte prístup k údajom o polohe a zdraví",
+  "deviceAccessLocationSection": "Poloha",
+  "deviceAccessHealthSection": "Zdravotné údaje",
+  "deviceAccessLocationTitle": "Prístup k polohe",
+  "deviceAccessHealthTitle": "Prístup k zdravotným údajom",
+  "deviceAccessChecking": "Kontroluje sa prístup…",
+  "deviceAccessLocationServicesOff": "Lokalizačné služby sú vypnuté",
+  "deviceAccessLocationAlways": "Povolené po celú dobu",
+  "deviceAccessLocationWhileUsing": "Povolené pri používaní aplikácie",
+  "deviceAccessLocationBlocked": "Blokované v systémových nastaveniach",
+  "deviceAccessLocationNotAllowed": "Nie je povolené",
+  "deviceAccessHealthUnavailable": "Nie je k dispozícii na tomto zariadení",
+  "deviceAccessHealthRequired": "Vyžaduje sa Health Connect",
+  "deviceAccessHealthSetUp": "Zdravotný prístup nastavený",
+  "deviceAccessHealthNeedsAttention": "Prístup si vyžaduje pozornosť",
+  "deviceAccessHealthNotConnected": "Nepripojené",
+  "connectedToServer": "Pripojené k {server}",
+  "serverProtocol": "Protokol",
+  "healthAccessScreenTitle": "Zdravotný prístup",
+  "healthAccessRequestedData": "Požadované údaje",
+  "healthAccessWorkouts": "Tréningy",
+  "healthAccessWorkoutRoutes": "Tréningové trasy",
+  "healthAccessHeartRate": "Srdcová frekvencia",
+  "healthAccessWorkoutSummary": "Vzdialenosť, kalórie a kroky tréningu",
+  "healthAccessAllowed": "Povolené",
+  "healthAccessNeedsAttention": "Vyžaduje pozornosť",
+  "healthAccessManagedBySystem": "Spravované v systémových nastaveniach",
+  "healthAccessSystemManagedNotice": "HealthKit nezverejňuje, ktoré údaje dokáže Strivara čítať. Skontrolujte prístup v aplikácii Zdravie.",
+  "healthAccessReview": "Skontrolujte zdravotný prístup",
+  "healthAccessReviewIos": "Ako skontrolovať prístup",
+  "healthAccessDisconnect": "Odpojiť zdravotné údaje",
+  "healthAccessDisconnectTitle": "Odpojiť zdravotné údaje?",
+  "healthAccessDisconnectMessage": "Automatický import a miestna história importov pre tento server sa obnovia. Existujúce aktivity zostanú v histórii.",
+  "healthAccessReviewIosInstructions": "Otvorte aplikáciu Zdravie, klepnite na svoj profilový obrázok a potom na položku Aplikácie a služby. Vyberte Strivara a aktualizujte kategórie údajov.",
+  "healthSyncRouteConsentGuidanceIos": "Niektoré tréningy boli vynechané, pretože Strivara nedokázal prečítať ich GPS trasy. V aplikácii Zdravie otvorte svoj profil, potom Aplikácie a služby, vyberte Strivara a povoľte trasy cvičenia.",
+  "healthSyncReviewAccess": "Kontrola prístupu",
+  "healthSyncViewAvailable": "Dostupné",
+  "healthSyncViewImported": "Importované",
+  "healthSyncDateRange": "Obdobie tréningov",
+  "healthSyncRange30Days": "Posledných 30 dní",
+  "healthSyncRange3Months": "Posledné 3 mesiace",
+  "healthSyncRange6Months": "Posledných 6 mesiacov",
+  "healthSyncRangeYear": "Posledný rok",
+  "healthSyncRangeAll": "Celá história",
+  "healthSyncRangeCustom": "Vlastné obdobie",
+  "healthSyncImportedEmpty": "Pre toto pripojenie nie sú importované tréningy.",
+  "healthSyncImportedAt": "Importované: {dateTime}",
+  "healthSyncRestore": "Obnoviť",
+  "sensorsTitle": "Senzory",
+  "sensorsSettingsSubtitle": "Snímače tepovej frekvencie a ďalšie externé senzory",
+  "sensorsHeartRateSection": "Tep",
+  "sensorsHeartRateHelp": "Spárujte snímač tepovej frekvencie Bluetooth, aby ste videli svoj tep naživo.",
+  "sensorsBluetoothOff": "Bluetooth je vypnuté. Zapnite ho na pripojenie senzora.",
+  "sensorsBluetoothUnauthorized": "Povoľte prístup k Bluetooth na pripojenie senzora.",
+  "sensorsBluetoothUnsupported": "Toto zariadenie nepodporuje Bluetooth Low Energy.",
+  "sensorsScan": "Hľadať senzory",
+  "sensorsScanning": "Hľadanie…",
+  "sensorsStopScan": "Zastaviť",
+  "sensorsNoDevices": "Zatiaľ neboli nájdené žiadne snímače tepu.",
+  "sensorsAvailableSection": "Dostupné senzory",
+  "sensorsSavedSection": "Uložený senzor",
+  "sensorsConnect": "Pripojiť",
+  "sensorsConnecting": "Pripája sa…",
+  "sensorsConnected": "Pripojené",
+  "sensorsDisconnect": "Odpojiť",
+  "sensorsForget": "Zabudnúť",
+  "sensorsConnectionFailed": "Pripojenie zlyhalo. Skúste to znova.",
+  "sensorsPermissionRequired": "Na hľadanie senzorov sa vyžaduje povolenie Bluetooth.",
+  "sensorsUnknownDevice": "Neznámy senzor",
+  "sensorsBpm": "{bpm} bpm",
+  "activityStatHeartRate": "Tep",
+  "activityStatAvgHeartRate": "Priem. tep",
+  "sensorsPowerSection": "Výkon",
+  "sensorsPowerHelp": "Spárujte merač výkonu Bluetooth, aby ste videli svoj výkon naživo.",
+  "sensorsNoPowerDevices": "Zatiaľ neboli nájdené žiadne merače výkonu.",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "Kadencia",
+  "sensorsCadenceHelp": "Spárujte snímač kadencie Bluetooth, aby ste videli svoju kadenciu naživo.",
+  "sensorsNoCadenceDevices": "Zatiaľ neboli nájdené žiadne snímače kadencie.",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatPower": "Výkon",
+  "activityStatAvgPower": "Priem. výkon",
+  "activityStatCadence": "Kadencia",
+  "activityStatAvgCadence": "Priem. kadencia",
+  "diagnosticsRemoteTitle": "Vzdialené hlásenie pádov",
+  "diagnosticsRemoteEnable": "Odosielať hlásenia o pádoch",
+  "diagnosticsRemoteEnableSubtitle": "Odosielajte hlásenia o pádoch a chybách na diagnostický server. Je to nezávislé od miestnej diagnostiky; môžete zapnúť oboje, jedno alebo nič.",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "Vzdialené hlásenie pádov nie je v tejto verzii dostupné.",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} m",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} km",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} ft",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} mi",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} km/h",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} mph",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} min/km",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} min/mi",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Jednotky",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Jednotky vzdialenosti, rýchlosti a prevýšenia",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "Podľa regiónu zariadenia",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Metrické (km)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "Imperiálne (mi)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Hlasové oznámenia",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Hlasové aktualizácie vzdialenosti, času, tempa alebo rýchlosti",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Oznamovať priebeh aktivity",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Počas nahrávania nahlas oznamuje vzdialenosť, čas, tempo alebo rýchlosť",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Stlmiť iný zvuk počas rozprávania",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Dočasne zníži hlasitosť iného zvuku počas každého oznámenia",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Interval oznámení podľa aktivity",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Vzdialenosť",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Čas",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "Každých {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "Každých {minutes} min",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Zmenšiť interval",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Zväčšiť interval",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Prehrať ukážku",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "Ukážka hlásenia nie je na tomto zariadení dostupná",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "Zmeny sa prejavia pri ďalšom zázname.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Vzdialenosť {distance}. Čas {duration}. Okruh: {lapMetric}. Celkovo: {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}

@@ -1,0 +1,179 @@
+name: Build Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: Release version name, for example 0.3.1
+        required: true
+        type: string
+      version_code:
+        description: Monotonically increasing Android version code
+        required: true
+        type: string
+  release:
+    types: [published]
+
+env:
+  FLUTTER_VERSION: 3.47.3
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/aicon/strivara-flutter-ci:3.47.3
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Prepare signed release inputs
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_VERSION_NAME: ${{ inputs.version_name }}
+          INPUT_VERSION_CODE: ${{ inputs.version_code }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_UPLOAD_CERT_SHA256: ${{ secrets.ANDROID_UPLOAD_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "release" ]]; then
+            # Release tags mirror pubspec's `version:` field: vX.Y.Z+BUILD.
+            tag="${RELEASE_TAG#v}"
+            if [[ "$tag" != *+* ]]; then
+              echo "Release tag '$RELEASE_TAG' must be vX.Y.Z+BUILD, for example v0.8.0+11." >&2
+              exit 1
+            fi
+            VERSION_NAME="${tag%%+*}"
+            VERSION_CODE="${tag##*+}"
+
+            pubspec_version="$(awk '/^version:/{print $2; exit}' pubspec.yaml)"
+            if [[ "$pubspec_version" != "$tag" ]]; then
+              echo "Release tag '$tag' does not match pubspec.yaml version '$pubspec_version'." >&2
+              exit 1
+            fi
+          else
+            VERSION_NAME="$INPUT_VERSION_NAME"
+            VERSION_CODE="$INPUT_VERSION_CODE"
+          fi
+
+          [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]
+          [[ "$VERSION_CODE" =~ ^[1-9][0-9]*$ ]]
+          : "${ANDROID_KEYSTORE_BASE64:?Missing ANDROID_KEYSTORE_BASE64 secret}"
+          : "${ANDROID_KEYSTORE_PASSWORD:?Missing ANDROID_KEYSTORE_PASSWORD secret}"
+          : "${ANDROID_KEY_ALIAS:?Missing ANDROID_KEY_ALIAS secret}"
+          : "${ANDROID_KEY_PASSWORD:?Missing ANDROID_KEY_PASSWORD secret}"
+          : "${ANDROID_UPLOAD_CERT_SHA256:?Missing ANDROID_UPLOAD_CERT_SHA256 secret}"
+
+          keystore_path="$RUNNER_TEMP/strivara-upload-key.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+          test -s "$keystore_path"
+
+          expected_fingerprint="$(
+            printf '%s' "$ANDROID_UPLOAD_CERT_SHA256" |
+              tr -d '[:space:]:' |
+              tr '[:lower:]' '[:upper:]'
+          )"
+          [[ "$expected_fingerprint" =~ ^[0-9A-F]{64}$ ]]
+          actual_fingerprint="$(
+            keytool -list -v \
+              -keystore "$keystore_path" \
+              -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+              -alias "$ANDROID_KEY_ALIAS" 2>/dev/null |
+              awk -F': ' '/SHA256:/{gsub(":", "", $2); print toupper($2); exit}'
+          )"
+          [[ "$actual_fingerprint" == "$expected_fingerprint" ]]
+
+          {
+            echo "ANDROID_KEYSTORE_PATH=$keystore_path"
+            echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+            echo "VERSION_NAME=$VERSION_NAME"
+            echo "VERSION_CODE=$VERSION_CODE"
+            echo "EXPECTED_CERT_SHA256=$expected_fingerprint"
+          } >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        shell: bash
+        env:
+          GRADLE_OPTS: >-
+            -Xmx3072m
+            -XX:MaxMetaspaceSize=768m
+            -XX:ReservedCodeCacheSize=128m
+            -Dorg.gradle.daemon=false
+            -Dorg.gradle.workers.max=1
+            -Dkotlin.compiler.execution.strategy=in-process
+          JAVA_TOOL_OPTIONS: >-
+            -Xmx3072m
+            -XX:MaxMetaspaceSize=768m
+            -XX:ReservedCodeCacheSize=128m
+          STRIVARA_CRASH_REPORTING_DSN: ${{ vars.STRIVARA_CRASH_REPORTING_DSN }}
+        run: |
+          pkill -f 'GradleDaemon' || true
+          flutter build apk --release \
+            --build-name="$VERSION_NAME" \
+            --build-number="$VERSION_CODE" \
+            --target-platform android-arm64 \
+            --split-debug-info=build/debug-info \
+            --dart-define=STRIVARA_CRASH_REPORTING_DSN="${STRIVARA_CRASH_REPORTING_DSN:-}"
+
+      - name: Verify signed APK
+        shell: bash
+        env:
+          APK_PATH: build/app/outputs/flutter-apk/app-release.apk
+        run: |
+          set -euo pipefail
+          test -s "$APK_PATH"
+          apksigner="$(find "$ANDROID_SDK_ROOT/build-tools" -path '*/apksigner' -type f | sort -V | tail -n 1)"
+          test -n "$apksigner"
+          "$apksigner" verify --verbose --print-certs "$APK_PATH"
+          actual_fingerprint="$(
+            "$apksigner" verify --print-certs "$APK_PATH" |
+              awk -F': ' '/Signer #1 certificate SHA-256 digest:/{gsub(":", "", $2); print toupper($2); exit}'
+          )"
+          [[ "$actual_fingerprint" == "$EXPECTED_CERT_SHA256" ]]
+
+      - name: Upload APK as workflow artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: strivara-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+      - name: Attach APK to the release
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          UPLOAD_URL: ${{ github.event.release.upload_url }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APK_PATH: build/app/outputs/flutter-apk/app-release.apk
+        run: |
+          set -euo pipefail
+          upload_url="${UPLOAD_URL%%\{*}"
+          curl --fail --show-error --location \
+            --request POST \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $TOKEN" \
+            --header "Content-Type: application/vnd.android.package-archive" \
+            --data-binary "@$APK_PATH" \
+            "${upload_url}?name=app-release.apk"

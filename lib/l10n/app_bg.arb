@@ -1,0 +1,563 @@
+{
+  "@@locale": "bg",
+  "activityStatMaxSpeed": "Макс. скорост",
+  "activityStatElevationGain": "Изкачване",
+  "error": "Грешка",
+  "ok": "OK",
+  "cancel": "Отказ",
+  "save": "Запиши",
+  "back": "Назад",
+  "requiredField": "Това поле е задължително",
+  "invalidUrl": "Въведете валиден URL адрес",
+  "errorActivityUploadFailed": "Дейността не можа да бъде качена",
+  "errorActivityUploadFailedWithDetails": "Дейността не можа да бъде качена: {details}",
+  "errorActivityIngestionUnsupportedFormat": "Форматът на файла не се поддържа",
+  "errorActivityIngestionInvalidFile": "Файлът е повреден или не може да бъде прочетен",
+  "errorActivityIngestionNoActivitiesFound": "Във файла не са намерени дейности",
+  "errorActivityIngestionProcessingFailed": "Нещо се обърка при импортирането на дейността. Опитайте отново.",
+  "errorActivityIngestionProviderUnavailable": "Доставчикът на дейности в момента не е достъпен. Опитайте отново по-късно.",
+  "errorActivityUploadNotConfigured": "Качването на дейности още не е конфигурирано",
+  "errorActivityGpxCleanupFailed": "Временният файл на дейността не можа да бъде изтрит",
+  "errorActivityGpxFileWriteFailed": "Файлът за качване на дейността не можа да бъде подготвен",
+  "errorActivityLocalActivityNotFound": "Тази локална дейност не можа да бъде намерена",
+  "errorActivityLocalDeleteFailed": "Локалната дейност не можа да бъде изтрита",
+  "errorActivityLocalGpxMissing": "Локалният GPX файл не е наличен",
+  "errorActivityLocalLoadFailed": "Локалните дейности не можаха да бъдат заредени",
+  "errorActivityLocalRecordInvalid": "Тази дейност не можа да бъде записана",
+  "errorActivityLocalSaveFailed": "Дейността не можа да бъде записана локално",
+  "errorFetchProvidersFailed": "Доставчиците за вход не можаха да бъдат заредени",
+  "errorFetchProvidersFailedWithDetails": "Доставчиците за вход не можаха да бъдат заредени: {details}",
+  "errorFetchServerSettingsFailed": "Настройките на сървъра не можаха да бъдат заредени",
+  "errorFetchServerSettingsFailedWithDetails": "Настройките на сървъра не можаха да бъдат заредени: {details}",
+  "errorLoginError": "Входът не бе успешен",
+  "errorLoginErrorWithDetails": "Входът не бе успешен: {details}",
+  "errorLoginFailed": "Неуспешен вход",
+  "errorLoginFailedWithDetails": "Неуспешен вход: {details}",
+  "errorMfaVerificationError": "MFA кодът не можа да бъде потвърден",
+  "errorMfaVerificationErrorWithDetails": "MFA кодът не можа да бъде потвърден: {details}",
+  "errorMfaVerificationFailed": "Неуспешно потвърждаване на MFA",
+  "errorMfaVerificationFailedWithDetails": "Неуспешно потвърждаване на MFA: {details}",
+  "errorNoSessionIdReceived": "Не е получен идентификатор на сесия от сървъра",
+  "errorNotAuthenticated": "Не сте влезли",
+  "errorPkceVerifierMissingRestartLogin": "Верификаторът за вход не бе намерен. Започнете входа отначало.",
+  "errorServerUrlNotConfigured": "URL адресът на сървъра не е конфигуриран",
+  "errorInsecureTransportNotAllowed": "Този сървър изисква защитена (HTTPS) връзка",
+  "errorSessionExpired": "Сесията ви изтече. Влезте отново.",
+  "errorSsoTokenExchangeError": "Входът чрез SSO не можа да бъде завършен",
+  "errorSsoTokenExchangeErrorWithDetails": "Входът чрез SSO не можа да бъде завършен: {details}",
+  "errorTokenExchangeFailed": "Неуспешна размяна на токени",
+  "errorTokenExchangeFailedWithDetails": "Неуспешна размяна на токени: {details}",
+  "errorRequestTimeout": "Времето за заявката изтече. Проверете връзката си и опитайте отново.",
+  "errorSecureStorageDeleteFailed": "Не може да се изтрие от защитеното хранилище. Хранилището на устройството може да не е налично.",
+  "errorSecureStorageReadFailed": "Не може да се чете от защитеното хранилище. Хранилището на устройството може да не е налично.",
+  "errorSecureStorageWriteFailed": "Не може да се записва в защитеното хранилище. Хранилището на устройството може да не е налично.",
+  "errorUnexpectedResponseFormat": "Сървърът върна неочакван отговор",
+  "errorUnsupportedHttpMethod": "Неподдържан HTTP метод",
+  "errorUnsupportedHttpMethodWithDetails": "Неподдържан HTTP метод: {details}",
+  "loginTitle": "Вход",
+  "login": "Вход",
+  "logout": "Изход",
+  "logoutConfirmTitle": "Изход",
+  "logoutConfirmMessage": "Наистина ли искате да излезете?",
+  "logoutServerFailedWarning": "Изходът от сървъра не бе успешен, но излязохте локално",
+  "ssoBrowserLaunchFailed": "Входът чрез SSO не можа да бъде отворен в системния браузър",
+  "ssoSignInWith": "Вход чрез {provider}",
+  "ssoOrDivider": "ИЛИ",
+  "next": "Напред",
+  "username": "Потребителско име",
+  "usernameHint": "Въведете потребителското си име",
+  "password": "Парола",
+  "passwordHint": "Въведете паролата си",
+  "showPassword": "Показване на паролата",
+  "mfaTitle": "Двуфакторно удостоверяване",
+  "mfaCode": "MFA код",
+  "mfaCodeHint": "Въведете 6-цифрения код",
+  "mfaCodeRequired": "Въведете MFA кода",
+  "verify": "Потвърди",
+  "activityDiscard": "Отхвърли",
+  "activityDiscardConfirmMessage": "Това ще изтрие записаните точки на тази дейност.",
+  "activityDiscardConfirmTitle": "Да се отхвърли ли дейността?",
+  "activityLocationPermissionDenied": "За записване на дейност е необходимо разрешение за местоположение.",
+  "activityLocationPermissionDeniedForever": "Разрешението за местоположение е блокирано. Отворете настройките, за да разрешите достъп до местоположението.",
+  "activityLocationServiceDisabled": "Услугите за местоположение са изключени.",
+  "activityLocationStreamFailed": "Актуализациите на местоположението спряха неочаквано.",
+  "activityGpxGenerationFailed": "GPX файлът на дейността не можа да бъде създаден.",
+  "activityLocalSaveFailed": "Тази дейност не можа да бъде записана на това устройство.",
+  "activityOpenSettings": "Отвори настройките",
+  "activityPause": "Пауза",
+  "activityRecordingEmpty": "Не бяха записани GPS точки.",
+  "activityRecordingFailed": "Записването не бе успешно.",
+  "activityResume": "Продължи",
+  "activityRetryUpload": "Опитай качването отново",
+  "activityDone": "Готово",
+  "activityViewHistory": "Преглед на историята",
+  "activityDeleteLocal": "Изтрий локалното копие",
+  "activityExportGpx": "Сподели GPX файла",
+  "activityExportGpxSubject": "GPX на дейност от Strivara",
+  "activityDeleteLocalConfirmTitle": "Да се изтрие ли локалната дейност?",
+  "activityDeleteLocalConfirmMessage": "Това премахва записа на локалната дейност и GPX файла от това устройство.",
+  "activityStart": "Старт",
+  "activityBackgroundPermissionTitle": "Да се разреши ли проследяване във фонов режим?",
+  "activityBackgroundPermissionMessage": "Strivara изисква местоположението във фонов режим да е зададено на Винаги, за да продължи записването, когато приложението е във фонов режим, екранът е заключен или превключвате приложения.",
+  "activityBackgroundPermissionContinue": "Продължи",
+  "activityBackgroundPermissionRequired": "Проследяването във фонов режим на iPhone и iPad изисква местоположението да е зададено на Винаги.",
+  "activityBackgroundPermissionSettingsTitle": "Проследяването във фонов режим е изключено",
+  "activityBackgroundPermissionSettingsMessage": "За да записвате надеждно във фонов режим или при заключен екран, отворете Настройки и задайте Местоположение на Винаги за Strivara.",
+  "activityTrackingNotificationTitle": "Записване на дейност",
+  "activityTrackingNotificationText": "Strivara проследява местоположението ви, за да запише тази дейност.",
+  "activityStatDistance": "Разстояние",
+  "activityStatDuration": "Време",
+  "activityStatSpeed": "Скорост",
+  "activityStatPace": "Темпо",
+  "activityStop": "Стоп",
+  "activityStopAndSave": "Спри и запиши",
+  "activityStopConfirmMessage": "Изберете дали да запазите този запис, или да го отхвърлите.",
+  "activityStopConfirmTitle": "Да се приключи ли дейността?",
+  "activityStopping": "Спиране",
+  "activityTypeHike": "Планински преход",
+  "activityTypeLabel": "Тип дейност",
+  "activityTypeOther": "Друго",
+  "activityTypeRide": "Колоездене",
+  "activityTypeRun": "Бягане",
+  "activityTypeWalk": "Ходене",
+  "activityUploadFailed": "Качването не бе успешно",
+  "activityUploadCleanupFailed": "Качено, но почистването не бе успешно",
+  "activityUploadReady": "Готово за качване",
+  "activityUploaded": "Качено",
+  "activityUploading": "Качване",
+  "activityUploadStatusPending": "Чакащо",
+  "activityUploadStatusUploaded": "Качено",
+  "activityUploadStatusFailed": "Неуспешно",
+  "activityHistoryTitle": "История на дейностите",
+  "activityHistorySettingsSubtitle": "Завършени дейности, записани на това устройство",
+  "activityRetainUploadedGpx": "Запазвай качените GPX файлове",
+  "activityRetainUploadedGpxSubtitle": "Записва завършените файлове с маршрути в частното хранилище на приложението след качване.",
+  "activityAutoPauseTitle": "Автоматична пауза",
+  "activityAutoPauseSubtitle": "Пауза автоматично, когато спрете да се движите",
+  "activityAutoPauseToggleLabel": "Автоматична пауза",
+  "activityAutoPauseToggleDescription": "Записът се поставя на пауза автоматично, когато спрете да се движите, и се възобновява, щом отново започнете да се движите.",
+  "activityAutoPauseDelayHelperText": "Изберете колко дълго да чака без движение, преди да постави записа на пауза.",
+  "activityAutoPauseDelayOptionLabel": "{seconds} секунди",
+  "activityAutoPausedIndicator": "Автоматична пауза",
+  "audioAnnouncementsAutoPaused": "Записът е поставен на пауза",
+  "audioAnnouncementsAutoResumed": "Записът е възобновен",
+  "activityHistoryEmpty": "Няма завършени дейности, записани на това устройство.",
+  "activityHistoryLoadFailed": "Локалните дейности не можаха да бъдат заредени.",
+  "activityHistoryRefresh": "Опресни",
+  "activityHistoryLocalActivities": "Локални дейности",
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryDuration": "Продължителност: {duration}",
+  "activityHistoryDistance": "Разстояние: {distance}",
+  "activityHistoryUploadStatus": "Качване: {status}",
+  "activityHistoryLoadMore": "Зареди още",
+  "activityHistoryDetailsTitle": "Подробности за дейността",
+  "activityHistoryDetailsMissing": "Тази локална дейност вече не е налична.",
+  "activityHistorySummary": "Обобщение",
+  "activityHistoryActions": "Действия",
+  "activityHistoryType": "Тип",
+  "activityHistoryStartedAt": "Начало",
+  "activityHistoryEndedAt": "Край",
+  "activityHistoryDurationLabel": "Продължителност",
+  "activityHistoryDistanceLabel": "Разстояние",
+  "activityHistoryAverageSpeed": "Средна скорост",
+  "activityHistoryPointCount": "GPS точки",
+  "activityHistoryUploadStatusLabel": "Качване",
+  "activityHistoryGpxStatus": "GPX файл",
+  "activityHistoryGpxAvailable": "Записано на това устройство",
+  "activityHistoryGpxMissing": "Не е налично на това устройство",
+  "mapTab": "Карта",
+  "myLocation": "Моето местоположение",
+  "settingsTab": "Настройки",
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "settingsScreen": "Настройки",
+  "language": "Език",
+  "languageSystemDefault": "Системна по подразбиране",
+  "serverSettings": "Сървър",
+  "signInConnectServer": "Вход",
+  "signInConnectServerSubtitle": "Записвайте офлайн сега и синхронизирайте дейностите си по-късно",
+  "serverSettingsTitle": "Настройки на сървъра",
+  "loggedIn": "Влезли сте",
+  "notConfigured": "Не е конфигурирано",
+  "notLoggedIn": "Не сте влезли",
+  "serverUrl": "URL адрес на сървъра",
+  "serverUrlHint": "primer.com",
+  "warnHttpServerUrlTitle": "Незащитена връзка",
+  "warnHttpServerUrlMessage": "Този URL адрес на сървъра използва обикновен HTTP. Данните ви за вход и данните ви ще бъдат предадени без криптиране. Продължете само ако разбирате и приемате риска.",
+  "warnHttpServerUrlConfirm": "Продължи въпреки това",
+  "tileServerUrl": "URL адрес на сървъра за картови плочки",
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "tileServerHostWarningTitle": "Различен хост на сървъра за плочки",
+  "tileServerHostWarningMessage": "Хостът на сървъра за плочки се различава от хоста на вашия сървър Strivara. Плочките ще се зареждат от сървър на трета страна. Искате ли да продължите?",
+  "savedSuccessfully": "Настройките са записани успешно",
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "diagnostics": "Диагностика",
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "Връзката не може да бъде отворена",
+  "diagnosticsTitle": "Диагностика",
+  "diagnosticsCollection": "Събиране",
+  "diagnosticsEnable": "Събиране на диагностика",
+  "diagnosticsEnableSubtitle": "Съхранявайте последните събития и грешки на приложението на това устройство",
+  "diagnosticsDisabled": "Събирането на диагностика е изключено. Включете го, за да започнете да записвате събития и грешки на приложението на това устройство.",
+  "diagnosticsEmpty": "Все още не са събрани диагностични данни.",
+  "diagnosticsCopy": "Копирай",
+  "diagnosticsCopied": "Диагностиката е копирана",
+  "diagnosticsClear": "Изчисти",
+  "diagnosticsCleared": "Диагностиката е изчистена",
+  "diagnosticsSummary": "Обобщение",
+  "diagnosticsLastUpdated": "Последно обновено",
+  "diagnosticsEventsCount": "Събития: {count}",
+  "diagnosticsErrorsCount": "Грешки: {count}",
+  "diagnosticsEvents": "Събития",
+  "diagnosticsNoEvents": "Няма записани събития",
+  "diagnosticsEventTitle": "Събитие: {event}",
+  "diagnosticsErrors": "Грешки",
+  "diagnosticsErrorTitle": "Грешка: {type}",
+  "diagnosticsActions": "Действия",
+  "diagnosticsRawReport": "Необработен отчет",
+  "errorHealthGpxBuildFailed": "Тренировката не можа да се преобразува в GPX",
+  "errorHealthImportFailed": "Тренировката не можа да се импортира",
+  "errorHealthImportFailedWithDetails": "Неуспешно импортиране на тренировка: {details}",
+  "errorHealthPermissionDenied": "Достъпът до здравни данни беше отказан",
+  "errorHealthReadFailed": "Не може да се прочетат здравни данни",
+  "healthSyncSettingsTitle": "Синхронизиране на здравето",
+  "healthSyncSettingsSubtitle": "Импортирайте тренировки от вашата здравна платформа",
+  "healthSyncScreenTitle": "Синхронизиране на здравето",
+  "healthSyncAuthorize": "Свържете се със здравни данни",
+  "healthSyncInstallProvider": "Инсталирайте Health Connect",
+  "healthSyncInstallProviderDescription": "Health Connect е необходим за синхронизиране на тренировки. Инсталирайте го, за да продължите.",
+  "healthSyncUnsupported": "Синхронизирането на здравето не е налично на това устройство.",
+  "healthSyncSelectAll": "Изберете всички",
+  "healthSyncClearSelection": "ясно",
+  "healthSyncImportSelected": "Импортиране на избрани ({count})",
+  "healthSyncImportedCount": "Импортирани {count} тренировка(и).",
+  "healthSyncNoRouteLabel": "Няма GPS маршрут",
+  "healthSyncEmptyState": "Няма намерени тренировки в избрания период.",
+  "healthSyncRouteConsentGuidance": "Някои тренировки бяха пропуснати, защото не беше предоставен достъп до маршрута за упражнения. Отворете Health Connect → Разрешения и разрешете маршрути за упражнения за Strivara.",
+  "healthSyncAutoSyncTitle": "Автоматично синхронизиране при възобновяване",
+  "healthSyncAutoSyncSubtitle": "Импортирайте нови тренировки автоматично, когато приложението се отвори.",
+  "healthSyncNoRoutesExplanation": "Тези тренировки не включват GPS маршрут, така че не могат да бъдат импортирани. Някои приложения (като Garmin Connect) записват дейности в Apple Health, без да споделят маршрута. Тренировките, записани с Apple Watch, включват маршрути и могат да бъдат импортирани.",
+  "healthSyncBadgeNonImportable": "Невносни",
+  "deviceAccessTitle": "Достъп до устройството",
+  "deviceAccessSubtitle": "Управлявайте местоположението и достъпа до здравни данни",
+  "deviceAccessLocationSection": "Местоположение",
+  "deviceAccessHealthSection": "Здравни данни",
+  "deviceAccessLocationTitle": "Достъп до местоположение",
+  "deviceAccessHealthTitle": "Достъп до здравни данни",
+  "deviceAccessChecking": "Достъпът се проверява...",
+  "deviceAccessLocationServicesOff": "Услугите за местоположение са изключени",
+  "deviceAccessLocationAlways": "Позволено през цялото време",
+  "deviceAccessLocationWhileUsing": "Разрешено при използване на приложението",
+  "deviceAccessLocationBlocked": "Блокиран в системните настройки",
+  "deviceAccessLocationNotAllowed": "Не е позволено",
+  "deviceAccessHealthUnavailable": "Не се предлага на това устройство",
+  "deviceAccessHealthRequired": "Изисква се Health Connect",
+  "deviceAccessHealthSetUp": "Настроен здравен достъп",
+  "deviceAccessHealthNeedsAttention": "Достъпът изисква внимание",
+  "deviceAccessHealthNotConnected": "Не е свързан",
+  "connectedToServer": "Свързан към {server}",
+  "serverProtocol": "протокол",
+  "healthAccessScreenTitle": "Здравен достъп",
+  "healthAccessRequestedData": "Искани данни",
+  "healthAccessWorkouts": "Тренировки",
+  "healthAccessWorkoutRoutes": "Тренировъчни маршрути",
+  "healthAccessHeartRate": "Сърдечна честота",
+  "healthAccessWorkoutSummary": "Разстояние, калории и стъпки от тренировки",
+  "healthAccessAllowed": "Разрешено",
+  "healthAccessNeedsAttention": "Нуждае се от внимание",
+  "healthAccessManagedBySystem": "Управлява се в системните настройки",
+  "healthAccessSystemManagedNotice": "HealthKit не разкрива кои данни може да чете Strivara. Преглед на достъпа в приложението Health.",
+  "healthAccessReview": "Прегледайте здравния достъп",
+  "healthAccessReviewIos": "Как да прегледаме достъпа",
+  "healthAccessDisconnect": "Прекъсване на здравните данни",
+  "healthAccessDisconnectTitle": "Да се прекъснат ли здравните данни?",
+  "healthAccessDisconnectMessage": "Автоматичното импортиране и локалната история на импортиранията за този сървър ще бъдат нулирани. Съществуващите дейности остават в историята.",
+  "healthAccessReviewIosInstructions": "Отворете приложението Health, докоснете профилната си снимка, след това Apps and Services. Изберете Strivara и актуализирайте категориите данни.",
+  "healthSyncRouteConsentGuidanceIos": "Някои тренировки бяха пропуснати, защото Strivara не можеше да разчете техните GPS маршрути. В приложението Health отворете своя профил, след това Apps and Services, изберете Strivara и разрешете Workout Routes.",
+  "healthSyncReviewAccess": "Достъп за преглед",
+  "healthSyncViewAvailable": "Налични",
+  "healthSyncViewImported": "Импортирани",
+  "healthSyncDateRange": "Период на тренировките",
+  "healthSyncRange30Days": "Последните 30 дни",
+  "healthSyncRange3Months": "Последните 3 месеца",
+  "healthSyncRange6Months": "Последните 6 месеца",
+  "healthSyncRangeYear": "Последната година",
+  "healthSyncRangeAll": "Цялата история",
+  "healthSyncRangeCustom": "Персонализиран период",
+  "healthSyncImportedEmpty": "Няма импортирани тренировки за тази връзка.",
+  "healthSyncImportedAt": "Импортирано: {dateTime}",
+  "healthSyncRestore": "Възстановяване",
+  "sensorsTitle": "Сензори",
+  "sensorsSettingsSubtitle": "Пулсомери и други външни сензори",
+  "sensorsHeartRateSection": "Пулс",
+  "sensorsHeartRateHelp": "Сдвоете Bluetooth пулсомер, за да виждате пулса си на живо.",
+  "sensorsBluetoothOff": "Bluetooth е изключен. Включете го, за да свържете сензор.",
+  "sensorsBluetoothUnauthorized": "Разрешете достъпа до Bluetooth, за да свържете сензор.",
+  "sensorsBluetoothUnsupported": "Това устройство не поддържа Bluetooth Low Energy.",
+  "sensorsScan": "Търсене на сензори",
+  "sensorsScanning": "Търсене…",
+  "sensorsStopScan": "Спиране",
+  "sensorsNoDevices": "Все още не са намерени сензори за пулс.",
+  "sensorsAvailableSection": "Налични сензори",
+  "sensorsSavedSection": "Запазен сензор",
+  "sensorsConnect": "Свързване",
+  "sensorsConnecting": "Свързване…",
+  "sensorsConnected": "Свързан",
+  "sensorsDisconnect": "Прекъсване",
+  "sensorsForget": "Забравяне",
+  "sensorsConnectionFailed": "Свързването е неуспешно. Опитайте отново.",
+  "sensorsPermissionRequired": "За намиране на сензори е необходимо разрешение за Bluetooth.",
+  "sensorsUnknownDevice": "Неизвестен сензор",
+  "sensorsBpm": "{bpm} bpm",
+  "activityStatHeartRate": "Пулс",
+  "activityStatAvgHeartRate": "Ср. пулс",
+  "sensorsPowerSection": "Мощност",
+  "sensorsPowerHelp": "Сдвоете Bluetooth измервател на мощност, за да виждате мощността си на живо.",
+  "sensorsNoPowerDevices": "Все още не са намерени измерватели на мощност.",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "Каденс",
+  "sensorsCadenceHelp": "Сдвоете Bluetooth сензор за каденс, за да виждате каденса си на живо.",
+  "sensorsNoCadenceDevices": "Все още не са намерени сензори за каденс.",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatPower": "Мощност",
+  "activityStatAvgPower": "Ср. мощност",
+  "activityStatCadence": "Каденс",
+  "activityStatAvgCadence": "Ср. каденс",
+  "diagnosticsRemoteTitle": "Дистанционно докладване за сривове",
+  "diagnosticsRemoteEnable": "Изпращане на доклади за сривове",
+  "diagnosticsRemoteEnableSubtitle": "Изпращайте доклади за сривове и грешки към диагностичен сървър. Това е независимо от локалната диагностика; можете да включите и двете, едното или нищо.",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "Дистанционното докладване за сривове не е налично в тази версия.",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} м",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} км",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} фут",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} ми",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} км/ч",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} ми/ч",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} мин/км",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} мин/ми",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Мерни единици",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Единици за разстояние, скорост и надморска височина",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "Според региона на устройството",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Метрични (км)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "Имперски (ми)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Аудио известия",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Гласови известия за разстояние, време, темпо или скорост",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Обявявай напредъка на тренировката",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Изговаря разстоянието, времето, темпото или скоростта по време на запис",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Намалявай друг звук по време на говорене",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Временно намалява силата на друг звук по време на всяко известие",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Интервал на известяване по вид дейност",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Разстояние",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Време",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "На всеки {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "На всеки {minutes} мин",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Намали интервала",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Увеличи интервала",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Прослушване",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "Прослушването на съобщения не е налично на това устройство",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "Промените важат за следващия ви запис.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Разстояние {distance}. Време {duration}. Обиколка: {lapMetric}. Общо: {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}

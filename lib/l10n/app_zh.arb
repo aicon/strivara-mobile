@@ -1,0 +1,563 @@
+{
+  "@@locale": "zh",
+  "activityStatMaxSpeed": "最高速度",
+  "activityStatElevationGain": "累计爬升",
+  "error": "错误",
+  "ok": "确定",
+  "cancel": "取消",
+  "save": "保存",
+  "back": "返回",
+  "requiredField": "此字段为必填项",
+  "invalidUrl": "请输入有效的网址",
+  "errorActivityUploadFailed": "无法上传活动",
+  "errorActivityUploadFailedWithDetails": "无法上传活动：{details}",
+  "errorActivityIngestionUnsupportedFormat": "不支持该文件格式",
+  "errorActivityIngestionInvalidFile": "文件已损坏或无法读取",
+  "errorActivityIngestionNoActivitiesFound": "文件中未找到任何活动",
+  "errorActivityIngestionProcessingFailed": "导入活动时出错，请重试。",
+  "errorActivityIngestionProviderUnavailable": "活动提供方当前不可用，请稍后重试。",
+  "errorActivityUploadNotConfigured": "尚未配置活动上传",
+  "errorActivityGpxCleanupFailed": "无法删除临时活动文件",
+  "errorActivityGpxFileWriteFailed": "无法准备活动上传文件",
+  "errorActivityLocalActivityNotFound": "找不到此本地活动",
+  "errorActivityLocalDeleteFailed": "无法删除本地活动",
+  "errorActivityLocalGpxMissing": "本地 GPX 文件不可用",
+  "errorActivityLocalLoadFailed": "无法加载本地活动",
+  "errorActivityLocalRecordInvalid": "无法保存此活动",
+  "errorActivityLocalSaveFailed": "无法在本地保存活动",
+  "errorFetchProvidersFailed": "无法加载登录提供商",
+  "errorFetchProvidersFailedWithDetails": "无法加载登录提供商：{details}",
+  "errorFetchServerSettingsFailed": "无法加载服务器设置",
+  "errorFetchServerSettingsFailedWithDetails": "无法加载服务器设置：{details}",
+  "errorLoginError": "无法登录",
+  "errorLoginErrorWithDetails": "无法登录：{details}",
+  "errorLoginFailed": "登录失败",
+  "errorLoginFailedWithDetails": "登录失败：{details}",
+  "errorMfaVerificationError": "无法验证 MFA 代码",
+  "errorMfaVerificationErrorWithDetails": "无法验证 MFA 代码：{details}",
+  "errorMfaVerificationFailed": "MFA 验证失败",
+  "errorMfaVerificationFailedWithDetails": "MFA 验证失败：{details}",
+  "errorNoSessionIdReceived": "未从服务器收到会话 ID",
+  "errorNotAuthenticated": "您尚未登录",
+  "errorPkceVerifierMissingRestartLogin": "未找到登录验证器。请重新开始登录。",
+  "errorServerUrlNotConfigured": "未配置服务器网址",
+  "errorInsecureTransportNotAllowed": "此服务器需要安全（HTTPS）连接",
+  "errorSessionExpired": "您的会话已过期。请重新登录。",
+  "errorSsoTokenExchangeError": "无法完成 SSO 登录",
+  "errorSsoTokenExchangeErrorWithDetails": "无法完成 SSO 登录：{details}",
+  "errorTokenExchangeFailed": "令牌交换失败",
+  "errorTokenExchangeFailedWithDetails": "令牌交换失败：{details}",
+  "errorRequestTimeout": "请求超时。请检查您的连接并重试。",
+  "errorSecureStorageDeleteFailed": "无法从安全存储中删除。您的设备存储可能不可用。",
+  "errorSecureStorageReadFailed": "无法从安全存储中读取。您的设备存储可能不可用。",
+  "errorSecureStorageWriteFailed": "无法写入安全存储。您的设备存储可能不可用。",
+  "errorUnexpectedResponseFormat": "服务器返回了意外的响应",
+  "errorUnsupportedHttpMethod": "不支持的 HTTP 方法",
+  "errorUnsupportedHttpMethodWithDetails": "不支持的 HTTP 方法：{details}",
+  "loginTitle": "登录",
+  "login": "登录",
+  "logout": "退出登录",
+  "logoutConfirmTitle": "退出登录",
+  "logoutConfirmMessage": "确定要退出登录吗？",
+  "logoutServerFailedWarning": "无法从服务器退出登录，但已在本地退出",
+  "ssoBrowserLaunchFailed": "无法在系统浏览器中打开 SSO 登录",
+  "ssoSignInWith": "使用 {provider} 登录",
+  "ssoOrDivider": "或",
+  "next": "下一步",
+  "username": "用户名",
+  "usernameHint": "请输入您的用户名",
+  "password": "密码",
+  "passwordHint": "请输入您的密码",
+  "showPassword": "显示密码",
+  "mfaTitle": "双重身份验证",
+  "mfaCode": "MFA 代码",
+  "mfaCodeHint": "请输入 6 位代码",
+  "mfaCodeRequired": "请输入 MFA 代码",
+  "verify": "验证",
+  "activityDiscard": "放弃",
+  "activityDiscardConfirmMessage": "这将删除此活动已记录的点。",
+  "activityDiscardConfirmTitle": "放弃活动？",
+  "activityLocationPermissionDenied": "记录活动需要位置权限。",
+  "activityLocationPermissionDeniedForever": "位置权限已被阻止。请打开设置以允许位置访问。",
+  "activityLocationServiceDisabled": "位置服务已禁用。",
+  "activityLocationStreamFailed": "位置更新意外停止。",
+  "activityGpxGenerationFailed": "无法创建活动 GPX 文件。",
+  "activityLocalSaveFailed": "无法在此设备上保存此活动。",
+  "activityOpenSettings": "打开设置",
+  "activityPause": "暂停",
+  "activityRecordingEmpty": "未记录任何 GPS 点。",
+  "activityRecordingFailed": "记录失败。",
+  "activityResume": "继续",
+  "activityRetryUpload": "重试上传",
+  "activityDone": "完成",
+  "activityViewHistory": "查看历史记录",
+  "activityDeleteLocal": "删除本地副本",
+  "activityExportGpx": "分享 GPX 文件",
+  "activityExportGpxSubject": "Strivara 活动 GPX",
+  "activityDeleteLocalConfirmTitle": "删除本地活动？",
+  "activityDeleteLocalConfirmMessage": "这将从此设备中移除本地活动记录和 GPX 文件。",
+  "activityStart": "开始",
+  "activityBackgroundPermissionTitle": "允许后台跟踪？",
+  "activityBackgroundPermissionMessage": "Strivara 需要将后台位置设置为“始终”，以便在应用处于后台、屏幕锁定或切换应用时继续记录。",
+  "activityBackgroundPermissionContinue": "继续",
+  "activityBackgroundPermissionRequired": "在 iPhone 和 iPad 上进行后台跟踪需要将位置设置为“始终”。",
+  "activityBackgroundPermissionSettingsTitle": "后台跟踪已关闭",
+  "activityBackgroundPermissionSettingsMessage": "若要在后台或锁屏时可靠地记录，请打开“设置”并将 Strivara 的位置设置为“始终”。",
+  "activityTrackingNotificationTitle": "正在记录活动",
+  "activityTrackingNotificationText": "Strivara 正在跟踪您的位置以记录此活动。",
+  "activityStatDistance": "距离",
+  "activityStatDuration": "时间",
+  "activityStatSpeed": "速度",
+  "activityStatPace": "配速",
+  "activityStop": "停止",
+  "activityStopAndSave": "停止并保存",
+  "activityStopConfirmMessage": "请选择保留此记录还是放弃它。",
+  "activityStopConfirmTitle": "结束活动？",
+  "activityStopping": "正在停止",
+  "activityTypeHike": "徒步",
+  "activityTypeLabel": "活动类型",
+  "activityTypeOther": "其他",
+  "activityTypeRide": "骑行",
+  "activityTypeRun": "跑步",
+  "activityTypeWalk": "步行",
+  "activityUploadFailed": "上传失败",
+  "activityUploadCleanupFailed": "已上传，但清理失败",
+  "activityUploadReady": "准备上传",
+  "activityUploaded": "已上传",
+  "activityUploading": "正在上传",
+  "activityUploadStatusPending": "待处理",
+  "activityUploadStatusUploaded": "已上传",
+  "activityUploadStatusFailed": "失败",
+  "activityHistoryTitle": "活动历史记录",
+  "activityHistorySettingsSubtitle": "保存在此设备上的已完成活动",
+  "activityRetainUploadedGpx": "保留已上传的 GPX 文件",
+  "activityRetainUploadedGpxSubtitle": "上传后将已完成的路线文件存储在应用的私有存储中。",
+  "activityAutoPauseTitle": "自动暂停",
+  "activityAutoPauseSubtitle": "停止移动时自动暂停",
+  "activityAutoPauseToggleLabel": "自动暂停",
+  "activityAutoPauseToggleDescription": "当您停止移动时自动暂停记录,一旦您重新开始移动即恢复。",
+  "activityAutoPauseDelayHelperText": "选择在暂停前等待多长时间没有移动。",
+  "activityAutoPauseDelayOptionLabel": "{seconds} 秒",
+  "activityAutoPausedIndicator": "自动暂停中",
+  "audioAnnouncementsAutoPaused": "记录已暂停",
+  "audioAnnouncementsAutoResumed": "记录已恢复",
+  "activityHistoryEmpty": "此设备上未保存已完成的活动。",
+  "activityHistoryLoadFailed": "无法加载本地活动。",
+  "activityHistoryRefresh": "刷新",
+  "activityHistoryLocalActivities": "本地活动",
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryDuration": "时长：{duration}",
+  "activityHistoryDistance": "距离：{distance}",
+  "activityHistoryUploadStatus": "上传：{status}",
+  "activityHistoryLoadMore": "加载更多",
+  "activityHistoryDetailsTitle": "活动详情",
+  "activityHistoryDetailsMissing": "此本地活动不再可用。",
+  "activityHistorySummary": "摘要",
+  "activityHistoryActions": "操作",
+  "activityHistoryType": "类型",
+  "activityHistoryStartedAt": "开始",
+  "activityHistoryEndedAt": "结束",
+  "activityHistoryDurationLabel": "时长",
+  "activityHistoryDistanceLabel": "距离",
+  "activityHistoryAverageSpeed": "平均速度",
+  "activityHistoryPointCount": "GPS 点",
+  "activityHistoryUploadStatusLabel": "上传",
+  "activityHistoryGpxStatus": "GPX 文件",
+  "activityHistoryGpxAvailable": "已保存在此设备上",
+  "activityHistoryGpxMissing": "此设备上不可用",
+  "mapTab": "地图",
+  "myLocation": "我的位置",
+  "settingsTab": "设置",
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "settingsScreen": "设置",
+  "language": "语言",
+  "languageSystemDefault": "系统默认",
+  "serverSettings": "服务器",
+  "signInConnectServer": "登录",
+  "signInConnectServerSubtitle": "立即离线记录，稍后同步您的活动",
+  "serverSettingsTitle": "服务器设置",
+  "loggedIn": "已登录",
+  "notConfigured": "未配置",
+  "notLoggedIn": "未登录",
+  "serverUrl": "服务器网址",
+  "serverUrlHint": "example.com",
+  "warnHttpServerUrlTitle": "不安全的连接",
+  "warnHttpServerUrlMessage": "此服务器网址使用普通 HTTP。您的登录凭据和数据将在不加密的情况下传输。仅在您了解并接受风险时才继续。",
+  "warnHttpServerUrlConfirm": "仍然继续",
+  "tileServerUrl": "地图瓦片服务器网址",
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "tileServerHostWarningTitle": "不同的瓦片服务器主机",
+  "tileServerHostWarningMessage": "瓦片服务器主机与您的 Strivara 服务器主机不同。瓦片将从第三方服务器加载。是否要继续？",
+  "savedSuccessfully": "设置已成功保存",
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "diagnostics": "诊断",
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "无法打开链接",
+  "diagnosticsTitle": "诊断",
+  "diagnosticsCollection": "收集",
+  "diagnosticsEnable": "收集诊断信息",
+  "diagnosticsEnableSubtitle": "在此设备上存储最近的应用事件和错误",
+  "diagnosticsDisabled": "诊断信息收集已关闭。开启后即可开始在此设备上记录应用事件和错误。",
+  "diagnosticsEmpty": "尚未捕获任何诊断信息。",
+  "diagnosticsCopy": "复制",
+  "diagnosticsCopied": "诊断已复制",
+  "diagnosticsClear": "清除",
+  "diagnosticsCleared": "诊断已清除",
+  "diagnosticsSummary": "摘要",
+  "diagnosticsLastUpdated": "上次更新",
+  "diagnosticsEventsCount": "事件：{count}",
+  "diagnosticsErrorsCount": "错误：{count}",
+  "diagnosticsEvents": "事件",
+  "diagnosticsNoEvents": "未捕获任何事件",
+  "diagnosticsEventTitle": "事件：{event}",
+  "diagnosticsErrors": "错误",
+  "diagnosticsErrorTitle": "错误：{type}",
+  "diagnosticsActions": "操作",
+  "diagnosticsRawReport": "原始报告",
+  "errorHealthGpxBuildFailed": "无法将锻炼数据转换为 GPX",
+  "errorHealthImportFailed": "无法导入锻炼",
+  "errorHealthImportFailedWithDetails": "无法导入锻炼：{details}",
+  "errorHealthPermissionDenied": "健康数据访问被拒绝",
+  "errorHealthReadFailed": "无法读取健康数据",
+  "healthSyncSettingsTitle": "健康同步",
+  "healthSyncSettingsSubtitle": "从您的健康平台导入锻炼数据",
+  "healthSyncScreenTitle": "健康同步",
+  "healthSyncAuthorize": "连接到健康数据",
+  "healthSyncInstallProvider": "安装健康连接",
+  "healthSyncInstallProviderDescription": "需要 Health Connect 才能同步锻炼。安装它以继续。",
+  "healthSyncUnsupported": "健康同步在此设备上不可用。",
+  "healthSyncSelectAll": "选择全部",
+  "healthSyncClearSelection": "清除",
+  "healthSyncImportSelected": "导入所选内容 ({count})",
+  "healthSyncImportedCount": "导入了 {count} 项锻炼。",
+  "healthSyncNoRouteLabel": "没有 GPS 路线",
+  "healthSyncEmptyState": "所选日期范围内未找到锻炼。",
+  "healthSyncRouteConsentGuidance": "由于未授予锻炼路线访问权限，因此跳过了一些锻炼。打开 Health Connect → 权限并允许 Strivara 的锻炼路线。",
+  "healthSyncAutoSyncTitle": "恢复时自动同步",
+  "healthSyncAutoSyncSubtitle": "应用程序打开时自动导入新的锻炼。",
+  "healthSyncNoRoutesExplanation": "这些锻炼不包括 GPS 路线，因此无法导入。某些应用程序（例如 Garmin Connect）将活动记录到 Apple Health，但不共享路线。使用Apple Watch记录的锻炼包括路线并且可以导入。",
+  "healthSyncBadgeNonImportable": "不可进口",
+  "deviceAccessTitle": "设备接入",
+  "deviceAccessSubtitle": "管理位置和健康数据访问",
+  "deviceAccessLocationSection": "地点",
+  "deviceAccessHealthSection": "健康数据",
+  "deviceAccessLocationTitle": "位置访问",
+  "deviceAccessHealthTitle": "健康数据访问",
+  "deviceAccessChecking": "正在检查访问...",
+  "deviceAccessLocationServicesOff": "定位服务已关闭",
+  "deviceAccessLocationAlways": "一直允许",
+  "deviceAccessLocationWhileUsing": "使用应用程序时允许",
+  "deviceAccessLocationBlocked": "系统设置中屏蔽了",
+  "deviceAccessLocationNotAllowed": "不允许",
+  "deviceAccessHealthUnavailable": "在此设备上不可用",
+  "deviceAccessHealthRequired": "需要健康连接",
+  "deviceAccessHealthSetUp": "健康访问设置",
+  "deviceAccessHealthNeedsAttention": "访问需要注意",
+  "deviceAccessHealthNotConnected": "未连接",
+  "connectedToServer": "已连接到{server}",
+  "serverProtocol": "协议",
+  "healthAccessScreenTitle": "健康获取",
+  "healthAccessRequestedData": "请求的数据",
+  "healthAccessWorkouts": "锻炼",
+  "healthAccessWorkoutRoutes": "锻炼路线",
+  "healthAccessHeartRate": "心率",
+  "healthAccessWorkoutSummary": "锻炼距离、热量和步数",
+  "healthAccessAllowed": "允许",
+  "healthAccessNeedsAttention": "需要注意",
+  "healthAccessManagedBySystem": "在系统设置中管理",
+  "healthAccessSystemManagedNotice": "HealthKit 没有透露 Strivara 可以读取哪些数据。在“健康”应用程序中查看访问权限。",
+  "healthAccessReview": "审查健康访问权限",
+  "healthAccessReviewIos": "如何审查访问权限",
+  "healthAccessDisconnect": "断开健康数据连接",
+  "healthAccessDisconnectTitle": "要断开健康数据连接吗？",
+  "healthAccessDisconnectMessage": "将重置此服务器的自动导入和本地导入历史。现有活动会保留在历史记录中。",
+  "healthAccessReviewIosInstructions": "打开“健康”应用程序，点击您的个人资料图片，然后点击“应用程序和服务”。选择 Strivara 并更新数据类别。",
+  "healthSyncRouteConsentGuidanceIos": "由于 Strivara 无法读取 GPS 路线，一些锻炼被跳过。在“健康”应用程序中，打开您的个人资料，然后打开“应用程序和服务”，选择“Strivara”，然后允许“锻炼路线”。",
+  "healthSyncReviewAccess": "审查访问权限",
+  "healthSyncViewAvailable": "可导入",
+  "healthSyncViewImported": "已导入",
+  "healthSyncDateRange": "锻炼日期范围",
+  "healthSyncRange30Days": "最近30天",
+  "healthSyncRange3Months": "最近3个月",
+  "healthSyncRange6Months": "最近6个月",
+  "healthSyncRangeYear": "最近一年",
+  "healthSyncRangeAll": "全部历史",
+  "healthSyncRangeCustom": "自定义范围",
+  "healthSyncImportedEmpty": "此连接没有已导入的锻炼。",
+  "healthSyncImportedAt": "导入时间：{dateTime}",
+  "healthSyncRestore": "恢复",
+  "sensorsTitle": "传感器",
+  "sensorsSettingsSubtitle": "心率监测器和其他外部传感器",
+  "sensorsHeartRateSection": "心率",
+  "sensorsHeartRateHelp": "配对蓝牙心率监测器以实时查看您的心率。",
+  "sensorsBluetoothOff": "蓝牙已关闭。请开启以连接传感器。",
+  "sensorsBluetoothUnauthorized": "请允许蓝牙访问以连接传感器。",
+  "sensorsBluetoothUnsupported": "此设备不支持蓝牙低功耗（Bluetooth Low Energy）。",
+  "sensorsScan": "扫描传感器",
+  "sensorsScanning": "正在扫描…",
+  "sensorsStopScan": "停止",
+  "sensorsNoDevices": "尚未找到心率传感器。",
+  "sensorsAvailableSection": "可用传感器",
+  "sensorsSavedSection": "已保存的传感器",
+  "sensorsConnect": "连接",
+  "sensorsConnecting": "正在连接…",
+  "sensorsConnected": "已连接",
+  "sensorsDisconnect": "断开连接",
+  "sensorsForget": "忘记",
+  "sensorsConnectionFailed": "无法连接。请重试。",
+  "sensorsPermissionRequired": "查找传感器需要蓝牙权限。",
+  "sensorsUnknownDevice": "未知传感器",
+  "sensorsBpm": "{bpm} bpm",
+  "activityStatHeartRate": "心率",
+  "activityStatAvgHeartRate": "平均心率",
+  "sensorsPowerSection": "功率",
+  "sensorsPowerHelp": "配对蓝牙功率计以实时查看您的功率。",
+  "sensorsNoPowerDevices": "尚未找到功率计。",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "踏频",
+  "sensorsCadenceHelp": "配对蓝牙踏频传感器以实时查看您的踏频。",
+  "sensorsNoCadenceDevices": "尚未找到踏频传感器。",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatPower": "功率",
+  "activityStatAvgPower": "平均功率",
+  "activityStatCadence": "踏频",
+  "activityStatAvgCadence": "平均踏频",
+  "diagnosticsRemoteTitle": "远程崩溃报告",
+  "diagnosticsRemoteEnable": "发送崩溃报告",
+  "diagnosticsRemoteEnableSubtitle": "将崩溃和错误报告发送到诊断服务器。这与本地诊断相互独立；您可以同时启用两者、其中之一或都不启用。",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "此版本不支持远程崩溃报告。",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} 米",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} 公里",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} 英尺",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} 英里",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} 公里/小时",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} 英里/小时",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} 分钟/公里",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} 分钟/英里",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "单位",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "距离、速度和海拔单位",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "跟随设备区域",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "公制（公里）",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "英制（英里）",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "语音播报",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "播报距离、时间以及配速或速度的语音更新",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "播报活动进度",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "在记录过程中语音播报您的距离、时间以及配速或速度",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "播报时降低其他音频音量",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "在每次播报期间暂时降低其他音频的音量",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "按活动类型设置的播报间隔",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "距离",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "时间",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "每 {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "每 {minutes} 分钟",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "减小间隔",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "增大间隔",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "播放示例",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "此设备不支持播报试听",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "更改将在下次记录时生效。",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "距离{distance}。时间{duration}。本圈：{lapMetric}。全程：{overallMetric}。",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}

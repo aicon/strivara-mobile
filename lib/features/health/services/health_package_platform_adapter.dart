@@ -1,0 +1,957 @@
+import 'package:strivara/core/models/app_exception.dart';
+import 'package:strivara/core/models/measurement_system.dart';
+import 'package:strivara/core/services/diagnostics_service.dart';
+import 'package:strivara/features/health/models/health_authorization_status.dart';
+import 'package:strivara/features/health/models/health_data_access_details.dart';
+import 'package:strivara/features/health/models/health_route_point.dart';
+import 'package:strivara/features/health/models/health_sdk_status.dart';
+import 'package:strivara/features/health/models/health_session_metrics.dart';
+import 'package:strivara/features/health/models/health_workout.dart';
+import 'package:strivara/features/health/models/health_workout_type.dart';
+import 'package:strivara/features/health/models/health_workout_write_request.dart';
+import 'package:strivara/features/health/services/activity_type_health_mapper.dart';
+import 'package:strivara/features/health/services/health_platform_adapter.dart';
+import 'package:flutter/foundation.dart';
+import 'package:health/health.dart';
+
+const _coreReadTypes = [
+  HealthDataType.WORKOUT,
+  HealthDataType.WORKOUT_ROUTE,
+  HealthDataType.HEART_RATE,
+];
+
+/// Calories + steps for every platform (phone pedometer / HealthKit energy).
+const _sessionMetricReadTypes = [
+  HealthDataType.ACTIVE_ENERGY_BURNED,
+  HealthDataType.TOTAL_CALORIES_BURNED,
+  HealthDataType.STEPS,
+];
+
+const _androidWorkoutSummaryReadTypes = [
+  HealthDataType.DISTANCE_DELTA,
+  ..._sessionMetricReadTypes,
+];
+
+const _writeTypes = [
+  HealthDataType.WORKOUT,
+  HealthDataType.WORKOUT_ROUTE,
+  HealthDataType.HEART_RATE,
+  HealthDataType.DISTANCE_DELTA,
+  HealthDataType.ACTIVE_ENERGY_BURNED,
+  HealthDataType.TOTAL_CALORIES_BURNED,
+  HealthDataType.STEPS,
+];
+
+const _healthConnectHistoryWindow = Duration(days: 30);
+
+/// Caps route insert batches so large recordings do not overwhelm the native
+/// Health Connect / HealthKit bridge in one call.
+const _routeWriteBatchSize = 200;
+
+/// Pads each workout-scoped route/HR read so samples that start slightly
+/// outside the session window still correlate.
+const _workoutScopedReadPad = Duration(minutes: 1);
+
+/// Absorbs the small skew between when a caller computes a read window and when
+/// this adapter actually reaches Health Connect. Reading exactly the last 30
+/// days must never depend on (or prompt for) the history permission, and the
+/// native read rejects the whole window if its start slips a moment past the
+/// rolling cutoff. Trimming the oldest few minutes of an unauthorized window is
+/// negligible next to guaranteeing recent workouts still load.
+const _historyCutoffSafetyMargin = Duration(minutes: 5);
+
+/// [HealthPlatformAdapter] backed by the `health` Flutter package.
+///
+/// Connects to HealthKit on iOS and Health Connect on Android. Inject a
+/// [Health] instance for unit testing (no native calls in tests).
+class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
+  HealthPackagePlatformAdapter({
+    Health? health,
+    DiagnosticsRecorder? diagnostics,
+    TargetPlatform Function()? targetPlatform,
+    DateTime Function()? now,
+  }) : _health = health ?? Health(),
+       _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
+       _targetPlatform = targetPlatform ?? _defaultTargetPlatform,
+       _now = now ?? DateTime.now;
+
+  final Health _health;
+  final DiagnosticsRecorder _diagnostics;
+  final TargetPlatform Function() _targetPlatform;
+  final DateTime Function() _now;
+  int _routeConsentDeniedCount = 0;
+  Future<void>? _configureOnce;
+
+  static TargetPlatform _defaultTargetPlatform() => defaultTargetPlatform;
+
+  List<HealthDataType> get _readTypes => [
+    ..._coreReadTypes,
+    if (_targetPlatform() == TargetPlatform.android)
+      ..._androidWorkoutSummaryReadTypes
+    else if (_targetPlatform() == TargetPlatform.iOS)
+      ..._sessionMetricReadTypes,
+  ];
+
+  List<HealthDataType> get _authTypes => [..._readTypes, ..._writeTypes];
+
+  List<HealthDataAccess> get _authAccess => [
+    ...List.filled(_readTypes.length, HealthDataAccess.READ),
+    ...List.filled(_writeTypes.length, HealthDataAccess.WRITE),
+  ];
+
+  @override
+  int get routeConsentDeniedCount => _routeConsentDeniedCount;
+
+  /// The `health` plugin requires [Health.configure] to be called exactly once
+  /// before any other call. Without it, iOS HealthKit calls fail before a
+  /// permission prompt can be shown. The future is cached so configuration
+  /// runs only once for the lifetime of this adapter.
+  Future<void> _ensureConfigured() {
+    return _configureOnce ??= _health.configure();
+  }
+
+  // ── Status & authorization ──────────────────────────────────────────────
+
+  @override
+  Future<HealthSdkStatus> getSdkStatus() async {
+    try {
+      await _ensureConfigured();
+      if (_targetPlatform() == TargetPlatform.iOS) {
+        return HealthSdkStatus.available;
+      }
+      if (_targetPlatform() != TargetPlatform.android) {
+        return HealthSdkStatus.unsupported;
+      }
+
+      final status = await _health.getHealthConnectSdkStatus();
+      // Record the raw platform SDK status (sanitized enum name only) so the
+      // Diagnostics screen shows the ground-truth Health Connect availability.
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthConnectSdkStatus,
+        details: {'status': status?.name ?? 'null'},
+      );
+      return switch (status) {
+        HealthConnectSdkStatus.sdkAvailable => HealthSdkStatus.available,
+        HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired =>
+          HealthSdkStatus.needsProviderInstall,
+        _ => HealthSdkStatus.unsupported,
+      };
+    } catch (_) {
+      return HealthSdkStatus.unsupported;
+    }
+  }
+
+  @override
+  Future<HealthAuthorizationStatus> requestAuthorization() async {
+    try {
+      await _ensureConfigured();
+      var granted = await _health.requestAuthorization(
+        _authTypes,
+        permissions: _authAccess,
+      );
+      if (granted && _targetPlatform() == TargetPlatform.android) {
+        // Android: require the read set; write may be partially declined and
+        // recording-stop write will then no-op / fail softly.
+        granted =
+            await _health.hasPermissions(
+              _readTypes,
+              permissions: List.filled(
+                _readTypes.length,
+                HealthDataAccess.READ,
+              ),
+            ) ==
+            true;
+      }
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthRequestAuthorization,
+        details: {'granted': granted},
+      );
+      return granted
+          ? HealthAuthorizationStatus.granted
+          : HealthAuthorizationStatus.denied;
+    } catch (e) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthRequestAuthorizationError,
+        details: {'type': e.runtimeType.toString()},
+      );
+      throw const AppException(AppErrorCode.healthPermissionDenied);
+    }
+  }
+
+  @override
+  Future<HealthAuthorizationStatus> currentAuthorizationStatus() async {
+    try {
+      await _ensureConfigured();
+      final hasPermissions = await _health.hasPermissions(
+        _readTypes,
+        permissions: List.filled(_readTypes.length, HealthDataAccess.READ),
+      );
+      return switch (hasPermissions) {
+        true => HealthAuthorizationStatus.granted,
+        false => HealthAuthorizationStatus.denied,
+        null => HealthAuthorizationStatus.notDetermined,
+      };
+    } catch (_) {
+      return HealthAuthorizationStatus.denied;
+    }
+  }
+
+  @override
+  Future<HealthDataAccessDetails> getAccessDetails() async {
+    // HealthKit deliberately hides read grants, including when authorization
+    // has succeeded. Never infer or display individual iOS read permissions.
+    if (_targetPlatform() == TargetPlatform.iOS) {
+      return const HealthDataAccessDetails.systemManaged();
+    }
+    if (_targetPlatform() != TargetPlatform.android) {
+      return const HealthDataAccessDetails.systemManaged();
+    }
+
+    try {
+      await _ensureConfigured();
+      // Inspect categories individually so the access screen can list calories
+      // and steps even when the combined read grant is partial.
+      final results = await Future.wait([
+        _health.hasPermissions(
+          [HealthDataType.WORKOUT],
+          permissions: const [HealthDataAccess.READ],
+        ),
+        _health.hasPermissions(
+          [HealthDataType.WORKOUT_ROUTE],
+          permissions: const [HealthDataAccess.READ],
+        ),
+        _health.hasPermissions(
+          [HealthDataType.HEART_RATE],
+          permissions: const [HealthDataAccess.READ],
+        ),
+        _health.hasPermissions(
+          [HealthDataType.DISTANCE_DELTA],
+          permissions: const [HealthDataAccess.READ],
+        ),
+        _health.hasPermissions(
+          [
+            HealthDataType.ACTIVE_ENERGY_BURNED,
+            HealthDataType.TOTAL_CALORIES_BURNED,
+          ],
+          permissions: const [
+            HealthDataAccess.READ,
+            HealthDataAccess.READ,
+          ],
+        ),
+        _health.hasPermissions(
+          [HealthDataType.STEPS],
+          permissions: const [HealthDataAccess.READ],
+        ),
+      ]);
+      return HealthDataAccessDetails(
+        canInspectIndividualPermissions: true,
+        workouts: _accessStatus(results[0]),
+        workoutRoutes: _accessStatus(results[1]),
+        heartRate: _accessStatus(results[2]),
+        distance: _accessStatus(results[3]),
+        calories: _accessStatus(results[4]),
+        steps: _accessStatus(results[5]),
+      );
+    } catch (_) {
+      return const HealthDataAccessDetails(
+        canInspectIndividualPermissions: true,
+      );
+    }
+  }
+
+  HealthDataAccessStatus _accessStatus(bool? granted) {
+    return granted == true
+        ? HealthDataAccessStatus.allowed
+        : HealthDataAccessStatus.needsAttention;
+  }
+
+  @override
+  Future<void> installHealthConnect() async {
+    if (_targetPlatform() != TargetPlatform.android) return;
+    _diagnostics.recordBreadcrumbSync(
+      DiagnosticsEvents.healthInstallProviderRequested,
+    );
+    await _health.installHealthConnect();
+  }
+
+  @override
+  Future<void> revokePermissions() async {
+    try {
+      await _ensureConfigured();
+      await _health.revokePermissions();
+    } catch (error) {
+      throw AppException(AppErrorCode.healthPermissionDenied, cause: error);
+    }
+  }
+
+  // ── Workout reading ─────────────────────────────────────────────────────
+
+  @override
+  Future<List<HealthWorkout>> readWorkouts({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    try {
+      await _ensureConfigured();
+      final window = await _resolveReadWindow(start);
+      final effectiveStart = window.start;
+      // An unauthorized historical page can clamp its start past [end]; reading
+      // an inverted window would only return an empty list, so skip it.
+      if (!effectiveStart.isBefore(end)) return const [];
+      _routeConsentDeniedCount = 0;
+      // Step 1 — Fetch workout metadata.
+      final workoutPoints = await _health.getHealthDataFromTypes(
+        types: [HealthDataType.WORKOUT],
+        startTime: effectiveStart,
+        endTime: end,
+      );
+
+      if (workoutPoints.isEmpty) return const [];
+
+      // Step 2 — Per-workout route + HR (avoids holding the whole discovery
+      // window's samples in memory at once — OOM risk on large histories).
+      final workouts = <HealthWorkout>[];
+      var routeSampleCount = 0;
+      var routeLocationCount = 0;
+      var routesWithUuid = 0;
+      for (final pt in workoutPoints) {
+        final workoutStart = pt.dateFrom.toUtc();
+        final workoutEnd = pt.dateTo.toUtc();
+        final scopedStart = workoutStart.subtract(_workoutScopedReadPad);
+        final scopedEnd = workoutEnd.add(_workoutScopedReadPad);
+        final routes = await _fetchRoutes(
+          start: scopedStart,
+          end: scopedEnd,
+          workoutCount: 1,
+        );
+        routeSampleCount += routes.length;
+        routeLocationCount += routes.fold<int>(
+          0,
+          (sum, r) => sum + r.locations.length,
+        );
+        routesWithUuid += routes.where((r) => r.workoutUuid != null).length;
+        final hrPoints = await _fetchHeartRateSamples(
+          start: scopedStart,
+          end: scopedEnd,
+        );
+        final mapped = _mapWorkout(
+          point: pt,
+          routes: routes,
+          hrSamples: hrPoints,
+        );
+        if (mapped == null) continue;
+        // FitBridge parity: session summary often omits energy/steps on
+        // Android — fill from ACTIVE_ENERGY (fallback TOTAL) + STEPS in the
+        // workout window.
+        workouts.add(
+          await _enrichWorkoutMetrics(
+            mapped,
+            start: workoutStart,
+            end: workoutEnd,
+          ),
+        );
+      }
+
+      // Sanitized observability (counts only, never coordinates/PII): lets the
+      // Diagnostics screen show where route correlation may be failing.
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthReadWorkouts,
+        details: {
+          'workouts': workouts.length,
+          'route_samples': routeSampleCount,
+          'route_locations': routeLocationCount,
+          'routes_with_uuid': routesWithUuid,
+          'workouts_with_route': workouts.where((w) => w.hasRoute).length,
+          'workouts_with_calories': workouts
+              .where(
+                (w) =>
+                    w.energyKilocalories != null && w.energyKilocalories! > 0,
+              )
+              .length,
+          'workouts_with_steps': workouts
+              .where((w) => w.stepsCount != null && w.stepsCount! > 0)
+              .length,
+          'route_read_failed': _routeConsentDeniedCount > 0,
+          'history_clamped': window.historyClamped,
+          'scoped_reads': true,
+        },
+      );
+
+      return workouts;
+    } on AppException {
+      rethrow;
+    } catch (e) {
+      throw AppException(AppErrorCode.healthReadFailed, cause: e);
+    }
+  }
+
+  /// Resolves the widest start Strivara can actually read for [requestedStart].
+  ///
+  /// Health Connect only grants access to the last [_healthConnectHistoryWindow]
+  /// unless the app holds `READ_HEALTH_DATA_HISTORY`. Reading a window that
+  /// begins before that rolling cutoff without the permission makes Health
+  /// Connect reject the whole request (the plugin then returns an empty list),
+  /// so recent workouts would silently vanish too. This requests history access
+  /// only when a window genuinely reaches older data, and clamps to the safe
+  /// recent start when that access is unavailable or declined — never throwing,
+  /// so the readable window always loads.
+  Future<({DateTime start, bool historyClamped})> _resolveReadWindow(
+    DateTime requestedStart,
+  ) async {
+    if (_targetPlatform() != TargetPlatform.android) {
+      return (start: requestedStart, historyClamped: false);
+    }
+    final cutoff = _now().toUtc().subtract(_healthConnectHistoryWindow);
+    final safeRecentStart = cutoff.add(_historyCutoffSafetyMargin);
+    // Comfortably inside the always-readable 30-day window: never touch (or
+    // prompt for) the history permission.
+    if (!requestedStart.isBefore(safeRecentStart)) {
+      return (start: requestedStart, historyClamped: false);
+    }
+    // Wants data meaningfully older than the cutoff (beyond clock skew): Health
+    // Connect needs the history permission to return it.
+    final wantsHistory = requestedStart.isBefore(
+      cutoff.subtract(_historyCutoffSafetyMargin),
+    );
+    if (wantsHistory && await _hasHistoryAccess()) {
+      return (start: requestedStart, historyClamped: false);
+    }
+    // Either history is needed but unavailable/declined, or the requested start
+    // straddles the boundary where skew could push the native read just outside
+    // the window. Clamp so the readable recent workouts still load.
+    return (start: safeRecentStart, historyClamped: wantsHistory);
+  }
+
+  /// Whether Strivara can read Health Connect data older than the 30-day window.
+  ///
+  /// Devices without the history feature do not enforce the window, so older
+  /// data is already readable. Otherwise the permission must be held, requesting
+  /// it when it has not yet been granted.
+  Future<bool> _hasHistoryAccess() async {
+    if (!await _health.isHealthDataHistoryAvailable()) return true;
+    if (await _health.isHealthDataHistoryAuthorized()) return true;
+    return _health.requestHealthDataHistoryAuthorization();
+  }
+
+  // ── Workout writing ─────────────────────────────────────────────────────
+
+  @override
+  Future<String?> writeWorkout(HealthWorkoutWriteRequest request) async {
+    try {
+      await _ensureConfigured();
+      final activityType = healthWorkoutActivityTypeFor(
+        request.activityType,
+        platform: _targetPlatform(),
+      );
+      final distance = request.distanceMeters?.round();
+      final energy = request.energyKilocalories;
+      final uuid = await _health.writeWorkoutDataUUID(
+        activityType: activityType,
+        start: request.startedAt,
+        end: request.endedAt,
+        totalDistance: distance != null && distance > 0 ? distance : null,
+        totalEnergyBurned: energy != null && energy > 0 ? energy : null,
+        title: request.title ?? request.activityType.apiValue,
+        recordingMethod: RecordingMethod.manual,
+      );
+      if (uuid == null || uuid.isEmpty || uuid == 'null') {
+        return null;
+      }
+
+      if (request.route.isNotEmpty) {
+        await _writeRoute(workoutUuid: uuid, route: request.route);
+      }
+
+      // Optional point HR samples (best-effort; never invent BPM).
+      for (final point in request.route) {
+        final hr = point.heartRate;
+        if (hr == null || hr <= 0) continue;
+        try {
+          await _health.writeHealthData(
+            value: hr.toDouble(),
+            type: HealthDataType.HEART_RATE,
+            startTime: point.time,
+            endTime: point.time,
+            recordingMethod: RecordingMethod.manual,
+          );
+        } catch (_) {
+          // Soft-fail individual HR points; session write already succeeded.
+        }
+      }
+
+      if (energy != null && energy > 0) {
+        try {
+          await _health.writeHealthData(
+            value: energy.toDouble(),
+            type: HealthDataType.ACTIVE_ENERGY_BURNED,
+            unit: HealthDataUnit.KILOCALORIE,
+            startTime: request.startedAt,
+            endTime: request.endedAt,
+            recordingMethod: RecordingMethod.manual,
+            clientRecordId: '${request.clientRecordId}_active_energy',
+          );
+        } catch (_) {
+          // Active energy is optional; session write already succeeded.
+        }
+      }
+
+      final steps = request.stepsCount;
+      if (steps != null && steps > 0) {
+        try {
+          await _health.writeHealthData(
+            value: steps.toDouble(),
+            type: HealthDataType.STEPS,
+            startTime: request.startedAt,
+            endTime: request.endedAt,
+            recordingMethod: RecordingMethod.manual,
+            clientRecordId: '${request.clientRecordId}_steps',
+          );
+        } catch (_) {
+          // Steps are optional; session write already succeeded.
+        }
+      }
+
+      return uuid;
+    } on AppException {
+      rethrow;
+    } catch (error) {
+      throw AppException(AppErrorCode.healthWriteFailed, cause: error);
+    }
+  }
+
+  Future<void> _writeRoute({
+    required String workoutUuid,
+    required List<HealthRoutePoint> route,
+  }) async {
+    String? builderId;
+    try {
+      builderId = await _health.startWorkoutRoute();
+      for (var i = 0; i < route.length; i += _routeWriteBatchSize) {
+        final end = (i + _routeWriteBatchSize).clamp(0, route.length);
+        final batch = route.sublist(i, end);
+        await _health.insertWorkoutRouteData(
+          builderId: builderId,
+          locations: [
+            for (final point in batch)
+              WorkoutRouteLocation(
+                latitude: point.latitude,
+                longitude: point.longitude,
+                timestamp: point.time,
+                altitude: point.elevation,
+              ),
+          ],
+        );
+      }
+      await _health.finishWorkoutRoute(
+        builderId: builderId,
+        workoutUuid: workoutUuid,
+      );
+      builderId = null;
+    } catch (_) {
+      if (builderId != null) {
+        try {
+          await _health.discardWorkoutRoute(builderId);
+        } catch (_) {}
+      }
+      // Route is optional relative to the session record.
+    }
+  }
+
+  // ── Private helpers ─────────────────────────────────────────────────────
+
+  /// Fetches GPS route samples for the window.
+  ///
+  /// Each route is returned with its own time window so it can be correlated
+  /// to a workout either by `workoutUuid` (Android / Health Connect) or, when
+  /// that is absent, by time overlap (iOS — `HKWorkoutRoute` does not expose
+  /// the owning workout's UUID).
+  ///
+  /// If the platform returns a consent-required error for third-party app
+  /// routes, the affected workouts will simply have no route points
+  /// (handled gracefully rather than throwing).
+  Future<List<_RouteData>> _fetchRoutes({
+    required DateTime start,
+    required DateTime end,
+    required int workoutCount,
+  }) async {
+    final result = <_RouteData>[];
+    try {
+      final points = await _health.getHealthDataFromTypes(
+        types: [HealthDataType.WORKOUT_ROUTE],
+        startTime: start,
+        endTime: end,
+      );
+      for (final pt in points) {
+        final value = pt.value;
+        if (value is! WorkoutRouteHealthValue) continue;
+        final metadata = pt.metadata;
+        if (metadata?['route_requires_consent'] == true) {
+          _routeConsentDeniedCount++;
+          continue;
+        }
+        if (value.locations.isEmpty) continue;
+        result.add(
+          _RouteData(
+            start: pt.dateFrom.toUtc(),
+            end: pt.dateTo.toUtc(),
+            workoutUuid:
+                metadata?['workout_uuid'] as String? ?? value.workoutUuid,
+            locations: value.locations,
+          ),
+        );
+      }
+    } catch (error) {
+      throw AppException(AppErrorCode.healthReadFailed, cause: error);
+    }
+    return result;
+  }
+
+  /// Fetches heart rate samples and returns them sorted by time.
+  Future<List<_HrSample>> _fetchHeartRateSamples({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    try {
+      final points = await _health.getHealthDataFromTypes(
+        types: [HealthDataType.HEART_RATE],
+        startTime: start,
+        endTime: end,
+      );
+      final samples = <_HrSample>[];
+      for (final pt in points) {
+        final value = pt.value;
+        if (value is! NumericHealthValue) continue;
+        samples.add(
+          _HrSample(time: pt.dateFrom, bpm: value.numericValue.round()),
+        );
+      }
+      samples.sort((a, b) => a.time.compareTo(b.time));
+      return samples;
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Maps a WORKOUT [HealthDataPoint] into a [HealthWorkout].
+  ///
+  /// Returns `null` when the data point is not a workout type (should not
+  /// happen in practice but guards against API changes).
+  HealthWorkout? _mapWorkout({
+    required HealthDataPoint point,
+    required List<_RouteData> routes,
+    required List<_HrSample> hrSamples,
+  }) {
+    final value = point.value;
+    if (value is! WorkoutHealthValue) return null;
+
+    final type = HealthWorkoutType.fromPlatformValue(
+      value.workoutActivityType.name,
+    );
+
+    // Convert total distance to meters.
+    double? distanceMeters;
+    final rawDist = value.totalDistance;
+    if (rawDist != null) {
+      distanceMeters = switch (value.totalDistanceUnit) {
+        HealthDataUnit.METER => rawDist.toDouble(),
+        HealthDataUnit.MILE => rawDist * UnitConversions.metersPerMile,
+        _ => rawDist.toDouble(), // default: assume metres
+      };
+    }
+
+    // Convert total energy to kilocalories (from the workout summary itself).
+    double? energyKcal;
+    final rawEnergy = value.totalEnergyBurned;
+    if (rawEnergy != null && rawEnergy > 0) {
+      energyKcal = switch (value.totalEnergyBurnedUnit) {
+        HealthDataUnit.KILOCALORIE => rawEnergy.toDouble(),
+        HealthDataUnit.JOULE => rawEnergy / 4184.0,
+        _ => rawEnergy.toDouble(), // default: assume kcal
+      };
+    }
+
+    // Steps from the workout summary when the platform fills them (not invented).
+    final rawSteps = value.totalSteps;
+    final stepsCount = rawSteps != null && rawSteps > 0 ? rawSteps.round() : null;
+
+    final workoutStart = point.dateFrom.toUtc();
+    final workoutEnd = point.dateTo.toUtc();
+
+    // Merge GPS route + HR. Match routes by UUID when available (Android),
+    // otherwise by time overlap (iOS).
+    final locations = <WorkoutRouteLocation>[];
+    for (final r in routes) {
+      final matches = healthRouteMatchesWorkout(
+        routeWorkoutUuid: r.workoutUuid,
+        routeStart: r.start,
+        routeEnd: r.end,
+        workoutUuid: point.uuid,
+        workoutStart: workoutStart,
+        workoutEnd: workoutEnd,
+      );
+      if (matches) locations.addAll(r.locations);
+    }
+    final route = locations
+        .map((loc) => _mergeHr(loc: loc, hrSamples: hrSamples))
+        .toList();
+
+    return HealthWorkout(
+      sourceId: point.uuid,
+      type: type,
+      startedAt: workoutStart,
+      endedAt: workoutEnd,
+      distanceMeters: distanceMeters,
+      energyKilocalories: energyKcal,
+      stepsCount: stepsCount,
+      route: route,
+    );
+  }
+
+  /// Fills missing distance / calories / steps from window aggregates.
+  ///
+  /// Matches FitBridge `HealthConnectGateway`: prefer ActiveCalories, fall
+  /// back to TotalCalories; sum STEPS and DISTANCE_DELTA when the exercise
+  /// session summary left them empty.
+  @override
+  Future<HealthSessionMetrics> readSessionMetrics({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    if (!end.isAfter(start)) return HealthSessionMetrics.empty;
+    try {
+      await _ensureConfigured();
+      final energy = await _sumEnergyKilocalories(start: start, end: end);
+      final stepsRaw = await _sumNumericSamples(
+        type: HealthDataType.STEPS,
+        start: start,
+        end: end,
+      );
+      final steps = stepsRaw != null && stepsRaw > 0 ? stepsRaw.round() : null;
+      return HealthSessionMetrics(
+        energyKilocalories: energy,
+        stepsCount: steps,
+      );
+    } catch (_) {
+      return HealthSessionMetrics.empty;
+    }
+  }
+
+  Future<HealthWorkout> _enrichWorkoutMetrics(
+    HealthWorkout workout, {
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    var energy = workout.energyKilocalories;
+    var steps = workout.stepsCount;
+    var distance = workout.distanceMeters;
+
+    if (energy == null || energy <= 0) {
+      energy = await _sumEnergyKilocalories(start: start, end: end);
+    }
+    if (steps == null || steps <= 0) {
+      final summed = await _sumNumericSamples(
+        type: HealthDataType.STEPS,
+        start: start,
+        end: end,
+      );
+      if (summed != null && summed > 0) {
+        steps = summed.round();
+      }
+    }
+    // Distance_DELTA fill is Android Health Connect oriented; skip inventing
+    // on platforms where the workout summary already carries distance.
+    if ((distance == null || distance <= 0) &&
+        _targetPlatform() == TargetPlatform.android) {
+      final summed = await _sumNumericSamples(
+        type: HealthDataType.DISTANCE_DELTA,
+        start: start,
+        end: end,
+      );
+      if (summed != null && summed > 0) {
+        distance = summed;
+      }
+    }
+
+    if (energy == workout.energyKilocalories &&
+        steps == workout.stepsCount &&
+        distance == workout.distanceMeters) {
+      return workout;
+    }
+    return HealthWorkout(
+      sourceId: workout.sourceId,
+      type: workout.type,
+      startedAt: workout.startedAt,
+      endedAt: workout.endedAt,
+      distanceMeters: distance,
+      energyKilocalories: energy,
+      stepsCount: steps,
+      route: workout.route,
+    );
+  }
+
+  Future<double?> _sumEnergyKilocalories({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final active = await _sumNumericSamples(
+      type: HealthDataType.ACTIVE_ENERGY_BURNED,
+      start: start,
+      end: end,
+    );
+    if (active != null && active > 0) return active;
+    final total = await _sumNumericSamples(
+      type: HealthDataType.TOTAL_CALORIES_BURNED,
+      start: start,
+      end: end,
+    );
+    if (total != null && total > 0) return total;
+    return null;
+  }
+
+  Future<double?> _sumNumericSamples({
+    required HealthDataType type,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    try {
+      final points = await _health.getHealthDataFromTypes(
+        types: [type],
+        startTime: start,
+        endTime: end,
+      );
+      if (points.isEmpty) return null;
+      var sum = 0.0;
+      var any = false;
+      for (final pt in points) {
+        final value = pt.value;
+        if (value is! NumericHealthValue) continue;
+        final raw = value.numericValue.toDouble();
+        if (raw <= 0) continue;
+        final amount = _normalizeNumericSample(
+          type: type,
+          unit: pt.unit,
+          raw: raw,
+        );
+        sum += amount;
+        any = true;
+      }
+      return any ? sum : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  double _normalizeNumericSample({
+    required HealthDataType type,
+    required HealthDataUnit unit,
+    required double raw,
+  }) {
+    if (type == HealthDataType.ACTIVE_ENERGY_BURNED ||
+        type == HealthDataType.TOTAL_CALORIES_BURNED) {
+      return switch (unit) {
+        HealthDataUnit.KILOCALORIE => raw,
+        HealthDataUnit.JOULE => raw / 4184.0,
+        _ => raw,
+      };
+    }
+    return raw;
+  }
+
+  /// Attaches a heart rate reading to a route point when a matching HR sample
+  /// exists within ±5 seconds.
+  HealthRoutePoint _mergeHr({
+    required WorkoutRouteLocation loc,
+    required List<_HrSample> hrSamples,
+  }) {
+    const toleranceMs = 5000;
+    final targetMs = loc.timestamp.millisecondsSinceEpoch;
+    final index = _lowerBound(hrSamples, targetMs);
+    final candidates = <_HrSample>[
+      if (index > 0) hrSamples[index - 1],
+      if (index < hrSamples.length) hrSamples[index],
+    ];
+    int? hr;
+    var closestDiff = toleranceMs + 1;
+    for (final sample in candidates) {
+      final diff = (sample.time.millisecondsSinceEpoch - targetMs).abs();
+      if (diff <= toleranceMs && diff < closestDiff) {
+        hr = sample.bpm;
+        closestDiff = diff;
+      }
+    }
+    return HealthRoutePoint(
+      latitude: loc.latitude,
+      longitude: loc.longitude,
+      time: loc.timestamp.toUtc(),
+      elevation: loc.altitude,
+      heartRate: hr,
+    );
+  }
+
+  int _lowerBound(List<_HrSample> samples, int targetMs) {
+    var low = 0;
+    var high = samples.length;
+    while (low < high) {
+      final middle = low + (high - low) ~/ 2;
+      if (samples[middle].time.millisecondsSinceEpoch < targetMs) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    return low;
+  }
+}
+
+/// Lightweight heart-rate sample (private to this file).
+class _HrSample {
+  const _HrSample({required this.time, required this.bpm});
+  final DateTime time;
+  final int bpm;
+}
+
+/// A GPS route sample with its own time window, used to correlate it to a
+/// workout (private to this file).
+class _RouteData {
+  const _RouteData({
+    required this.start,
+    required this.end,
+    required this.workoutUuid,
+    required this.locations,
+  });
+  final DateTime start;
+  final DateTime end;
+  final String? workoutUuid;
+  final List<WorkoutRouteLocation> locations;
+}
+
+/// Tolerance applied to the workout window when correlating a route by time.
+const int _routeMatchToleranceMs = 60000;
+
+/// Decides whether a GPS route belongs to a workout.
+///
+/// When the route carries its owning workout's UUID (Android / Health Connect)
+/// the match is exact. On iOS `HKWorkoutRoute` does not expose that UUID, so we
+/// fall back to time-overlap: a route belongs to the workout whose time window
+/// it overlaps (workouts do not overlap one another), with a small tolerance
+/// to absorb clock/rounding differences between the route and workout samples.
+@visibleForTesting
+bool healthRouteMatchesWorkout({
+  required String? routeWorkoutUuid,
+  required DateTime routeStart,
+  required DateTime routeEnd,
+  required String workoutUuid,
+  required DateTime workoutStart,
+  required DateTime workoutEnd,
+}) {
+  if (routeWorkoutUuid != null) {
+    return routeWorkoutUuid == workoutUuid;
+  }
+  final routeStartMs = routeStart.millisecondsSinceEpoch;
+  final routeEndMs = routeEnd.millisecondsSinceEpoch;
+  final windowStartMs =
+      workoutStart.millisecondsSinceEpoch - _routeMatchToleranceMs;
+  final windowEndMs =
+      workoutEnd.millisecondsSinceEpoch + _routeMatchToleranceMs;
+  return routeStartMs <= windowEndMs && windowStartMs <= routeEndMs;
+}

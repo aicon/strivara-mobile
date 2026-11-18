@@ -1,0 +1,1237 @@
+import 'package:strivara/features/activity/models/activity_recording_error.dart';
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:strivara/core/models/app_exception.dart';
+import 'package:strivara/core/models/auth_session.dart';
+import 'package:strivara/core/services/app_preferences_store.dart';
+import 'package:strivara/core/services/diagnostics_service.dart';
+import 'package:strivara/core/services/location_service.dart';
+import 'package:strivara/features/activity/controllers/activity_recording_controller.dart';
+import 'package:strivara/features/activity/models/active_activity_session.dart';
+import 'package:strivara/features/activity/models/activity_recording_state.dart';
+import 'package:strivara/features/activity/models/activity_upload_state.dart';
+import 'package:strivara/features/activity/models/activity_type.dart';
+import 'package:strivara/features/activity/models/local_activity_record.dart';
+import 'package:strivara/features/activity/models/recorded_activity_point.dart';
+import 'package:strivara/features/activity/repositories/activity_retention_settings_repository.dart';
+import 'package:strivara/features/activity/repositories/active_activity_store.dart';
+import 'package:strivara/features/activity/repositories/auto_pause_settings_repository.dart';
+import 'package:strivara/features/activity/repositories/file_active_activity_store.dart';
+import 'package:strivara/features/activity/repositories/local_activity_repository.dart';
+import 'package:strivara/features/activity/services/activity_gpx_builder.dart';
+import 'package:strivara/features/activity/services/activity_location_recorder.dart';
+import 'package:strivara/features/activity/services/activity_recording_service.dart';
+import 'package:strivara/features/activity/services/activity_storage_paths.dart';
+import 'package:strivara/features/activity/services/activity_upload_service.dart';
+import 'package:strivara/features/activity/services/geolocator_activity_location_recorder.dart';
+import 'package:strivara/features/activity/services/movement_auto_pause_detector.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+
+import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/in_memory_active_activity_store.dart';
+import '../../../helpers/recording_location_platform_adapter.dart';
+import '../../../helpers/sqlite_local_activity_repository.dart';
+
+class _ThrowingPreferencesBackend implements AppPreferencesBackend {
+  @override
+  Future<void> delete(String key) => Future.error(StateError('unavailable'));
+
+  @override
+  Future<String?> read(String key) => Future.error(StateError('unavailable'));
+
+  @override
+  Future<void> write(String key, String value) =>
+      Future.error(StateError('unavailable'));
+}
+
+void main() {
+  group('ActivityRecordingController', () {
+    test('starts recording with selected type', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(recordingService: service);
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.ride);
+      await pumpEventQueue();
+
+      expect(controller.selectedActivityType, ActivityType.ride);
+      expect(controller.state.status, ActivityRecordingStatus.recording);
+      expect(controller.state.activityType, ActivityType.ride);
+    });
+
+    test('concurrent start calls share one in-flight start', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final service = _recordingService(adapter: adapter);
+      final profileGate = Completer<ConnectionProfile?>();
+      final controller = ActivityRecordingController(
+        recordingService: service,
+        activeConnectionProfile: () => profileGate.future,
+      );
+      addTearDown(controller.dispose);
+
+      final first = controller.start(ActivityType.run);
+      final second = controller.start(ActivityType.ride);
+      await pumpEventQueue();
+
+      expect(adapter.listenCount, 0);
+      profileGate.complete(null);
+      await Future.wait([first, second]);
+      await pumpEventQueue();
+
+      expect(controller.state.status, ActivityRecordingStatus.recording);
+      expect(controller.state.activityType, ActivityType.run);
+      expect(adapter.listenCount, 1);
+    });
+
+    test('start while already recording is a no-op', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(recordingService: service);
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      await pumpEventQueue();
+      await controller.start(ActivityType.ride);
+      await pumpEventQueue();
+
+      expect(controller.state.status, ActivityRecordingStatus.recording);
+      expect(controller.state.activityType, ActivityType.run);
+      expect(adapter.listenCount, 1);
+    });
+
+    test('openActiveOrStart attaches to an active session', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(recordingService: service);
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      await pumpEventQueue();
+      await controller.openActiveOrStart(ActivityType.ride);
+      await pumpEventQueue();
+
+      expect(controller.state.status, ActivityRecordingStatus.recording);
+      expect(controller.state.activityType, ActivityType.run);
+      expect(adapter.listenCount, 1);
+    });
+
+    test('openActiveOrStart starts when idle', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(recordingService: service);
+      addTearDown(controller.dispose);
+
+      await controller.openActiveOrStart(ActivityType.hike);
+      await pumpEventQueue();
+
+      expect(controller.state.status, ActivityRecordingStatus.recording);
+      expect(controller.state.activityType, ActivityType.hike);
+    });
+
+    test(
+      'starts recording when auto-pause preferences are unavailable',
+      () async {
+        final adapter = RecordingLocationPlatformAdapter();
+        final store = InMemoryActiveActivityStore();
+        final service = _recordingService(adapter: adapter, store: store)
+          ..configureAutoPause(
+            const MovementAutoPauseConfig(pauseDelay: Duration(seconds: 60)),
+          );
+        final controller = ActivityRecordingController(
+          recordingService: service,
+          autoPauseSettingsRepository: AutoPauseSettingsRepository(
+            preferences: AppPreferencesStore(
+              backend: _ThrowingPreferencesBackend(),
+            ),
+          ),
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start(ActivityType.run);
+        await pumpEventQueue();
+
+        expect(controller.state.status, ActivityRecordingStatus.recording);
+        expect(store.session?.autoPauseEnabled, isTrue);
+        expect(
+          store.session?.autoPauseDelaySeconds,
+          AutoPauseSettingsRepository.defaultDelaySeconds,
+        );
+      },
+    );
+
+    group('active recording recovery', () {
+      test('returns false when no active session exists', () async {
+        final store = InMemoryActiveActivityStore();
+        final controller = _controllerWithActiveStore(store);
+        addTearDown(controller.dispose);
+
+        final recovered = await controller.recoverActiveRecording();
+
+        expect(recovered, isFalse);
+        expect(controller.state.status, ActivityRecordingStatus.idle);
+        expect(controller.selectedActivityType, ActivityType.ride);
+      });
+
+      test('recovers a paused session and selected activity type', () async {
+        final store = InMemoryActiveActivityStore();
+        store.session = _activeSession(ActiveActivityStatus.paused);
+        await store.appendPoints([
+          _recordedPoint(segmentIndex: 0, latitude: 41.1),
+          _recordedPoint(segmentIndex: 1, latitude: 41.2),
+        ]);
+        final controller = _controllerWithActiveStore(store);
+        addTearDown(controller.dispose);
+
+        final recovered = await controller.recoverActiveRecording();
+
+        expect(recovered, isTrue);
+        expect(controller.state.status, ActivityRecordingStatus.paused);
+        expect(controller.state.activityType, ActivityType.ride);
+        expect(controller.selectedActivityType, ActivityType.ride);
+        expect(controller.state.points, hasLength(2));
+        expect(controller.state.segments, hasLength(2));
+      });
+
+      test('recovers a recording session as paused', () async {
+        final store = InMemoryActiveActivityStore();
+        store.session = _activeSession(ActiveActivityStatus.recording);
+        await store.appendPoints([
+          _recordedPoint(segmentIndex: 0, latitude: 41.1),
+        ]);
+        final controller = _controllerWithActiveStore(store);
+        addTearDown(controller.dispose);
+
+        final recovered = await controller.recoverActiveRecording();
+
+        expect(recovered, isTrue);
+        expect(controller.state.status, ActivityRecordingStatus.paused);
+        expect(controller.state.activityType, ActivityType.ride);
+      });
+
+      test(
+        'finalizes a completed durable session with its stable id',
+        () async {
+          final tempDirectory = await Directory.systemTemp.createTemp(
+            'strivara_recover_completed_',
+          );
+          addTearDown(() => tempDirectory.deleteSync(recursive: true));
+          final repository = _repositoryFor(tempDirectory);
+          final store = InMemoryActiveActivityStore();
+          store.session = _activeSession(ActiveActivityStatus.completed)
+              .copyWith(endedAt: DateTime.utc(2026, 6, 3, 9, 30));
+          await store.appendPoints([
+            _recordedPoint(segmentIndex: 0, latitude: 41.1),
+            _recordedPoint(segmentIndex: 0, latitude: 41.2),
+          ]);
+          final controller = _controllerWithActiveStore(
+            store,
+            repository: repository,
+          );
+          addTearDown(controller.dispose);
+
+          expect(await controller.recoverActiveRecording(), isTrue);
+
+          final records = await repository.list();
+          expect(records, hasLength(1));
+          expect(records.single.id, 'session_1');
+          expect(controller.state.status, ActivityRecordingStatus.completed);
+          expect(controller.state.localActivityId, 'session_1');
+          expect(store.session, isNull);
+        },
+      );
+
+      test('preserves a paused session before its first fix', () async {
+        final store = InMemoryActiveActivityStore();
+        store.session = _activeSession(ActiveActivityStatus.paused);
+        final controller = _controllerWithActiveStore(store);
+        addTearDown(controller.dispose);
+
+        final recovered = await controller.recoverActiveRecording();
+
+        expect(recovered, isTrue);
+        expect(controller.state.status, ActivityRecordingStatus.paused);
+        expect(store.session, isNotNull);
+        expect(store.clearCount, 0);
+      });
+
+      test(
+        'requires an explicit stop before uploading a failed session',
+        () async {
+          final directory = await Directory.systemTemp.createTemp(
+            'strivara_recovery_consent_',
+          );
+          addTearDown(() => directory.deleteSync(recursive: true));
+          final repository = _repositoryFor(directory);
+          final store = InMemoryActiveActivityStore()
+            ..session = _activeSession(ActiveActivityStatus.failed).copyWith(
+              connectionOrigin: _profile.origin,
+              connectionProfileId: _profile.id,
+            );
+          await store.appendPoints([
+            _recordedPoint(segmentIndex: 0, latitude: 41.1),
+            _recordedPoint(segmentIndex: 0, latitude: 41.2),
+          ]);
+          var uploadCount = 0;
+          final controller = ActivityRecordingController(
+            recordingService: _recordingService(store: store),
+            localActivityRepository: repository,
+            isUploadAuthorized: () async => true,
+            uploadService: ActivityUploadService(
+              config: const ActivityUploadConfig(
+                endpoint: '/upload',
+                fieldName: 'file',
+              ),
+              uploadFile:
+                  (
+                    _,
+                    _,
+                    _, {
+                    idempotencyKey,
+                    expectedOrigin,
+                    expectedProfileId,
+                  }) async {
+                    uploadCount += 1;
+                    expect(expectedOrigin, _profile.origin);
+                    expect(expectedProfileId, _profile.id);
+                    return http.StreamedResponse(const Stream.empty(), 201);
+                  },
+            ),
+          );
+          addTearDown(controller.dispose);
+
+          expect(await controller.recoverActiveRecording(), isTrue);
+          await controller.start(ActivityType.walk);
+          await pumpEventQueue();
+
+          expect(controller.state.status, ActivityRecordingStatus.paused);
+          expect(controller.state.activityType, ActivityType.ride);
+          expect(store.session!.localSessionId, 'session_1');
+          expect(controller.uploadStatus, ActivityUploadStatus.idle);
+          expect(await repository.list(), isEmpty);
+          expect(uploadCount, 0);
+
+          await controller.stop();
+          await controller.uploadCompletedGpx();
+
+          expect(uploadCount, 1);
+          expect((await repository.list()).single.id, 'session_1');
+          expect(controller.state.status, ActivityRecordingStatus.completed);
+        },
+      );
+
+      test('returns false for malformed active session metadata', () async {
+        final tempDirectory = await Directory.systemTemp.createTemp(
+          'strivara_controller_recover_malformed_',
+        );
+        addTearDown(() => tempDirectory.deleteSync(recursive: true));
+        final activeDirectory = Directory(
+          '${tempDirectory.path}${Platform.pathSeparator}'
+          '$activityStorageRootDir'
+          '${Platform.pathSeparator}'
+          '${FileActiveActivityStore.activeDirectoryName}',
+        )..createSync(recursive: true);
+        File(
+          '${activeDirectory.path}${Platform.pathSeparator}'
+          '${FileActiveActivityStore.sessionFileName}',
+        ).writeAsStringSync('{ not valid json');
+        final store = FileActiveActivityStore(
+          supportDirectoryProvider: () async => tempDirectory,
+        );
+        final controller = _controllerWithActiveStore(store);
+        addTearDown(controller.dispose);
+
+        final recovered = await controller.recoverActiveRecording();
+
+        expect(recovered, isFalse);
+        expect(controller.state.status, ActivityRecordingStatus.idle);
+      });
+    });
+
+    test('ignores type changes while active', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(recordingService: service);
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      await pumpEventQueue();
+      controller.selectActivityType(ActivityType.hike);
+
+      expect(controller.selectedActivityType, ActivityType.run);
+    });
+
+    test(
+      'generates GPX and retained local record when recording completes',
+      () async {
+        final adapter = RecordingLocationPlatformAdapter();
+        final tempDirectory = await Directory.systemTemp.createTemp(
+          'strivara_local_complete_',
+        );
+        addTearDown(() => tempDirectory.deleteSync(recursive: true));
+        final repository = _repositoryFor(tempDirectory);
+        final service = _recordingService(adapter: adapter);
+        final controller = ActivityRecordingController(
+          recordingService: service,
+          localActivityRepository: repository,
+          localActivityIdProvider: () => 'local_complete',
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start(ActivityType.run);
+        adapter.addPosition(recordingPosition(latitude: 41.1, longitude: -8.6));
+        await pumpEventQueue();
+        await controller.stop();
+        await controller.uploadCompletedGpx();
+
+        final records = await repository.list();
+        expect(controller.state.status, ActivityRecordingStatus.completed);
+        expect(controller.completedGpx, contains('<gpx'));
+        expect(
+          controller.completedGpx,
+          contains('<trkpt lat="41.1" lon="-8.6">'),
+        );
+        expect(controller.state.localActivityId, 'local_complete');
+        expect(records, hasLength(1));
+        expect(records.single.id, 'local_complete');
+        expect(await repository.hasGpx(records.single), isTrue);
+      },
+    );
+
+    test('does not generate GPX for discarded recordings', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(recordingService: service);
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      adapter.addPosition(recordingPosition(latitude: 41.1, longitude: -8.6));
+      await pumpEventQueue();
+      await controller.discard();
+
+      expect(controller.state.status, ActivityRecordingStatus.idle);
+      expect(controller.completedGpx, isNull);
+    });
+
+    test('leaves empty recordings without GPX content', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(recordingService: service);
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      await controller.stop();
+      await pumpEventQueue();
+
+      expect(controller.state.status, ActivityRecordingStatus.failed);
+      expect(controller.completedGpx, isNull);
+    });
+
+    test('surfaces GPX generation failures as recording failures', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final service = _recordingService(adapter: adapter);
+      final diagnostics = _CapturingDiagnosticsRecorder();
+      final controller = ActivityRecordingController(
+        recordingService: service,
+        gpxBuilder: const _ThrowingGpxBuilder(),
+        diagnostics: diagnostics,
+      );
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      adapter.addPosition(recordingPosition());
+      await pumpEventQueue();
+      await controller.stop();
+
+      expect(controller.state.status, ActivityRecordingStatus.failed);
+      expect(
+        controller.state.lastError,
+        ActivityRecordingError.gpxGenerationFailed,
+      );
+      expect(controller.completedGpx, isNull);
+      expect(controller.uploadStatus, ActivityUploadStatus.idle);
+      // M2: a sanitized breadcrumb (error type only, no coordinates) is
+      // recorded so the failure is observable in a field report.
+      final breadcrumb = diagnostics.breadcrumbs.singleWhere(
+        (entry) => entry.event == DiagnosticsEvents.activityGpxGenerationFailed,
+      );
+      expect(breadcrumb.details['type'], 'StateError');
+    });
+
+    test(
+      'retries failed finalization without replacing the recording',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          'strivara_retry_finalize_',
+        );
+        addTearDown(() => directory.deleteSync(recursive: true));
+        final repository = _repositoryFor(directory);
+        final store = InMemoryActiveActivityStore();
+        final adapter = RecordingLocationPlatformAdapter();
+        final builder = _RetryableGpxBuilder();
+        final controller = ActivityRecordingController(
+          recordingService: _recordingService(adapter: adapter, store: store),
+          gpxBuilder: builder,
+          localActivityRepository: repository,
+          localActivityIdProvider: () => 'same_session',
+          isUploadAuthorized: () async => false,
+        );
+        addTearDown(controller.dispose);
+        await controller.start(ActivityType.run);
+        adapter.addPosition(recordingPosition());
+        await pumpEventQueue();
+        await controller.stop();
+
+        expect(controller.state.status, ActivityRecordingStatus.failed);
+        expect(store.session?.localSessionId, 'same_session');
+        expect(await repository.list(), isEmpty);
+        builder.fail = false;
+        await controller.resume();
+        await pumpEventQueue();
+
+        expect(controller.state.status, ActivityRecordingStatus.completed);
+        expect(controller.state.localActivityId, 'same_session');
+        expect((await repository.list()).single.id, 'same_session');
+        expect(store.session, isNull);
+      },
+    );
+
+    test('surfaces local save failures before upload starts', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(
+        recordingService: service,
+        localActivityRepository: _ThrowingLocalActivityRepository(),
+        uploadService: _uploadServiceReturning(201),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      adapter.addPosition(recordingPosition());
+      await pumpEventQueue();
+      await controller.stop();
+
+      expect(controller.state.status, ActivityRecordingStatus.failed);
+      expect(
+        controller.state.lastError,
+        ActivityRecordingError.localSaveFailed,
+      );
+      expect(controller.uploadStatus, ActivityUploadStatus.failed);
+      expect(
+        controller.uploadError,
+        isA<AppException>().having(
+          (exception) => exception.code,
+          'code',
+          AppErrorCode.activityLocalSaveFailed,
+        ),
+      );
+    });
+
+    test(
+      'a real stop with a failing repository reaches failed/localSaveFailed',
+      () async {
+        final adapter = RecordingLocationPlatformAdapter();
+        final service = _recordingService(adapter: adapter);
+        final controller = ActivityRecordingController(
+          recordingService: service,
+          localActivityRepository: _ThrowingLocalActivityRepository(),
+          uploadService: _uploadServiceReturning(201),
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start(ActivityType.run);
+        adapter.addPosition(recordingPosition());
+        await pumpEventQueue();
+        await controller.stop();
+
+        expect(controller.state.status, ActivityRecordingStatus.failed);
+        expect(
+          controller.state.lastError,
+          ActivityRecordingError.localSaveFailed,
+        );
+      },
+    );
+
+    test(
+      'localSaveFailed is terminal: stopping/completed transitions are ignored',
+      () async {
+        // Drives `_setState` directly through the recording service's state
+        // stream — the only path that reaches the guard. Going through
+        // `uploadCompletedGpx()` does NOT work: it early-returns while the
+        // status is not `completed`, so the guard is never evaluated and the
+        // assertion would hold even with the guard deleted.
+        final service = _StatePushingRecordingService();
+        final controller = ActivityRecordingController(
+          recordingService: service,
+        );
+        addTearDown(controller.dispose);
+
+        service.push(
+          ActivityRecordingState(
+            status: ActivityRecordingStatus.failed,
+            activityType: ActivityType.run,
+            lastError: ActivityRecordingError.localSaveFailed,
+          ),
+        );
+        await pumpEventQueue();
+        expect(controller.state.status, ActivityRecordingStatus.failed);
+
+        // Act: push the two statuses the guard must reject.
+        service.push(
+          ActivityRecordingState(
+            status: ActivityRecordingStatus.stopping,
+            activityType: ActivityType.run,
+          ),
+        );
+        await pumpEventQueue();
+
+        expect(controller.state.status, ActivityRecordingStatus.failed);
+        expect(
+          controller.state.lastError,
+          ActivityRecordingError.localSaveFailed,
+        );
+
+        service.push(
+          ActivityRecordingState(
+            status: ActivityRecordingStatus.completed,
+            activityType: ActivityType.run,
+          ),
+        );
+        await pumpEventQueue();
+
+        expect(controller.state.status, ActivityRecordingStatus.failed);
+        expect(
+          controller.state.lastError,
+          ActivityRecordingError.localSaveFailed,
+        );
+      },
+    );
+
+    test(
+      'gpxGenerationFailed is terminal: stopping/completed are ignored',
+      () async {
+        final service = _StatePushingRecordingService();
+        final controller = ActivityRecordingController(
+          recordingService: service,
+        );
+        addTearDown(controller.dispose);
+
+        service.push(
+          ActivityRecordingState(
+            status: ActivityRecordingStatus.failed,
+            activityType: ActivityType.run,
+            lastError: ActivityRecordingError.gpxGenerationFailed,
+          ),
+        );
+        await pumpEventQueue();
+
+        service.push(
+          ActivityRecordingState(
+            status: ActivityRecordingStatus.completed,
+            activityType: ActivityType.run,
+          ),
+        );
+        await pumpEventQueue();
+
+        expect(controller.state.status, ActivityRecordingStatus.failed);
+        expect(
+          controller.state.lastError,
+          ActivityRecordingError.gpxGenerationFailed,
+        );
+      },
+    );
+
+    test(
+      'a non-terminal failure still allows a later completed state',
+      () async {
+        // Guard scope check: only localSaveFailed/gpxGenerationFailed are
+        // terminal. Any other failure must not block a subsequent completion.
+        final service = _StatePushingRecordingService();
+        final controller = ActivityRecordingController(
+          recordingService: service,
+        );
+        addTearDown(controller.dispose);
+
+        service.push(
+          ActivityRecordingState(
+            status: ActivityRecordingStatus.failed,
+            activityType: ActivityType.run,
+            lastError: ActivityRecordingError.locationStreamFailed,
+          ),
+        );
+        await pumpEventQueue();
+
+        service.push(
+          ActivityRecordingState(
+            status: ActivityRecordingStatus.completed,
+            activityType: ActivityType.run,
+            localActivityId: 'activity_1',
+          ),
+        );
+        await pumpEventQueue();
+
+        expect(controller.state.status, ActivityRecordingStatus.completed);
+      },
+    );
+
+    test(
+      'carries the local activity id forward onto a completed state',
+      () async {
+        // Covers the carry-forward branch: a completed state that arrives
+        // without a localActivityId must inherit the one already held.
+        final service = _StatePushingRecordingService();
+        final controller = ActivityRecordingController(
+          recordingService: service,
+        );
+        addTearDown(controller.dispose);
+
+        service.push(
+          ActivityRecordingState(
+            status: ActivityRecordingStatus.recording,
+            activityType: ActivityType.run,
+            localActivityId: 'activity_42',
+          ),
+        );
+        await pumpEventQueue();
+        expect(controller.state.localActivityId, 'activity_42');
+
+        service.push(
+          ActivityRecordingState(
+            status: ActivityRecordingStatus.completed,
+            activityType: ActivityType.run,
+          ),
+        );
+        await pumpEventQueue();
+
+        expect(controller.state.status, ActivityRecordingStatus.completed);
+        expect(controller.state.localActivityId, 'activity_42');
+      },
+    );
+
+    test(
+      'marks retained record uploaded and keeps GPX after successful upload',
+      () async {
+        final adapter = RecordingLocationPlatformAdapter();
+        final tempDirectory = await Directory.systemTemp.createTemp(
+          'strivara_upload_success_',
+        );
+        addTearDown(() => tempDirectory.deleteSync(recursive: true));
+        final repository = _repositoryFor(tempDirectory);
+        final service = _recordingService(adapter: adapter);
+        final controller = ActivityRecordingController(
+          recordingService: service,
+          localActivityRepository: repository,
+          localActivityIdProvider: () => 'upload_success',
+          uploadService: _uploadServiceReturning(201),
+          activeConnectionProfile: () async => _profile,
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start(ActivityType.run);
+        adapter.addPosition(recordingPosition());
+        await pumpEventQueue();
+        await controller.stop();
+        await controller.uploadCompletedGpx();
+
+        final record = (await repository.list()).single;
+        expect(controller.uploadStatus, ActivityUploadStatus.uploaded);
+        expect(record.uploadStatus, LocalActivityUploadStatus.uploaded);
+        expect(record.uploadedAt, isNotNull);
+        expect(record.lastUploadErrorCode, isNull);
+        expect(await repository.hasGpx(record), isTrue);
+      },
+    );
+
+    test(
+      'guest mode saves locally as pending without attempting upload',
+      () async {
+        final adapter = RecordingLocationPlatformAdapter();
+        final tempDirectory = await Directory.systemTemp.createTemp(
+          'strivara_guest_no_upload_',
+        );
+        addTearDown(() => tempDirectory.deleteSync(recursive: true));
+        final repository = _repositoryFor(tempDirectory);
+        final service = _recordingService(adapter: adapter);
+        final controller = ActivityRecordingController(
+          recordingService: service,
+          localActivityRepository: repository,
+          localActivityIdProvider: () => 'guest_activity',
+          // A 201 upload service would mark the record uploaded if it were
+          // ever called; the authorization gate must prevent that.
+          uploadService: _uploadServiceReturning(201),
+          isUploadAuthorized: () async => false,
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start(ActivityType.run);
+        adapter.addPosition(recordingPosition());
+        await pumpEventQueue();
+        await controller.stop();
+        await pumpEventQueue();
+
+        final record = (await repository.list()).single;
+        expect(controller.uploadStatus, ActivityUploadStatus.idle);
+        expect(record.uploadStatus, LocalActivityUploadStatus.pending);
+        expect(await repository.hasGpx(record), isTrue);
+      },
+    );
+
+    test(
+      'keeps the connection profile captured when recording starts',
+      () async {
+        final adapter = RecordingLocationPlatformAdapter();
+        final tempDirectory = await Directory.systemTemp.createTemp(
+          'strivara_recording_owner_',
+        );
+        addTearDown(() => tempDirectory.deleteSync(recursive: true));
+        final repository = _repositoryFor(tempDirectory);
+        var profile = const ConnectionProfile(
+          id: 'profile-a',
+          origin: 'https://same.example',
+          kind: ConnectionKind.selfHosted,
+        );
+        final controller = ActivityRecordingController(
+          recordingService: _recordingService(adapter: adapter),
+          localActivityRepository: repository,
+          localActivityIdProvider: () => 'owned-recording',
+          activeConnectionProfile: () async => profile,
+          isUploadAuthorized: () async => false,
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start(ActivityType.run);
+        profile = const ConnectionProfile(
+          id: 'profile-b',
+          origin: 'https://same.example',
+          kind: ConnectionKind.selfHosted,
+        );
+        adapter.addPosition(recordingPosition());
+        await pumpEventQueue();
+        await controller.stop();
+
+        final record = (await repository.list()).single;
+        expect(record.connectionOrigin, 'https://same.example');
+        expect(record.connectionProfileId, 'profile-a');
+      },
+    );
+
+    test('marks auth failures with safe local upload error code', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final tempDirectory = await Directory.systemTemp.createTemp(
+        'strivara_upload_auth_failed_',
+      );
+      addTearDown(() => tempDirectory.deleteSync(recursive: true));
+      final repository = _repositoryFor(tempDirectory);
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(
+        recordingService: service,
+        localActivityRepository: repository,
+        localActivityIdProvider: () => 'upload_auth_failed',
+        uploadService: _uploadServiceReturning(401),
+        activeConnectionProfile: () async => _profile,
+      );
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      adapter.addPosition(recordingPosition());
+      await pumpEventQueue();
+      await controller.stop();
+      await controller.uploadCompletedGpx();
+
+      final record = (await repository.list()).single;
+      expect(controller.uploadStatus, ActivityUploadStatus.failed);
+      expect(record.uploadStatus, LocalActivityUploadStatus.failed);
+      expect(record.lastUploadErrorCode, AppErrorCode.sessionExpired);
+      expect(await repository.hasGpx(record), isTrue);
+    });
+
+    test(
+      'clearCompleted resets active state and preserves local record',
+      () async {
+        final adapter = RecordingLocationPlatformAdapter();
+        final tempDirectory = await Directory.systemTemp.createTemp(
+          'strivara_clear_completed_',
+        );
+        addTearDown(() => tempDirectory.deleteSync(recursive: true));
+        final repository = _repositoryFor(tempDirectory);
+        final service = _recordingService(adapter: adapter);
+        final controller = ActivityRecordingController(
+          recordingService: service,
+          localActivityRepository: repository,
+          localActivityIdProvider: () => 'clear_completed',
+          uploadService: _uploadServiceReturning(201),
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start(ActivityType.run);
+        adapter.addPosition(recordingPosition());
+        await pumpEventQueue();
+        await controller.stop();
+        await controller.uploadCompletedGpx();
+        await controller.clearCompleted();
+
+        final records = await repository.list();
+        expect(controller.state.status, ActivityRecordingStatus.idle);
+        expect(controller.completedGpx, isNull);
+        expect(records, hasLength(1));
+        expect(await repository.hasGpx(records.single), isTrue);
+      },
+    );
+
+    test('discard deletes retained local record and GPX', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final tempDirectory = await Directory.systemTemp.createTemp(
+        'strivara_discard_retained_',
+      );
+      addTearDown(() => tempDirectory.deleteSync(recursive: true));
+      final repository = _repositoryFor(tempDirectory);
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(
+        recordingService: service,
+        localActivityRepository: repository,
+        localActivityIdProvider: () => 'discard_retained',
+        uploadService: _uploadServiceReturning(500),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      adapter.addPosition(recordingPosition());
+      await pumpEventQueue();
+      await controller.stop();
+      await controller.uploadCompletedGpx();
+      expect(await repository.list(), hasLength(1));
+
+      await controller.discard();
+
+      expect(controller.state.status, ActivityRecordingStatus.idle);
+      expect(await repository.list(), isEmpty);
+    });
+
+    test('retention setting removes uploaded GPX but keeps metadata', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final tempDirectory = await Directory.systemTemp.createTemp(
+        'strivara_retention_disabled_',
+      );
+      addTearDown(() => tempDirectory.deleteSync(recursive: true));
+      final repository = _repositoryFor(tempDirectory);
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(
+        recordingService: service,
+        localActivityRepository: repository,
+        localActivityIdProvider: () => 'retention_disabled',
+        uploadService: _uploadServiceReturning(201),
+        activeConnectionProfile: () async => _profile,
+        retentionSettingsRepository: _FakeRetentionSettings(enabled: false),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      adapter.addPosition(recordingPosition());
+      await pumpEventQueue();
+      await controller.stop();
+      await controller.uploadCompletedGpx();
+
+      final record = (await repository.list()).single;
+      expect(record.uploadStatus, LocalActivityUploadStatus.uploaded);
+      expect(await repository.hasGpx(record), isFalse);
+    });
+
+    test(
+      'cleanup failure keeps upload successful and shows cleanup state',
+      () async {
+        final adapter = RecordingLocationPlatformAdapter();
+        final tempDirectory = await Directory.systemTemp.createTemp(
+          'strivara_cleanup_failed_',
+        );
+        addTearDown(() => tempDirectory.deleteSync(recursive: true));
+        final repository = _DeleteGpxThrowingRepository(tempDirectory);
+        final service = _recordingService(adapter: adapter);
+        final controller = ActivityRecordingController(
+          recordingService: service,
+          localActivityRepository: repository,
+          localActivityIdProvider: () => 'cleanup_failed',
+          uploadService: _uploadServiceReturning(201),
+          activeConnectionProfile: () async => _profile,
+          retentionSettingsRepository: _FakeRetentionSettings(enabled: false),
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start(ActivityType.run);
+        adapter.addPosition(recordingPosition());
+        await pumpEventQueue();
+        await controller.stop();
+        await controller.uploadCompletedGpx();
+
+        final record = (await repository.list()).single;
+        expect(controller.uploadStatus, ActivityUploadStatus.cleanupFailed);
+        expect(
+          controller.uploadError?.code,
+          AppErrorCode.activityGpxCleanupFailed,
+        );
+        expect(record.uploadStatus, LocalActivityUploadStatus.uploaded);
+        expect(
+          record.lastUploadErrorCode,
+          AppErrorCode.activityGpxCleanupFailed,
+        );
+        expect(await repository.hasGpx(record), isTrue);
+      },
+    );
+
+    test('5xx upload is retried and succeeds on second attempt', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final tempDirectory = await Directory.systemTemp.createTemp(
+        'strivara_retry_5xx_',
+      );
+      addTearDown(() => tempDirectory.deleteSync(recursive: true));
+      final repository = _repositoryFor(tempDirectory);
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(
+        recordingService: service,
+        localActivityRepository: repository,
+        localActivityIdProvider: () => 'retry_5xx',
+        uploadService: _uploadServiceWithResponses([500, 201]),
+        activeConnectionProfile: () async => _profile,
+      );
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      adapter.addPosition(recordingPosition());
+      await pumpEventQueue();
+      await controller.stop();
+      await controller.uploadCompletedGpx();
+
+      final records = await repository.list();
+      expect(records.single.uploadStatus, LocalActivityUploadStatus.uploaded);
+      expect(controller.uploadStatus, ActivityUploadStatus.uploaded);
+    });
+  });
+}
+
+const _profile = ConnectionProfile(
+  id: 'profile-1',
+  origin: 'https://example.test',
+  kind: ConnectionKind.selfHosted,
+);
+
+class _ThrowingGpxBuilder extends ActivityGpxBuilder {
+  const _ThrowingGpxBuilder();
+
+  @override
+  String build(ActivityRecordingState state, {String? trackName}) {
+    throw StateError('GPX generation failed');
+  }
+}
+
+class _RetryableGpxBuilder extends ActivityGpxBuilder {
+  bool fail = true;
+
+  @override
+  String build(ActivityRecordingState state, {String? trackName}) {
+    if (fail) {
+      throw StateError('GPX generation failed');
+    }
+    return super.build(state, trackName: trackName);
+  }
+}
+
+class _CapturingDiagnosticsRecorder implements DiagnosticsRecorder {
+  final List<DiagnosticsBreadcrumb> breadcrumbs = [];
+
+  @override
+  void recordBreadcrumbSync(
+    String event, {
+    Map<String, Object?> details = const {},
+  }) {
+    breadcrumbs.add(
+      DiagnosticsBreadcrumb(at: null, event: event, details: details),
+    );
+  }
+
+  @override
+  void recordErrorSync(
+    Object error,
+    StackTrace stackTrace, {
+    String source = DiagnosticsSources.uncaught,
+  }) {}
+}
+
+class _ThrowingLocalActivityRepository extends LocalActivityRepository {
+  _ThrowingLocalActivityRepository()
+    : super(supportDirectoryProvider: () async => Directory.systemTemp);
+
+  @override
+  Future<String> writeGpx({required String id, required String gpx}) {
+    throw const AppException(AppErrorCode.activityLocalSaveFailed);
+  }
+}
+
+/// Recording service double that lets a test push arbitrary states onto the
+/// stream `ActivityRecordingController` subscribes to.
+///
+/// This is the only way to reach the controller's `_setState` guard: the
+/// public API (`stop`, `uploadCompletedGpx`, ...) early-returns before the
+/// guard whenever the controller is already in a terminal failed state, so a
+/// test driving those methods cannot distinguish a working guard from a
+/// deleted one.
+class _StatePushingRecordingService extends ActivityRecordingService {
+  _StatePushingRecordingService()
+    : super(recorder: _InertActivityLocationRecorder());
+
+  final StreamController<ActivityRecordingState> _pushed =
+      StreamController<ActivityRecordingState>.broadcast();
+
+  @override
+  Stream<ActivityRecordingState> get stateStream => _pushed.stream;
+
+  void push(ActivityRecordingState state) => _pushed.add(state);
+
+  @override
+  void dispose() {
+    unawaited(_pushed.close());
+    super.dispose();
+  }
+}
+
+/// Minimal recorder that never emits and never fails; the state-pushing
+/// service drives the controller directly instead.
+class _InertActivityLocationRecorder implements ActivityLocationRecorder {
+  @override
+  Stream<ActivityRecorderEvent> get events =>
+      const Stream<ActivityRecorderEvent>.empty();
+
+  @override
+  Future<void> start(ActivityRecorderStartRequest request) async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Future<void> discard() async {}
+
+  @override
+  Future<List<RecordedActivityPoint>> drain({int sinceOffset = 0}) async =>
+      const [];
+
+  @override
+  Future<ActiveActivitySession?> recoverActiveSession() async => null;
+
+  @override
+  Future<void> dispose() async {}
+}
+
+class _DeleteGpxThrowingRepository extends LocalActivityRepository {
+  _DeleteGpxThrowingRepository(Directory dir)
+    : super(
+        supportDirectoryProvider: () async => dir,
+        store: createTestActivityStore(dir),
+      );
+
+  @override
+  Future<void> deleteGpx(LocalActivityRecord record) {
+    throw const AppException(AppErrorCode.activityLocalDeleteFailed);
+  }
+}
+
+class _FakeRetentionSettings extends ActivityRetentionSettingsRepository {
+  _FakeRetentionSettings({required this.enabled})
+    : super(preferences: FakePreferencesStore());
+
+  final bool enabled;
+
+  @override
+  Future<bool> isRetainUploadedGpxEnabled() async => enabled;
+
+  @override
+  Future<void> setRetainUploadedGpxEnabled(bool enabled) async {}
+}
+
+ActivityRecordingService _recordingService({
+  RecordingLocationPlatformAdapter? adapter,
+  ActiveActivityStore? store,
+}) {
+  final locationService = LocationService(
+    platformAdapter: adapter ?? RecordingLocationPlatformAdapter(),
+  );
+  final activeStore = store ?? InMemoryActiveActivityStore();
+  return ActivityRecordingService(
+    recorder: GeolocatorActivityLocationRecorder(
+      store: activeStore,
+      locationService: locationService,
+    ),
+    locationService: locationService,
+  );
+}
+
+LocalActivityRepository _repositoryFor(Directory directory) {
+  return createTestLocalActivityRepository(directory);
+}
+
+ActivityRecordingController _controllerWithActiveStore(
+  ActiveActivityStore store, {
+  LocalActivityRepository? repository,
+}) {
+  return ActivityRecordingController(
+    recordingService: _recordingService(store: store),
+    localActivityRepository: repository,
+  );
+}
+
+ActiveActivitySession _activeSession(ActiveActivityStatus status) {
+  return ActiveActivitySession(
+    localSessionId: 'session_1',
+    activityType: ActivityType.ride,
+    status: status,
+    startedAt: DateTime.utc(2026, 6, 3, 9),
+    elapsedDurationSeconds: 120,
+  );
+}
+
+RecordedActivityPoint _recordedPoint({
+  required int segmentIndex,
+  required double latitude,
+}) {
+  return RecordedActivityPoint(
+    timestamp: DateTime.utc(2026, 6, 3, 9),
+    latitude: latitude,
+    longitude: -8,
+    segmentIndex: segmentIndex,
+  );
+}
+
+ActivityUploadService _uploadServiceReturning(int statusCode) {
+  return ActivityUploadService(
+    config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
+    uploadFile:
+        (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
+          return http.StreamedResponse(
+            const Stream<List<int>>.empty(),
+            statusCode,
+          );
+        },
+  );
+}
+
+ActivityUploadService _uploadServiceWithResponses(List<int> statusCodes) {
+  var callCount = 0;
+  return ActivityUploadService(
+    config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
+    retryPolicy: ActivityUploadRetryPolicy(
+      maxAttempts: statusCodes.length,
+      delay: (_) async {},
+    ),
+    uploadFile:
+        (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
+          final code = statusCodes[callCount++];
+          return http.StreamedResponse(const Stream<List<int>>.empty(), code);
+        },
+  );
+}

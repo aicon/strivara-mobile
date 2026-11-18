@@ -1,0 +1,563 @@
+{
+  "@@locale": "et",
+  "activityStatMaxSpeed": "Maks. kiirus",
+  "activityStatElevationGain": "Tõus",
+  "error": "Viga",
+  "ok": "OK",
+  "cancel": "Tühista",
+  "save": "Salvesta",
+  "back": "Tagasi",
+  "requiredField": "See väli on kohustuslik",
+  "invalidUrl": "Sisestage kehtiv URL",
+  "errorActivityUploadFailed": "Tegevust ei õnnestunud üles laadida",
+  "errorActivityUploadFailedWithDetails": "Tegevust ei õnnestunud üles laadida: {details}",
+  "errorActivityIngestionUnsupportedFormat": "Failivormingut ei toetata",
+  "errorActivityIngestionInvalidFile": "Fail on rikutud või seda ei õnnestunud lugeda",
+  "errorActivityIngestionNoActivitiesFound": "Failist ei leitud ühtegi tegevust",
+  "errorActivityIngestionProcessingFailed": "Tegevuse importimisel läks midagi valesti. Proovi uuesti.",
+  "errorActivityIngestionProviderUnavailable": "Tegevuste pakkuja ei ole praegu saadaval. Proovi hiljem uuesti.",
+  "errorActivityUploadNotConfigured": "Tegevuste üleslaadimine pole veel seadistatud",
+  "errorActivityGpxCleanupFailed": "Ajutist tegevusfaili ei õnnestunud kustutada",
+  "errorActivityGpxFileWriteFailed": "Tegevuse üleslaadimisfaili ei õnnestunud ette valmistada",
+  "errorActivityLocalActivityNotFound": "Seda kohalikku tegevust ei leitud",
+  "errorActivityLocalDeleteFailed": "Kohalikku tegevust ei õnnestunud kustutada",
+  "errorActivityLocalGpxMissing": "Kohalik GPX-fail pole saadaval",
+  "errorActivityLocalLoadFailed": "Kohalikke tegevusi ei õnnestunud laadida",
+  "errorActivityLocalRecordInvalid": "Seda tegevust ei õnnestunud salvestada",
+  "errorActivityLocalSaveFailed": "Tegevust ei õnnestunud kohapeal salvestada",
+  "errorFetchProvidersFailed": "Sisselogimispakkujaid ei õnnestunud laadida",
+  "errorFetchProvidersFailedWithDetails": "Sisselogimispakkujaid ei õnnestunud laadida: {details}",
+  "errorFetchServerSettingsFailed": "Serveri sätteid ei õnnestunud laadida",
+  "errorFetchServerSettingsFailedWithDetails": "Serveri sätteid ei õnnestunud laadida: {details}",
+  "errorLoginError": "Sisselogimine ebaõnnestus",
+  "errorLoginErrorWithDetails": "Sisselogimine ebaõnnestus: {details}",
+  "errorLoginFailed": "Sisselogimine ebaõnnestus",
+  "errorLoginFailedWithDetails": "Sisselogimine ebaõnnestus: {details}",
+  "errorMfaVerificationError": "MFA-koodi ei õnnestunud kinnitada",
+  "errorMfaVerificationErrorWithDetails": "MFA-koodi ei õnnestunud kinnitada: {details}",
+  "errorMfaVerificationFailed": "MFA kinnitamine ebaõnnestus",
+  "errorMfaVerificationFailedWithDetails": "MFA kinnitamine ebaõnnestus: {details}",
+  "errorNoSessionIdReceived": "Serverilt ei saadud seansi ID-d",
+  "errorNotAuthenticated": "Te pole sisse logitud",
+  "errorPkceVerifierMissingRestartLogin": "Sisselogimise kinnitajat ei leitud. Alustage sisselogimist uuesti.",
+  "errorServerUrlNotConfigured": "Serveri URL pole seadistatud",
+  "errorInsecureTransportNotAllowed": "See server nõuab turvalist (HTTPS) ühendust",
+  "errorSessionExpired": "Teie seanss on aegunud. Logige uuesti sisse.",
+  "errorSsoTokenExchangeError": "SSO-sisselogimist ei õnnestunud lõpule viia",
+  "errorSsoTokenExchangeErrorWithDetails": "SSO-sisselogimist ei õnnestunud lõpule viia: {details}",
+  "errorTokenExchangeFailed": "Lubade vahetus ebaõnnestus",
+  "errorTokenExchangeFailedWithDetails": "Lubade vahetus ebaõnnestus: {details}",
+  "errorRequestTimeout": "Päring aegus. Kontrollige ühendust ja proovige uuesti.",
+  "errorSecureStorageDeleteFailed": "Turvamälust ei saa kustutada. Seadme mälu ei pruugi olla saadaval.",
+  "errorSecureStorageReadFailed": "Turvamälust ei saa lugeda. Seadme mälu ei pruugi olla saadaval.",
+  "errorSecureStorageWriteFailed": "Turvamällu ei saa kirjutada. Seadme mälu ei pruugi olla saadaval.",
+  "errorUnexpectedResponseFormat": "Server tagastas ootamatu vastuse",
+  "errorUnsupportedHttpMethod": "Toetamata HTTP-meetod",
+  "errorUnsupportedHttpMethodWithDetails": "Toetamata HTTP-meetod: {details}",
+  "loginTitle": "Sisselogimine",
+  "login": "Logi sisse",
+  "logout": "Logi välja",
+  "logoutConfirmTitle": "Logi välja",
+  "logoutConfirmMessage": "Kas soovite kindlasti välja logida?",
+  "logoutServerFailedWarning": "Serverist väljalogimine ebaõnnestus, kuid väljalogimine tehti kohapeal",
+  "ssoBrowserLaunchFailed": "SSO-sisselogimist ei õnnestunud süsteemibrauseris avada",
+  "ssoSignInWith": "Logi sisse teenusega {provider}",
+  "ssoOrDivider": "VÕI",
+  "next": "Edasi",
+  "username": "Kasutajanimi",
+  "usernameHint": "Sisestage oma kasutajanimi",
+  "password": "Parool",
+  "passwordHint": "Sisestage oma parool",
+  "showPassword": "Näita parooli",
+  "mfaTitle": "Kaheastmeline autentimine",
+  "mfaCode": "MFA-kood",
+  "mfaCodeHint": "Sisestage 6-kohaline kood",
+  "mfaCodeRequired": "Sisestage MFA-kood",
+  "verify": "Kinnita",
+  "activityDiscard": "Loobu",
+  "activityDiscardConfirmMessage": "See kustutab selle tegevuse salvestatud punktid.",
+  "activityDiscardConfirmTitle": "Loobuda tegevusest?",
+  "activityLocationPermissionDenied": "Tegevuse salvestamiseks on vaja asukohaluba.",
+  "activityLocationPermissionDeniedForever": "Asukohaluba on blokeeritud. Avage sätted, et lubada juurdepääs asukohale.",
+  "activityLocationServiceDisabled": "Asukohateenused on keelatud.",
+  "activityLocationStreamFailed": "Asukohavärskendused peatusid ootamatult.",
+  "activityGpxGenerationFailed": "Tegevuse GPX-faili ei õnnestunud luua.",
+  "activityLocalSaveFailed": "Seda tegevust ei õnnestunud sellesse seadmesse salvestada.",
+  "activityOpenSettings": "Ava sätted",
+  "activityPause": "Peata",
+  "activityRecordingEmpty": "Ühtegi GPS-punkti ei salvestatud.",
+  "activityRecordingFailed": "Salvestamine ebaõnnestus.",
+  "activityResume": "Jätka",
+  "activityRetryUpload": "Proovi üleslaadimist uuesti",
+  "activityDone": "Valmis",
+  "activityViewHistory": "Vaata ajalugu",
+  "activityDeleteLocal": "Kustuta kohalik koopia",
+  "activityExportGpx": "Jaga GPX-faili",
+  "activityExportGpxSubject": "Strivarai tegevuse GPX",
+  "activityDeleteLocalConfirmTitle": "Kustutada kohalik tegevus?",
+  "activityDeleteLocalConfirmMessage": "See eemaldab kohaliku tegevuse kirje ja GPX-faili sellest seadmest.",
+  "activityStart": "Alusta",
+  "activityBackgroundPermissionTitle": "Kas lubada jälgimine taustal?",
+  "activityBackgroundPermissionMessage": "Strivara vajab, et taustaasukoht oleks seatud väärtusele Alati, et salvestamine jätkuks, kui rakendus on taustal, ekraan on lukus või vahetate rakendust.",
+  "activityBackgroundPermissionContinue": "Jätka",
+  "activityBackgroundPermissionRequired": "Jälgimine taustal iPhone'is ja iPadis nõuab, et asukoht oleks seatud väärtusele Alati.",
+  "activityBackgroundPermissionSettingsTitle": "Jälgimine taustal on väljas",
+  "activityBackgroundPermissionSettingsMessage": "Et salvestada usaldusväärselt taustal või lukustatud ekraaniga, avage Sätted ja seadke Asukoht väärtusele Alati Strivarai jaoks.",
+  "activityTrackingNotificationTitle": "Tegevuse salvestamine",
+  "activityTrackingNotificationText": "Strivara jälgib teie asukohta, et seda tegevust salvestada.",
+  "activityStatDistance": "Vahemaa",
+  "activityStatDuration": "Aeg",
+  "activityStatSpeed": "Kiirus",
+  "activityStatPace": "Tempo",
+  "activityStop": "Peata",
+  "activityStopAndSave": "Peata ja salvesta",
+  "activityStopConfirmMessage": "Valige, kas soovite selle salvestuse säilitada või sellest loobuda.",
+  "activityStopConfirmTitle": "Kas lõpetada tegevus?",
+  "activityStopping": "Peatamine",
+  "activityTypeHike": "Matk",
+  "activityTypeLabel": "Tegevuse tüüp",
+  "activityTypeOther": "Muu",
+  "activityTypeRide": "Rattasõit",
+  "activityTypeRun": "Jooks",
+  "activityTypeWalk": "Kõnd",
+  "activityUploadFailed": "Üleslaadimine ebaõnnestus",
+  "activityUploadCleanupFailed": "Üles laaditud, kuid puhastamine ebaõnnestus",
+  "activityUploadReady": "Üleslaadimiseks valmis",
+  "activityUploaded": "Üles laaditud",
+  "activityUploading": "Üleslaadimine",
+  "activityUploadStatusPending": "Ootel",
+  "activityUploadStatusUploaded": "Üles laaditud",
+  "activityUploadStatusFailed": "Ebaõnnestus",
+  "activityHistoryTitle": "Tegevuste ajalugu",
+  "activityHistorySettingsSubtitle": "Sellesse seadmesse salvestatud lõpetatud tegevused",
+  "activityRetainUploadedGpx": "Säilita üleslaaditud GPX-failid",
+  "activityRetainUploadedGpxSubtitle": "Salvestab lõpetatud marsruudifailid pärast üleslaadimist rakenduse privaatsesse mällu.",
+  "activityAutoPauseTitle": "Automaatne paus",
+  "activityAutoPauseSubtitle": "Peatab automaatselt, kui lõpetate liikumise",
+  "activityAutoPauseToggleLabel": "Automaatne peatamine",
+  "activityAutoPauseToggleDescription": "Salvestus peatub automaatselt, kui lõpetate liikumise, ja jätkub, kui hakkate uuesti liikuma.",
+  "activityAutoPauseDelayHelperText": "Valige, kui kaua ilma liikumiseta enne peatamist oodata.",
+  "activityAutoPauseDelayOptionLabel": "{seconds} sekundit",
+  "activityAutoPausedIndicator": "Automaatselt peatatud",
+  "audioAnnouncementsAutoPaused": "Salvestamine peatatud",
+  "audioAnnouncementsAutoResumed": "Salvestamine jätkatud",
+  "activityHistoryEmpty": "Sellesse seadmesse pole salvestatud ühtegi lõpetatud tegevust.",
+  "activityHistoryLoadFailed": "Kohalikke tegevusi ei õnnestunud laadida.",
+  "activityHistoryRefresh": "Värskenda",
+  "activityHistoryLocalActivities": "Kohalikud tegevused",
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryDuration": "Kestus: {duration}",
+  "activityHistoryDistance": "Vahemaa: {distance}",
+  "activityHistoryUploadStatus": "Üleslaadimine: {status}",
+  "activityHistoryLoadMore": "Laadi rohkem",
+  "activityHistoryDetailsTitle": "Tegevuse üksikasjad",
+  "activityHistoryDetailsMissing": "See kohalik tegevus pole enam saadaval.",
+  "activityHistorySummary": "Kokkuvõte",
+  "activityHistoryActions": "Toimingud",
+  "activityHistoryType": "Tüüp",
+  "activityHistoryStartedAt": "Alustatud",
+  "activityHistoryEndedAt": "Lõpetatud",
+  "activityHistoryDurationLabel": "Kestus",
+  "activityHistoryDistanceLabel": "Vahemaa",
+  "activityHistoryAverageSpeed": "Keskmine kiirus",
+  "activityHistoryPointCount": "GPS-punktid",
+  "activityHistoryUploadStatusLabel": "Üleslaadimine",
+  "activityHistoryGpxStatus": "GPX-fail",
+  "activityHistoryGpxAvailable": "Salvestatud sellesse seadmesse",
+  "activityHistoryGpxMissing": "Selles seadmes pole saadaval",
+  "mapTab": "Kaart",
+  "myLocation": "Minu asukoht",
+  "settingsTab": "Sätted",
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "settingsScreen": "Sätted",
+  "language": "Keel",
+  "languageSystemDefault": "Süsteemi vaikeväärtus",
+  "serverSettings": "Server",
+  "signInConnectServer": "Logi sisse",
+  "signInConnectServerSubtitle": "Salvestage nüüd võrguühenduseta ja sünkroonige tegevused hiljem",
+  "serverSettingsTitle": "Serveri sätted",
+  "loggedIn": "Sisse logitud",
+  "notConfigured": "Pole seadistatud",
+  "notLoggedIn": "Pole sisse logitud",
+  "serverUrl": "Serveri URL",
+  "serverUrlHint": "naide.com",
+  "warnHttpServerUrlTitle": "Ebaturvaline ühendus",
+  "warnHttpServerUrlMessage": "See serveri URL kasutab tavalist HTTP-d. Teie sisselogimisandmed ja andmed edastatakse ilma krüptimiseta. Jätkake ainult siis, kui mõistate ja aktsepteerite riski.",
+  "warnHttpServerUrlConfirm": "Jätka sellegipoolest",
+  "tileServerUrl": "Kaardipaanide serveri URL",
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "tileServerHostWarningTitle": "Erinev paaniserveri host",
+  "tileServerHostWarningMessage": "Paaniserveri host erineb teie Strivarai serveri hostist. Paanid laaditakse kolmanda osapoole serverist. Kas soovite jätkata?",
+  "savedSuccessfully": "Sätted edukalt salvestatud",
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "diagnostics": "Diagnostika",
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "Lingi avamine ebaõnnestus",
+  "diagnosticsTitle": "Diagnostika",
+  "diagnosticsCollection": "Kogumine",
+  "diagnosticsEnable": "Kogu diagnostikat",
+  "diagnosticsEnableSubtitle": "Salvesta rakenduse hiljutised sündmused ja vead sellesse seadmesse",
+  "diagnosticsDisabled": "Diagnostika kogumine on välja lülitatud. Lülita see sisse, et hakata salvestama rakenduse sündmusi ja vigu sellesse seadmesse.",
+  "diagnosticsEmpty": "Diagnostikaandmeid pole veel jäädvustatud.",
+  "diagnosticsCopy": "Kopeeri",
+  "diagnosticsCopied": "Diagnostika kopeeritud",
+  "diagnosticsClear": "Tühjenda",
+  "diagnosticsCleared": "Diagnostika tühjendatud",
+  "diagnosticsSummary": "Kokkuvõte",
+  "diagnosticsLastUpdated": "Viimati uuendatud",
+  "diagnosticsEventsCount": "Sündmused: {count}",
+  "diagnosticsErrorsCount": "Vead: {count}",
+  "diagnosticsEvents": "Sündmused",
+  "diagnosticsNoEvents": "Sündmusi pole jäädvustatud",
+  "diagnosticsEventTitle": "Sündmus: {event}",
+  "diagnosticsErrors": "Vead",
+  "diagnosticsErrorTitle": "Viga: {type}",
+  "diagnosticsActions": "Toimingud",
+  "diagnosticsRawReport": "Töötlemata aruanne",
+  "errorHealthGpxBuildFailed": "Treeningut ei saanud GPX-iks teisendada",
+  "errorHealthImportFailed": "Treeningut ei saanud importida",
+  "errorHealthImportFailedWithDetails": "Treeningut ei saanud importida: {details}",
+  "errorHealthPermissionDenied": "Juurdepääs terviseandmetele keelati",
+  "errorHealthReadFailed": "Terviseandmeid ei õnnestunud lugeda",
+  "healthSyncSettingsTitle": "Tervise sünkroonimine",
+  "healthSyncSettingsSubtitle": "Importige treeningud oma terviseplatvormilt",
+  "healthSyncScreenTitle": "Tervise sünkroonimine",
+  "healthSyncAuthorize": "Ühendage terviseandmetega",
+  "healthSyncInstallProvider": "Installige Health Connect",
+  "healthSyncInstallProviderDescription": "Treeningu sünkroonimiseks on vaja Health Connecti. Jätkamiseks installige see.",
+  "healthSyncUnsupported": "Tervise sünkroonimine pole selles seadmes saadaval.",
+  "healthSyncSelectAll": "Valige kõik",
+  "healthSyncClearSelection": "Selge",
+  "healthSyncImportSelected": "Impordi valitud ({count})",
+  "healthSyncImportedCount": "Imporditud {count} treening(t).",
+  "healthSyncNoRouteLabel": "GPS-i marsruuti pole",
+  "healthSyncEmptyState": "Valitud ajavahemikus ei leitud ühtegi treeningut.",
+  "healthSyncRouteConsentGuidance": "Mõned treeningud jäeti vahele, kuna juurdepääsu harjutuste marsruudile ei antud. Avage Health Connect → Load ja lubage Strivarai treeningmarsruudid.",
+  "healthSyncAutoSyncTitle": "Automaatne sünkroonimine jätkamisel",
+  "healthSyncAutoSyncSubtitle": "Importige uued treeningud rakenduse avanemisel automaatselt.",
+  "healthSyncNoRoutesExplanation": "Need treeningud ei sisalda GPS-marsruuti, seega ei saa neid importida. Mõned rakendused (nt Garmin Connect) salvestavad tegevusi Apple Healthile ilma marsruuti jagamata. Apple Watchiga salvestatud treeningud sisaldavad marsruute ja neid saab importida.",
+  "healthSyncBadgeNonImportable": "Mitteimporditav",
+  "deviceAccessTitle": "Seadme juurdepääs",
+  "deviceAccessSubtitle": "Hallake juurdepääsu asukoha- ja terviseandmetele",
+  "deviceAccessLocationSection": "Asukoht",
+  "deviceAccessHealthSection": "Terviseandmed",
+  "deviceAccessLocationTitle": "Juurdepääs asukohale",
+  "deviceAccessHealthTitle": "Juurdepääs terviseandmetele",
+  "deviceAccessChecking": "Juurdepääsu kontrollimine…",
+  "deviceAccessLocationServicesOff": "Asukohateenused on välja lülitatud",
+  "deviceAccessLocationAlways": "Lubatud kogu aeg",
+  "deviceAccessLocationWhileUsing": "Rakenduse kasutamise ajal lubatud",
+  "deviceAccessLocationBlocked": "Süsteemi seadetes blokeeritud",
+  "deviceAccessLocationNotAllowed": "Pole lubatud",
+  "deviceAccessHealthUnavailable": "Pole selles seadmes saadaval",
+  "deviceAccessHealthRequired": "Nõutav on Health Connect",
+  "deviceAccessHealthSetUp": "Tervise juurdepääs seadistatud",
+  "deviceAccessHealthNeedsAttention": "Juurdepääs vajab tähelepanu",
+  "deviceAccessHealthNotConnected": "Pole ühendatud",
+  "connectedToServer": "Ühendatud serveriga {server}",
+  "serverProtocol": "Protokoll",
+  "healthAccessScreenTitle": "Juurdepääs tervisele",
+  "healthAccessRequestedData": "Taotletud andmed",
+  "healthAccessWorkouts": "Treeningud",
+  "healthAccessWorkoutRoutes": "Treeningu marsruudid",
+  "healthAccessHeartRate": "Südame löögisagedus",
+  "healthAccessWorkoutSummary": "Treeningu vahemaa, kalorid ja sammud",
+  "healthAccessAllowed": "Lubatud",
+  "healthAccessNeedsAttention": "Vajab tähelepanu",
+  "healthAccessManagedBySystem": "Hallatakse süsteemiseadetes",
+  "healthAccessSystemManagedNotice": "HealthKit ei avalda, milliseid andmeid Strivara lugeda saab. Vaadake juurdepääs rakenduses Health üle.",
+  "healthAccessReview": "Vaadake üle juurdepääs tervisele",
+  "healthAccessReviewIos": "Kuidas juurdepääsu üle vaadata",
+  "healthAccessDisconnect": "Katkesta terviseandmete ühendus",
+  "healthAccessDisconnectTitle": "Kas katkestada terviseandmete ühendus?",
+  "healthAccessDisconnectMessage": "Selle serveri automaatne import ja kohalik impordiajalugu lähtestatakse. Olemasolevad tegevused jäävad ajalukku.",
+  "healthAccessReviewIosInstructions": "Avage rakendus Health, puudutage oma profiilipilti ja seejärel valikut Rakendused ja teenused. Valige Strivara ja värskendage andmekategooriaid.",
+  "healthSyncRouteConsentGuidanceIos": "Mõned treeningud jäid vahele, kuna Strivara ei osanud nende GPS-i marsruute lugeda. Avage terviserakenduses oma profiil, seejärel Rakendused ja teenused, valige Strivara ja lubage treeningmarsruudid.",
+  "healthSyncReviewAccess": "Vaadake juurdepääs",
+  "healthSyncViewAvailable": "Saadaval",
+  "healthSyncViewImported": "Imporditud",
+  "healthSyncDateRange": "Treeningute ajavahemik",
+  "healthSyncRange30Days": "Viimased 30 päeva",
+  "healthSyncRange3Months": "Viimased 3 kuud",
+  "healthSyncRange6Months": "Viimased 6 kuud",
+  "healthSyncRangeYear": "Viimane aasta",
+  "healthSyncRangeAll": "Kogu ajalugu",
+  "healthSyncRangeCustom": "Kohandatud ajavahemik",
+  "healthSyncImportedEmpty": "Selle ühenduse jaoks pole imporditud treeninguid.",
+  "healthSyncImportedAt": "Imporditud: {dateTime}",
+  "healthSyncRestore": "Taasta",
+  "sensorsTitle": "Andurid",
+  "sensorsSettingsSubtitle": "Pulsimõõdikud ja muud välised andurid",
+  "sensorsHeartRateSection": "Pulss",
+  "sensorsHeartRateHelp": "Ühenda Bluetooth-pulsimõõdik, et näha oma pulssi reaalajas.",
+  "sensorsBluetoothOff": "Bluetooth on väljas. Lülita see sisse anduri ühendamiseks.",
+  "sensorsBluetoothUnauthorized": "Luba Bluetoothi juurdepääs anduri ühendamiseks.",
+  "sensorsBluetoothUnsupported": "See seade ei toeta Bluetooth Low Energy't.",
+  "sensorsScan": "Otsi andureid",
+  "sensorsScanning": "Otsimine…",
+  "sensorsStopScan": "Peata",
+  "sensorsNoDevices": "Pulsiandureid pole veel leitud.",
+  "sensorsAvailableSection": "Saadaolevad andurid",
+  "sensorsSavedSection": "Salvestatud andur",
+  "sensorsConnect": "Ühenda",
+  "sensorsConnecting": "Ühendamine…",
+  "sensorsConnected": "Ühendatud",
+  "sensorsDisconnect": "Katkesta ühendus",
+  "sensorsForget": "Unusta",
+  "sensorsConnectionFailed": "Ühendamine ebaõnnestus. Proovi uuesti.",
+  "sensorsPermissionRequired": "Andurite leidmiseks on vaja Bluetoothi luba.",
+  "sensorsUnknownDevice": "Tundmatu andur",
+  "sensorsBpm": "{bpm} bpm",
+  "activityStatHeartRate": "Pulss",
+  "activityStatAvgHeartRate": "Keskm. pulss",
+  "sensorsPowerSection": "Võimsus",
+  "sensorsPowerHelp": "Ühenda Bluetooth-võimsusmõõdik, et näha oma võimsust reaalajas.",
+  "sensorsNoPowerDevices": "Võimsusmõõdikuid pole veel leitud.",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "Kadents",
+  "sensorsCadenceHelp": "Ühenda Bluetooth-kadentsiandur, et näha oma kadentsi reaalajas.",
+  "sensorsNoCadenceDevices": "Kadentsiandureid pole veel leitud.",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatPower": "Võimsus",
+  "activityStatAvgPower": "Keskm. võimsus",
+  "activityStatCadence": "Kadents",
+  "activityStatAvgCadence": "Keskm. kadents",
+  "diagnosticsRemoteTitle": "Kaug-krahhiraportid",
+  "diagnosticsRemoteEnable": "Saada krahhiraporteid",
+  "diagnosticsRemoteEnableSubtitle": "Saada krahhi- ja vearaporteid diagnostikaserverisse. See on eraldi kohalikust diagnostikast; võid lubada mõlemad, ühe või mitte kumbagi.",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "Kaug-krahhiraportid pole selles versioonis saadaval.",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} m",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} km",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} ft",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} mi",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} km/h",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} mph",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} min/km",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} min/mi",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Ühikud",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Vahemaa, kiiruse ja kõrguse ühikud",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "Järgi seadme piirkonda",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Meetermõõdustik (km)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "Imperiaalne (mi)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Häälteated",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Häälteated vahemaa, aja, tempo või kiiruse kohta",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Teata tegevuse edenemisest",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Ütleb salvestamise ajal valjusti sinu vahemaa, aja, tempo või kiiruse",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Vaigista muu heli teatamise ajal",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Vähendab ajutiselt muu heli valjust iga teate ajal",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Teate intervall tegevuse kaupa",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Vahemaa",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Aeg",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "Iga {value} {unit} järel",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "Iga {minutes} min järel",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Vähenda intervalli",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Suurenda intervalli",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Kuula näidet",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "Teate näidis ei ole selles seadmes saadaval",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "Muudatused rakenduvad järgmisel salvestusel.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Vahemaa {distance}. Aeg {duration}. Ring: {lapMetric}. Kokku: {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}

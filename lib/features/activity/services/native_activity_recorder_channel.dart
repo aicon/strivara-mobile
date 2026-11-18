@@ -1,0 +1,364 @@
+import 'dart:async';
+
+import 'package:strivara/core/utils/json_parsing.dart';
+import 'package:strivara/features/activity/models/active_activity_session.dart';
+import 'package:strivara/features/activity/models/recorded_activity_point.dart';
+import 'package:strivara/features/activity/models/recorded_sensor_sample.dart';
+import 'package:strivara/features/activity/services/activity_location_recorder.dart';
+import 'package:flutter/services.dart';
+
+/// Channel names and method/event identifiers shared with the native Android
+/// and iOS background recorder implementations.
+class NativeActivityRecorderChannelContract {
+  const NativeActivityRecorderChannelContract._();
+
+  /// Schema version for method arguments and event payloads. Native code must
+  /// reject or migrate mismatched versions. Bumped to 3 for live
+  /// [eventSensorReading] events during native BLE capture.
+  static const int payloadVersion = 3;
+
+  static const String methodChannelName = 'strivara/activity_recorder/methods';
+  static const String eventChannelName = 'strivara/activity_recorder/events';
+
+  // Method names.
+  static const String start = 'start';
+  static const String pause = 'pause';
+  static const String resume = 'resume';
+  static const String stop = 'stop';
+  static const String discard = 'discard';
+  static const String drain = 'drain';
+  static const String appendSensorSample = 'appendSensorSample';
+  static const String drainSensorSamples = 'drainSensorSamples';
+  static const String recover = 'recover';
+
+  /// Speaks one sample announcement. Independent of the recorder lifecycle:
+  /// the native handler never touches the durable session store.
+  static const String speakAnnouncementPreview = 'speakAnnouncementPreview';
+
+  // Event payload keys.
+  static const String eventType = 'type';
+  static const String eventSession = 'session';
+  static const String eventPoints = 'points';
+  static const String eventReason = 'reason';
+  static const String eventLocalSessionId = 'localSessionId';
+  static const String eventPointOffset = 'pointOffset';
+  static const String eventKind = 'kind';
+  static const String eventValue = 'value';
+  static const String eventTimestamp = 'timestamp';
+
+  // Event type values.
+  static const String eventStarted = 'started';
+  static const String eventPointBatchAvailable = 'pointBatchAvailable';
+  static const String eventPaused = 'paused';
+  static const String eventResumed = 'resumed';
+  static const String eventAutoPaused = 'autoPaused';
+  static const String eventAutoResumed = 'autoResumed';
+  static const String eventStopped = 'stopped';
+  static const String eventFailed = 'failed';
+  static const String eventRecoverableStateChanged = 'recoverableStateChanged';
+
+  /// Live external-sensor sample from the native GATT client (Android).
+  static const String eventSensorReading = 'sensorReading';
+
+  // PlatformException codes raised by the native handlers. Declared here (next
+  // to the method names) so Dart callers can branch on a specific native
+  // failure instead of collapsing every one into a generic error.
+  //
+  /// Required argument missing or malformed.
+  static const String errorInvalidArguments = 'invalid_arguments';
+
+  /// The native store still holds a recoverable session, so the requested
+  /// transition is not legal. Recover it before attempting another start;
+  /// never discard an existing recording merely because this error occurred.
+  static const String errorInvalidState = 'invalid_state';
+
+  /// The native recorder/foreground service could not be started.
+  static const String errorServiceStartFailed = 'service_start_failed';
+
+  /// The native side rejected [payloadVersion].
+  static const String errorUnsupportedVersion = 'unsupported_version';
+
+  /// The durable point store could not be read.
+  static const String errorStoreReadFailed = 'store_read_failed';
+  static const String errorStoreWriteFailed = 'store_write_failed';
+}
+
+/// [ActivityLocationRecorder] backed by native platform channels.
+///
+/// This class isolates all platform-channel concerns from controllers and
+/// widgets. The native side owns background collection and durable persistence;
+/// Dart consumes versioned method results and event payloads only.
+class NativeActivityRecorderChannel
+    implements ActivityLocationRecorder, ActivitySensorRecorder {
+  NativeActivityRecorderChannel({
+    MethodChannel? methodChannel,
+    EventChannel? eventChannel,
+  }) : _methodChannel =
+           methodChannel ??
+           const MethodChannel(
+             NativeActivityRecorderChannelContract.methodChannelName,
+           ),
+       _eventChannel =
+           eventChannel ??
+           const EventChannel(
+             NativeActivityRecorderChannelContract.eventChannelName,
+           );
+
+  final MethodChannel _methodChannel;
+  final EventChannel _eventChannel;
+
+  Stream<ActivityRecorderEvent>? _events;
+
+  @override
+  Stream<ActivityRecorderEvent> get events {
+    return _events ??= _eventChannel
+        .receiveBroadcastStream()
+        .map(_parseEvent)
+        .where((event) => event != null)
+        .cast<ActivityRecorderEvent>();
+  }
+
+  @override
+  Future<void> start(ActivityRecorderStartRequest request) {
+    return _methodChannel.invokeMethod<void>(
+      NativeActivityRecorderChannelContract.start,
+      {
+        'version': NativeActivityRecorderChannelContract.payloadVersion,
+        'localSessionId': request.localSessionId,
+        'activityType': request.activityType.apiValue,
+        'startedAt': request.startedAt.toUtcIso8601(),
+        if (request.connectionOrigin != null)
+          'connectionOrigin': request.connectionOrigin,
+        if (request.connectionProfileId != null)
+          'connectionProfileId': request.connectionProfileId,
+        if (request.heartRateDeviceId != null)
+          'hrDeviceId': request.heartRateDeviceId,
+        if (request.powerDeviceId != null)
+          'powerDeviceId': request.powerDeviceId,
+        if (request.cadenceDeviceId != null)
+          'cadenceDeviceId': request.cadenceDeviceId,
+        if (request.backgroundConfig != null) ...{
+          'notificationTitle': request.backgroundConfig!.notificationTitle,
+          'notificationText': request.backgroundConfig!.notificationText,
+        },
+        'autoPauseEnabled': request.autoPauseConfig.enabled,
+        'autoPauseDelaySeconds': request.autoPauseConfig.pauseDelay.inSeconds,
+        if (request.audioAnnouncementConfig != null)
+          'audioAnnouncements': request.audioAnnouncementConfig!.toChannelMap(),
+      },
+    );
+  }
+
+  @override
+  Future<void> pause() {
+    return _methodChannel.invokeMethod<void>(
+      NativeActivityRecorderChannelContract.pause,
+    );
+  }
+
+  @override
+  Future<void> resume() {
+    return _methodChannel.invokeMethod<void>(
+      NativeActivityRecorderChannelContract.resume,
+    );
+  }
+
+  @override
+  Future<void> stop() {
+    return _methodChannel.invokeMethod<void>(
+      NativeActivityRecorderChannelContract.stop,
+    );
+  }
+
+  @override
+  Future<void> discard() {
+    return _methodChannel.invokeMethod<void>(
+      NativeActivityRecorderChannelContract.discard,
+    );
+  }
+
+  @override
+  Future<List<RecordedActivityPoint>> drain({int sinceOffset = 0}) async {
+    final result = await _methodChannel.invokeMethod<List<Object?>>(
+      NativeActivityRecorderChannelContract.drain,
+      {'sinceOffset': sinceOffset},
+    );
+    return _parsePoints(result);
+  }
+
+  @override
+  Future<void> appendSensorSample({
+    required String localSessionId,
+    required RecordedSensorSample sample,
+  }) => _methodChannel.invokeMethod<void>(
+    NativeActivityRecorderChannelContract.appendSensorSample,
+    {
+      'version': NativeActivityRecorderChannelContract.payloadVersion,
+      'localSessionId': localSessionId,
+      'sample': sample.toJson(),
+    },
+  );
+
+  @override
+  Future<List<RecordedSensorSample>> drainSensorSamples({
+    required String localSessionId,
+  }) async {
+    final result = await _methodChannel.invokeMethod<List<Object?>>(
+      NativeActivityRecorderChannelContract.drainSensorSamples,
+      {'localSessionId': localSessionId},
+    );
+    if (result == null) {
+      throw const FormatException('Missing recorded sensor samples.');
+    }
+    return [
+      for (final entry in result)
+        if (entry is Map)
+          RecordedSensorSample.fromJson(entry)
+        else
+          throw const FormatException('Invalid recorded sensor sample.'),
+    ];
+  }
+
+  @override
+  Future<ActiveActivitySession?> recoverActiveSession() async {
+    final result = await _methodChannel.invokeMethod<Map<Object?, Object?>>(
+      NativeActivityRecorderChannelContract.recover,
+    );
+    if (result == null) {
+      return null;
+    }
+    try {
+      return ActiveActivitySession.fromJson(result);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  // Intentional no-op: the EventChannel is a system broadcast owned by the
+  // Android/iOS service; unsubscribing here would break other Flutter isolates
+  // that share the same channel. The native service manages its own lifecycle.
+  Future<void> dispose() async {}
+
+  ActivityRecorderEvent? _parseEvent(Object? payload) {
+    if (payload is! Map) {
+      return null;
+    }
+    final type = payload[NativeActivityRecorderChannelContract.eventType];
+    final session = _parseSession(
+      payload[NativeActivityRecorderChannelContract.eventSession],
+    );
+    switch (type) {
+      case NativeActivityRecorderChannelContract.eventStarted:
+        return session == null ? null : ActivityRecorderEvent.started(session);
+      case NativeActivityRecorderChannelContract.eventPaused:
+        return session == null ? null : ActivityRecorderEvent.paused(session);
+      case NativeActivityRecorderChannelContract.eventResumed:
+        return session == null ? null : ActivityRecorderEvent.resumed(session);
+      case NativeActivityRecorderChannelContract.eventAutoPaused:
+        return session == null
+            ? null
+            : ActivityRecorderEvent.autoPaused(session);
+      case NativeActivityRecorderChannelContract.eventAutoResumed:
+        return session == null
+            ? null
+            : ActivityRecorderEvent.autoResumed(session);
+      case NativeActivityRecorderChannelContract.eventStopped:
+        return session == null ? null : ActivityRecorderEvent.stopped(session);
+      case NativeActivityRecorderChannelContract.eventPointBatchAvailable:
+        final localSessionId =
+            payload[NativeActivityRecorderChannelContract.eventLocalSessionId];
+        final pointOffset =
+            payload[NativeActivityRecorderChannelContract.eventPointOffset];
+        if (localSessionId is! String ||
+            localSessionId.isEmpty ||
+            pointOffset is! int ||
+            pointOffset < 0) {
+          return null;
+        }
+        return ActivityRecorderEvent.pointBatchAvailable(
+          _parsePoints(
+            payload[NativeActivityRecorderChannelContract.eventPoints],
+          ),
+          localSessionId: localSessionId,
+          pointOffset: pointOffset,
+        );
+      case NativeActivityRecorderChannelContract.eventRecoverableStateChanged:
+        return ActivityRecorderEvent.recoverableStateChanged(session);
+      case NativeActivityRecorderChannelContract.eventFailed:
+        return ActivityRecorderEvent.failed(
+          _parseReason(
+            payload[NativeActivityRecorderChannelContract.eventReason],
+          ),
+        );
+      case NativeActivityRecorderChannelContract.eventSensorReading:
+        return _parseSensorReading(payload);
+      default:
+        return null;
+    }
+  }
+
+  ActivityRecorderEvent? _parseSensorReading(Map<dynamic, dynamic> payload) {
+    final kindName = payload[NativeActivityRecorderChannelContract.eventKind];
+    final value = payload[NativeActivityRecorderChannelContract.eventValue];
+    final rawTimestamp =
+        payload[NativeActivityRecorderChannelContract.eventTimestamp];
+    if (kindName is! String || value is! int || value < 0) {
+      return null;
+    }
+    final kind = RecordedSensorKind.values
+        .where((entry) => entry.name == kindName)
+        .firstOrNull;
+    if (kind == null) {
+      return null;
+    }
+    final timestamp = rawTimestamp is String
+        ? DateTime.tryParse(rawTimestamp)?.toUtc()
+        : null;
+    return ActivityRecorderEvent.sensorReading(
+      RecordedSensorSample(
+        kind: kind,
+        timestamp: timestamp ?? DateTime.now().toUtc(),
+        value: value,
+      ),
+    );
+  }
+
+  ActiveActivitySession? _parseSession(Object? value) {
+    if (value is! Map) {
+      return null;
+    }
+    try {
+      return ActiveActivitySession.fromJson(value);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  List<RecordedActivityPoint> _parsePoints(Object? value) {
+    if (value is! List) {
+      return const <RecordedActivityPoint>[];
+    }
+    final points = <RecordedActivityPoint>[];
+    for (final entry in value) {
+      if (entry is! Map) {
+        continue;
+      }
+      try {
+        points.add(RecordedActivityPoint.fromJson(entry));
+      } on FormatException {
+        continue;
+      }
+    }
+    return points;
+  }
+
+  ActivityRecorderFailureReason _parseReason(Object? value) {
+    for (final reason in ActivityRecorderFailureReason.values) {
+      if (reason.name == value) {
+        return reason;
+      }
+    }
+    return ActivityRecorderFailureReason.locationStreamFailed;
+  }
+}

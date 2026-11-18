@@ -1,0 +1,1467 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Finnish (`fi`).
+class AppLocalizationsFi extends AppLocalizations {
+  AppLocalizationsFi([String locale = 'fi']) : super(locale);
+
+  @override
+  String get error => 'Virhe';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Peruuta';
+
+  @override
+  String get save => 'Tallenna';
+
+  @override
+  String get back => 'Takaisin';
+
+  @override
+  String get requiredField => 'Tämä kenttä on pakollinen';
+
+  @override
+  String get invalidUrl => 'Anna kelvollinen URL-osoite';
+
+  @override
+  String get errorActivityUploadFailed => 'Aktiviteetin lataaminen epäonnistui';
+
+  @override
+  String errorActivityUploadFailedWithDetails(String details) {
+    return 'Aktiviteetin lataaminen epäonnistui: $details';
+  }
+
+  @override
+  String get errorActivityIngestionUnsupportedFormat =>
+      'Tiedostomuotoa ei tueta';
+
+  @override
+  String get errorActivityIngestionInvalidFile =>
+      'Tiedosto on vioittunut tai sitä ei voitu lukea';
+
+  @override
+  String get errorActivityIngestionNoActivitiesFound =>
+      'Tiedostosta ei löytynyt aktiviteetteja';
+
+  @override
+  String get errorActivityIngestionProcessingFailed =>
+      'Aktiviteetin tuonnissa tapahtui virhe. Yritä uudelleen.';
+
+  @override
+  String get errorActivityIngestionProviderUnavailable =>
+      'Aktiviteettien tarjoaja ei ole tällä hetkellä saatavilla. Yritä myöhemmin uudelleen.';
+
+  @override
+  String get errorActivityUploadNotConfigured =>
+      'Aktiviteettien lataamista ei ole vielä määritetty';
+
+  @override
+  String get errorActivityGpxCleanupFailed =>
+      'Aktiviteetin väliaikaista tiedostoa ei voitu poistaa';
+
+  @override
+  String get errorActivityGpxFileWriteFailed =>
+      'Aktiviteetin lataustiedostoa ei voitu valmistella';
+
+  @override
+  String get errorActivityLocalActivityNotFound =>
+      'Tätä paikallista aktiviteettia ei löytynyt';
+
+  @override
+  String get errorActivityLocalDeleteFailed =>
+      'Paikallista aktiviteettia ei voitu poistaa';
+
+  @override
+  String get errorActivityLocalGpxMissing =>
+      'Paikallinen GPX-tiedosto ei ole käytettävissä';
+
+  @override
+  String get errorActivityLocalLoadFailed =>
+      'Paikallisia aktiviteetteja ei voitu ladata';
+
+  @override
+  String get errorActivityLocalRecordInvalid =>
+      'Tätä aktiviteettia ei voitu tallentaa';
+
+  @override
+  String get errorActivityLocalSaveFailed =>
+      'Aktiviteettia ei voitu tallentaa paikallisesti';
+
+  @override
+  String get errorFetchProvidersFailed =>
+      'Kirjautumispalveluntarjoajia ei voitu ladata';
+
+  @override
+  String errorFetchProvidersFailedWithDetails(String details) {
+    return 'Kirjautumispalveluntarjoajia ei voitu ladata: $details';
+  }
+
+  @override
+  String get errorFetchServerSettingsFailed =>
+      'Palvelinasetuksia ei voitu ladata';
+
+  @override
+  String errorFetchServerSettingsFailedWithDetails(String details) {
+    return 'Palvelinasetuksia ei voitu ladata: $details';
+  }
+
+  @override
+  String get errorHealthGpxBuildFailed =>
+      'Harjoitusta ei voitu muuntaa GPX:ksi';
+
+  @override
+  String get errorHealthImportFailed => 'Harjoitusta ei voitu tuoda';
+
+  @override
+  String errorHealthImportFailedWithDetails(String details) {
+    return 'Harjoitusta ei voitu tuoda: $details';
+  }
+
+  @override
+  String get errorHealthPermissionDenied => 'Terveystietoihin pääsy evättiin';
+
+  @override
+  String get errorHealthReadFailed => 'Terveystietoja ei voitu lukea';
+
+  @override
+  String get errorHealthWriteFailed =>
+      'Could not write the activity to Health Connect';
+
+  @override
+  String get errorLoginError => 'Kirjautuminen ei onnistunut';
+
+  @override
+  String errorLoginErrorWithDetails(String details) {
+    return 'Kirjautuminen ei onnistunut: $details';
+  }
+
+  @override
+  String get errorLoginFailed => 'Kirjautuminen epäonnistui';
+
+  @override
+  String errorLoginFailedWithDetails(String details) {
+    return 'Kirjautuminen epäonnistui: $details';
+  }
+
+  @override
+  String get errorMfaVerificationError => 'MFA-koodia ei voitu vahvistaa';
+
+  @override
+  String errorMfaVerificationErrorWithDetails(String details) {
+    return 'MFA-koodia ei voitu vahvistaa: $details';
+  }
+
+  @override
+  String get errorMfaVerificationFailed => 'MFA-vahvistus epäonnistui';
+
+  @override
+  String errorMfaVerificationFailedWithDetails(String details) {
+    return 'MFA-vahvistus epäonnistui: $details';
+  }
+
+  @override
+  String get errorNoSessionIdReceived =>
+      'Palvelimelta ei saatu istuntotunnusta';
+
+  @override
+  String get errorNotAuthenticated => 'Et ole kirjautunut sisään';
+
+  @override
+  String get errorPkceVerifierMissingRestartLogin =>
+      'Kirjautumisen vahvistajaa ei löytynyt. Aloita kirjautuminen uudelleen.';
+
+  @override
+  String get errorServerUrlNotConfigured =>
+      'Palvelimen URL-osoitetta ei ole määritetty';
+
+  @override
+  String get errorInsecureTransportNotAllowed =>
+      'Tämä palvelin edellyttää suojattua (HTTPS-)yhteyttä';
+
+  @override
+  String get errorSessionExpired =>
+      'Istuntosi on vanhentunut. Kirjaudu sisään uudelleen.';
+
+  @override
+  String get errorSsoTokenExchangeError =>
+      'SSO-kirjautumista ei voitu suorittaa loppuun';
+
+  @override
+  String errorSsoTokenExchangeErrorWithDetails(String details) {
+    return 'SSO-kirjautumista ei voitu suorittaa loppuun: $details';
+  }
+
+  @override
+  String get errorTokenExchangeFailed => 'Tunnusten vaihto epäonnistui';
+
+  @override
+  String errorTokenExchangeFailedWithDetails(String details) {
+    return 'Tunnusten vaihto epäonnistui: $details';
+  }
+
+  @override
+  String get errorRequestTimeout =>
+      'Pyyntö aikakatkaistiin. Tarkista yhteytesi ja yritä uudelleen.';
+
+  @override
+  String get errorSecureStorageDeleteFailed =>
+      'Suojatusta tallennustilasta ei voi poistaa. Laitteen tallennustila ei ehkä ole käytettävissä.';
+
+  @override
+  String get errorSecureStorageReadFailed =>
+      'Suojatusta tallennustilasta ei voi lukea. Laitteen tallennustila ei ehkä ole käytettävissä.';
+
+  @override
+  String get errorSecureStorageWriteFailed =>
+      'Suojattuun tallennustilaan ei voi kirjoittaa. Laitteen tallennustila ei ehkä ole käytettävissä.';
+
+  @override
+  String get errorUnexpectedResponseFormat =>
+      'Palvelin palautti odottamattoman vastauksen';
+
+  @override
+  String get errorUnsupportedHttpMethod => 'HTTP-menetelmää ei tueta';
+
+  @override
+  String errorUnsupportedHttpMethodWithDetails(String details) {
+    return 'HTTP-menetelmää ei tueta: $details';
+  }
+
+  @override
+  String get loginTitle => 'Kirjaudu sisään';
+
+  @override
+  String get login => 'Kirjaudu sisään';
+
+  @override
+  String get logout => 'Kirjaudu ulos';
+
+  @override
+  String get logoutConfirmTitle => 'Kirjaudu ulos';
+
+  @override
+  String get logoutConfirmMessage => 'Haluatko varmasti kirjautua ulos?';
+
+  @override
+  String get logoutServerFailedWarning =>
+      'Palvelimelta ei voitu kirjautua ulos, mutta uloskirjautuminen tehtiin paikallisesti';
+
+  @override
+  String get ssoBrowserLaunchFailed =>
+      'SSO-kirjautumista ei voitu avata järjestelmän selaimessa';
+
+  @override
+  String ssoSignInWith(String provider) {
+    return 'Kirjaudu sisään palvelulla $provider';
+  }
+
+  @override
+  String get ssoOrDivider => 'TAI';
+
+  @override
+  String get next => 'Seuraava';
+
+  @override
+  String get username => 'Käyttäjätunnus';
+
+  @override
+  String get usernameHint => 'Anna käyttäjätunnuksesi';
+
+  @override
+  String get password => 'Salasana';
+
+  @override
+  String get passwordHint => 'Anna salasanasi';
+
+  @override
+  String get showPassword => 'Näytä salasana';
+
+  @override
+  String get mfaTitle => 'Kaksivaiheinen todennus';
+
+  @override
+  String get mfaCode => 'MFA-koodi';
+
+  @override
+  String get mfaCodeHint => 'Anna 6-numeroinen koodi';
+
+  @override
+  String get mfaCodeRequired => 'Anna MFA-koodi';
+
+  @override
+  String get verify => 'Vahvista';
+
+  @override
+  String get activityDiscard => 'Hylkää';
+
+  @override
+  String get activityDiscardConfirmMessage =>
+      'Tämä poistaa tämän aktiviteetin tallennetut pisteet.';
+
+  @override
+  String get activityDiscardConfirmTitle => 'Hylätäänkö aktiviteetti?';
+
+  @override
+  String get activityLocationPermissionDenied =>
+      'Aktiviteetin tallentaminen edellyttää sijaintilupaa.';
+
+  @override
+  String get activityLocationPermissionDeniedForever =>
+      'Sijaintilupa on estetty. Avaa asetukset salliaksesi sijainnin käytön.';
+
+  @override
+  String get activityLocationServiceDisabled =>
+      'Sijaintipalvelut on poistettu käytöstä.';
+
+  @override
+  String get activityLocationStreamFailed =>
+      'Sijaintipäivitykset pysähtyivät odottamatta.';
+
+  @override
+  String get activityGpxGenerationFailed =>
+      'Aktiviteetin GPX-tiedostoa ei voitu luoda.';
+
+  @override
+  String get activityLocalSaveFailed =>
+      'Tätä aktiviteettia ei voitu tallentaa tälle laitteelle.';
+
+  @override
+  String get activityOpenSettings => 'Avaa asetukset';
+
+  @override
+  String get activityPause => 'Keskeytä';
+
+  @override
+  String get activityRecordingEmpty => 'Yhtään GPS-pistettä ei tallennettu.';
+
+  @override
+  String get activityRecordingFailed => 'Tallennus epäonnistui.';
+
+  @override
+  String get activityResume => 'Jatka';
+
+  @override
+  String get activityRetryUpload => 'Yritä latausta uudelleen';
+
+  @override
+  String get activityDone => 'Valmis';
+
+  @override
+  String get activityViewHistory => 'Näytä historia';
+
+  @override
+  String get activityDeleteLocal => 'Poista paikallinen kopio';
+
+  @override
+  String get activityExportGpx => 'Jaa GPX-tiedosto';
+
+  @override
+  String get activityExportGpxSubject => 'Strivara-aktiviteetin GPX';
+
+  @override
+  String get activityDeleteLocalConfirmTitle =>
+      'Poistetaanko paikallinen aktiviteetti?';
+
+  @override
+  String get activityDeleteLocalConfirmMessage =>
+      'Tämä poistaa paikallisen aktiviteettitietueen ja GPX-tiedoston tältä laitteelta.';
+
+  @override
+  String get activityStart => 'Aloita';
+
+  @override
+  String get activityBackgroundPermissionTitle =>
+      'Sallitaanko seuranta taustalla?';
+
+  @override
+  String get activityBackgroundPermissionMessage =>
+      'Strivara tarvitsee taustasijainnin asetettuna arvoon Aina, jotta tallennus jatkuu, kun sovellus on taustalla, näyttö on lukittu tai vaihdat sovellusta.';
+
+  @override
+  String get activityBackgroundPermissionContinue => 'Jatka';
+
+  @override
+  String get activityBackgroundPermissionRequired =>
+      'Taustaseuranta iPhonessa ja iPadissa edellyttää, että Sijainti on asetettu arvoon Aina.';
+
+  @override
+  String get activityBackgroundPermissionSettingsTitle =>
+      'Taustaseuranta on pois käytöstä';
+
+  @override
+  String get activityBackgroundPermissionSettingsMessage =>
+      'Jotta tallennus toimii luotettavasti taustalla tai näytön ollessa lukittuna, avaa Asetukset ja aseta Sijainti arvoon Aina Strivaraille.';
+
+  @override
+  String get activityTrackingNotificationTitle => 'Tallennetaan aktiviteettia';
+
+  @override
+  String get activityTrackingNotificationText =>
+      'Strivara seuraa sijaintiasi tämän aktiviteetin tallentamiseksi.';
+
+  @override
+  String get activityStatDistance => 'Matka';
+
+  @override
+  String get activityStatDuration => 'Aika';
+
+  @override
+  String get activityStatSpeed => 'Nopeus';
+
+  @override
+  String get activityStatPace => 'Vauhti';
+
+  @override
+  String get activityStatMaxSpeed => 'Huippunopeus';
+
+  @override
+  String get activityStatElevationGain => 'Nousu';
+
+  @override
+  String get activityStatHeartRate => 'Syke';
+
+  @override
+  String get activityStatAvgHeartRate => 'Keskisyke';
+
+  @override
+  String get activityStatPower => 'Teho';
+
+  @override
+  String get activityStatAvgPower => 'Keskiteho';
+
+  @override
+  String get activityStatCadence => 'Kadenssi';
+
+  @override
+  String get activityStatAvgCadence => 'Keskikadenssi';
+
+  @override
+  String get activityStop => 'Lopeta';
+
+  @override
+  String get activityStopAndSave => 'Lopeta ja tallenna';
+
+  @override
+  String get activityStopConfirmMessage =>
+      'Valitse, säilytetäänkö tämä tallenne vai hylätäänkö se.';
+
+  @override
+  String get activityStopConfirmTitle => 'Lopetetaanko aktiviteetti?';
+
+  @override
+  String get activityStopping => 'Lopetetaan';
+
+  @override
+  String get activityTypeTrailRun => 'Trail run';
+
+  @override
+  String get activityTypeVirtualRun => 'Virtual run';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel ride';
+
+  @override
+  String get activityTypeMtbRide => 'MTB ride';
+
+  @override
+  String get activityTypeVirtualRide => 'Virtual ride';
+
+  @override
+  String get activityTypeLapSwimming => 'Lap swimming';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Open water swimming';
+
+  @override
+  String get activityTypeRowing => 'Rowing';
+
+  @override
+  String get activityTypeYoga => 'Yoga';
+
+  @override
+  String get activityTypeAlpineSki => 'Alpine ski';
+
+  @override
+  String get activityTypeNordicSki => 'Nordic ski';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboard';
+
+  @override
+  String get activityTypeTransition => 'Transition';
+
+  @override
+  String get activityTypeStrengthTraining => 'Strength training';
+
+  @override
+  String get activityTypeCrossfit => 'Crossfit';
+
+  @override
+  String get activityTypeTennis => 'Tennis';
+
+  @override
+  String get activityTypeTableTennis => 'Table tennis';
+
+  @override
+  String get activityTypeBadminton => 'Badminton';
+
+  @override
+  String get activityTypeSquash => 'Squash';
+
+  @override
+  String get activityTypeRacquetball => 'Racquetball';
+
+  @override
+  String get activityTypePickleball => 'Pickleball';
+
+  @override
+  String get activityTypeCommutingRide => 'Commuting ride';
+
+  @override
+  String get activityTypeIndoorRide => 'Indoor ride';
+
+  @override
+  String get activityTypeMixedSurfaceRide => 'Mixed surface ride';
+
+  @override
+  String get activityTypeWindsurf => 'Windsurf';
+
+  @override
+  String get activityTypeIndoorWalk => 'Indoor walk';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Stand up paddling';
+
+  @override
+  String get activityTypeSurf => 'Surf';
+
+  @override
+  String get activityTypeTrackRun => 'Track run';
+
+  @override
+  String get activityTypeEbikeRide => 'E-Bike ride';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'E-Mountain Bike ride';
+
+  @override
+  String get activityTypeIceSkate => 'Ice skate';
+
+  @override
+  String get activityTypeSoccer => 'Soccer';
+
+  @override
+  String get activityTypePadel => 'Padel';
+
+  @override
+  String get activityTypeTreadmill => 'Treadmill';
+
+  @override
+  String get activityTypeCardioTraining => 'Cardio training';
+
+  @override
+  String get activityTypeKayaking => 'Kayaking';
+
+  @override
+  String get activityTypeSailing => 'Sailing';
+
+  @override
+  String get activityTypeSnowShoeing => 'Snow shoeing';
+
+  @override
+  String get activityTypeInlineSkating => 'Inline skating';
+
+  @override
+  String get activityTypeHiit => 'HIIT';
+
+  @override
+  String get activityTypeJumpRope => 'Jump rope';
+
+  @override
+  String get settingsActivityTypes => 'Activity types';
+
+  @override
+  String get settingsActivityTypesHelp =>
+      'Choose which sports appear when starting a recording and their order.';
+
+  @override
+  String get activityTypeHike => 'Vaellus';
+
+  @override
+  String get activityTypeLabel => 'Aktiviteetin tyyppi';
+
+  @override
+  String get activityTypeOther => 'Muu';
+
+  @override
+  String get activityTypeRide => 'Pyöräily';
+
+  @override
+  String get activityTypeRun => 'Juoksu';
+
+  @override
+  String get activityTypeWalk => 'Kävely';
+
+  @override
+  String get activityTitlePeriodMorning => 'Morning';
+
+  @override
+  String get activityTitlePeriodAfternoon => 'Afternoon';
+
+  @override
+  String get activityTitlePeriodEvening => 'Evening';
+
+  @override
+  String get activityTitlePeriodNight => 'Night';
+
+  @override
+  String get activityUploadFailed => 'Lataus epäonnistui';
+
+  @override
+  String get activityUploadCleanupFailed =>
+      'Ladattu, mutta siivous epäonnistui';
+
+  @override
+  String get activityUploadReady => 'Valmis ladattavaksi';
+
+  @override
+  String get activityUploaded => 'Ladattu';
+
+  @override
+  String get activityUploading => 'Ladataan';
+
+  @override
+  String get activityUploadStatusPending => 'Odottaa';
+
+  @override
+  String get activityUploadStatusUploaded => 'Ladattu';
+
+  @override
+  String get activityUploadStatusFailed => 'Epäonnistui';
+
+  @override
+  String get activityHistoryTitle => 'Aktiviteettihistoria';
+
+  @override
+  String get activityHistorySettingsSubtitle =>
+      'Tälle laitteelle tallennetut valmiit aktiviteetit';
+
+  @override
+  String get activityRetainUploadedGpx => 'Säilytä ladatut GPX-tiedostot';
+
+  @override
+  String get activityRetainUploadedGpxSubtitle =>
+      'Tallentaa valmiit reittitiedostot sovelluksen yksityiseen tallennustilaan latauksen jälkeen.';
+
+  @override
+  String get activityAutoPauseTitle => 'Automaattinen tauko';
+
+  @override
+  String get activityAutoPauseSubtitle =>
+      'Keskeyttää automaattisesti, kun lopetat liikkumisen';
+
+  @override
+  String get activityAutoPauseToggleLabel => 'Keskeytä automaattisesti';
+
+  @override
+  String get activityAutoPauseToggleDescription =>
+      'Tallennus keskeytyy automaattisesti, kun lopetat liikkumisen, ja jatkuu, kun aloitat liikkumisen uudelleen.';
+
+  @override
+  String get activityAutoPauseDelayHelperText =>
+      'Valitse, kuinka kauan ilman liikettä odotetaan ennen keskeytystä.';
+
+  @override
+  String activityAutoPauseDelayOptionLabel(int seconds) {
+    return '$seconds sekuntia';
+  }
+
+  @override
+  String get activityAutoPausedIndicator => 'Automaattisesti keskeytetty';
+
+  @override
+  String get audioAnnouncementsAutoPaused => 'Tallennus keskeytetty';
+
+  @override
+  String get audioAnnouncementsAutoResumed => 'Tallennusta jatkettu';
+
+  @override
+  String get activityHistoryEmpty =>
+      'Tälle laitteelle ei ole tallennettu valmiita aktiviteetteja.';
+
+  @override
+  String get activityHistoryLoadFailed =>
+      'Paikallisia aktiviteetteja ei voitu ladata.';
+
+  @override
+  String get activityHistoryRefresh => 'Päivitä';
+
+  @override
+  String get activityHistoryLocalActivities => 'Paikalliset aktiviteetit';
+
+  @override
+  String activityHistoryEntryTitle(String activityType, String endedAt) {
+    return '$activityType • $endedAt';
+  }
+
+  @override
+  String activityHistoryDuration(String duration) {
+    return 'Kesto: $duration';
+  }
+
+  @override
+  String activityHistoryDistance(String distance) {
+    return 'Matka: $distance';
+  }
+
+  @override
+  String activityHistoryUploadStatus(String status) {
+    return 'Lataus: $status';
+  }
+
+  @override
+  String get activityHistoryLoadMore => 'Lataa lisää';
+
+  @override
+  String get activityHistoryDetailsTitle => 'Aktiviteetin tiedot';
+
+  @override
+  String get activityHistoryDetailsMissing =>
+      'Tämä paikallinen aktiviteetti ei ole enää käytettävissä.';
+
+  @override
+  String get activityHistorySummary => 'Yhteenveto';
+
+  @override
+  String get activityHistoryActions => 'Toiminnot';
+
+  @override
+  String get activityHistoryType => 'Tyyppi';
+
+  @override
+  String get activityHistoryStartedAt => 'Aloitettu';
+
+  @override
+  String get activityHistoryEndedAt => 'Päättynyt';
+
+  @override
+  String get activityHistoryDurationLabel => 'Kesto';
+
+  @override
+  String get activityHistoryDistanceLabel => 'Matka';
+
+  @override
+  String get activityHistoryAverageSpeed => 'Keskinopeus';
+
+  @override
+  String get activityHistoryPointCount => 'GPS-pisteet';
+
+  @override
+  String get activityHistoryUploadStatusLabel => 'Lataus';
+
+  @override
+  String get activityHistoryGpxStatus => 'GPX-tiedosto';
+
+  @override
+  String get activityHistoryGpxAvailable => 'Tallennettu tälle laitteelle';
+
+  @override
+  String get activityHistoryGpxMissing => 'Ei käytettävissä tällä laitteella';
+
+  @override
+  String get strivaraTab => 'Strivara';
+
+  @override
+  String get webViewServerRequired => 'Connect a server to open Strivara.';
+
+  @override
+  String webViewDownloadSaved(String name) {
+    return 'Downloaded: $name';
+  }
+
+  @override
+  String get webViewDownloadFailed => 'Download failed';
+
+  @override
+  String get mapTab => 'Kartta';
+
+  @override
+  String get myLocation => 'Oma sijainti';
+
+  @override
+  String get settingsTab => 'Asetukset';
+
+  @override
+  String get originSoftwareNotice =>
+      'Based on AGPL-licensed Endurain® code by João Vitória Silva';
+
+  @override
+  String get settingsScreen => 'Asetukset';
+
+  @override
+  String get deviceAccessTitle => 'Laitteen käyttöoikeus';
+
+  @override
+  String get deviceAccessSubtitle =>
+      'Hallinnoi sijainti- ja terveystietojen käyttöä';
+
+  @override
+  String get deviceAccessLocationSection => 'Sijainti';
+
+  @override
+  String get deviceAccessHealthSection => 'Terveystiedot';
+
+  @override
+  String get deviceAccessLocationTitle => 'Sijainnin käyttöoikeus';
+
+  @override
+  String get deviceAccessHealthTitle => 'Terveystietojen käyttöoikeus';
+
+  @override
+  String get deviceAccessChecking => 'Tarkistetaan pääsyä…';
+
+  @override
+  String get deviceAccessLocationServicesOff =>
+      'Sijaintipalvelut on poistettu käytöstä';
+
+  @override
+  String get deviceAccessLocationAlways => 'Sallittu koko ajan';
+
+  @override
+  String get deviceAccessLocationWhileUsing =>
+      'Sallittu sovellusta käytettäessä';
+
+  @override
+  String get deviceAccessLocationBlocked => 'Estetty järjestelmäasetuksissa';
+
+  @override
+  String get deviceAccessLocationNotAllowed => 'Ei sallittu';
+
+  @override
+  String get deviceAccessHealthUnavailable => 'Ei saatavilla tällä laitteella';
+
+  @override
+  String get deviceAccessHealthRequired => 'Health Connect vaaditaan';
+
+  @override
+  String get deviceAccessHealthSetUp => 'Terveydenhuoltoon pääsy';
+
+  @override
+  String get deviceAccessHealthNeedsAttention => 'Pääsy vaatii huomiota';
+
+  @override
+  String get deviceAccessHealthNotConnected => 'Ei yhdistetty';
+
+  @override
+  String get language => 'Kieli';
+
+  @override
+  String get languageSystemDefault => 'Järjestelmän oletus';
+
+  @override
+  String get serverSettings => 'Palvelin';
+
+  @override
+  String get signInConnectServer => 'Kirjaudu sisään';
+
+  @override
+  String get signInConnectServerSubtitle =>
+      'Tallenna offline-tilassa nyt ja synkronoi aktiviteettisi myöhemmin';
+
+  @override
+  String get serverSettingsTitle => 'Palvelinasetukset';
+
+  @override
+  String connectedToServer(String server) {
+    return 'Yhdistetty palvelimeen $server';
+  }
+
+  @override
+  String get loggedIn => 'Kirjautunut sisään';
+
+  @override
+  String get notConfigured => 'Ei määritetty';
+
+  @override
+  String get notLoggedIn => 'Ei kirjautunut sisään';
+
+  @override
+  String get serverUrl => 'Palvelimen URL-osoite';
+
+  @override
+  String get serverProtocol => 'pöytäkirja';
+
+  @override
+  String get serverUrlHint => 'esimerkki.com';
+
+  @override
+  String get warnHttpServerUrlTitle => 'Suojaamaton yhteys';
+
+  @override
+  String get warnHttpServerUrlMessage =>
+      'Tämä palvelimen URL-osoite käyttää salaamatonta HTTP:tä. Kirjautumistietosi ja tietosi lähetetään salaamattomina. Jatka vain, jos ymmärrät ja hyväksyt riskin.';
+
+  @override
+  String get warnHttpServerUrlConfirm => 'Jatka silti';
+
+  @override
+  String get tileServerUrl => 'Karttalaattapalvelimen URL-osoite';
+
+  @override
+  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
+
+  @override
+  String get tileServerHostWarningTitle => 'Eri laattapalvelimen isäntä';
+
+  @override
+  String get tileServerHostWarningMessage =>
+      'Laattapalvelimen isäntä on eri kuin Strivara-palvelimesi isäntä. Laatat ladataan kolmannen osapuolen palvelimelta. Haluatko jatkaa?';
+
+  @override
+  String get savedSuccessfully => 'Asetukset tallennettu onnistuneesti';
+
+  @override
+  String get mapShowHeartRateDuringRecording =>
+      'Show heart rate on map while recording';
+
+  @override
+  String get mapShowHeartRateDuringRecordingSubtitle =>
+      'Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)';
+
+  @override
+  String get diagnostics => 'Diagnostiikka';
+
+  @override
+  String get diagnosticsSubtitle =>
+      'Local events and crash reports on this device';
+
+  @override
+  String get sourceCode => 'GitHub';
+
+  @override
+  String get sourceCodeSubtitle => 'github.com/aicon/strivara-mobile';
+
+  @override
+  String get openLinkFailed => 'Linkkiä ei voitu avata';
+
+  @override
+  String get diagnosticsTitle => 'Diagnostiikka';
+
+  @override
+  String get diagnosticsCollection => 'Kerääminen';
+
+  @override
+  String get diagnosticsEnable => 'Kerää diagnostiikkaa';
+
+  @override
+  String get diagnosticsEnableSubtitle =>
+      'Tallenna sovelluksen viimeaikaiset tapahtumat ja virheet tähän laitteeseen';
+
+  @override
+  String get diagnosticsDisabled =>
+      'Diagnostiikan kerääminen on pois päältä. Ota se käyttöön, jotta sovelluksen tapahtumia ja virheitä aletaan tallentaa tähän laitteeseen.';
+
+  @override
+  String get diagnosticsEmpty => 'Diagnostiikkatietoja ei ole vielä kerätty.';
+
+  @override
+  String get diagnosticsCopy => 'Kopioi';
+
+  @override
+  String get diagnosticsCopied => 'Diagnostiikka kopioitu';
+
+  @override
+  String get diagnosticsClear => 'Tyhjennä';
+
+  @override
+  String get diagnosticsCleared => 'Diagnostiikka tyhjennetty';
+
+  @override
+  String get diagnosticsSummary => 'Yhteenveto';
+
+  @override
+  String get diagnosticsLastUpdated => 'Viimeksi päivitetty';
+
+  @override
+  String diagnosticsEventsCount(int count) {
+    return 'Tapahtumat: $count';
+  }
+
+  @override
+  String diagnosticsErrorsCount(int count) {
+    return 'Virheet: $count';
+  }
+
+  @override
+  String get diagnosticsEvents => 'Tapahtumat';
+
+  @override
+  String get diagnosticsNoEvents => 'Ei kerättyjä tapahtumia';
+
+  @override
+  String diagnosticsEventTitle(String event) {
+    return 'Tapahtuma: $event';
+  }
+
+  @override
+  String get diagnosticsErrors => 'Virheet';
+
+  @override
+  String diagnosticsErrorTitle(String type) {
+    return 'Virhe: $type';
+  }
+
+  @override
+  String get diagnosticsActions => 'Toiminnot';
+
+  @override
+  String get diagnosticsRawReport => 'Raakaraportti';
+
+  @override
+  String get healthSyncSettingsTitle => 'Terveyssynkronointi';
+
+  @override
+  String get healthSyncSettingsSubtitle =>
+      'Tuo harjoitukset terveysalustaltasi';
+
+  @override
+  String get healthSyncScreenTitle => 'Terveyssynkronointi';
+
+  @override
+  String get healthAccessScreenTitle => 'Terveyden pääsy';
+
+  @override
+  String get healthAccessRequestedData => 'Pyydetyt tiedot';
+
+  @override
+  String get healthAccessWorkouts => 'Harjoitukset';
+
+  @override
+  String get healthAccessWorkoutRoutes => 'Harjoitusreitit';
+
+  @override
+  String get healthAccessHeartRate => 'Syke';
+
+  @override
+  String get healthAccessDistance => 'Distance';
+
+  @override
+  String get healthAccessCalories => 'Calories';
+
+  @override
+  String get healthAccessSteps => 'Steps';
+
+  @override
+  String get healthAccessWorkoutSummary =>
+      'Harjoituksen matka, kalorit ja askeleet';
+
+  @override
+  String get healthAccessAllowed => 'Sallittu';
+
+  @override
+  String get healthAccessNeedsAttention => 'Vaatii huomiota';
+
+  @override
+  String get healthAccessManagedBySystem => 'Hallittu järjestelmäasetuksissa';
+
+  @override
+  String get healthAccessSystemManagedNotice =>
+      'HealthKit ei paljasta, mitä tietoja Strivara voi lukea. Tarkista pääsy Terveys-sovelluksessa.';
+
+  @override
+  String get healthAccessReview => 'Tarkista terveydenhuoltoon pääsy';
+
+  @override
+  String get healthAccessReviewIos => 'Käyttöoikeuden tarkistaminen';
+
+  @override
+  String get healthAccessDisconnect => 'Katkaise terveystietojen yhteys';
+
+  @override
+  String get healthAccessDisconnectTitle =>
+      'Katkaistaanko terveystietojen yhteys?';
+
+  @override
+  String get healthAccessDisconnectMessage =>
+      'Tämän palvelimen automaattinen tuonti ja paikallinen tuontihistoria nollataan. Olemassa olevat aktiviteetit säilyvät historiassa.';
+
+  @override
+  String get healthAccessReviewIosInstructions =>
+      'Avaa Terveys-sovellus, napauta profiilikuvaasi ja sitten Sovellukset ja palvelut. Valitse Strivara ja päivitä tietoluokat.';
+
+  @override
+  String get healthSyncAuthorize => 'Yhdistä terveystietoihin';
+
+  @override
+  String get healthSyncInstallProvider => 'Asenna Health Connect';
+
+  @override
+  String get healthSyncInstallProviderDescription =>
+      'Health Connect tarvitaan harjoitusten synkronoimiseen. Asenna se jatkaaksesi.';
+
+  @override
+  String get healthSyncUnsupported =>
+      'Terveyssynkronointi ei ole käytettävissä tällä laitteella.';
+
+  @override
+  String get healthSyncSelectAll => 'Valitse kaikki';
+
+  @override
+  String get healthSyncClearSelection => 'Selkeä';
+
+  @override
+  String healthSyncImportSelected(int count) {
+    return 'Tuo valitut ($count)';
+  }
+
+  @override
+  String healthSyncImportedCount(int count) {
+    return 'Tuotu $count harjoitusta.';
+  }
+
+  @override
+  String get healthSyncNoRouteLabel => 'Ei GPS-reittiä';
+
+  @override
+  String get healthSyncEmptyState =>
+      'Valitulta ajanjaksolta ei löytynyt harjoituksia.';
+
+  @override
+  String get healthSyncRouteConsentGuidance =>
+      'Jotkut harjoitukset jätettiin väliin, koska harjoitusreitin käyttöoikeutta ei myönnetty. Avaa Health Connect → Permissions ja salli harjoitusreitit Strivaraille.';
+
+  @override
+  String get healthSyncRouteConsentGuidanceIos =>
+      'Jotkut harjoitukset jäivät väliin, koska Strivara ei voinut lukea heidän GPS-reittejään. Avaa Health-sovelluksessa profiilisi, sitten Apps and Services, valitse Strivara ja salli harjoitusreitit.';
+
+  @override
+  String get healthSyncReviewAccess => 'Tarkista käyttöoikeudet';
+
+  @override
+  String get healthSyncAutoSyncTitle => 'Automaattinen synkronointi jatkuessa';
+
+  @override
+  String get healthSyncAutoSyncSubtitle =>
+      'Tuo uudet harjoitukset automaattisesti, kun sovellus avautuu.';
+
+  @override
+  String get healthSyncNoRoutesExplanation =>
+      'Nämä harjoitukset eivät sisällä GPS-reittiä, joten niitä ei voi tuoda. Jotkut sovellukset (kuten Garmin Connect) tallentavat toimintoja Apple Healthille jakamatta reittiä. Apple Watchilla tallennetut harjoitukset sisältävät reittejä ja ne voidaan tuoda.';
+
+  @override
+  String get healthSyncBadgeNonImportable => 'Ei tuoda maahan';
+
+  @override
+  String get healthSyncViewAvailable => 'Saatavilla';
+
+  @override
+  String get healthSyncViewImported => 'Tuodut';
+
+  @override
+  String get healthSyncDateRange => 'Harjoitusten aikaväli';
+
+  @override
+  String get healthSyncRange30Days => 'Viimeiset 30 päivää';
+
+  @override
+  String get healthSyncRange3Months => 'Viimeiset 3 kuukautta';
+
+  @override
+  String get healthSyncRange6Months => 'Viimeiset 6 kuukautta';
+
+  @override
+  String get healthSyncRangeYear => 'Viime vuosi';
+
+  @override
+  String get healthSyncRangeAll => 'Koko historia';
+
+  @override
+  String get healthSyncRangeCustom => 'Mukautettu aikaväli';
+
+  @override
+  String get healthSyncImportedEmpty =>
+      'Tälle yhteydelle ei ole tuotuja harjoituksia.';
+
+  @override
+  String healthSyncImportedAt(String dateTime) {
+    return 'Tuotu: $dateTime';
+  }
+
+  @override
+  String get healthSyncRestore => 'Palauta';
+
+  @override
+  String get sensorsTitle => 'Anturit';
+
+  @override
+  String get sensorsSettingsSubtitle => 'Sykemittarit ja muut ulkoiset anturit';
+
+  @override
+  String get sensorsHeartRateSection => 'Syke';
+
+  @override
+  String get sensorsHeartRateHelp =>
+      'Yhdistä Bluetooth-sykemittari nähdäksesi sykkeesi reaaliajassa.';
+
+  @override
+  String get sensorsBluetoothOff =>
+      'Bluetooth on pois päältä. Ota se käyttöön yhdistääksesi anturin.';
+
+  @override
+  String get sensorsBluetoothUnauthorized =>
+      'Salli Bluetooth-käyttöoikeus yhdistääksesi anturin.';
+
+  @override
+  String get sensorsBluetoothUnsupported =>
+      'Tämä laite ei tue Bluetooth Low Energyä.';
+
+  @override
+  String get sensorsScan => 'Etsi antureita';
+
+  @override
+  String get sensorsScanning => 'Etsitään…';
+
+  @override
+  String get sensorsStopScan => 'Pysäytä';
+
+  @override
+  String get sensorsNoDevices => 'Sykeantureita ei löytynyt vielä.';
+
+  @override
+  String get sensorsAvailableSection => 'Saatavilla olevat anturit';
+
+  @override
+  String get sensorsSavedSection => 'Tallennettu anturi';
+
+  @override
+  String get sensorsConnect => 'Yhdistä';
+
+  @override
+  String get sensorsConnecting => 'Yhdistetään…';
+
+  @override
+  String get sensorsConnected => 'Yhdistetty';
+
+  @override
+  String get sensorsDisconnect => 'Katkaise yhteys';
+
+  @override
+  String get sensorsForget => 'Unohda';
+
+  @override
+  String get sensorsConnectionFailed =>
+      'Yhdistäminen epäonnistui. Yritä uudelleen.';
+
+  @override
+  String get sensorsPermissionRequired =>
+      'Antureiden etsimiseen tarvitaan Bluetooth-lupa.';
+
+  @override
+  String get sensorsUnknownDevice => 'Tuntematon anturi';
+
+  @override
+  String sensorsBpm(String bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String get sensorsPowerSection => 'Teho';
+
+  @override
+  String get sensorsPowerHelp =>
+      'Yhdistä Bluetooth-tehomittari nähdäksesi tehosi reaaliajassa.';
+
+  @override
+  String get sensorsNoPowerDevices => 'Tehomittareita ei löytynyt vielä.';
+
+  @override
+  String sensorsWatts(String watts) {
+    return '$watts W';
+  }
+
+  @override
+  String get sensorsCadenceSection => 'Kadenssi';
+
+  @override
+  String get sensorsCadenceHelp =>
+      'Yhdistä Bluetooth-kadenssianturi nähdäksesi kadenssisi reaaliajassa.';
+
+  @override
+  String get sensorsNoCadenceDevices => 'Kadenssiantureita ei löytynyt vielä.';
+
+  @override
+  String sensorsRpm(String rpm) {
+    return '$rpm rpm';
+  }
+
+  @override
+  String get diagnosticsRemoteTitle => 'Etäkaatumisraportointi';
+
+  @override
+  String get diagnosticsRemoteEnable => 'Lähetä kaatumisraportteja';
+
+  @override
+  String get diagnosticsRemoteEnableSubtitle =>
+      'Lähetä kaatumis- ja virheraportteja diagnostiikkapalvelimelle. Tämä on erillään paikallisesta diagnostiikasta; voit ottaa käyttöön molemmat, toisen tai ei kumpaakaan.';
+
+  @override
+  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+
+  @override
+  String get diagnosticsRemoteNeedsServer =>
+      'Etäkaatumisraportointi ei ole käytettävissä tässä versiossa.';
+
+  @override
+  String unitMeter(String value) {
+    return '$value m';
+  }
+
+  @override
+  String unitKilometer(String value) {
+    return '$value km';
+  }
+
+  @override
+  String unitFoot(String value) {
+    return '$value ft';
+  }
+
+  @override
+  String unitMile(String value) {
+    return '$value mi';
+  }
+
+  @override
+  String unitKilometersPerHour(String value) {
+    return '$value km/h';
+  }
+
+  @override
+  String unitMilesPerHour(String value) {
+    return '$value mph';
+  }
+
+  @override
+  String unitMinutesPerKilometer(String value) {
+    return '$value min/km';
+  }
+
+  @override
+  String unitMinutesPerMile(String value) {
+    return '$value min/mi';
+  }
+
+  @override
+  String unitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String unitWatt(String value) {
+    return '$value W';
+  }
+
+  @override
+  String unitRpm(String value) {
+    return '$value rpm';
+  }
+
+  @override
+  String get unitsTitle => 'Yksiköt';
+
+  @override
+  String get unitsSubtitle => 'Matkan, nopeuden ja korkeuden yksiköt';
+
+  @override
+  String get unitsSystemDefault => 'Seuraa laitteen aluetta';
+
+  @override
+  String get unitsMetric => 'Metrinen (km)';
+
+  @override
+  String get unitsImperial => 'Brittiläinen (mi)';
+
+  @override
+  String get errorInsecureRedirectRejected =>
+      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+
+  @override
+  String get errorTooManyRedirects =>
+      'The server redirected too many times. Check the server address.';
+
+  @override
+  String get audioAnnouncementsTitle => 'Ääni-ilmoitukset';
+
+  @override
+  String get audioAnnouncementsSubtitle =>
+      'Ääni-ilmoitukset matkasta, ajasta, vauhdista tai nopeudesta';
+
+  @override
+  String get audioAnnouncementsMasterSwitch =>
+      'Ilmoita harjoituksen edistyminen';
+
+  @override
+  String get audioAnnouncementsMasterSwitchSubtitle =>
+      'Kertoo ääneen matkasi, aikasi, vauhtisi tai nopeutesi tallennuksen aikana';
+
+  @override
+  String get audioAnnouncementsDuckSwitch =>
+      'Vaimenna muu ääni puhumisen ajaksi';
+
+  @override
+  String get audioAnnouncementsDuckSwitchSubtitle =>
+      'Vähentää tilapäisesti muun äänen voimakkuutta jokaisen ilmoituksen aikana';
+
+  @override
+  String get audioAnnouncementsIntervalsHeader => 'Ilmoitusväli lajin mukaan';
+
+  @override
+  String get audioAnnouncementsByDistance => 'Matka';
+
+  @override
+  String get audioAnnouncementsByTime => 'Aika';
+
+  @override
+  String audioAnnouncementsIntervalDistance(String value, String unit) {
+    return 'Joka $value $unit';
+  }
+
+  @override
+  String audioAnnouncementsIntervalTime(String minutes) {
+    return 'Joka $minutes min';
+  }
+
+  @override
+  String get audioAnnouncementsDecreaseInterval => 'Pienennä väliä';
+
+  @override
+  String get audioAnnouncementsIncreaseInterval => 'Kasvata väliä';
+
+  @override
+  String get audioAnnouncementsPreview => 'Kuuntele esimerkki';
+
+  @override
+  String get audioAnnouncementsPreviewUnavailable =>
+      'Ilmoituksen esikuuntelu ei ole käytettävissä tässä laitteessa';
+
+  @override
+  String get audioAnnouncementsAppliesNextRecording =>
+      'Muutokset tulevat voimaan seuraavassa tallennuksessa.';
+
+  @override
+  String audioAnnouncementsSpokenMessage(
+    String distance,
+    String duration,
+    String lapMetric,
+    String overallMetric,
+  ) {
+    return 'Matka $distance. Aika $duration. Kierros: $lapMetric. Yhteensä: $overallMetric.';
+  }
+}

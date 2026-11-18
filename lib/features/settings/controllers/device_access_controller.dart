@@ -1,0 +1,41 @@
+import 'package:strivara/core/services/location_service.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:strivara/shared/state/safe_notifier.dart';
+
+class DeviceAccessController extends SafeNotifier {
+  DeviceAccessController({required LocationService locationService})
+    : _locationService = locationService;
+
+  final LocationService _locationService;
+
+  bool _isLoading = true;
+  bool _isLocationServiceEnabled = false;
+  LocationPermission _locationPermission = LocationPermission.unableToDetermine;
+
+  bool get isLoading => _isLoading;
+  bool get isLocationServiceEnabled => _isLocationServiceEnabled;
+  LocationPermission get locationPermission => _locationPermission;
+
+  Future<void> load() async {
+    _isLoading = true;
+    notify();
+    _isLocationServiceEnabled = await _locationService
+        .isLocationServiceEnabled();
+    _locationPermission = await _locationService.checkPermission();
+    _isLoading = false;
+    notify();
+  }
+
+  Future<void> requestLocationAccess() async {
+    _locationPermission = await _locationService.requestPermission();
+    notify();
+  }
+
+  Future<void> openLocationSettings() async {
+    await _locationService.openLocationSettings();
+  }
+
+  Future<void> openAppSettings() async {
+    await _locationService.openAppSettings();
+  }
+}

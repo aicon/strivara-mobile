@@ -1,0 +1,563 @@
+{
+  "@@locale": "fr",
+  "activityStatMaxSpeed": "Vitesse max.",
+  "activityStatElevationGain": "Dénivelé positif",
+  "error": "Erreur",
+  "ok": "OK",
+  "cancel": "Annuler",
+  "save": "Enregistrer",
+  "back": "Retour",
+  "requiredField": "Ce champ est obligatoire",
+  "invalidUrl": "Veuillez saisir une URL valide",
+  "errorActivityUploadFailed": "Impossible d'envoyer l'activité",
+  "errorActivityUploadFailedWithDetails": "Impossible d'envoyer l'activité : {details}",
+  "errorActivityIngestionUnsupportedFormat": "Le format du fichier n'est pas pris en charge",
+  "errorActivityIngestionInvalidFile": "Le fichier est corrompu ou n'a pas pu être lu",
+  "errorActivityIngestionNoActivitiesFound": "Aucune activité n'a été trouvée dans le fichier",
+  "errorActivityIngestionProcessingFailed": "Une erreur s'est produite lors de l'importation de l'activité. Réessayez.",
+  "errorActivityIngestionProviderUnavailable": "Le fournisseur d'activités est indisponible pour le moment. Réessayez plus tard.",
+  "errorActivityUploadNotConfigured": "L'envoi d'activités n'est pas encore configuré",
+  "errorActivityGpxCleanupFailed": "Impossible de supprimer le fichier temporaire de l'activité",
+  "errorActivityGpxFileWriteFailed": "Impossible de préparer le fichier d'envoi de l'activité",
+  "errorActivityLocalActivityNotFound": "Impossible de trouver cette activité locale",
+  "errorActivityLocalDeleteFailed": "Impossible de supprimer l'activité locale",
+  "errorActivityLocalGpxMissing": "Le fichier GPX local n'est pas disponible",
+  "errorActivityLocalLoadFailed": "Impossible de charger les activités locales",
+  "errorActivityLocalRecordInvalid": "Impossible d'enregistrer cette activité",
+  "errorActivityLocalSaveFailed": "Impossible d'enregistrer l'activité localement",
+  "errorFetchProvidersFailed": "Impossible de charger les fournisseurs de connexion",
+  "errorFetchProvidersFailedWithDetails": "Impossible de charger les fournisseurs de connexion : {details}",
+  "errorFetchServerSettingsFailed": "Impossible de charger les paramètres du serveur",
+  "errorFetchServerSettingsFailedWithDetails": "Impossible de charger les paramètres du serveur : {details}",
+  "errorLoginError": "Impossible de se connecter",
+  "errorLoginErrorWithDetails": "Impossible de se connecter : {details}",
+  "errorLoginFailed": "Échec de la connexion",
+  "errorLoginFailedWithDetails": "Échec de la connexion : {details}",
+  "errorMfaVerificationError": "Impossible de vérifier le code MFA",
+  "errorMfaVerificationErrorWithDetails": "Impossible de vérifier le code MFA : {details}",
+  "errorMfaVerificationFailed": "Échec de la vérification MFA",
+  "errorMfaVerificationFailedWithDetails": "Échec de la vérification MFA : {details}",
+  "errorNoSessionIdReceived": "Aucun identifiant de session n'a été reçu du serveur",
+  "errorNotAuthenticated": "Vous n'êtes pas connecté",
+  "errorPkceVerifierMissingRestartLogin": "Le vérificateur de connexion est introuvable. Veuillez recommencer la connexion.",
+  "errorServerUrlNotConfigured": "L'URL du serveur n'est pas configurée",
+  "errorInsecureTransportNotAllowed": "Ce serveur nécessite une connexion sécurisée (HTTPS)",
+  "errorSessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+  "errorSsoTokenExchangeError": "Impossible de terminer la connexion SSO",
+  "errorSsoTokenExchangeErrorWithDetails": "Impossible de terminer la connexion SSO : {details}",
+  "errorTokenExchangeFailed": "Échec de l'échange de jetons",
+  "errorTokenExchangeFailedWithDetails": "Échec de l'échange de jetons : {details}",
+  "errorRequestTimeout": "La requête a expiré. Vérifiez votre connexion et réessayez.",
+  "errorSecureStorageDeleteFailed": "Impossible de supprimer du stockage sécurisé. Le stockage de l'appareil est peut-être indisponible.",
+  "errorSecureStorageReadFailed": "Impossible de lire depuis le stockage sécurisé. Le stockage de l'appareil est peut-être indisponible.",
+  "errorSecureStorageWriteFailed": "Impossible d'écrire dans le stockage sécurisé. Le stockage de l'appareil est peut-être indisponible.",
+  "errorUnexpectedResponseFormat": "Le serveur a renvoyé une réponse inattendue",
+  "errorUnsupportedHttpMethod": "Méthode HTTP non prise en charge",
+  "errorUnsupportedHttpMethodWithDetails": "Méthode HTTP non prise en charge : {details}",
+  "loginTitle": "Connexion",
+  "login": "Se connecter",
+  "logout": "Se déconnecter",
+  "logoutConfirmTitle": "Se déconnecter",
+  "logoutConfirmMessage": "Voulez-vous vraiment vous déconnecter ?",
+  "logoutServerFailedWarning": "Impossible de se déconnecter du serveur, mais déconnexion locale effectuée",
+  "ssoBrowserLaunchFailed": "Impossible d'ouvrir la connexion SSO dans le navigateur système",
+  "ssoSignInWith": "Se connecter avec {provider}",
+  "ssoOrDivider": "OU",
+  "next": "Suivant",
+  "username": "Nom d'utilisateur",
+  "usernameHint": "Saisissez votre nom d'utilisateur",
+  "password": "Mot de passe",
+  "passwordHint": "Saisissez votre mot de passe",
+  "showPassword": "Afficher le mot de passe",
+  "mfaTitle": "Authentification à deux facteurs",
+  "mfaCode": "Code MFA",
+  "mfaCodeHint": "Saisissez le code à 6 chiffres",
+  "mfaCodeRequired": "Veuillez saisir le code MFA",
+  "verify": "Vérifier",
+  "activityDiscard": "Ignorer",
+  "activityDiscardConfirmMessage": "Cela supprimera les points enregistrés de cette activité.",
+  "activityDiscardConfirmTitle": "Ignorer l'activité ?",
+  "activityLocationPermissionDenied": "L'autorisation de localisation est requise pour enregistrer une activité.",
+  "activityLocationPermissionDeniedForever": "L'autorisation de localisation est bloquée. Ouvrez les réglages pour autoriser l'accès à la localisation.",
+  "activityLocationServiceDisabled": "Les services de localisation sont désactivés.",
+  "activityLocationStreamFailed": "Les mises à jour de localisation se sont arrêtées de façon inattendue.",
+  "activityGpxGenerationFailed": "Impossible de créer le fichier GPX de l'activité.",
+  "activityLocalSaveFailed": "Impossible d'enregistrer cette activité sur cet appareil.",
+  "activityOpenSettings": "Ouvrir les réglages",
+  "activityPause": "Pause",
+  "activityRecordingEmpty": "Aucun point GPS n'a été enregistré.",
+  "activityRecordingFailed": "Échec de l'enregistrement.",
+  "activityResume": "Reprendre",
+  "activityRetryUpload": "Réessayer l'envoi",
+  "activityDone": "Terminé",
+  "activityViewHistory": "Voir l'historique",
+  "activityDeleteLocal": "Supprimer la copie locale",
+  "activityExportGpx": "Partager le fichier GPX",
+  "activityExportGpxSubject": "GPX d'activité Strivara",
+  "activityDeleteLocalConfirmTitle": "Supprimer l'activité locale ?",
+  "activityDeleteLocalConfirmMessage": "Cela supprime l'enregistrement de l'activité locale et le fichier GPX de cet appareil.",
+  "activityStart": "Démarrer",
+  "activityBackgroundPermissionTitle": "Autoriser le suivi en arrière-plan ?",
+  "activityBackgroundPermissionMessage": "Strivara a besoin de la localisation en arrière-plan réglée sur Toujours pour que l'enregistrement continue lorsque l'application est en arrière-plan, que l'écran est verrouillé ou que vous changez d'application.",
+  "activityBackgroundPermissionContinue": "Continuer",
+  "activityBackgroundPermissionRequired": "Le suivi en arrière-plan sur iPhone et iPad nécessite la localisation réglée sur Toujours.",
+  "activityBackgroundPermissionSettingsTitle": "Le suivi en arrière-plan est désactivé",
+  "activityBackgroundPermissionSettingsMessage": "Pour enregistrer de façon fiable en arrière-plan ou écran verrouillé, ouvrez les Réglages et réglez la Localisation sur Toujours pour Strivara.",
+  "activityTrackingNotificationTitle": "Enregistrement de l'activité",
+  "activityTrackingNotificationText": "Strivara suit votre position pour enregistrer cette activité.",
+  "activityStatDistance": "Distance",
+  "activityStatDuration": "Temps",
+  "activityStatSpeed": "Vitesse",
+  "activityStatPace": "Allure",
+  "activityStop": "Arrêter",
+  "activityStopAndSave": "Arrêter et enregistrer",
+  "activityStopConfirmMessage": "Choisissez de conserver cet enregistrement ou de l'ignorer.",
+  "activityStopConfirmTitle": "Terminer l'activité ?",
+  "activityStopping": "Arrêt en cours",
+  "activityTypeHike": "Randonnée",
+  "activityTypeLabel": "Type d'activité",
+  "activityTypeOther": "Autre",
+  "activityTypeRide": "Vélo",
+  "activityTypeRun": "Course",
+  "activityTypeWalk": "Marche",
+  "activityUploadFailed": "Échec de l'envoi",
+  "activityUploadCleanupFailed": "Envoyé, mais le nettoyage a échoué",
+  "activityUploadReady": "Prêt à envoyer",
+  "activityUploaded": "Envoyé",
+  "activityUploading": "Envoi en cours",
+  "activityUploadStatusPending": "En attente",
+  "activityUploadStatusUploaded": "Envoyé",
+  "activityUploadStatusFailed": "Échec",
+  "activityHistoryTitle": "Historique des activités",
+  "activityHistorySettingsSubtitle": "Activités terminées enregistrées sur cet appareil",
+  "activityRetainUploadedGpx": "Conserver les fichiers GPX envoyés",
+  "activityRetainUploadedGpxSubtitle": "Enregistre les fichiers d'itinéraire terminés dans le stockage privé de l'application après l'envoi.",
+  "activityAutoPauseTitle": "Pause automatique",
+  "activityAutoPauseSubtitle": "Met en pause automatiquement quand vous arrêtez de bouger",
+  "activityAutoPauseToggleLabel": "Mettre en pause automatiquement",
+  "activityAutoPauseToggleDescription": "Met l'enregistrement en pause lorsque vous arrêtez de bouger, et le reprend dès que vous recommencez à bouger.",
+  "activityAutoPauseDelayHelperText": "Choisissez combien de temps sans mouvement attendre avant la pause.",
+  "activityAutoPauseDelayOptionLabel": "{seconds} secondes",
+  "activityAutoPausedIndicator": "En pause automatique",
+  "audioAnnouncementsAutoPaused": "Enregistrement en pause",
+  "audioAnnouncementsAutoResumed": "Enregistrement repris",
+  "activityHistoryEmpty": "Aucune activité terminée enregistrée sur cet appareil.",
+  "activityHistoryLoadFailed": "Impossible de charger les activités locales.",
+  "activityHistoryRefresh": "Actualiser",
+  "activityHistoryLocalActivities": "Activités locales",
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryDuration": "Durée : {duration}",
+  "activityHistoryDistance": "Distance : {distance}",
+  "activityHistoryUploadStatus": "Envoi : {status}",
+  "activityHistoryLoadMore": "Charger plus",
+  "activityHistoryDetailsTitle": "Détails de l'activité",
+  "activityHistoryDetailsMissing": "Cette activité locale n'est plus disponible.",
+  "activityHistorySummary": "Résumé",
+  "activityHistoryActions": "Actions",
+  "activityHistoryType": "Type",
+  "activityHistoryStartedAt": "Début",
+  "activityHistoryEndedAt": "Fin",
+  "activityHistoryDurationLabel": "Durée",
+  "activityHistoryDistanceLabel": "Distance",
+  "activityHistoryAverageSpeed": "Vitesse moyenne",
+  "activityHistoryPointCount": "Points GPS",
+  "activityHistoryUploadStatusLabel": "Envoi",
+  "activityHistoryGpxStatus": "Fichier GPX",
+  "activityHistoryGpxAvailable": "Enregistré sur cet appareil",
+  "activityHistoryGpxMissing": "Non disponible sur cet appareil",
+  "mapTab": "Carte",
+  "myLocation": "Ma position",
+  "settingsTab": "Réglages",
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "settingsScreen": "Réglages",
+  "language": "Langue",
+  "languageSystemDefault": "Réglage du système",
+  "serverSettings": "Serveur",
+  "signInConnectServer": "Se connecter",
+  "signInConnectServerSubtitle": "Enregistrez hors ligne maintenant et synchronisez vos activités plus tard",
+  "serverSettingsTitle": "Paramètres du serveur",
+  "loggedIn": "Connecté",
+  "notConfigured": "Non configuré",
+  "notLoggedIn": "Non connecté",
+  "serverUrl": "URL du serveur",
+  "serverUrlHint": "exemple.com",
+  "warnHttpServerUrlTitle": "Connexion non sécurisée",
+  "warnHttpServerUrlMessage": "Cette URL de serveur utilise du HTTP non chiffré. Vos identifiants et données seront transmis sans chiffrement. Continuez seulement si vous comprenez et acceptez le risque.",
+  "warnHttpServerUrlConfirm": "Continuer quand même",
+  "tileServerUrl": "URL du serveur de tuiles de la carte",
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "tileServerHostWarningTitle": "Hôte de serveur de tuiles différent",
+  "tileServerHostWarningMessage": "L'hôte du serveur de tuiles est différent de celui de votre serveur Strivara. Les tuiles seront chargées depuis un serveur tiers. Voulez-vous continuer ?",
+  "savedSuccessfully": "Paramètres enregistrés avec succès",
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "diagnostics": "Diagnostics",
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "Impossible d'ouvrir le lien",
+  "diagnosticsTitle": "Diagnostics",
+  "diagnosticsCollection": "Collecte",
+  "diagnosticsEnable": "Collecter les diagnostics",
+  "diagnosticsEnableSubtitle": "Stocker les événements et erreurs récents de l'application sur cet appareil",
+  "diagnosticsDisabled": "La collecte des diagnostics est désactivée. Activez-la pour commencer à capturer les événements et erreurs de l'application sur cet appareil.",
+  "diagnosticsEmpty": "Aucun diagnostic n'a encore été capturé.",
+  "diagnosticsCopy": "Copier",
+  "diagnosticsCopied": "Diagnostics copiés",
+  "diagnosticsClear": "Effacer",
+  "diagnosticsCleared": "Diagnostics effacés",
+  "diagnosticsSummary": "Résumé",
+  "diagnosticsLastUpdated": "Dernière mise à jour",
+  "diagnosticsEventsCount": "Événements : {count}",
+  "diagnosticsErrorsCount": "Erreurs : {count}",
+  "diagnosticsEvents": "Événements",
+  "diagnosticsNoEvents": "Aucun événement capturé",
+  "diagnosticsEventTitle": "Événement : {event}",
+  "diagnosticsErrors": "Erreurs",
+  "diagnosticsErrorTitle": "Erreur : {type}",
+  "diagnosticsActions": "Actions",
+  "diagnosticsRawReport": "Rapport brut",
+  "errorHealthGpxBuildFailed": "Impossible de convertir l'entraînement en GPX",
+  "errorHealthImportFailed": "Impossible d'importer l'entraînement",
+  "errorHealthImportFailedWithDetails": "Impossible d'importer l'entraînement : {details}",
+  "errorHealthPermissionDenied": "L'accès aux données de santé a été refusé",
+  "errorHealthReadFailed": "Impossible de lire les données de santé",
+  "healthSyncSettingsTitle": "Synchronisation de la santé",
+  "healthSyncSettingsSubtitle": "Importez des entraînements depuis votre plateforme de santé",
+  "healthSyncScreenTitle": "Synchronisation de la santé",
+  "healthSyncAuthorize": "Connectez-vous aux données de santé",
+  "healthSyncInstallProvider": "Installer Connexion Santé",
+  "healthSyncInstallProviderDescription": "Health Connect est requis pour synchroniser les entraînements. Installez-le pour continuer.",
+  "healthSyncUnsupported": "La synchronisation de l'état de santé n'est pas disponible sur cet appareil.",
+  "healthSyncSelectAll": "Tout sélectionner",
+  "healthSyncClearSelection": "Effacer",
+  "healthSyncImportSelected": "Importer la sélection ({count})",
+  "healthSyncImportedCount": "{count} entraînement(s) importé(s).",
+  "healthSyncNoRouteLabel": "Pas d'itinéraire GPS",
+  "healthSyncEmptyState": "Aucune séance d'entraînement trouvée pour la période sélectionnée.",
+  "healthSyncRouteConsentGuidance": "Certains entraînements ont été ignorés car l’accès au parcours d’exercices n’était pas accordé. Ouvrez Health Connect → Autorisations et autorisez les itinéraires d'exercice pour Strivara.",
+  "healthSyncAutoSyncTitle": "Synchronisation automatique à la reprise",
+  "healthSyncAutoSyncSubtitle": "Importez automatiquement de nouveaux entraînements à l'ouverture de l'application.",
+  "healthSyncNoRoutesExplanation": "Ces entraînements n'incluent pas d'itinéraire GPS et ne peuvent donc pas être importés. Certaines applications (comme Garmin Connect) enregistrent les activités sur Apple Health sans partager l'itinéraire. Les entraînements enregistrés avec Apple Watch incluent des itinéraires et peuvent être importés.",
+  "healthSyncBadgeNonImportable": "Non importable",
+  "deviceAccessTitle": "Accès aux appareils",
+  "deviceAccessSubtitle": "Gérer l'accès aux données de localisation et de santé",
+  "deviceAccessLocationSection": "Emplacement",
+  "deviceAccessHealthSection": "Données de santé",
+  "deviceAccessLocationTitle": "Accès à la localisation",
+  "deviceAccessHealthTitle": "Accès aux données de santé",
+  "deviceAccessChecking": "Vérification de l'accès…",
+  "deviceAccessLocationServicesOff": "Les services de localisation sont désactivés",
+  "deviceAccessLocationAlways": "Autorisé tout le temps",
+  "deviceAccessLocationWhileUsing": "Autorisé lors de l'utilisation de l'application",
+  "deviceAccessLocationBlocked": "Bloqué dans les paramètres système",
+  "deviceAccessLocationNotAllowed": "Non autorisé",
+  "deviceAccessHealthUnavailable": "Non disponible sur cet appareil",
+  "deviceAccessHealthRequired": "Connexion Santé est requis",
+  "deviceAccessHealthSetUp": "Accès à la santé mis en place",
+  "deviceAccessHealthNeedsAttention": "L’accès nécessite une attention particulière",
+  "deviceAccessHealthNotConnected": "Non connecté",
+  "connectedToServer": "Connecté à {server}",
+  "serverProtocol": "Protocole",
+  "healthAccessScreenTitle": "Accès à la santé",
+  "healthAccessRequestedData": "Données demandées",
+  "healthAccessWorkouts": "Entraînements",
+  "healthAccessWorkoutRoutes": "Itinéraires d'entraînement",
+  "healthAccessHeartRate": "Fréquence cardiaque",
+  "healthAccessWorkoutSummary": "Distance, calories et pas de l’entraînement",
+  "healthAccessAllowed": "Autorisé",
+  "healthAccessNeedsAttention": "A besoin d'attention",
+  "healthAccessManagedBySystem": "Géré dans les paramètres système",
+  "healthAccessSystemManagedNotice": "HealthKit ne divulgue pas quelles données Strivara peut lire. Vérifiez l’accès dans l’application Santé.",
+  "healthAccessReview": "Revoir l’accès à la santé",
+  "healthAccessReviewIos": "Comment vérifier l'accès",
+  "healthAccessDisconnect": "Déconnecter les données de santé",
+  "healthAccessDisconnectTitle": "Déconnecter les données de santé ?",
+  "healthAccessDisconnectMessage": "L'importation automatique et l'historique local des importations de ce serveur seront réinitialisés. Les activités existantes restent dans l'historique.",
+  "healthAccessReviewIosInstructions": "Ouvrez l'application Santé, appuyez sur votre photo de profil, puis sur Applications et services. Sélectionnez Strivara et mettez à jour les catégories de données.",
+  "healthSyncRouteConsentGuidanceIos": "Certains entraînements ont été ignorés car Strivara ne pouvait pas lire ses itinéraires GPS. Dans l'application Santé, ouvrez votre profil, puis Applications et services, sélectionnez Strivara et autorisez les itinéraires d'entraînement.",
+  "healthSyncReviewAccess": "Accès aux avis",
+  "healthSyncViewAvailable": "Disponibles",
+  "healthSyncViewImported": "Importés",
+  "healthSyncDateRange": "Période des entraînements",
+  "healthSyncRange30Days": "30 derniers jours",
+  "healthSyncRange3Months": "3 derniers mois",
+  "healthSyncRange6Months": "6 derniers mois",
+  "healthSyncRangeYear": "Dernière année",
+  "healthSyncRangeAll": "Tout l'historique",
+  "healthSyncRangeCustom": "Période personnalisée",
+  "healthSyncImportedEmpty": "Aucun entraînement importé pour cette connexion.",
+  "healthSyncImportedAt": "Importé : {dateTime}",
+  "healthSyncRestore": "Restaurer",
+  "sensorsTitle": "Capteurs",
+  "sensorsSettingsSubtitle": "Cardiofréquencemètres et autres capteurs externes",
+  "sensorsHeartRateSection": "Fréquence cardiaque",
+  "sensorsHeartRateHelp": "Associez un cardiofréquencemètre Bluetooth pour voir votre fréquence cardiaque en direct.",
+  "sensorsBluetoothOff": "Le Bluetooth est désactivé. Activez-le pour connecter un capteur.",
+  "sensorsBluetoothUnauthorized": "Autorisez l'accès au Bluetooth pour connecter un capteur.",
+  "sensorsBluetoothUnsupported": "Cet appareil ne prend pas en charge le Bluetooth Low Energy.",
+  "sensorsScan": "Rechercher des capteurs",
+  "sensorsScanning": "Recherche…",
+  "sensorsStopScan": "Arrêter",
+  "sensorsNoDevices": "Aucun capteur de fréquence cardiaque trouvé pour l'instant.",
+  "sensorsAvailableSection": "Capteurs disponibles",
+  "sensorsSavedSection": "Capteur enregistré",
+  "sensorsConnect": "Connecter",
+  "sensorsConnecting": "Connexion…",
+  "sensorsConnected": "Connecté",
+  "sensorsDisconnect": "Déconnecter",
+  "sensorsForget": "Oublier",
+  "sensorsConnectionFailed": "Échec de la connexion. Réessayez.",
+  "sensorsPermissionRequired": "L'autorisation Bluetooth est requise pour trouver des capteurs.",
+  "sensorsUnknownDevice": "Capteur inconnu",
+  "sensorsBpm": "{bpm} bpm",
+  "activityStatHeartRate": "Fréquence cardiaque",
+  "activityStatAvgHeartRate": "Fréquence cardiaque moy.",
+  "sensorsPowerSection": "Puissance",
+  "sensorsPowerHelp": "Associez un capteur de puissance Bluetooth pour voir votre puissance en direct.",
+  "sensorsNoPowerDevices": "Aucun capteur de puissance trouvé pour l'instant.",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "Cadence",
+  "sensorsCadenceHelp": "Associez un capteur de cadence Bluetooth pour voir votre cadence en direct.",
+  "sensorsNoCadenceDevices": "Aucun capteur de cadence trouvé pour l'instant.",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatPower": "Puissance",
+  "activityStatAvgPower": "Puissance moy.",
+  "activityStatCadence": "Cadence",
+  "activityStatAvgCadence": "Cadence moy.",
+  "diagnosticsRemoteTitle": "Rapports de plantage à distance",
+  "diagnosticsRemoteEnable": "Envoyer les rapports de plantage",
+  "diagnosticsRemoteEnableSubtitle": "Envoyer les rapports de plantage et d'erreur à un serveur de diagnostic. C'est indépendant des diagnostics locaux; vous pouvez activer les deux, l'un ou aucun.",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "Les rapports de plantage à distance ne sont pas disponibles dans cette version.",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} m",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} km",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} ft",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} mi",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} km/h",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} mph",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} min/km",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} min/mi",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Unités",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Unités de distance, de vitesse et d'altitude",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "Suivre la région de l'appareil",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Métrique (km)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "Impérial (mi)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "Le serveur a tenté une redirection vers une connexion non sécurisée. La requête a été bloquée pour protéger vos identifiants.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "Le serveur a redirigé trop de fois. Vérifiez l'adresse du serveur.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Annonces vocales",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Mises à jour vocales sur la distance, le temps, l'allure ou la vitesse",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Annoncer la progression de l'activité",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Annonce à voix haute votre distance, votre temps, votre allure ou votre vitesse pendant un enregistrement",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Baisser les autres sons pendant l'annonce",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Réduit temporairement le volume des autres sons pendant chaque annonce",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Intervalle d'annonce par activité",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Distance",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Temps",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "Toutes les {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "Toutes les {minutes} min",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Réduire l'intervalle",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Augmenter l'intervalle",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Écouter un exemple",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "L'aperçu des annonces n'est pas disponible sur cet appareil",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "Les modifications s'appliquent à votre prochain enregistrement.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Distance {distance}. Temps {duration}. Tour : {lapMetric}. Global : {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}

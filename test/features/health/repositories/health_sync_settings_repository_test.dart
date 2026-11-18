@@ -1,0 +1,83 @@
+import 'package:strivara/core/services/secure_storage_service.dart';
+import 'package:strivara/core/utils/scoped_storage_key.dart';
+import 'package:strivara/features/health/repositories/health_sync_settings_repository.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../helpers/fake_preferences_store.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const profileA = 'profile-a';
+  const profileB = 'profile-b';
+
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues(<String, String>{});
+  });
+
+  HealthSyncSettingsRepository makeRepo() => HealthSyncSettingsRepository(
+    preferences: FakePreferencesStore(),
+    storage: SecureStorageService(),
+  );
+
+  group('HealthSyncSettingsRepository', () {
+    group('isConnected', () {
+      test('defaults to false when no value is stored', () async {
+        final repo = makeRepo();
+        expect(await repo.isConnected(profileA), isFalse);
+      });
+
+      test('setConnected round-trips', () async {
+        final repo = makeRepo();
+        await repo.setConnected(profileA, true);
+        expect(await repo.isConnected(profileA), isTrue);
+        expect(await repo.isConnected(profileB), isFalse);
+        await repo.setConnected(profileA, false);
+        expect(await repo.isConnected(profileA), isFalse);
+      });
+
+      test('ignores a connected marker restored through preferences', () async {
+        final preferences = FakePreferencesStore();
+        await preferences.write(
+          key: scopedStorageKey('health_connected', profileA),
+          value: 'true',
+        );
+        final repo = HealthSyncSettingsRepository(
+          preferences: preferences,
+          storage: SecureStorageService(),
+        );
+
+        expect(await repo.isConnected(profileA), isFalse);
+      });
+    });
+
+    group('isAutoSyncOnResumeEnabled', () {
+      test('defaults to false when no value is stored', () async {
+        final repo = makeRepo();
+        expect(await repo.isAutoSyncOnResumeEnabled(profileA), isFalse);
+      });
+
+      test('setAutoSyncOnResumeEnabled round-trips', () async {
+        final repo = makeRepo();
+        await repo.setAutoSyncOnResumeEnabled(profileA, true);
+        expect(await repo.isAutoSyncOnResumeEnabled(profileA), isTrue);
+        expect(await repo.isAutoSyncOnResumeEnabled(profileB), isFalse);
+        await repo.setAutoSyncOnResumeEnabled(profileA, false);
+        expect(await repo.isAutoSyncOnResumeEnabled(profileA), isFalse);
+      });
+    });
+
+    test('clearForProfile removes both settings for that profile', () async {
+      final repo = makeRepo();
+      await repo.setConnected(profileA, true);
+      await repo.setAutoSyncOnResumeEnabled(profileA, true);
+      await repo.setConnected(profileB, true);
+
+      await repo.clearForProfile(profileA);
+
+      expect(await repo.isConnected(profileA), isFalse);
+      expect(await repo.isAutoSyncOnResumeEnabled(profileA), isFalse);
+      expect(await repo.isConnected(profileB), isTrue);
+    });
+  });
+}

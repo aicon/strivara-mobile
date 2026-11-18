@@ -1,0 +1,563 @@
+{
+  "@@locale": "hr",
+  "activityStatMaxSpeed": "Maks. brzina",
+  "activityStatElevationGain": "Uspon",
+  "error": "Pogreška",
+  "ok": "U redu",
+  "cancel": "Odustani",
+  "save": "Spremi",
+  "back": "Natrag",
+  "requiredField": "Ovo je polje obavezno",
+  "invalidUrl": "Unesite valjani URL",
+  "errorActivityUploadFailed": "Aktivnost nije moguće prenijeti",
+  "errorActivityUploadFailedWithDetails": "Aktivnost nije moguće prenijeti: {details}",
+  "errorActivityIngestionUnsupportedFormat": "Format datoteke nije podržan",
+  "errorActivityIngestionInvalidFile": "Datoteka je oštećena ili se nije mogla pročitati",
+  "errorActivityIngestionNoActivitiesFound": "U datoteci nisu pronađene aktivnosti",
+  "errorActivityIngestionProcessingFailed": "Nešto je pošlo po zlu prilikom uvoza aktivnosti. Pokušajte ponovno.",
+  "errorActivityIngestionProviderUnavailable": "Pružatelj aktivnosti trenutačno nije dostupan. Pokušajte ponovno kasnije.",
+  "errorActivityUploadNotConfigured": "Prijenos aktivnosti još nije konfiguriran",
+  "errorActivityGpxCleanupFailed": "Privremenu datoteku aktivnosti nije moguće izbrisati",
+  "errorActivityGpxFileWriteFailed": "Datoteku za prijenos aktivnosti nije moguće pripremiti",
+  "errorActivityLocalActivityNotFound": "Ovu lokalnu aktivnost nije moguće pronaći",
+  "errorActivityLocalDeleteFailed": "Lokalnu aktivnost nije moguće izbrisati",
+  "errorActivityLocalGpxMissing": "Lokalna GPX datoteka nije dostupna",
+  "errorActivityLocalLoadFailed": "Lokalne aktivnosti nije moguće učitati",
+  "errorActivityLocalRecordInvalid": "Ovu aktivnost nije moguće spremiti",
+  "errorActivityLocalSaveFailed": "Aktivnost nije moguće spremiti lokalno",
+  "errorFetchProvidersFailed": "Davatelje prijave nije moguće učitati",
+  "errorFetchProvidersFailedWithDetails": "Davatelje prijave nije moguće učitati: {details}",
+  "errorFetchServerSettingsFailed": "Postavke poslužitelja nije moguće učitati",
+  "errorFetchServerSettingsFailedWithDetails": "Postavke poslužitelja nije moguće učitati: {details}",
+  "errorLoginError": "Prijava nije uspjela",
+  "errorLoginErrorWithDetails": "Prijava nije uspjela: {details}",
+  "errorLoginFailed": "Neuspješna prijava",
+  "errorLoginFailedWithDetails": "Neuspješna prijava: {details}",
+  "errorMfaVerificationError": "MFA kôd nije moguće provjeriti",
+  "errorMfaVerificationErrorWithDetails": "MFA kôd nije moguće provjeriti: {details}",
+  "errorMfaVerificationFailed": "Provjera MFA nije uspjela",
+  "errorMfaVerificationFailedWithDetails": "Provjera MFA nije uspjela: {details}",
+  "errorNoSessionIdReceived": "Od poslužitelja nije primljen ID sesije",
+  "errorNotAuthenticated": "Niste prijavljeni",
+  "errorPkceVerifierMissingRestartLogin": "Verifikator prijave nije pronađen. Ponovno započnite prijavu.",
+  "errorServerUrlNotConfigured": "URL poslužitelja nije konfiguriran",
+  "errorInsecureTransportNotAllowed": "Ovaj poslužitelj zahtijeva sigurnu (HTTPS) vezu",
+  "errorSessionExpired": "Vaša je sesija istekla. Ponovno se prijavite.",
+  "errorSsoTokenExchangeError": "Prijavu putem SSO-a nije moguće dovršiti",
+  "errorSsoTokenExchangeErrorWithDetails": "Prijavu putem SSO-a nije moguće dovršiti: {details}",
+  "errorTokenExchangeFailed": "Razmjena tokena nije uspjela",
+  "errorTokenExchangeFailedWithDetails": "Razmjena tokena nije uspjela: {details}",
+  "errorRequestTimeout": "Zahtjev je istekao. Provjerite vezu i pokušajte ponovno.",
+  "errorSecureStorageDeleteFailed": "Nije moguće izbrisati iz sigurne pohrane. Pohrana uređaja možda nije dostupna.",
+  "errorSecureStorageReadFailed": "Nije moguće čitati iz sigurne pohrane. Pohrana uređaja možda nije dostupna.",
+  "errorSecureStorageWriteFailed": "Nije moguće pisati u sigurnu pohranu. Pohrana uređaja možda nije dostupna.",
+  "errorUnexpectedResponseFormat": "Poslužitelj je vratio neočekivani odgovor",
+  "errorUnsupportedHttpMethod": "Nepodržana HTTP metoda",
+  "errorUnsupportedHttpMethodWithDetails": "Nepodržana HTTP metoda: {details}",
+  "loginTitle": "Prijava",
+  "login": "Prijava",
+  "logout": "Odjava",
+  "logoutConfirmTitle": "Odjava",
+  "logoutConfirmMessage": "Jeste li sigurni da se želite odjaviti?",
+  "logoutServerFailedWarning": "Odjava s poslužitelja nije uspjela, ali ste odjavljeni lokalno",
+  "ssoBrowserLaunchFailed": "Prijavu putem SSO-a nije moguće otvoriti u sistemskom pregledniku",
+  "ssoSignInWith": "Prijava putem {provider}",
+  "ssoOrDivider": "ILI",
+  "next": "Dalje",
+  "username": "Korisničko ime",
+  "usernameHint": "Unesite svoje korisničko ime",
+  "password": "Lozinka",
+  "passwordHint": "Unesite svoju lozinku",
+  "showPassword": "Prikaži lozinku",
+  "mfaTitle": "Dvofaktorska autentifikacija",
+  "mfaCode": "MFA kôd",
+  "mfaCodeHint": "Unesite 6-znamenkasti kôd",
+  "mfaCodeRequired": "Unesite MFA kôd",
+  "verify": "Provjeri",
+  "activityDiscard": "Odbaci",
+  "activityDiscardConfirmMessage": "Time će se izbrisati zabilježene točke ove aktivnosti.",
+  "activityDiscardConfirmTitle": "Odbaciti aktivnost?",
+  "activityLocationPermissionDenied": "Za snimanje aktivnosti potrebno je dopuštenje za lokaciju.",
+  "activityLocationPermissionDeniedForever": "Dopuštenje za lokaciju je blokirano. Otvorite postavke da biste dopustili pristup lokaciji.",
+  "activityLocationServiceDisabled": "Lokacijske usluge su onemogućene.",
+  "activityLocationStreamFailed": "Ažuriranja lokacije neočekivano su prestala.",
+  "activityGpxGenerationFailed": "GPX datoteku aktivnosti nije moguće stvoriti.",
+  "activityLocalSaveFailed": "Ovu aktivnost nije moguće spremiti na ovaj uređaj.",
+  "activityOpenSettings": "Otvori postavke",
+  "activityPause": "Pauziraj",
+  "activityRecordingEmpty": "Nije zabilježena nijedna GPS točka.",
+  "activityRecordingFailed": "Snimanje nije uspjelo.",
+  "activityResume": "Nastavi",
+  "activityRetryUpload": "Pokušaj prijenos ponovno",
+  "activityDone": "Gotovo",
+  "activityViewHistory": "Prikaži povijest",
+  "activityDeleteLocal": "Izbriši lokalnu kopiju",
+  "activityExportGpx": "Podijeli GPX datoteku",
+  "activityExportGpxSubject": "GPX aktivnosti Strivara",
+  "activityDeleteLocalConfirmTitle": "Izbrisati lokalnu aktivnost?",
+  "activityDeleteLocalConfirmMessage": "Time se s ovog uređaja uklanjaju zapis lokalne aktivnosti i GPX datoteka.",
+  "activityStart": "Započni",
+  "activityBackgroundPermissionTitle": "Dopustiti praćenje u pozadini?",
+  "activityBackgroundPermissionMessage": "Strivara treba lokaciju u pozadini postavljenu na Uvijek kako bi se snimanje nastavilo kada je aplikacija u pozadini, zaslon je zaključan ili promijenite aplikaciju.",
+  "activityBackgroundPermissionContinue": "Nastavi",
+  "activityBackgroundPermissionRequired": "Praćenje u pozadini na iPhoneu i iPadu zahtijeva lokaciju postavljenu na Uvijek.",
+  "activityBackgroundPermissionSettingsTitle": "Praćenje u pozadini je isključeno",
+  "activityBackgroundPermissionSettingsMessage": "Za pouzdano snimanje u pozadini ili sa zaključanim zaslonom otvorite Postavke i postavite Lokaciju na Uvijek za Strivara.",
+  "activityTrackingNotificationTitle": "Snimanje aktivnosti",
+  "activityTrackingNotificationText": "Strivara prati vašu lokaciju kako bi snimio ovu aktivnost.",
+  "activityStatDistance": "Udaljenost",
+  "activityStatDuration": "Vrijeme",
+  "activityStatSpeed": "Brzina",
+  "activityStatPace": "Tempo",
+  "activityStop": "Zaustavi",
+  "activityStopAndSave": "Zaustavi i spremi",
+  "activityStopConfirmMessage": "Odaberite želite li zadržati ovo snimanje ili ga odbaciti.",
+  "activityStopConfirmTitle": "Završiti aktivnost?",
+  "activityStopping": "Zaustavljanje",
+  "activityTypeHike": "Planinarenje",
+  "activityTypeLabel": "Vrsta aktivnosti",
+  "activityTypeOther": "Ostalo",
+  "activityTypeRide": "Biciklizam",
+  "activityTypeRun": "Trčanje",
+  "activityTypeWalk": "Hodanje",
+  "activityUploadFailed": "Prijenos nije uspio",
+  "activityUploadCleanupFailed": "Preneseno, ali čišćenje nije uspjelo",
+  "activityUploadReady": "Spremno za prijenos",
+  "activityUploaded": "Preneseno",
+  "activityUploading": "Prijenos",
+  "activityUploadStatusPending": "Na čekanju",
+  "activityUploadStatusUploaded": "Preneseno",
+  "activityUploadStatusFailed": "Neuspješno",
+  "activityHistoryTitle": "Povijest aktivnosti",
+  "activityHistorySettingsSubtitle": "Dovršene aktivnosti spremljene na ovom uređaju",
+  "activityRetainUploadedGpx": "Zadrži prenesene GPX datoteke",
+  "activityRetainUploadedGpxSubtitle": "Sprema dovršene datoteke ruta u privatnu pohranu aplikacije nakon prijenosa.",
+  "activityAutoPauseTitle": "Automatska pauza",
+  "activityAutoPauseSubtitle": "Automatski pauzira kada prestanete s kretanjem",
+  "activityAutoPauseToggleLabel": "Automatski pauziraj",
+  "activityAutoPauseToggleDescription": "Snimanje se automatski pauzira kada prestanete s kretanjem, a nastavlja se čim se ponovno počnete kretati.",
+  "activityAutoPauseDelayHelperText": "Odaberite koliko dugo bez kretanja treba pričekati prije pauze.",
+  "activityAutoPauseDelayOptionLabel": "{seconds} sekundi",
+  "activityAutoPausedIndicator": "Automatski pauzirano",
+  "audioAnnouncementsAutoPaused": "Snimanje pauzirano",
+  "audioAnnouncementsAutoResumed": "Snimanje nastavljeno",
+  "activityHistoryEmpty": "Nema dovršenih aktivnosti spremljenih na ovom uređaju.",
+  "activityHistoryLoadFailed": "Lokalne aktivnosti nije moguće učitati.",
+  "activityHistoryRefresh": "Osvježi",
+  "activityHistoryLocalActivities": "Lokalne aktivnosti",
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryDuration": "Trajanje: {duration}",
+  "activityHistoryDistance": "Udaljenost: {distance}",
+  "activityHistoryUploadStatus": "Prijenos: {status}",
+  "activityHistoryLoadMore": "Učitaj više",
+  "activityHistoryDetailsTitle": "Pojedinosti aktivnosti",
+  "activityHistoryDetailsMissing": "Ova lokalna aktivnost više nije dostupna.",
+  "activityHistorySummary": "Sažetak",
+  "activityHistoryActions": "Radnje",
+  "activityHistoryType": "Vrsta",
+  "activityHistoryStartedAt": "Početak",
+  "activityHistoryEndedAt": "Završetak",
+  "activityHistoryDurationLabel": "Trajanje",
+  "activityHistoryDistanceLabel": "Udaljenost",
+  "activityHistoryAverageSpeed": "Prosječna brzina",
+  "activityHistoryPointCount": "GPS točke",
+  "activityHistoryUploadStatusLabel": "Prijenos",
+  "activityHistoryGpxStatus": "GPX datoteka",
+  "activityHistoryGpxAvailable": "Spremljeno na ovom uređaju",
+  "activityHistoryGpxMissing": "Nije dostupno na ovom uređaju",
+  "mapTab": "Karta",
+  "myLocation": "Moja lokacija",
+  "settingsTab": "Postavke",
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "settingsScreen": "Postavke",
+  "language": "Jezik",
+  "languageSystemDefault": "Zadano prema sustavu",
+  "serverSettings": "Poslužitelj",
+  "signInConnectServer": "Prijava",
+  "signInConnectServerSubtitle": "Snimajte izvanmrežno sada i sinkronizirajte aktivnosti kasnije",
+  "serverSettingsTitle": "Postavke poslužitelja",
+  "loggedIn": "Prijavljeni",
+  "notConfigured": "Nije konfigurirano",
+  "notLoggedIn": "Niste prijavljeni",
+  "serverUrl": "URL poslužitelja",
+  "serverUrlHint": "primjer.com",
+  "warnHttpServerUrlTitle": "Nesigurna veza",
+  "warnHttpServerUrlMessage": "Ovaj URL poslužitelja koristi obični HTTP. Vaši podaci za prijavu i podaci prenosit će se bez enkripcije. Nastavite samo ako razumijete i prihvaćate rizik.",
+  "warnHttpServerUrlConfirm": "Ipak nastavi",
+  "tileServerUrl": "URL poslužitelja pločica karte",
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "tileServerHostWarningTitle": "Drugačiji host poslužitelja pločica",
+  "tileServerHostWarningMessage": "Host poslužitelja pločica razlikuje se od hosta vašeg Strivara poslužitelja. Pločice će se učitati s poslužitelja treće strane. Želite li nastaviti?",
+  "savedSuccessfully": "Postavke su uspješno spremljene",
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "diagnostics": "Dijagnostika",
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "Poveznicu nije moguće otvoriti",
+  "diagnosticsTitle": "Dijagnostika",
+  "diagnosticsCollection": "Prikupljanje",
+  "diagnosticsEnable": "Prikupljaj dijagnostiku",
+  "diagnosticsEnableSubtitle": "Pohrani nedavne događaje i pogreške aplikacije na ovom uređaju",
+  "diagnosticsDisabled": "Prikupljanje dijagnostike je isključeno. Uključite ga da biste počeli bilježiti događaje i pogreške aplikacije na ovom uređaju.",
+  "diagnosticsEmpty": "Još nije zabilježena nijedna dijagnostika.",
+  "diagnosticsCopy": "Kopiraj",
+  "diagnosticsCopied": "Dijagnostika kopirana",
+  "diagnosticsClear": "Očisti",
+  "diagnosticsCleared": "Dijagnostika očišćena",
+  "diagnosticsSummary": "Sažetak",
+  "diagnosticsLastUpdated": "Zadnje ažurirano",
+  "diagnosticsEventsCount": "Događaji: {count}",
+  "diagnosticsErrorsCount": "Pogreške: {count}",
+  "diagnosticsEvents": "Događaji",
+  "diagnosticsNoEvents": "Nema zabilježenih događaja",
+  "diagnosticsEventTitle": "Događaj: {event}",
+  "diagnosticsErrors": "Pogreške",
+  "diagnosticsErrorTitle": "Pogreška: {type}",
+  "diagnosticsActions": "Radnje",
+  "diagnosticsRawReport": "Neobrađeno izvješće",
+  "errorHealthGpxBuildFailed": "Nije moguće pretvoriti vježbanje u GPX",
+  "errorHealthImportFailed": "Nije moguće uvesti vježbanje",
+  "errorHealthImportFailedWithDetails": "Nije moguće uvesti vježbu: {details}",
+  "errorHealthPermissionDenied": "Pristup zdravstvenim podacima je odbijen",
+  "errorHealthReadFailed": "Nije moguće pročitati zdravstvene podatke",
+  "healthSyncSettingsTitle": "Sinkronizacija zdravlja",
+  "healthSyncSettingsSubtitle": "Uvezite vježbe sa svoje zdravstvene platforme",
+  "healthSyncScreenTitle": "Sinkronizacija zdravlja",
+  "healthSyncAuthorize": "Povežite se sa zdravstvenim podacima",
+  "healthSyncInstallProvider": "Instalirajte Health Connect",
+  "healthSyncInstallProviderDescription": "Za sinkronizaciju vježbi potreban je Health Connect. Instalirajte ga za nastavak.",
+  "healthSyncUnsupported": "Sinkronizacija zdravlja nije dostupna na ovom uređaju.",
+  "healthSyncSelectAll": "Odaberite sve",
+  "healthSyncClearSelection": "čisto",
+  "healthSyncImportSelected": "Uvezi odabrano ({count})",
+  "healthSyncImportedCount": "Uvezeno {count} vježbanja.",
+  "healthSyncNoRouteLabel": "Nema GPS rute",
+  "healthSyncEmptyState": "Nije pronađen nijedan trening u odabranom razdoblju.",
+  "healthSyncRouteConsentGuidance": "Neki su treninzi preskočeni jer pristup ruti vježbanja nije dopušten. Otvorite Health Connect → Dozvole i dopustite rute vježbanja za Strivara.",
+  "healthSyncAutoSyncTitle": "Automatska sinkronizacija pri nastavku",
+  "healthSyncAutoSyncSubtitle": "Automatski uvezite nove treninge kada se aplikacija otvori.",
+  "healthSyncNoRoutesExplanation": "Ove vježbe ne uključuju GPS rutu, pa se ne mogu uvesti. Neke aplikacije (kao što je Garmin Connect) bilježe aktivnosti u Apple Health bez dijeljenja rute. Vježbe snimljene Apple Watchom uključuju rute i mogu se uvesti.",
+  "healthSyncBadgeNonImportable": "Neuvozna",
+  "deviceAccessTitle": "Pristup uređaju",
+  "deviceAccessSubtitle": "Upravljanje lokacijom i pristupom zdravstvenim podacima",
+  "deviceAccessLocationSection": "Lokacija",
+  "deviceAccessHealthSection": "Zdravstveni podaci",
+  "deviceAccessLocationTitle": "Pristup lokaciji",
+  "deviceAccessHealthTitle": "Pristup zdravstvenim podacima",
+  "deviceAccessChecking": "Provjera pristupa...",
+  "deviceAccessLocationServicesOff": "Usluge lokacije su isključene",
+  "deviceAccessLocationAlways": "Dopušteno cijelo vrijeme",
+  "deviceAccessLocationWhileUsing": "Dopušteno tijekom korištenja aplikacije",
+  "deviceAccessLocationBlocked": "Blokirano u postavkama sustava",
+  "deviceAccessLocationNotAllowed": "Nije dopušteno",
+  "deviceAccessHealthUnavailable": "Nije dostupno na ovom uređaju",
+  "deviceAccessHealthRequired": "Potrebno je Health Connect",
+  "deviceAccessHealthSetUp": "Zdravstveni pristup postavljen",
+  "deviceAccessHealthNeedsAttention": "Pristup zahtijeva pažnju",
+  "deviceAccessHealthNotConnected": "Nije povezano",
+  "connectedToServer": "Povezan na {server}",
+  "serverProtocol": "Protokol",
+  "healthAccessScreenTitle": "Zdravstveni pristup",
+  "healthAccessRequestedData": "Traženi podaci",
+  "healthAccessWorkouts": "Vježbe",
+  "healthAccessWorkoutRoutes": "Rute vježbanja",
+  "healthAccessHeartRate": "Otkucaji srca",
+  "healthAccessWorkoutSummary": "Udaljenost, kalorije i koraci vježbanja",
+  "healthAccessAllowed": "Dopušteno",
+  "healthAccessNeedsAttention": "Treba pozornost",
+  "healthAccessManagedBySystem": "Upravlja se u postavkama sustava",
+  "healthAccessSystemManagedNotice": "HealthKit ne otkriva koje podatke Strivara može čitati. Pregledajte pristup u aplikaciji Zdravlje.",
+  "healthAccessReview": "Pregledajte zdravstveni pristup",
+  "healthAccessReviewIos": "Kako pregledati pristup",
+  "healthAccessDisconnect": "Prekini vezu sa zdravstvenim podacima",
+  "healthAccessDisconnectTitle": "Prekinuti vezu sa zdravstvenim podacima?",
+  "healthAccessDisconnectMessage": "Automatski uvoz i lokalna povijest uvoza za ovaj poslužitelj bit će poništeni. Postojeće aktivnosti ostaju u povijesti.",
+  "healthAccessReviewIosInstructions": "Otvorite aplikaciju Zdravlje, dodirnite svoju profilnu sliku, zatim Aplikacije i usluge. Odaberite Strivara i ažurirajte kategorije podataka.",
+  "healthSyncRouteConsentGuidanceIos": "Neki su treninzi preskočeni jer Strivara nije mogao pročitati njihove GPS rute. U aplikaciji Health otvorite svoj profil, zatim Apps and Services, odaberite Strivara i dopustite Workout Routes.",
+  "healthSyncReviewAccess": "Pregledajte pristup",
+  "healthSyncViewAvailable": "Dostupno",
+  "healthSyncViewImported": "Uvezeno",
+  "healthSyncDateRange": "Razdoblje vježbanja",
+  "healthSyncRange30Days": "Zadnjih 30 dana",
+  "healthSyncRange3Months": "Zadnja 3 mjeseca",
+  "healthSyncRange6Months": "Zadnjih 6 mjeseci",
+  "healthSyncRangeYear": "Zadnja godina",
+  "healthSyncRangeAll": "Cijela povijest",
+  "healthSyncRangeCustom": "Prilagođeno razdoblje",
+  "healthSyncImportedEmpty": "Nema uvezenih vježbanja za ovu vezu.",
+  "healthSyncImportedAt": "Uvezeno: {dateTime}",
+  "healthSyncRestore": "Vrati",
+  "sensorsTitle": "Senzori",
+  "sensorsSettingsSubtitle": "Mjerači pulsa i drugi vanjski senzori",
+  "sensorsHeartRateSection": "Puls",
+  "sensorsHeartRateHelp": "Upari Bluetooth mjerač pulsa da vidiš svoj puls uživo.",
+  "sensorsBluetoothOff": "Bluetooth je isključen. Uključi ga za povezivanje senzora.",
+  "sensorsBluetoothUnauthorized": "Dopusti pristup Bluetoothu za povezivanje senzora.",
+  "sensorsBluetoothUnsupported": "Ovaj uređaj ne podržava Bluetooth Low Energy.",
+  "sensorsScan": "Traži senzore",
+  "sensorsScanning": "Traženje…",
+  "sensorsStopScan": "Zaustavi",
+  "sensorsNoDevices": "Još nema pronađenih senzora pulsa.",
+  "sensorsAvailableSection": "Dostupni senzori",
+  "sensorsSavedSection": "Spremljeni senzor",
+  "sensorsConnect": "Poveži",
+  "sensorsConnecting": "Povezivanje…",
+  "sensorsConnected": "Povezano",
+  "sensorsDisconnect": "Prekini vezu",
+  "sensorsForget": "Zaboravi",
+  "sensorsConnectionFailed": "Povezivanje nije uspjelo. Pokušaj ponovno.",
+  "sensorsPermissionRequired": "Za pronalazak senzora potrebna je dozvola za Bluetooth.",
+  "sensorsUnknownDevice": "Nepoznat senzor",
+  "sensorsBpm": "{bpm} bpm",
+  "activityStatHeartRate": "Puls",
+  "activityStatAvgHeartRate": "Prosj. puls",
+  "sensorsPowerSection": "Snaga",
+  "sensorsPowerHelp": "Upari Bluetooth mjerač snage da vidiš svoju snagu uživo.",
+  "sensorsNoPowerDevices": "Još nema pronađenih mjerača snage.",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "Kadenca",
+  "sensorsCadenceHelp": "Upari Bluetooth senzor kadence da vidiš svoju kadencu uživo.",
+  "sensorsNoCadenceDevices": "Još nema pronađenih senzora kadence.",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatPower": "Snaga",
+  "activityStatAvgPower": "Prosj. snaga",
+  "activityStatCadence": "Kadenca",
+  "activityStatAvgCadence": "Prosj. kadenca",
+  "diagnosticsRemoteTitle": "Udaljeno prijavljivanje rušenja",
+  "diagnosticsRemoteEnable": "Šalji izvješća o rušenju",
+  "diagnosticsRemoteEnableSubtitle": "Šalji izvješća o rušenjima i pogreškama na dijagnostički poslužitelj. Neovisno je o lokalnoj dijagnostici; možeš uključiti oboje, jedno ili ništa.",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "Udaljeno prijavljivanje rušenja nije dostupno u ovoj verziji.",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} m",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} km",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} ft",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} mi",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} km/h",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} mph",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} min/km",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} min/mi",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Jedinice",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Jedinice udaljenosti, brzine i visine",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "Prati regiju uređaja",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Metričke (km)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "Imperijalne (mi)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Govorne najave",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Govorne obavijesti o udaljenosti, vremenu, tempu ili brzini",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Najavi napredak aktivnosti",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Izgovara vašu udaljenost, vrijeme, tempo ili brzinu tijekom snimanja",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Utišaj drugi zvuk tijekom govora",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Privremeno smanjuje glasnoću drugog zvuka tijekom svake najave",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Interval najave prema aktivnosti",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Udaljenost",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Vrijeme",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "Svakih {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "Svakih {minutes} min",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Smanji interval",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Povećaj interval",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Poslušaj primjer",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "Primjer najave nije dostupan na ovom uređaju",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "Promjene se primjenjuju na sljedeće snimanje.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Udaljenost {distance}. Vrijeme {duration}. Krug: {lapMetric}. Ukupno: {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}

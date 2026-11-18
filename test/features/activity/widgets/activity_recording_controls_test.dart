@@ -1,0 +1,517 @@
+import 'package:strivara/features/activity/models/activity_recording_error.dart';
+import 'package:strivara/core/constants/map_constants.dart';
+import 'package:strivara/core/utils/platform_utils.dart';
+import 'package:strivara/features/activity/models/activity_recording_state.dart';
+import 'package:strivara/features/activity/models/activity_upload_state.dart';
+import 'package:strivara/features/activity/models/activity_type.dart';
+import 'package:strivara/features/activity/widgets/activity_recording_controls.dart';
+import 'package:strivara/core/localization/app_locales.dart';
+import 'package:strivara/l10n/app_localizations.dart';
+import 'package:strivara/l10n/app_localizations_en.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('ActivityRecordingControls', () {
+    setUp(() {
+      PlatformUtils.debugIsApplePlatformOverride = false;
+    });
+
+    tearDown(PlatformUtils.debugResetOverrides);
+
+    testWidgets('offers recovery controls after an interrupted recording', (
+      tester,
+    ) async {
+      var resumed = false;
+      var stopped = false;
+      final l10n = AppLocalizationsEn();
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.failed,
+              startedAt: DateTime.utc(2026, 9, 11),
+              lastError: ActivityRecordingError.locationStreamFailed,
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: (_) {},
+            onStart: (_) => fail('Must not start a replacement recording'),
+            onPause: null,
+            onResume: () => resumed = true,
+            onStop: () => stopped = true,
+          ),
+        ),
+      );
+
+      expect(find.byTooltip(l10n.activityStart), findsNothing);
+      await tester.tap(find.byTooltip(l10n.activityResume));
+      await tester.tap(find.byTooltip(l10n.activityStop));
+      expect(resumed, isTrue);
+      expect(stopped, isTrue);
+    });
+
+    testWidgets('shows start action when idle', (tester) async {
+      ActivityType? startedType;
+
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: (_) {},
+            onStart: (type) => startedType = type,
+            onPause: null,
+            onResume: null,
+            onStop: null,
+          ),
+        ),
+      );
+
+      expect(
+        find.byTooltip(AppLocalizationsEn().activityStart),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byTooltip(AppLocalizationsEn().activityStart));
+
+      expect(startedType, ActivityType.run);
+    });
+
+    testWidgets('places start action beside picker with matching height', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: SizedBox(
+            width: 390,
+            height: 600,
+            child: ActivityRecordingControls(
+              state: ActivityRecordingState(),
+              selectedActivityType: ActivityType.run,
+              onActivityTypeChanged: (_) {},
+              onStart: (_) {},
+              onPause: null,
+              onResume: null,
+              onStop: null,
+            ),
+          ),
+        ),
+      );
+
+      final pickerRect = tester.getRect(
+        find.byKey(const ValueKey('activityTypePickerMaterialField')),
+      );
+      final startRect = tester.getRect(
+        find.byKey(const ValueKey('activityStartButton')),
+      );
+
+      expect(startRect.left, greaterThan(pickerRect.right));
+      expect(startRect.width, startRect.height);
+      expect(startRect.height, pickerRect.height);
+    });
+
+    testWidgets('shows activity type picker before start', (tester) async {
+      ActivityType? selectedType;
+
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: (type) => selectedType = type,
+            onStart: (_) {},
+            onPause: null,
+            onResume: null,
+            onStop: null,
+          ),
+        ),
+      );
+
+      expect(find.text(AppLocalizationsEn().activityTypeLabel), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().activityTypeRun), findsOneWidget);
+
+      await tester.tap(find.text(AppLocalizationsEn().activityTypeRun));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(AppLocalizationsEn().activityTypeRide).last);
+      await tester.pumpAndSettle();
+
+      expect(selectedType, ActivityType.ride);
+    });
+
+    testWidgets('builds in a Cupertino app without a Material ancestor', (
+      tester,
+    ) async {
+      PlatformUtils.debugIsApplePlatformOverride = true;
+
+      await tester.pumpWidget(
+        CupertinoApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SizedBox(
+            width: 390,
+            height: 600,
+            child: ActivityRecordingControls(
+              state: ActivityRecordingState(),
+              selectedActivityType: ActivityType.run,
+              onActivityTypeChanged: (_) {},
+              onStart: (_) {},
+              onPause: null,
+              onResume: null,
+              onStop: null,
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byTooltip(AppLocalizationsEn().activityStart),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<Icon>(find.byIcon(CupertinoIcons.play_arrow)).color,
+        CupertinoColors.white,
+      );
+    });
+
+    testWidgets('reserves trailing space for map floating controls', (
+      tester,
+    ) async {
+      const floatingButtonKey = ValueKey('mapFloatingButton');
+      const floatingButtonBottom = LocationMarkerConstants.buttonOuterPadding;
+
+      await tester.pumpWidget(
+        _TestApp(
+          child: SizedBox(
+            width: 390,
+            height: 600,
+            child: Stack(
+              children: [
+                ActivityRecordingControls(
+                  state: ActivityRecordingState(),
+                  selectedActivityType: ActivityType.run,
+                  trailingReservedWidth: 88,
+                  onActivityTypeChanged: (_) {},
+                  onStart: (_) {},
+                  onPause: null,
+                  onResume: null,
+                  onStop: null,
+                ),
+                const Positioned(
+                  right: 0,
+                  bottom: floatingButtonBottom,
+                  child: SizedBox(
+                    key: floatingButtonKey,
+                    width: 56,
+                    height: 56,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final controlsRect = tester.getRect(
+        find.byKey(const ValueKey('activityRecordingControlsSurface')),
+      );
+      final floatingButtonRect = tester.getRect(find.byKey(floatingButtonKey));
+
+      expect(controlsRect.right, lessThanOrEqualTo(floatingButtonRect.left));
+      expect(controlsRect.bottom, floatingButtonRect.bottom);
+    });
+
+    testWidgets('shows pause and stop while recording', (tester) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.recording,
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: null,
+            onPause: () {},
+            onResume: null,
+            onStop: () {},
+          ),
+        ),
+      );
+
+      expect(find.text(AppLocalizationsEn().activityPause), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().activityStop), findsOneWidget);
+    });
+
+    testWidgets('shows resume and stop while paused', (tester) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.paused,
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: null,
+            onPause: null,
+            onResume: () {},
+            onStop: () {},
+          ),
+        ),
+      );
+
+      expect(find.text(AppLocalizationsEn().activityResume), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().activityStop), findsOneWidget);
+    });
+
+    testWidgets('shows the auto-paused indicator while auto-paused', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.paused,
+              isAutoPaused: true,
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: null,
+            onPause: null,
+            onResume: () {},
+            onStop: () {},
+          ),
+        ),
+      );
+
+      expect(
+        find.text(AppLocalizationsEn().activityAutoPausedIndicator),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('hides the auto-paused indicator for a manual pause', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.paused,
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: null,
+            onPause: null,
+            onResume: () {},
+            onStop: () {},
+          ),
+        ),
+      );
+
+      expect(
+        find.text(AppLocalizationsEn().activityAutoPausedIndicator),
+        findsNothing,
+      );
+    });
+
+    testWidgets('disables unsafe actions while stopping', (tester) async {
+      var stopped = false;
+
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.stopping,
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: null,
+            onPause: null,
+            onResume: null,
+            onStop: () => stopped = true,
+          ),
+        ),
+      );
+
+      expect(find.text(AppLocalizationsEn().activityStopping), findsOneWidget);
+
+      await tester.tap(find.text(AppLocalizationsEn().activityStopping));
+
+      expect(stopped, isFalse);
+    });
+
+    testWidgets('shows localized empty recording errors', (tester) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.failed,
+              lastError: ActivityRecordingError.emptyRecording,
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: (_) {},
+            onPause: null,
+            onResume: null,
+            onStop: null,
+          ),
+        ),
+      );
+
+      expect(
+        find.text(AppLocalizationsEn().activityRecordingEmpty),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows settings action for denied forever', (tester) async {
+      var openedSettings = false;
+
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.failed,
+              lastError: ActivityRecordingError.locationPermissionDeniedForever,
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: (_) {},
+            onPause: null,
+            onResume: null,
+            onStop: null,
+            onOpenLocationSettings: () => openedSettings = true,
+          ),
+        ),
+      );
+
+      expect(
+        find.text(AppLocalizationsEn().activityLocationPermissionDeniedForever),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(AppLocalizationsEn().activityOpenSettings));
+
+      expect(openedSettings, isTrue);
+    });
+
+    testWidgets('shows settings action for background permission required', (
+      tester,
+    ) async {
+      var openedSettings = false;
+
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.failed,
+              lastError: ActivityRecordingError.backgroundPermissionRequired,
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: (_) {},
+            onPause: null,
+            onResume: null,
+            onStop: null,
+            onOpenLocationSettings: () => openedSettings = true,
+          ),
+        ),
+      );
+
+      expect(
+        find.text(AppLocalizationsEn().activityBackgroundPermissionRequired),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(AppLocalizationsEn().activityOpenSettings));
+
+      expect(openedSettings, isTrue);
+    });
+
+    testWidgets('shows upload actions for completed recordings', (
+      tester,
+    ) async {
+      var retried = false;
+      var deleted = false;
+
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.completed,
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: null,
+            onPause: null,
+            onResume: null,
+            onStop: null,
+            uploadStatus: ActivityUploadStatus.failed,
+            onRetryUpload: () => retried = true,
+            onDelete: () => deleted = true,
+          ),
+        ),
+      );
+
+      expect(
+        find.text(AppLocalizationsEn().activityUploadFailed),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(AppLocalizationsEn().activityRetryUpload));
+      await tester.tap(find.text(AppLocalizationsEn().activityDeleteLocal));
+
+      expect(retried, isTrue);
+      expect(deleted, isTrue);
+    });
+
+    testWidgets('shows the richer summary for completed recordings', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.completed,
+              activityType: ActivityType.ride,
+            ),
+            selectedActivityType: ActivityType.ride,
+            onActivityTypeChanged: null,
+            onStart: null,
+            onPause: null,
+            onResume: null,
+            onStop: null,
+            uploadStatus: ActivityUploadStatus.uploaded,
+            onDone: () {},
+            onDelete: () {},
+          ),
+        ),
+      );
+
+      expect(
+        find.text(AppLocalizationsEn().activityHistorySummary),
+        findsOneWidget,
+      );
+      expect(
+        find.text(AppLocalizationsEn().activityStatMaxSpeed),
+        findsOneWidget,
+      );
+    });
+  });
+}
+
+class _TestApp extends StatelessWidget {
+  const _TestApp({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: child),
+    );
+  }
+}

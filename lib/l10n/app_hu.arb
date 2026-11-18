@@ -1,0 +1,577 @@
+{
+  "@@locale": "hu",
+  "activityStatMaxSpeed": "Max. sebesség",
+  "activityStatElevationGain": "Szintemelkedés",
+  "error": "Hiba",
+  "ok": "OK",
+  "cancel": "Mégse",
+  "save": "Mentés",
+  "back": "Vissza",
+  "requiredField": "Ez a mező kötelező",
+  "invalidUrl": "Adjon meg egy érvényes URL-t",
+  "errorActivityUploadFailed": "Nem sikerült feltölteni a tevékenységet",
+  "errorActivityUploadFailedWithDetails": "Nem sikerült feltölteni a tevékenységet: {details}",
+  "errorActivityIngestionUnsupportedFormat": "A fájlformátum nem támogatott",
+  "errorActivityIngestionInvalidFile": "A fájl sérült, vagy nem olvasható",
+  "errorActivityIngestionNoActivitiesFound": "A fájlban nem található tevékenység",
+  "errorActivityIngestionProcessingFailed": "Hiba történt a tevékenység importálása közben. Próbáld újra.",
+  "errorActivityIngestionProviderUnavailable": "A tevékenységszolgáltató jelenleg nem érhető el. Próbáld újra később.",
+  "errorActivityUploadNotConfigured": "A tevékenységek feltöltése még nincs beállítva",
+  "errorActivityGpxCleanupFailed": "Nem sikerült törölni az ideiglenes tevékenységfájlt",
+  "errorActivityGpxFileWriteFailed": "Nem sikerült előkészíteni a tevékenység feltöltési fájlját",
+  "errorActivityLocalActivityNotFound": "Nem található ez a helyi tevékenység",
+  "errorActivityLocalDeleteFailed": "Nem sikerült törölni a helyi tevékenységet",
+  "errorActivityLocalGpxMissing": "A helyi GPX-fájl nem érhető el",
+  "errorActivityLocalLoadFailed": "Nem sikerült betölteni a helyi tevékenységeket",
+  "errorActivityLocalRecordInvalid": "Nem sikerült menteni ezt a tevékenységet",
+  "errorActivityLocalSaveFailed": "Nem sikerült helyben menteni a tevékenységet",
+  "errorFetchProvidersFailed": "Nem sikerült betölteni a bejelentkezési szolgáltatókat",
+  "errorFetchProvidersFailedWithDetails": "Nem sikerült betölteni a bejelentkezési szolgáltatókat: {details}",
+  "errorFetchServerSettingsFailed": "Nem sikerült betölteni a kiszolgálóbeállításokat",
+  "errorFetchServerSettingsFailedWithDetails": "Nem sikerült betölteni a kiszolgálóbeállításokat: {details}",
+  "errorLoginError": "Nem sikerült bejelentkezni",
+  "errorLoginErrorWithDetails": "Nem sikerült bejelentkezni: {details}",
+  "errorLoginFailed": "A bejelentkezés sikertelen",
+  "errorLoginFailedWithDetails": "A bejelentkezés sikertelen: {details}",
+  "errorMfaVerificationError": "Nem sikerült ellenőrizni az MFA-kódot",
+  "errorMfaVerificationErrorWithDetails": "Nem sikerült ellenőrizni az MFA-kódot: {details}",
+  "errorMfaVerificationFailed": "Az MFA-ellenőrzés sikertelen",
+  "errorMfaVerificationFailedWithDetails": "Az MFA-ellenőrzés sikertelen: {details}",
+  "errorNoSessionIdReceived": "Nem érkezett munkamenet-azonosító a kiszolgálótól",
+  "errorNotAuthenticated": "Nincs bejelentkezve",
+  "errorPkceVerifierMissingRestartLogin": "A bejelentkezési ellenőrző nem található. Kezdje újra a bejelentkezést.",
+  "errorServerUrlNotConfigured": "A kiszolgáló URL-címe nincs beállítva",
+  "errorInsecureTransportNotAllowed": "Ez a kiszolgáló biztonságos (HTTPS-) kapcsolatot igényel",
+  "errorSessionExpired": "A munkamenete lejárt. Jelentkezzen be újra.",
+  "errorSsoTokenExchangeError": "Nem sikerült befejezni az SSO-bejelentkezést",
+  "errorSsoTokenExchangeErrorWithDetails": "Nem sikerült befejezni az SSO-bejelentkezést: {details}",
+  "errorTokenExchangeFailed": "A tokencsere sikertelen",
+  "errorTokenExchangeFailedWithDetails": "A tokencsere sikertelen: {details}",
+  "errorRequestTimeout": "A kérés időtúllépést eredményezett. Ellenőrizze a kapcsolatot, és próbálja újra.",
+  "errorSecureStorageDeleteFailed": "Nem lehet törölni a biztonságos tárolóból. Előfordulhat, hogy az eszköz tárhelye nem érhető el.",
+  "errorSecureStorageReadFailed": "Nem lehet olvasni a biztonságos tárolóból. Előfordulhat, hogy az eszköz tárhelye nem érhető el.",
+  "errorSecureStorageWriteFailed": "Nem lehet írni a biztonságos tárolóba. Előfordulhat, hogy az eszköz tárhelye nem érhető el.",
+  "errorUnexpectedResponseFormat": "A kiszolgáló váratlan választ adott",
+  "errorUnsupportedHttpMethod": "Nem támogatott HTTP-metódus",
+  "errorUnsupportedHttpMethodWithDetails": "Nem támogatott HTTP-metódus: {details}",
+  "loginTitle": "Bejelentkezés",
+  "login": "Bejelentkezés",
+  "logout": "Kijelentkezés",
+  "logoutConfirmTitle": "Kijelentkezés",
+  "logoutConfirmMessage": "Biztosan ki szeretne jelentkezni?",
+  "logoutServerFailedWarning": "Nem sikerült kijelentkezni a kiszolgálóból, de a helyi kijelentkezés megtörtént",
+  "ssoBrowserLaunchFailed": "Nem sikerült megnyitni az SSO-bejelentkezést a rendszer böngészőjében",
+  "ssoSignInWith": "Bejelentkezés ezzel: {provider}",
+  "ssoOrDivider": "VAGY",
+  "next": "Tovább",
+  "username": "Felhasználónév",
+  "usernameHint": "Adja meg a felhasználónevét",
+  "password": "Jelszó",
+  "passwordHint": "Adja meg a jelszavát",
+  "showPassword": "Jelszó megjelenítése",
+  "mfaTitle": "Kétfaktoros hitelesítés",
+  "mfaCode": "MFA-kód",
+  "mfaCodeHint": "Adja meg a 6 jegyű kódot",
+  "mfaCodeRequired": "Adja meg az MFA-kódot",
+  "verify": "Ellenőrzés",
+  "activityDiscard": "Elvetés",
+  "activityDiscardConfirmMessage": "Ez törli a tevékenység rögzített pontjait.",
+  "activityDiscardConfirmTitle": "Elveti a tevékenységet?",
+  "activityLocationPermissionDenied": "A tevékenység rögzítéséhez helymeghatározási engedély szükséges.",
+  "activityLocationPermissionDeniedForever": "A helymeghatározási engedély le van tiltva. Nyissa meg a beállításokat a helyhozzáférés engedélyezéséhez.",
+  "activityLocationServiceDisabled": "A helymeghatározási szolgáltatások le vannak tiltva.",
+  "activityLocationStreamFailed": "A helyfrissítések váratlanul leálltak.",
+  "activityGpxGenerationFailed": "Nem sikerült létrehozni a tevékenység GPX-fájlját.",
+  "activityLocalSaveFailed": "Nem sikerült elmenteni ezt a tevékenységet erre az eszközre.",
+  "activityOpenSettings": "Beállítások megnyitása",
+  "activityPause": "Szünet",
+  "activityRecordingEmpty": "Nem rögzültek GPS-pontok.",
+  "activityRecordingFailed": "A rögzítés sikertelen.",
+  "activityResume": "Folytatás",
+  "activityRetryUpload": "Feltöltés újrapróbálása",
+  "activityDone": "Kész",
+  "activityViewHistory": "Előzmények megtekintése",
+  "activityDeleteLocal": "Helyi másolat törlése",
+  "activityExportGpx": "GPX-fájl megosztása",
+  "activityExportGpxSubject": "Strivara tevékenység GPX",
+  "activityDeleteLocalConfirmTitle": "Törli a helyi tevékenységet?",
+  "activityDeleteLocalConfirmMessage": "Ez eltávolítja a helyi tevékenységrekordot és a GPX-fájlt erről az eszközről.",
+  "activityStart": "Indítás",
+  "activityBackgroundPermissionTitle": "Engedélyezi a háttérben történő követést?",
+  "activityBackgroundPermissionMessage": "Az Strivaranek a háttérben lévő helymeghatározást Mindig értékre kell állítani, hogy a rögzítés folytatódjon, amikor az alkalmazás a háttérben van, a képernyő zárolva van, vagy alkalmazást vált.",
+  "activityBackgroundPermissionContinue": "Folytatás",
+  "activityBackgroundPermissionRequired": "A háttérben történő követéshez iPhone-on és iPaden a Helymeghatározást Mindig értékre kell állítani.",
+  "activityBackgroundPermissionSettingsTitle": "A háttérben történő követés ki van kapcsolva",
+  "activityBackgroundPermissionSettingsMessage": "A háttérben vagy zárolt képernyővel történő megbízható rögzítéshez nyissa meg a Beállításokat, és állítsa a Helymeghatározást Mindig értékre az Strivara számára.",
+  "activityTrackingNotificationTitle": "Tevékenység rögzítése",
+  "activityTrackingNotificationText": "Az Strivara követi a helyzetét a tevékenység rögzítéséhez.",
+  "activityStatDistance": "Távolság",
+  "activityStatDuration": "Idő",
+  "activityStatSpeed": "Sebesség",
+  "activityStatPace": "Tempó",
+  "activityStop": "Leállítás",
+  "activityStopAndSave": "Leállítás és mentés",
+  "activityStopConfirmMessage": "Válassza ki, hogy megtartja vagy elveti ezt a felvételt.",
+  "activityStopConfirmTitle": "Befejezi a tevékenységet?",
+  "activityStopping": "Leállítás",
+  "activityTypeHike": "Túra",
+  "activityTypeLabel": "Tevékenység típusa",
+  "activityTypeOther": "Egyéb",
+  "activityTypeRide": "Kerékpározás",
+  "activityTypeRun": "Futás",
+  "activityTypeWalk": "Séta",
+  "activityTitlePeriodMorning": "Reggeli",
+  "activityTitlePeriodAfternoon": "Délutáni",
+  "activityTitlePeriodEvening": "Esti",
+  "activityTitlePeriodNight": "Éjszakai",
+  "activityUploadFailed": "A feltöltés sikertelen",
+  "activityUploadCleanupFailed": "Feltöltve, de a takarítás sikertelen",
+  "activityUploadReady": "Feltöltésre kész",
+  "activityUploaded": "Feltöltve",
+  "activityUploading": "Feltöltés",
+  "activityUploadStatusPending": "Függőben",
+  "activityUploadStatusUploaded": "Feltöltve",
+  "activityUploadStatusFailed": "Sikertelen",
+  "activityHistoryTitle": "Tevékenységelőzmények",
+  "activityHistorySettingsSubtitle": "Az eszközön mentett befejezett tevékenységek",
+  "activityRetainUploadedGpx": "Feltöltött GPX-fájlok megtartása",
+  "activityRetainUploadedGpxSubtitle": "A befejezett útvonalfájlokat a feltöltés után az alkalmazás privát tárhelyén tárolja.",
+  "activityAutoPauseTitle": "Automatikus szüneteltetés",
+  "activityAutoPauseSubtitle": "Automatikusan szünetelteti, ha megállsz",
+  "activityAutoPauseToggleLabel": "Automatikus szüneteltetés",
+  "activityAutoPauseToggleDescription": "A rögzítés automatikusan szünetel, ha megállsz, és folytatódik, amint újra mozogni kezdesz.",
+  "activityAutoPauseDelayHelperText": "Válaszd ki, mennyi ideig várjon mozgás nélkül szüneteltetés előtt.",
+  "activityAutoPauseDelayOptionLabel": "{seconds} másodperc",
+  "activityAutoPausedIndicator": "Automatikusan szüneteltetve",
+  "audioAnnouncementsAutoPaused": "Rögzítés szüneteltetve",
+  "audioAnnouncementsAutoResumed": "Rögzítés folytatva",
+  "activityHistoryEmpty": "Nincsenek az eszközön mentett befejezett tevékenységek.",
+  "activityHistoryLoadFailed": "Nem sikerült betölteni a helyi tevékenységeket.",
+  "activityHistoryRefresh": "Frissítés",
+  "activityHistoryLocalActivities": "Helyi tevékenységek",
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryDuration": "Időtartam: {duration}",
+  "activityHistoryDistance": "Távolság: {distance}",
+  "activityHistoryUploadStatus": "Feltöltés: {status}",
+  "activityHistoryLoadMore": "Több betöltése",
+  "activityHistoryDetailsTitle": "Tevékenység részletei",
+  "activityHistoryDetailsMissing": "Ez a helyi tevékenység már nem érhető el.",
+  "activityHistorySummary": "Összegzés",
+  "activityHistoryActions": "Műveletek",
+  "activityHistoryType": "Típus",
+  "activityHistoryStartedAt": "Kezdés",
+  "activityHistoryEndedAt": "Befejezés",
+  "activityHistoryDurationLabel": "Időtartam",
+  "activityHistoryDistanceLabel": "Távolság",
+  "activityHistoryAverageSpeed": "Átlagsebesség",
+  "activityHistoryPointCount": "GPS-pontok",
+  "activityHistoryUploadStatusLabel": "Feltöltés",
+  "activityHistoryGpxStatus": "GPX-fájl",
+  "activityHistoryGpxAvailable": "Az eszközön mentve",
+  "activityHistoryGpxMissing": "Az eszközön nem érhető el",
+  "strivaraTab": "Strivara",
+  "webViewServerRequired": "Csatlakozz egy szerverhez az Strivara megnyitásához.",
+  "webViewDownloadSaved": "Letöltve: {name}",
+  "webViewDownloadFailed": "A letöltés nem sikerült",
+  "mapTab": "Térkép",
+  "myLocation": "Saját hely",
+  "settingsTab": "Beállítások",
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "settingsScreen": "Beállítások",
+  "language": "Nyelv",
+  "languageSystemDefault": "Rendszer alapértelmezése",
+  "serverSettings": "Kiszolgáló",
+  "signInConnectServer": "Bejelentkezés",
+  "signInConnectServerSubtitle": "Rögzítsen offline most, és szinkronizálja a tevékenységeit később",
+  "serverSettingsTitle": "Kiszolgálóbeállítások",
+  "loggedIn": "Bejelentkezve",
+  "notConfigured": "Nincs beállítva",
+  "notLoggedIn": "Nincs bejelentkezve",
+  "serverUrl": "Kiszolgáló URL-címe",
+  "serverUrlHint": "pelda.com",
+  "warnHttpServerUrlTitle": "Nem biztonságos kapcsolat",
+  "warnHttpServerUrlMessage": "Ez a kiszolgáló URL-címe egyszerű HTTP-t használ. A bejelentkezési adatait és adatait titkosítás nélkül továbbítja. Csak akkor folytassa, ha megérti és elfogadja a kockázatot.",
+  "warnHttpServerUrlConfirm": "Folytatás mindenképp",
+  "tileServerUrl": "Térképcsempe-kiszolgáló URL-címe",
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "tileServerHostWarningTitle": "Eltérő csempekiszolgáló-gazdagép",
+  "tileServerHostWarningMessage": "A csempekiszolgáló gazdagépe eltér az Strivara-kiszolgáló gazdagépétől. A csempék egy harmadik féltől származó kiszolgálóról töltődnek be. Szeretné folytatni?",
+  "savedSuccessfully": "A beállítások sikeresen elmentve",
+  "mapShowHeartRateDuringRecording": "Pulzus megjelenítése a térképen rögzítés közben",
+  "mapShowHeartRateDuringRecordingSubtitle": "Lebegő pulzusjelző a térkép felett aktivitás közben (alapból ki; a BPM a rögzítési kártyán továbbra is látszik)",
+  "diagnostics": "Diagnosztika",
+  "diagnosticsSubtitle": "Helyi események és hibajelentések az eszközön",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "A hivatkozás nem nyitható meg",
+  "diagnosticsTitle": "Diagnosztika",
+  "diagnosticsCollection": "Gyűjtés",
+  "diagnosticsEnable": "Diagnosztika gyűjtése",
+  "diagnosticsEnableSubtitle": "A közelmúltbeli alkalmazásesemények és hibák tárolása ezen az eszközön",
+  "diagnosticsDisabled": "A diagnosztika gyűjtése ki van kapcsolva. Kapcsolja be az alkalmazás eseményeinek és hibáinak rögzítéséhez ezen az eszközön.",
+  "diagnosticsEmpty": "Még nem rögzült diagnosztikai adat.",
+  "diagnosticsCopy": "Másolás",
+  "diagnosticsCopied": "Diagnosztika másolva",
+  "diagnosticsClear": "Törlés",
+  "diagnosticsCleared": "Diagnosztika törölve",
+  "diagnosticsSummary": "Összegzés",
+  "diagnosticsLastUpdated": "Utoljára frissítve",
+  "diagnosticsEventsCount": "Események: {count}",
+  "diagnosticsErrorsCount": "Hibák: {count}",
+  "diagnosticsEvents": "Események",
+  "diagnosticsNoEvents": "Nincs rögzített esemény",
+  "diagnosticsEventTitle": "Esemény: {event}",
+  "diagnosticsErrors": "Hibák",
+  "diagnosticsErrorTitle": "Hiba: {type}",
+  "diagnosticsActions": "Műveletek",
+  "diagnosticsRawReport": "Nyers jelentés",
+  "errorHealthGpxBuildFailed": "Nem sikerült az edzést GPX-re konvertálni",
+  "errorHealthImportFailed": "Nem sikerült importálni az edzést",
+  "errorHealthImportFailedWithDetails": "Nem sikerült importálni az edzést: {details}",
+  "errorHealthPermissionDenied": "Az egészségügyi adatokhoz való hozzáférés megtagadva",
+  "errorHealthReadFailed": "Nem sikerült beolvasni az egészségügyi adatokat",
+  "errorHealthWriteFailed": "Nem sikerült az aktivitást a Health Connectbe írni",
+  "healthSyncSettingsTitle": "Egészségügyi szinkron",
+  "healthSyncSettingsSubtitle": "Importáljon edzéseket egészségügyi platformjáról",
+  "healthSyncScreenTitle": "Egészségügyi szinkron",
+  "healthSyncAuthorize": "Csatlakozás egészségügyi adatokhoz",
+  "healthSyncInstallProvider": "Telepítse a Health Connectet",
+  "healthSyncInstallProviderDescription": "Az edzések szinkronizálásához a Health Connect szükséges. A folytatáshoz telepítse.",
+  "healthSyncUnsupported": "Az állapotszinkronizálás nem érhető el ezen az eszközön.",
+  "healthSyncSelectAll": "Válassza ki az összeset",
+  "healthSyncClearSelection": "Világos",
+  "healthSyncImportSelected": "Kijelölt importálás ({count})",
+  "healthSyncImportedCount": "Importált {count} edzés.",
+  "healthSyncNoRouteLabel": "Nincs GPS útvonal",
+  "healthSyncEmptyState": "Nem található edzés a kiválasztott időszakban.",
+  "healthSyncRouteConsentGuidance": "Néhány edzést kihagytunk, mert nem biztosítottak hozzáférést az edzési útvonalhoz. Nyissa meg a Health Connect → Engedélyek lehetőséget, és engedélyezze az edzési útvonalakat az Strivara számára.",
+  "healthSyncAutoSyncTitle": "Automatikus szinkronizálás folytatáskor",
+  "healthSyncAutoSyncSubtitle": "Az alkalmazás megnyitásakor automatikusan importáljon új edzéseket.",
+  "healthSyncNoRoutesExplanation": "Ezek közül egy edzés sem importálható még. GPS útvonal nélküli edzésekhez kalória, távolság vagy lépésszám kell a Health Connectből. Egyes alkalmazások sem útvonalat, sem ilyen metrikákat nem osztanak meg.",
+  "healthSyncBadgeNonImportable": "Nem importálható",
+  "deviceAccessTitle": "Eszköz hozzáférés",
+  "deviceAccessSubtitle": "A hely- és egészségügyi adatokhoz való hozzáférés kezelése",
+  "deviceAccessLocationSection": "Helyszín",
+  "deviceAccessHealthSection": "Egészségügyi adatok",
+  "deviceAccessLocationTitle": "Helyhozzáférés",
+  "deviceAccessHealthTitle": "Hozzáférés az egészségügyi adatokhoz",
+  "deviceAccessChecking": "Hozzáférés ellenőrzése…",
+  "deviceAccessLocationServicesOff": "A helymeghatározási szolgáltatások ki vannak kapcsolva",
+  "deviceAccessLocationAlways": "Mindig engedélyezett",
+  "deviceAccessLocationWhileUsing": "Az alkalmazás használata során engedélyezett",
+  "deviceAccessLocationBlocked": "Letiltva a rendszerbeállításokban",
+  "deviceAccessLocationNotAllowed": "Nem engedélyezett",
+  "deviceAccessHealthUnavailable": "Nem érhető el ezen az eszközön",
+  "deviceAccessHealthRequired": "A Health Connect szükséges",
+  "deviceAccessHealthSetUp": "Egészségügyi hozzáférés beállítása",
+  "deviceAccessHealthNeedsAttention": "A hozzáférés figyelmet igényel",
+  "deviceAccessHealthNotConnected": "Nincs csatlakoztatva",
+  "connectedToServer": "Csatlakozva a következőhöz: {server}",
+  "serverProtocol": "Protokoll",
+  "healthAccessScreenTitle": "Egészségügyi hozzáférés",
+  "healthAccessRequestedData": "Kért adatok",
+  "healthAccessWorkouts": "Edzések",
+  "healthAccessWorkoutRoutes": "Edzés útvonalak",
+  "healthAccessHeartRate": "Pulzusszám",
+  "healthAccessDistance": "Távolság",
+  "healthAccessCalories": "Kalória",
+  "healthAccessSteps": "Lépések",
+  "healthAccessWorkoutSummary": "Edzéstáv, kalóriák és lépések",
+  "healthAccessAllowed": "Engedélyezett",
+  "healthAccessNeedsAttention": "Figyelmet igényel",
+  "healthAccessManagedBySystem": "A rendszer beállításaiban kezelhető",
+  "healthAccessSystemManagedNotice": "A HealthKit nem hozza nyilvánosságra, hogy az Strivara mely adatokat tud olvasni. Tekintse át a hozzáférést az Egészség alkalmazásban.",
+  "healthAccessReview": "Tekintse át az egészségügyi hozzáférést",
+  "healthAccessReviewIos": "A hozzáférés felülvizsgálata",
+  "healthAccessDisconnect": "Egészségügyi adatok leválasztása",
+  "healthAccessDisconnectTitle": "Leválasztja az egészségügyi adatokat?",
+  "healthAccessDisconnectMessage": "Az automatikus importálás és a helyi importálási előzmények ennél a szervernél alaphelyzetbe állnak. A meglévő tevékenységek megmaradnak az előzményekben.",
+  "healthAccessReviewIosInstructions": "Nyissa meg az Egészség alkalmazást, koppintson a profilképére, majd az Alkalmazások és szolgáltatások elemre. Válassza az Strivarat, és frissítse az adatkategóriákat.",
+  "healthSyncRouteConsentGuidanceIos": "Néhány edzést kihagytak, mert az Strivara nem tudta leolvasni a GPS-útvonalait. Az Egészség alkalmazásban nyissa meg profilját, majd az Alkalmazások és szolgáltatások lehetőséget, válassza az Strivarat, és engedélyezze az edzési útvonalakat.",
+  "healthSyncReviewAccess": "Tekintse át a hozzáférést",
+  "healthSyncViewAvailable": "Elérhető",
+  "healthSyncViewImported": "Importált",
+  "healthSyncDateRange": "Edzések időszaka",
+  "healthSyncRange30Days": "Utolsó 30 nap",
+  "healthSyncRange3Months": "Utolsó 3 hónap",
+  "healthSyncRange6Months": "Utolsó 6 hónap",
+  "healthSyncRangeYear": "Utolsó év",
+  "healthSyncRangeAll": "Teljes előzmény",
+  "healthSyncRangeCustom": "Egyéni időszak",
+  "healthSyncImportedEmpty": "Nincs importált edzés ehhez a kapcsolathoz.",
+  "healthSyncImportedAt": "Importálva: {dateTime}",
+  "healthSyncRestore": "Visszaállítás",
+  "sensorsTitle": "Érzékelők",
+  "sensorsSettingsSubtitle": "Pulzusmérők és más külső érzékelők",
+  "sensorsHeartRateSection": "Pulzus",
+  "sensorsHeartRateHelp": "Párosíts egy Bluetooth-pulzusmérőt, hogy élőben lásd a pulzusodat.",
+  "sensorsBluetoothOff": "A Bluetooth ki van kapcsolva. Kapcsold be egy érzékelő csatlakoztatásához.",
+  "sensorsBluetoothUnauthorized": "Engedélyezd a Bluetooth-hozzáférést egy érzékelő csatlakoztatásához.",
+  "sensorsBluetoothUnsupported": "Ez az eszköz nem támogatja a Bluetooth Low Energy-t.",
+  "sensorsScan": "Érzékelők keresése",
+  "sensorsScanning": "Keresés…",
+  "sensorsStopScan": "Leállítás",
+  "sensorsNoDevices": "Még nem található pulzusérzékelő.",
+  "sensorsAvailableSection": "Elérhető érzékelők",
+  "sensorsSavedSection": "Mentett érzékelő",
+  "sensorsConnect": "Csatlakozás",
+  "sensorsConnecting": "Csatlakozás…",
+  "sensorsConnected": "Csatlakoztatva",
+  "sensorsDisconnect": "Leválasztás",
+  "sensorsForget": "Elfelejtés",
+  "sensorsConnectionFailed": "A csatlakozás sikertelen. Próbáld újra.",
+  "sensorsPermissionRequired": "Az érzékelők kereséséhez Bluetooth-engedély szükséges.",
+  "sensorsUnknownDevice": "Ismeretlen érzékelő",
+  "sensorsBpm": "{bpm} bpm",
+  "activityStatHeartRate": "Pulzus",
+  "activityStatAvgHeartRate": "Átl. pulzus",
+  "sensorsPowerSection": "Teljesítmény",
+  "sensorsPowerHelp": "Párosíts egy Bluetooth-teljesítménymérőt, hogy élőben lásd a teljesítményedet.",
+  "sensorsNoPowerDevices": "Még nem található teljesítménymérő.",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "Pedálütem",
+  "sensorsCadenceHelp": "Párosíts egy Bluetooth-pedálütem-érzékelőt, hogy élőben lásd a pedálütemedet.",
+  "sensorsNoCadenceDevices": "Még nem található pedálütem-érzékelő.",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatPower": "Teljesítmény",
+  "activityStatAvgPower": "Átl. teljesítmény",
+  "activityStatCadence": "Pedálütem",
+  "activityStatAvgCadence": "Átl. pedálütem",
+  "diagnosticsRemoteTitle": "Távoli összeomlásjelentés",
+  "diagnosticsRemoteEnable": "Összeomlásjelentések küldése",
+  "diagnosticsRemoteEnableSubtitle": "Küldj összeomlás- és hibajelentéseket egy diagnosztikai kiszolgálóra. Ez független a helyi diagnosztikától; bekapcsolhatod mindkettőt, az egyiket vagy egyiket sem.",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "A távoli összeomlásjelentés nem érhető el ebben a verzióban.",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} m",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} km",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} ft",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} mi",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} km/h",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} mph",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} min/km",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} min/mi",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Mértékegységek",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Távolság, sebesség és szintemelkedés egységei",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "Az eszköz régiója szerint",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Metrikus (km)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "Angolszász (mi)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Hangos bejelentések",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Hangos frissítések a távolságról, időről, tempóról vagy sebességről",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Tevékenység haladásának bejelentése",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Felolvassa a távolságot, időt, tempót vagy sebességet felvétel közben",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Más hang halkítása beszéd közben",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Ideiglenesen halkítja a többi hangot minden bejelentés alatt",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Bejelentési időköz tevékenységenként",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Távolság",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Idő",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "Minden {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "Minden {minutes} perc",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Időköz csökkentése",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Időköz növelése",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Minta lejátszása",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "A bemondás mintája nem érhető el ezen az eszközön",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "A módosítások a következő rögzítéstől lépnek életbe.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Távolság {distance}. Idő {duration}. Kör: {lapMetric}. Összesen: {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  },
+  "settingsActivityTypes": "Aktivitástípusok",
+  "settingsActivityTypesHelp": "Válaszd ki, mely sportok jelenjenek meg felvétel indításakor, és milyen sorrendben."
+}

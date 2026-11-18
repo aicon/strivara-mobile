@@ -1,0 +1,563 @@
+{
+  "@@locale": "fi",
+  "activityStatMaxSpeed": "Huippunopeus",
+  "activityStatElevationGain": "Nousu",
+  "error": "Virhe",
+  "ok": "OK",
+  "cancel": "Peruuta",
+  "save": "Tallenna",
+  "back": "Takaisin",
+  "requiredField": "Tämä kenttä on pakollinen",
+  "invalidUrl": "Anna kelvollinen URL-osoite",
+  "errorActivityUploadFailed": "Aktiviteetin lataaminen epäonnistui",
+  "errorActivityUploadFailedWithDetails": "Aktiviteetin lataaminen epäonnistui: {details}",
+  "errorActivityIngestionUnsupportedFormat": "Tiedostomuotoa ei tueta",
+  "errorActivityIngestionInvalidFile": "Tiedosto on vioittunut tai sitä ei voitu lukea",
+  "errorActivityIngestionNoActivitiesFound": "Tiedostosta ei löytynyt aktiviteetteja",
+  "errorActivityIngestionProcessingFailed": "Aktiviteetin tuonnissa tapahtui virhe. Yritä uudelleen.",
+  "errorActivityIngestionProviderUnavailable": "Aktiviteettien tarjoaja ei ole tällä hetkellä saatavilla. Yritä myöhemmin uudelleen.",
+  "errorActivityUploadNotConfigured": "Aktiviteettien lataamista ei ole vielä määritetty",
+  "errorActivityGpxCleanupFailed": "Aktiviteetin väliaikaista tiedostoa ei voitu poistaa",
+  "errorActivityGpxFileWriteFailed": "Aktiviteetin lataustiedostoa ei voitu valmistella",
+  "errorActivityLocalActivityNotFound": "Tätä paikallista aktiviteettia ei löytynyt",
+  "errorActivityLocalDeleteFailed": "Paikallista aktiviteettia ei voitu poistaa",
+  "errorActivityLocalGpxMissing": "Paikallinen GPX-tiedosto ei ole käytettävissä",
+  "errorActivityLocalLoadFailed": "Paikallisia aktiviteetteja ei voitu ladata",
+  "errorActivityLocalRecordInvalid": "Tätä aktiviteettia ei voitu tallentaa",
+  "errorActivityLocalSaveFailed": "Aktiviteettia ei voitu tallentaa paikallisesti",
+  "errorFetchProvidersFailed": "Kirjautumispalveluntarjoajia ei voitu ladata",
+  "errorFetchProvidersFailedWithDetails": "Kirjautumispalveluntarjoajia ei voitu ladata: {details}",
+  "errorFetchServerSettingsFailed": "Palvelinasetuksia ei voitu ladata",
+  "errorFetchServerSettingsFailedWithDetails": "Palvelinasetuksia ei voitu ladata: {details}",
+  "errorLoginError": "Kirjautuminen ei onnistunut",
+  "errorLoginErrorWithDetails": "Kirjautuminen ei onnistunut: {details}",
+  "errorLoginFailed": "Kirjautuminen epäonnistui",
+  "errorLoginFailedWithDetails": "Kirjautuminen epäonnistui: {details}",
+  "errorMfaVerificationError": "MFA-koodia ei voitu vahvistaa",
+  "errorMfaVerificationErrorWithDetails": "MFA-koodia ei voitu vahvistaa: {details}",
+  "errorMfaVerificationFailed": "MFA-vahvistus epäonnistui",
+  "errorMfaVerificationFailedWithDetails": "MFA-vahvistus epäonnistui: {details}",
+  "errorNoSessionIdReceived": "Palvelimelta ei saatu istuntotunnusta",
+  "errorNotAuthenticated": "Et ole kirjautunut sisään",
+  "errorPkceVerifierMissingRestartLogin": "Kirjautumisen vahvistajaa ei löytynyt. Aloita kirjautuminen uudelleen.",
+  "errorServerUrlNotConfigured": "Palvelimen URL-osoitetta ei ole määritetty",
+  "errorInsecureTransportNotAllowed": "Tämä palvelin edellyttää suojattua (HTTPS-)yhteyttä",
+  "errorSessionExpired": "Istuntosi on vanhentunut. Kirjaudu sisään uudelleen.",
+  "errorSsoTokenExchangeError": "SSO-kirjautumista ei voitu suorittaa loppuun",
+  "errorSsoTokenExchangeErrorWithDetails": "SSO-kirjautumista ei voitu suorittaa loppuun: {details}",
+  "errorTokenExchangeFailed": "Tunnusten vaihto epäonnistui",
+  "errorTokenExchangeFailedWithDetails": "Tunnusten vaihto epäonnistui: {details}",
+  "errorRequestTimeout": "Pyyntö aikakatkaistiin. Tarkista yhteytesi ja yritä uudelleen.",
+  "errorSecureStorageDeleteFailed": "Suojatusta tallennustilasta ei voi poistaa. Laitteen tallennustila ei ehkä ole käytettävissä.",
+  "errorSecureStorageReadFailed": "Suojatusta tallennustilasta ei voi lukea. Laitteen tallennustila ei ehkä ole käytettävissä.",
+  "errorSecureStorageWriteFailed": "Suojattuun tallennustilaan ei voi kirjoittaa. Laitteen tallennustila ei ehkä ole käytettävissä.",
+  "errorUnexpectedResponseFormat": "Palvelin palautti odottamattoman vastauksen",
+  "errorUnsupportedHttpMethod": "HTTP-menetelmää ei tueta",
+  "errorUnsupportedHttpMethodWithDetails": "HTTP-menetelmää ei tueta: {details}",
+  "loginTitle": "Kirjaudu sisään",
+  "login": "Kirjaudu sisään",
+  "logout": "Kirjaudu ulos",
+  "logoutConfirmTitle": "Kirjaudu ulos",
+  "logoutConfirmMessage": "Haluatko varmasti kirjautua ulos?",
+  "logoutServerFailedWarning": "Palvelimelta ei voitu kirjautua ulos, mutta uloskirjautuminen tehtiin paikallisesti",
+  "ssoBrowserLaunchFailed": "SSO-kirjautumista ei voitu avata järjestelmän selaimessa",
+  "ssoSignInWith": "Kirjaudu sisään palvelulla {provider}",
+  "ssoOrDivider": "TAI",
+  "next": "Seuraava",
+  "username": "Käyttäjätunnus",
+  "usernameHint": "Anna käyttäjätunnuksesi",
+  "password": "Salasana",
+  "passwordHint": "Anna salasanasi",
+  "showPassword": "Näytä salasana",
+  "mfaTitle": "Kaksivaiheinen todennus",
+  "mfaCode": "MFA-koodi",
+  "mfaCodeHint": "Anna 6-numeroinen koodi",
+  "mfaCodeRequired": "Anna MFA-koodi",
+  "verify": "Vahvista",
+  "activityDiscard": "Hylkää",
+  "activityDiscardConfirmMessage": "Tämä poistaa tämän aktiviteetin tallennetut pisteet.",
+  "activityDiscardConfirmTitle": "Hylätäänkö aktiviteetti?",
+  "activityLocationPermissionDenied": "Aktiviteetin tallentaminen edellyttää sijaintilupaa.",
+  "activityLocationPermissionDeniedForever": "Sijaintilupa on estetty. Avaa asetukset salliaksesi sijainnin käytön.",
+  "activityLocationServiceDisabled": "Sijaintipalvelut on poistettu käytöstä.",
+  "activityLocationStreamFailed": "Sijaintipäivitykset pysähtyivät odottamatta.",
+  "activityGpxGenerationFailed": "Aktiviteetin GPX-tiedostoa ei voitu luoda.",
+  "activityLocalSaveFailed": "Tätä aktiviteettia ei voitu tallentaa tälle laitteelle.",
+  "activityOpenSettings": "Avaa asetukset",
+  "activityPause": "Keskeytä",
+  "activityRecordingEmpty": "Yhtään GPS-pistettä ei tallennettu.",
+  "activityRecordingFailed": "Tallennus epäonnistui.",
+  "activityResume": "Jatka",
+  "activityRetryUpload": "Yritä latausta uudelleen",
+  "activityDone": "Valmis",
+  "activityViewHistory": "Näytä historia",
+  "activityDeleteLocal": "Poista paikallinen kopio",
+  "activityExportGpx": "Jaa GPX-tiedosto",
+  "activityExportGpxSubject": "Strivara-aktiviteetin GPX",
+  "activityDeleteLocalConfirmTitle": "Poistetaanko paikallinen aktiviteetti?",
+  "activityDeleteLocalConfirmMessage": "Tämä poistaa paikallisen aktiviteettitietueen ja GPX-tiedoston tältä laitteelta.",
+  "activityStart": "Aloita",
+  "activityBackgroundPermissionTitle": "Sallitaanko seuranta taustalla?",
+  "activityBackgroundPermissionMessage": "Strivara tarvitsee taustasijainnin asetettuna arvoon Aina, jotta tallennus jatkuu, kun sovellus on taustalla, näyttö on lukittu tai vaihdat sovellusta.",
+  "activityBackgroundPermissionContinue": "Jatka",
+  "activityBackgroundPermissionRequired": "Taustaseuranta iPhonessa ja iPadissa edellyttää, että Sijainti on asetettu arvoon Aina.",
+  "activityBackgroundPermissionSettingsTitle": "Taustaseuranta on pois käytöstä",
+  "activityBackgroundPermissionSettingsMessage": "Jotta tallennus toimii luotettavasti taustalla tai näytön ollessa lukittuna, avaa Asetukset ja aseta Sijainti arvoon Aina Strivaraille.",
+  "activityTrackingNotificationTitle": "Tallennetaan aktiviteettia",
+  "activityTrackingNotificationText": "Strivara seuraa sijaintiasi tämän aktiviteetin tallentamiseksi.",
+  "activityStatDistance": "Matka",
+  "activityStatDuration": "Aika",
+  "activityStatSpeed": "Nopeus",
+  "activityStatPace": "Vauhti",
+  "activityStop": "Lopeta",
+  "activityStopAndSave": "Lopeta ja tallenna",
+  "activityStopConfirmMessage": "Valitse, säilytetäänkö tämä tallenne vai hylätäänkö se.",
+  "activityStopConfirmTitle": "Lopetetaanko aktiviteetti?",
+  "activityStopping": "Lopetetaan",
+  "activityTypeHike": "Vaellus",
+  "activityTypeLabel": "Aktiviteetin tyyppi",
+  "activityTypeOther": "Muu",
+  "activityTypeRide": "Pyöräily",
+  "activityTypeRun": "Juoksu",
+  "activityTypeWalk": "Kävely",
+  "activityUploadFailed": "Lataus epäonnistui",
+  "activityUploadCleanupFailed": "Ladattu, mutta siivous epäonnistui",
+  "activityUploadReady": "Valmis ladattavaksi",
+  "activityUploaded": "Ladattu",
+  "activityUploading": "Ladataan",
+  "activityUploadStatusPending": "Odottaa",
+  "activityUploadStatusUploaded": "Ladattu",
+  "activityUploadStatusFailed": "Epäonnistui",
+  "activityHistoryTitle": "Aktiviteettihistoria",
+  "activityHistorySettingsSubtitle": "Tälle laitteelle tallennetut valmiit aktiviteetit",
+  "activityRetainUploadedGpx": "Säilytä ladatut GPX-tiedostot",
+  "activityRetainUploadedGpxSubtitle": "Tallentaa valmiit reittitiedostot sovelluksen yksityiseen tallennustilaan latauksen jälkeen.",
+  "activityAutoPauseTitle": "Automaattinen tauko",
+  "activityAutoPauseSubtitle": "Keskeyttää automaattisesti, kun lopetat liikkumisen",
+  "activityAutoPauseToggleLabel": "Keskeytä automaattisesti",
+  "activityAutoPauseToggleDescription": "Tallennus keskeytyy automaattisesti, kun lopetat liikkumisen, ja jatkuu, kun aloitat liikkumisen uudelleen.",
+  "activityAutoPauseDelayHelperText": "Valitse, kuinka kauan ilman liikettä odotetaan ennen keskeytystä.",
+  "activityAutoPauseDelayOptionLabel": "{seconds} sekuntia",
+  "activityAutoPausedIndicator": "Automaattisesti keskeytetty",
+  "audioAnnouncementsAutoPaused": "Tallennus keskeytetty",
+  "audioAnnouncementsAutoResumed": "Tallennusta jatkettu",
+  "activityHistoryEmpty": "Tälle laitteelle ei ole tallennettu valmiita aktiviteetteja.",
+  "activityHistoryLoadFailed": "Paikallisia aktiviteetteja ei voitu ladata.",
+  "activityHistoryRefresh": "Päivitä",
+  "activityHistoryLocalActivities": "Paikalliset aktiviteetit",
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryDuration": "Kesto: {duration}",
+  "activityHistoryDistance": "Matka: {distance}",
+  "activityHistoryUploadStatus": "Lataus: {status}",
+  "activityHistoryLoadMore": "Lataa lisää",
+  "activityHistoryDetailsTitle": "Aktiviteetin tiedot",
+  "activityHistoryDetailsMissing": "Tämä paikallinen aktiviteetti ei ole enää käytettävissä.",
+  "activityHistorySummary": "Yhteenveto",
+  "activityHistoryActions": "Toiminnot",
+  "activityHistoryType": "Tyyppi",
+  "activityHistoryStartedAt": "Aloitettu",
+  "activityHistoryEndedAt": "Päättynyt",
+  "activityHistoryDurationLabel": "Kesto",
+  "activityHistoryDistanceLabel": "Matka",
+  "activityHistoryAverageSpeed": "Keskinopeus",
+  "activityHistoryPointCount": "GPS-pisteet",
+  "activityHistoryUploadStatusLabel": "Lataus",
+  "activityHistoryGpxStatus": "GPX-tiedosto",
+  "activityHistoryGpxAvailable": "Tallennettu tälle laitteelle",
+  "activityHistoryGpxMissing": "Ei käytettävissä tällä laitteella",
+  "mapTab": "Kartta",
+  "myLocation": "Oma sijainti",
+  "settingsTab": "Asetukset",
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "settingsScreen": "Asetukset",
+  "language": "Kieli",
+  "languageSystemDefault": "Järjestelmän oletus",
+  "serverSettings": "Palvelin",
+  "signInConnectServer": "Kirjaudu sisään",
+  "signInConnectServerSubtitle": "Tallenna offline-tilassa nyt ja synkronoi aktiviteettisi myöhemmin",
+  "serverSettingsTitle": "Palvelinasetukset",
+  "loggedIn": "Kirjautunut sisään",
+  "notConfigured": "Ei määritetty",
+  "notLoggedIn": "Ei kirjautunut sisään",
+  "serverUrl": "Palvelimen URL-osoite",
+  "serverUrlHint": "esimerkki.com",
+  "warnHttpServerUrlTitle": "Suojaamaton yhteys",
+  "warnHttpServerUrlMessage": "Tämä palvelimen URL-osoite käyttää salaamatonta HTTP:tä. Kirjautumistietosi ja tietosi lähetetään salaamattomina. Jatka vain, jos ymmärrät ja hyväksyt riskin.",
+  "warnHttpServerUrlConfirm": "Jatka silti",
+  "tileServerUrl": "Karttalaattapalvelimen URL-osoite",
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "tileServerHostWarningTitle": "Eri laattapalvelimen isäntä",
+  "tileServerHostWarningMessage": "Laattapalvelimen isäntä on eri kuin Strivara-palvelimesi isäntä. Laatat ladataan kolmannen osapuolen palvelimelta. Haluatko jatkaa?",
+  "savedSuccessfully": "Asetukset tallennettu onnistuneesti",
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "diagnostics": "Diagnostiikka",
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "Linkkiä ei voitu avata",
+  "diagnosticsTitle": "Diagnostiikka",
+  "diagnosticsCollection": "Kerääminen",
+  "diagnosticsEnable": "Kerää diagnostiikkaa",
+  "diagnosticsEnableSubtitle": "Tallenna sovelluksen viimeaikaiset tapahtumat ja virheet tähän laitteeseen",
+  "diagnosticsDisabled": "Diagnostiikan kerääminen on pois päältä. Ota se käyttöön, jotta sovelluksen tapahtumia ja virheitä aletaan tallentaa tähän laitteeseen.",
+  "diagnosticsEmpty": "Diagnostiikkatietoja ei ole vielä kerätty.",
+  "diagnosticsCopy": "Kopioi",
+  "diagnosticsCopied": "Diagnostiikka kopioitu",
+  "diagnosticsClear": "Tyhjennä",
+  "diagnosticsCleared": "Diagnostiikka tyhjennetty",
+  "diagnosticsSummary": "Yhteenveto",
+  "diagnosticsLastUpdated": "Viimeksi päivitetty",
+  "diagnosticsEventsCount": "Tapahtumat: {count}",
+  "diagnosticsErrorsCount": "Virheet: {count}",
+  "diagnosticsEvents": "Tapahtumat",
+  "diagnosticsNoEvents": "Ei kerättyjä tapahtumia",
+  "diagnosticsEventTitle": "Tapahtuma: {event}",
+  "diagnosticsErrors": "Virheet",
+  "diagnosticsErrorTitle": "Virhe: {type}",
+  "diagnosticsActions": "Toiminnot",
+  "diagnosticsRawReport": "Raakaraportti",
+  "errorHealthGpxBuildFailed": "Harjoitusta ei voitu muuntaa GPX:ksi",
+  "errorHealthImportFailed": "Harjoitusta ei voitu tuoda",
+  "errorHealthImportFailedWithDetails": "Harjoitusta ei voitu tuoda: {details}",
+  "errorHealthPermissionDenied": "Terveystietoihin pääsy evättiin",
+  "errorHealthReadFailed": "Terveystietoja ei voitu lukea",
+  "healthSyncSettingsTitle": "Terveyssynkronointi",
+  "healthSyncSettingsSubtitle": "Tuo harjoitukset terveysalustaltasi",
+  "healthSyncScreenTitle": "Terveyssynkronointi",
+  "healthSyncAuthorize": "Yhdistä terveystietoihin",
+  "healthSyncInstallProvider": "Asenna Health Connect",
+  "healthSyncInstallProviderDescription": "Health Connect tarvitaan harjoitusten synkronoimiseen. Asenna se jatkaaksesi.",
+  "healthSyncUnsupported": "Terveyssynkronointi ei ole käytettävissä tällä laitteella.",
+  "healthSyncSelectAll": "Valitse kaikki",
+  "healthSyncClearSelection": "Selkeä",
+  "healthSyncImportSelected": "Tuo valitut ({count})",
+  "healthSyncImportedCount": "Tuotu {count} harjoitusta.",
+  "healthSyncNoRouteLabel": "Ei GPS-reittiä",
+  "healthSyncEmptyState": "Valitulta ajanjaksolta ei löytynyt harjoituksia.",
+  "healthSyncRouteConsentGuidance": "Jotkut harjoitukset jätettiin väliin, koska harjoitusreitin käyttöoikeutta ei myönnetty. Avaa Health Connect → Permissions ja salli harjoitusreitit Strivaraille.",
+  "healthSyncAutoSyncTitle": "Automaattinen synkronointi jatkuessa",
+  "healthSyncAutoSyncSubtitle": "Tuo uudet harjoitukset automaattisesti, kun sovellus avautuu.",
+  "healthSyncNoRoutesExplanation": "Nämä harjoitukset eivät sisällä GPS-reittiä, joten niitä ei voi tuoda. Jotkut sovellukset (kuten Garmin Connect) tallentavat toimintoja Apple Healthille jakamatta reittiä. Apple Watchilla tallennetut harjoitukset sisältävät reittejä ja ne voidaan tuoda.",
+  "healthSyncBadgeNonImportable": "Ei tuoda maahan",
+  "deviceAccessTitle": "Laitteen käyttöoikeus",
+  "deviceAccessSubtitle": "Hallinnoi sijainti- ja terveystietojen käyttöä",
+  "deviceAccessLocationSection": "Sijainti",
+  "deviceAccessHealthSection": "Terveystiedot",
+  "deviceAccessLocationTitle": "Sijainnin käyttöoikeus",
+  "deviceAccessHealthTitle": "Terveystietojen käyttöoikeus",
+  "deviceAccessChecking": "Tarkistetaan pääsyä…",
+  "deviceAccessLocationServicesOff": "Sijaintipalvelut on poistettu käytöstä",
+  "deviceAccessLocationAlways": "Sallittu koko ajan",
+  "deviceAccessLocationWhileUsing": "Sallittu sovellusta käytettäessä",
+  "deviceAccessLocationBlocked": "Estetty järjestelmäasetuksissa",
+  "deviceAccessLocationNotAllowed": "Ei sallittu",
+  "deviceAccessHealthUnavailable": "Ei saatavilla tällä laitteella",
+  "deviceAccessHealthRequired": "Health Connect vaaditaan",
+  "deviceAccessHealthSetUp": "Terveydenhuoltoon pääsy",
+  "deviceAccessHealthNeedsAttention": "Pääsy vaatii huomiota",
+  "deviceAccessHealthNotConnected": "Ei yhdistetty",
+  "connectedToServer": "Yhdistetty palvelimeen {server}",
+  "serverProtocol": "pöytäkirja",
+  "healthAccessScreenTitle": "Terveyden pääsy",
+  "healthAccessRequestedData": "Pyydetyt tiedot",
+  "healthAccessWorkouts": "Harjoitukset",
+  "healthAccessWorkoutRoutes": "Harjoitusreitit",
+  "healthAccessHeartRate": "Syke",
+  "healthAccessWorkoutSummary": "Harjoituksen matka, kalorit ja askeleet",
+  "healthAccessAllowed": "Sallittu",
+  "healthAccessNeedsAttention": "Vaatii huomiota",
+  "healthAccessManagedBySystem": "Hallittu järjestelmäasetuksissa",
+  "healthAccessSystemManagedNotice": "HealthKit ei paljasta, mitä tietoja Strivara voi lukea. Tarkista pääsy Terveys-sovelluksessa.",
+  "healthAccessReview": "Tarkista terveydenhuoltoon pääsy",
+  "healthAccessReviewIos": "Käyttöoikeuden tarkistaminen",
+  "healthAccessDisconnect": "Katkaise terveystietojen yhteys",
+  "healthAccessDisconnectTitle": "Katkaistaanko terveystietojen yhteys?",
+  "healthAccessDisconnectMessage": "Tämän palvelimen automaattinen tuonti ja paikallinen tuontihistoria nollataan. Olemassa olevat aktiviteetit säilyvät historiassa.",
+  "healthAccessReviewIosInstructions": "Avaa Terveys-sovellus, napauta profiilikuvaasi ja sitten Sovellukset ja palvelut. Valitse Strivara ja päivitä tietoluokat.",
+  "healthSyncRouteConsentGuidanceIos": "Jotkut harjoitukset jäivät väliin, koska Strivara ei voinut lukea heidän GPS-reittejään. Avaa Health-sovelluksessa profiilisi, sitten Apps and Services, valitse Strivara ja salli harjoitusreitit.",
+  "healthSyncReviewAccess": "Tarkista käyttöoikeudet",
+  "healthSyncViewAvailable": "Saatavilla",
+  "healthSyncViewImported": "Tuodut",
+  "healthSyncDateRange": "Harjoitusten aikaväli",
+  "healthSyncRange30Days": "Viimeiset 30 päivää",
+  "healthSyncRange3Months": "Viimeiset 3 kuukautta",
+  "healthSyncRange6Months": "Viimeiset 6 kuukautta",
+  "healthSyncRangeYear": "Viime vuosi",
+  "healthSyncRangeAll": "Koko historia",
+  "healthSyncRangeCustom": "Mukautettu aikaväli",
+  "healthSyncImportedEmpty": "Tälle yhteydelle ei ole tuotuja harjoituksia.",
+  "healthSyncImportedAt": "Tuotu: {dateTime}",
+  "healthSyncRestore": "Palauta",
+  "sensorsTitle": "Anturit",
+  "sensorsSettingsSubtitle": "Sykemittarit ja muut ulkoiset anturit",
+  "sensorsHeartRateSection": "Syke",
+  "sensorsHeartRateHelp": "Yhdistä Bluetooth-sykemittari nähdäksesi sykkeesi reaaliajassa.",
+  "sensorsBluetoothOff": "Bluetooth on pois päältä. Ota se käyttöön yhdistääksesi anturin.",
+  "sensorsBluetoothUnauthorized": "Salli Bluetooth-käyttöoikeus yhdistääksesi anturin.",
+  "sensorsBluetoothUnsupported": "Tämä laite ei tue Bluetooth Low Energyä.",
+  "sensorsScan": "Etsi antureita",
+  "sensorsScanning": "Etsitään…",
+  "sensorsStopScan": "Pysäytä",
+  "sensorsNoDevices": "Sykeantureita ei löytynyt vielä.",
+  "sensorsAvailableSection": "Saatavilla olevat anturit",
+  "sensorsSavedSection": "Tallennettu anturi",
+  "sensorsConnect": "Yhdistä",
+  "sensorsConnecting": "Yhdistetään…",
+  "sensorsConnected": "Yhdistetty",
+  "sensorsDisconnect": "Katkaise yhteys",
+  "sensorsForget": "Unohda",
+  "sensorsConnectionFailed": "Yhdistäminen epäonnistui. Yritä uudelleen.",
+  "sensorsPermissionRequired": "Antureiden etsimiseen tarvitaan Bluetooth-lupa.",
+  "sensorsUnknownDevice": "Tuntematon anturi",
+  "sensorsBpm": "{bpm} bpm",
+  "activityStatHeartRate": "Syke",
+  "activityStatAvgHeartRate": "Keskisyke",
+  "sensorsPowerSection": "Teho",
+  "sensorsPowerHelp": "Yhdistä Bluetooth-tehomittari nähdäksesi tehosi reaaliajassa.",
+  "sensorsNoPowerDevices": "Tehomittareita ei löytynyt vielä.",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "Kadenssi",
+  "sensorsCadenceHelp": "Yhdistä Bluetooth-kadenssianturi nähdäksesi kadenssisi reaaliajassa.",
+  "sensorsNoCadenceDevices": "Kadenssiantureita ei löytynyt vielä.",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatPower": "Teho",
+  "activityStatAvgPower": "Keskiteho",
+  "activityStatCadence": "Kadenssi",
+  "activityStatAvgCadence": "Keskikadenssi",
+  "diagnosticsRemoteTitle": "Etäkaatumisraportointi",
+  "diagnosticsRemoteEnable": "Lähetä kaatumisraportteja",
+  "diagnosticsRemoteEnableSubtitle": "Lähetä kaatumis- ja virheraportteja diagnostiikkapalvelimelle. Tämä on erillään paikallisesta diagnostiikasta; voit ottaa käyttöön molemmat, toisen tai ei kumpaakaan.",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "Etäkaatumisraportointi ei ole käytettävissä tässä versiossa.",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} m",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} km",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} ft",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} mi",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} km/h",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} mph",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} min/km",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} min/mi",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Yksiköt",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Matkan, nopeuden ja korkeuden yksiköt",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "Seuraa laitteen aluetta",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Metrinen (km)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "Brittiläinen (mi)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Ääni-ilmoitukset",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Ääni-ilmoitukset matkasta, ajasta, vauhdista tai nopeudesta",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Ilmoita harjoituksen edistyminen",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Kertoo ääneen matkasi, aikasi, vauhtisi tai nopeutesi tallennuksen aikana",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Vaimenna muu ääni puhumisen ajaksi",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Vähentää tilapäisesti muun äänen voimakkuutta jokaisen ilmoituksen aikana",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Ilmoitusväli lajin mukaan",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Matka",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Aika",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "Joka {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "Joka {minutes} min",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Pienennä väliä",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Kasvata väliä",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Kuuntele esimerkki",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "Ilmoituksen esikuuntelu ei ole käytettävissä tässä laitteessa",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "Muutokset tulevat voimaan seuraavassa tallennuksessa.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Matka {distance}. Aika {duration}. Kierros: {lapMetric}. Yhteensä: {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}

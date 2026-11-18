@@ -1,0 +1,563 @@
+{
+  "@@locale": "tr",
+  "activityStatMaxSpeed": "Maks. hız",
+  "activityStatElevationGain": "Yükselti kazancı",
+  "error": "Hata",
+  "ok": "Tamam",
+  "cancel": "İptal",
+  "save": "Kaydet",
+  "back": "Geri",
+  "requiredField": "Bu alan zorunludur",
+  "invalidUrl": "Lütfen geçerli bir URL girin",
+  "errorActivityUploadFailed": "Etkinlik yüklenemedi",
+  "errorActivityUploadFailedWithDetails": "Etkinlik yüklenemedi: {details}",
+  "errorActivityIngestionUnsupportedFormat": "Dosya biçimi desteklenmiyor",
+  "errorActivityIngestionInvalidFile": "Dosya bozuk veya okunamadı",
+  "errorActivityIngestionNoActivitiesFound": "Dosyada hiç etkinlik bulunamadı",
+  "errorActivityIngestionProcessingFailed": "Etkinlik içe aktarılırken bir sorun oluştu. Lütfen tekrar deneyin.",
+  "errorActivityIngestionProviderUnavailable": "Etkinlik sağlayıcısı şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
+  "errorActivityUploadNotConfigured": "Etkinlik yükleme henüz yapılandırılmadı",
+  "errorActivityGpxCleanupFailed": "Geçici etkinlik dosyası silinemedi",
+  "errorActivityGpxFileWriteFailed": "Etkinlik yükleme dosyası hazırlanamadı",
+  "errorActivityLocalActivityNotFound": "Bu yerel etkinlik bulunamadı",
+  "errorActivityLocalDeleteFailed": "Yerel etkinlik silinemedi",
+  "errorActivityLocalGpxMissing": "Yerel GPX dosyası kullanılamıyor",
+  "errorActivityLocalLoadFailed": "Yerel etkinlikler yüklenemedi",
+  "errorActivityLocalRecordInvalid": "Bu etkinlik kaydedilemedi",
+  "errorActivityLocalSaveFailed": "Etkinlik yerel olarak kaydedilemedi",
+  "errorFetchProvidersFailed": "Oturum açma sağlayıcıları yüklenemedi",
+  "errorFetchProvidersFailedWithDetails": "Oturum açma sağlayıcıları yüklenemedi: {details}",
+  "errorFetchServerSettingsFailed": "Sunucu ayarları yüklenemedi",
+  "errorFetchServerSettingsFailedWithDetails": "Sunucu ayarları yüklenemedi: {details}",
+  "errorLoginError": "Oturum açılamadı",
+  "errorLoginErrorWithDetails": "Oturum açılamadı: {details}",
+  "errorLoginFailed": "Oturum açma başarısız oldu",
+  "errorLoginFailedWithDetails": "Oturum açma başarısız oldu: {details}",
+  "errorMfaVerificationError": "MFA kodu doğrulanamadı",
+  "errorMfaVerificationErrorWithDetails": "MFA kodu doğrulanamadı: {details}",
+  "errorMfaVerificationFailed": "MFA doğrulaması başarısız oldu",
+  "errorMfaVerificationFailedWithDetails": "MFA doğrulaması başarısız oldu: {details}",
+  "errorNoSessionIdReceived": "Sunucudan oturum kimliği alınmadı",
+  "errorNotAuthenticated": "Oturum açmadınız",
+  "errorPkceVerifierMissingRestartLogin": "Oturum açma doğrulayıcısı bulunamadı. Lütfen oturum açmayı yeniden başlatın.",
+  "errorServerUrlNotConfigured": "Sunucu URL'si yapılandırılmadı",
+  "errorInsecureTransportNotAllowed": "Bu sunucu güvenli (HTTPS) bir bağlantı gerektiriyor",
+  "errorSessionExpired": "Oturumunuzun süresi doldu. Lütfen tekrar oturum açın.",
+  "errorSsoTokenExchangeError": "SSO oturum açma tamamlanamadı",
+  "errorSsoTokenExchangeErrorWithDetails": "SSO oturum açma tamamlanamadı: {details}",
+  "errorTokenExchangeFailed": "Belirteç değişimi başarısız oldu",
+  "errorTokenExchangeFailedWithDetails": "Belirteç değişimi başarısız oldu: {details}",
+  "errorRequestTimeout": "İstek zaman aşımına uğradı. Bağlantınızı kontrol edip tekrar deneyin.",
+  "errorSecureStorageDeleteFailed": "Güvenli depolamadan silinemiyor. Cihaz depolamanız kullanılamıyor olabilir.",
+  "errorSecureStorageReadFailed": "Güvenli depolamadan okunamıyor. Cihaz depolamanız kullanılamıyor olabilir.",
+  "errorSecureStorageWriteFailed": "Güvenli depolamaya yazılamıyor. Cihaz depolamanız kullanılamıyor olabilir.",
+  "errorUnexpectedResponseFormat": "Sunucu beklenmeyen bir yanıt döndürdü",
+  "errorUnsupportedHttpMethod": "Desteklenmeyen HTTP yöntemi",
+  "errorUnsupportedHttpMethodWithDetails": "Desteklenmeyen HTTP yöntemi: {details}",
+  "loginTitle": "Oturum aç",
+  "login": "Oturum aç",
+  "logout": "Oturumu kapat",
+  "logoutConfirmTitle": "Oturumu kapat",
+  "logoutConfirmMessage": "Oturumu kapatmak istediğinizden emin misiniz?",
+  "logoutServerFailedWarning": "Sunucudan oturum kapatılamadı, ancak yerel olarak kapatıldı",
+  "ssoBrowserLaunchFailed": "SSO oturum açma sistem tarayıcısında açılamadı",
+  "ssoSignInWith": "{provider} ile oturum aç",
+  "ssoOrDivider": "VEYA",
+  "next": "İleri",
+  "username": "Kullanıcı adı",
+  "usernameHint": "Kullanıcı adınızı girin",
+  "password": "Parola",
+  "passwordHint": "Parolanızı girin",
+  "showPassword": "Parolayı göster",
+  "mfaTitle": "İki faktörlü kimlik doğrulama",
+  "mfaCode": "MFA kodu",
+  "mfaCodeHint": "6 haneli kodu girin",
+  "mfaCodeRequired": "Lütfen MFA kodunu girin",
+  "verify": "Doğrula",
+  "activityDiscard": "At",
+  "activityDiscardConfirmMessage": "Bu, bu etkinlik için kaydedilen noktaları silecektir.",
+  "activityDiscardConfirmTitle": "Etkinlik atılsın mı?",
+  "activityLocationPermissionDenied": "Bir etkinlik kaydetmek için konum izni gereklidir.",
+  "activityLocationPermissionDeniedForever": "Konum izni engellendi. Konum erişimine izin vermek için ayarları açın.",
+  "activityLocationServiceDisabled": "Konum hizmetleri devre dışı.",
+  "activityLocationStreamFailed": "Konum güncellemeleri beklenmedik şekilde durdu.",
+  "activityGpxGenerationFailed": "Etkinlik GPX dosyası oluşturulamadı.",
+  "activityLocalSaveFailed": "Bu etkinlik bu cihaza kaydedilemedi.",
+  "activityOpenSettings": "Ayarları aç",
+  "activityPause": "Duraklat",
+  "activityRecordingEmpty": "Hiç GPS noktası kaydedilmedi.",
+  "activityRecordingFailed": "Kayıt başarısız oldu.",
+  "activityResume": "Sürdür",
+  "activityRetryUpload": "Yüklemeyi yeniden dene",
+  "activityDone": "Bitti",
+  "activityViewHistory": "Geçmişi görüntüle",
+  "activityDeleteLocal": "Yerel kopyayı sil",
+  "activityExportGpx": "GPX dosyasını paylaş",
+  "activityExportGpxSubject": "Strivara etkinlik GPX'i",
+  "activityDeleteLocalConfirmTitle": "Yerel etkinlik silinsin mi?",
+  "activityDeleteLocalConfirmMessage": "Bu, yerel etkinlik kaydını ve GPX dosyasını bu cihazdan kaldırır.",
+  "activityStart": "Başlat",
+  "activityBackgroundPermissionTitle": "Arka planda izlemeye izin verilsin mi?",
+  "activityBackgroundPermissionMessage": "Strivara, uygulama arka plandayken, ekran kilitliyken veya uygulama değiştirdiğinizde kaydın devam etmesi için arka plan konumunun Her zaman olarak ayarlanmasını gerektirir.",
+  "activityBackgroundPermissionContinue": "Devam et",
+  "activityBackgroundPermissionRequired": "iPhone ve iPad'de arka planda izleme, Konumun Her zaman olarak ayarlanmasını gerektirir.",
+  "activityBackgroundPermissionSettingsTitle": "Arka planda izleme kapalı",
+  "activityBackgroundPermissionSettingsMessage": "Arka planda veya ekran kilitliyken güvenilir şekilde kaydetmek için Ayarlar'ı açın ve Strivara için Konumu Her zaman olarak ayarlayın.",
+  "activityTrackingNotificationTitle": "Etkinlik kaydediliyor",
+  "activityTrackingNotificationText": "Strivara, bu etkinliği kaydetmek için konumunuzu izliyor.",
+  "activityStatDistance": "Mesafe",
+  "activityStatDuration": "Süre",
+  "activityStatSpeed": "Hız",
+  "activityStatPace": "Tempo",
+  "activityStop": "Durdur",
+  "activityStopAndSave": "Durdur ve kaydet",
+  "activityStopConfirmMessage": "Bu kaydı tutmak mı yoksa atmak mı istediğinizi seçin.",
+  "activityStopConfirmTitle": "Etkinlik sonlandırılsın mı?",
+  "activityStopping": "Durduruluyor",
+  "activityTypeHike": "Doğa yürüyüşü",
+  "activityTypeLabel": "Etkinlik türü",
+  "activityTypeOther": "Diğer",
+  "activityTypeRide": "Bisiklet",
+  "activityTypeRun": "Koşu",
+  "activityTypeWalk": "Yürüyüş",
+  "activityUploadFailed": "Yükleme başarısız oldu",
+  "activityUploadCleanupFailed": "Yüklendi, ancak temizleme başarısız oldu",
+  "activityUploadReady": "Yüklemeye hazır",
+  "activityUploaded": "Yüklendi",
+  "activityUploading": "Yükleniyor",
+  "activityUploadStatusPending": "Beklemede",
+  "activityUploadStatusUploaded": "Yüklendi",
+  "activityUploadStatusFailed": "Başarısız",
+  "activityHistoryTitle": "Etkinlik geçmişi",
+  "activityHistorySettingsSubtitle": "Bu cihaza kaydedilmiş tamamlanan etkinlikler",
+  "activityRetainUploadedGpx": "Yüklenen GPX dosyalarını sakla",
+  "activityRetainUploadedGpxSubtitle": "Tamamlanan rota dosyalarını yükledikten sonra uygulamanın özel deposunda saklar.",
+  "activityAutoPauseTitle": "Otomatik duraklatma",
+  "activityAutoPauseSubtitle": "Hareket etmeyi bıraktığınızda otomatik olarak duraklatır",
+  "activityAutoPauseToggleLabel": "Otomatik duraklat",
+  "activityAutoPauseToggleDescription": "Hareket etmeyi bıraktığınızda kayıt otomatik olarak duraklatılır ve tekrar hareket etmeye başladığınızda devam eder.",
+  "activityAutoPauseDelayHelperText": "Duraklatmadan önce hareketsiz geçecek süreyi seçin.",
+  "activityAutoPauseDelayOptionLabel": "{seconds} saniye",
+  "activityAutoPausedIndicator": "Otomatik duraklatıldı",
+  "audioAnnouncementsAutoPaused": "Kayıt duraklatıldı",
+  "audioAnnouncementsAutoResumed": "Kayıt sürdürüldü",
+  "activityHistoryEmpty": "Bu cihaza kaydedilmiş tamamlanan etkinlik yok.",
+  "activityHistoryLoadFailed": "Yerel etkinlikler yüklenemedi.",
+  "activityHistoryRefresh": "Yenile",
+  "activityHistoryLocalActivities": "Yerel etkinlikler",
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryDuration": "Süre: {duration}",
+  "activityHistoryDistance": "Mesafe: {distance}",
+  "activityHistoryUploadStatus": "Yükleme: {status}",
+  "activityHistoryLoadMore": "Daha fazla yükle",
+  "activityHistoryDetailsTitle": "Etkinlik ayrıntıları",
+  "activityHistoryDetailsMissing": "Bu yerel etkinlik artık kullanılamıyor.",
+  "activityHistorySummary": "Özet",
+  "activityHistoryActions": "İşlemler",
+  "activityHistoryType": "Tür",
+  "activityHistoryStartedAt": "Başladı",
+  "activityHistoryEndedAt": "Bitti",
+  "activityHistoryDurationLabel": "Süre",
+  "activityHistoryDistanceLabel": "Mesafe",
+  "activityHistoryAverageSpeed": "Ortalama hız",
+  "activityHistoryPointCount": "GPS noktaları",
+  "activityHistoryUploadStatusLabel": "Yükleme",
+  "activityHistoryGpxStatus": "GPX dosyası",
+  "activityHistoryGpxAvailable": "Bu cihaza kaydedildi",
+  "activityHistoryGpxMissing": "Bu cihazda kullanılamıyor",
+  "mapTab": "Harita",
+  "myLocation": "Konumum",
+  "settingsTab": "Ayarlar",
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "settingsScreen": "Ayarlar",
+  "language": "Dil",
+  "languageSystemDefault": "Sistem varsayılanı",
+  "serverSettings": "Sunucu",
+  "signInConnectServer": "Oturum aç",
+  "signInConnectServerSubtitle": "Şimdi çevrimdışı kaydedin ve etkinliklerinizi daha sonra senkronize edin",
+  "serverSettingsTitle": "Sunucu ayarları",
+  "loggedIn": "Oturum açıldı",
+  "notConfigured": "Yapılandırılmadı",
+  "notLoggedIn": "Oturum açılmadı",
+  "serverUrl": "Sunucu URL'si",
+  "serverUrlHint": "ornek.com",
+  "warnHttpServerUrlTitle": "Güvenli olmayan bağlantı",
+  "warnHttpServerUrlMessage": "Bu sunucu URL'si düz HTTP kullanıyor. Oturum açma bilgileriniz ve verileriniz şifrelenmeden iletilecek. Yalnızca riski anlıyor ve kabul ediyorsanız devam edin.",
+  "warnHttpServerUrlConfirm": "Yine de devam et",
+  "tileServerUrl": "Harita döşeme sunucusu URL'si",
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "tileServerHostWarningTitle": "Farklı döşeme sunucusu ana bilgisayarı",
+  "tileServerHostWarningMessage": "Döşeme sunucusu ana bilgisayarı, Strivara sunucunuzun ana bilgisayarından farklı. Döşemeler üçüncü taraf bir sunucudan yüklenecek. Devam etmek istiyor musunuz?",
+  "savedSuccessfully": "Ayarlar başarıyla kaydedildi",
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "diagnostics": "Tanılama",
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "Bağlantı açılamadı",
+  "diagnosticsTitle": "Tanılama",
+  "diagnosticsCollection": "Toplama",
+  "diagnosticsEnable": "Tanılama verilerini topla",
+  "diagnosticsEnableSubtitle": "Son uygulama olaylarını ve hataları bu cihazda sakla",
+  "diagnosticsDisabled": "Tanılama verisi toplama kapalı. Bu cihazda uygulama olaylarını ve hataları kaydetmeye başlamak için açın.",
+  "diagnosticsEmpty": "Henüz hiç tanılama verisi yakalanmadı.",
+  "diagnosticsCopy": "Kopyala",
+  "diagnosticsCopied": "Tanılama kopyalandı",
+  "diagnosticsClear": "Temizle",
+  "diagnosticsCleared": "Tanılama temizlendi",
+  "diagnosticsSummary": "Özet",
+  "diagnosticsLastUpdated": "Son güncelleme",
+  "diagnosticsEventsCount": "Olaylar: {count}",
+  "diagnosticsErrorsCount": "Hatalar: {count}",
+  "diagnosticsEvents": "Olaylar",
+  "diagnosticsNoEvents": "Hiç olay yakalanmadı",
+  "diagnosticsEventTitle": "Olay: {event}",
+  "diagnosticsErrors": "Hatalar",
+  "diagnosticsErrorTitle": "Hata: {type}",
+  "diagnosticsActions": "İşlemler",
+  "diagnosticsRawReport": "Ham rapor",
+  "errorHealthGpxBuildFailed": "Antrenman GPX'e dönüştürülemedi",
+  "errorHealthImportFailed": "Antrenman içe aktarılamadı",
+  "errorHealthImportFailedWithDetails": "Antrenman içe aktarılamadı: {details}",
+  "errorHealthPermissionDenied": "Sağlık verilerine erişim reddedildi",
+  "errorHealthReadFailed": "Sağlık verileri okunamadı",
+  "healthSyncSettingsTitle": "Sağlık senkronizasyonu",
+  "healthSyncSettingsSubtitle": "Sağlık platformunuzdan antrenmanları içe aktarın",
+  "healthSyncScreenTitle": "Sağlık senkronizasyonu",
+  "healthSyncAuthorize": "Sağlık verilerine bağlanma",
+  "healthSyncInstallProvider": "Health Connect'i yükleyin",
+  "healthSyncInstallProviderDescription": "Antrenmanları senkronize etmek için Health Connect gereklidir. Devam etmek için yükleyin.",
+  "healthSyncUnsupported": "Sağlık senkronizasyonu bu cihazda kullanılamıyor.",
+  "healthSyncSelectAll": "Tümünü seç",
+  "healthSyncClearSelection": "Temizle",
+  "healthSyncImportSelected": "Seçilenleri içe aktar ({count})",
+  "healthSyncImportedCount": "{count} antrenman içe aktarıldı.",
+  "healthSyncNoRouteLabel": "GPS rotası yok",
+  "healthSyncEmptyState": "Seçilen dönemde antrenman bulunamadı.",
+  "healthSyncRouteConsentGuidance": "Egzersiz rotasına erişim izni verilmediğinden bazı antrenmanlar atlandı. Health Connect → İzinler'i açın ve Strivara için egzersiz rotalarına izin verin.",
+  "healthSyncAutoSyncTitle": "Özgeçmişte otomatik senkronizasyon",
+  "healthSyncAutoSyncSubtitle": "Uygulama açıldığında yeni antrenmanları otomatik olarak içe aktarın.",
+  "healthSyncNoRoutesExplanation": "Bu antrenmanlar GPS rotası içermediğinden içe aktarılamaz. Bazı uygulamalar (Garmin Connect gibi) etkinlikleri rotayı paylaşmadan Apple Health'e kaydeder. Apple Watch ile kaydedilen antrenmanlar rotaları içerir ve içe aktarılabilir.",
+  "healthSyncBadgeNonImportable": "İthal edilemez",
+  "deviceAccessTitle": "Cihaz erişimi",
+  "deviceAccessSubtitle": "Konum ve sağlık verilerine erişimi yönetin",
+  "deviceAccessLocationSection": "Konum",
+  "deviceAccessHealthSection": "Sağlık verileri",
+  "deviceAccessLocationTitle": "Konum erişimi",
+  "deviceAccessHealthTitle": "Sağlık verilerine erişim",
+  "deviceAccessChecking": "Erişim kontrol ediliyor…",
+  "deviceAccessLocationServicesOff": "Konum hizmetleri kapalı",
+  "deviceAccessLocationAlways": "Her zaman izin verilir",
+  "deviceAccessLocationWhileUsing": "Uygulamayı kullanırken izin veriliyor",
+  "deviceAccessLocationBlocked": "Sistem ayarlarında engellendi",
+  "deviceAccessLocationNotAllowed": "İzin verilmiyor",
+  "deviceAccessHealthUnavailable": "Bu cihazda kullanılamıyor",
+  "deviceAccessHealthRequired": "Sağlık Bağlantısı gerekli",
+  "deviceAccessHealthSetUp": "Sağlık erişimi kuruldu",
+  "deviceAccessHealthNeedsAttention": "Erişime dikkat edilmesi gerekiyor",
+  "deviceAccessHealthNotConnected": "Bağlı değil",
+  "connectedToServer": "{server}'ya bağlanıldı",
+  "serverProtocol": "Protokol",
+  "healthAccessScreenTitle": "Sağlık erişimi",
+  "healthAccessRequestedData": "İstenen veriler",
+  "healthAccessWorkouts": "Antrenmanlar",
+  "healthAccessWorkoutRoutes": "Egzersiz rotaları",
+  "healthAccessHeartRate": "Kalp atış hızı",
+  "healthAccessWorkoutSummary": "Antrenman mesafesi, kaloriler ve adımlar",
+  "healthAccessAllowed": "İzin verildi",
+  "healthAccessNeedsAttention": "Dikkat edilmesi gerekiyor",
+  "healthAccessManagedBySystem": "Sistem ayarlarında yönetilir",
+  "healthAccessSystemManagedNotice": "HealthKit, Strivara'in hangi verileri okuyabildiğini açıklamaz. Sağlık uygulamasında erişimi inceleyin.",
+  "healthAccessReview": "Sağlık erişimini inceleyin",
+  "healthAccessReviewIos": "Erişim nasıl incelenir?",
+  "healthAccessDisconnect": "Sağlık verilerinin bağlantısını kes",
+  "healthAccessDisconnectTitle": "Sağlık verilerinin bağlantısı kesilsin mi?",
+  "healthAccessDisconnectMessage": "Bu sunucu için otomatik içe aktarma ve yerel içe aktarma geçmişi sıfırlanır. Mevcut etkinlikler geçmişte kalır.",
+  "healthAccessReviewIosInstructions": "Sağlık uygulamasını açın, profil resminize, ardından Uygulamalar ve Hizmetler'e dokunun. Strivara'i seçin ve veri kategorilerini güncelleyin.",
+  "healthSyncRouteConsentGuidanceIos": "Strivara GPS rotalarını okuyamadığı için bazı antrenmanlar atlandı. Sağlık uygulamasında profilinizi açın, ardından Uygulamalar ve Hizmetler, Strivara'i seçin ve Antrenman Rotalarına izin verin.",
+  "healthSyncReviewAccess": "Erişimi inceleyin",
+  "healthSyncViewAvailable": "Mevcut",
+  "healthSyncViewImported": "İçe aktarılan",
+  "healthSyncDateRange": "Antrenman dönemi",
+  "healthSyncRange30Days": "Son 30 gün",
+  "healthSyncRange3Months": "Son 3 ay",
+  "healthSyncRange6Months": "Son 6 ay",
+  "healthSyncRangeYear": "Son yıl",
+  "healthSyncRangeAll": "Tüm geçmiş",
+  "healthSyncRangeCustom": "Özel dönem",
+  "healthSyncImportedEmpty": "Bu bağlantı için içe aktarılmış antrenman yok.",
+  "healthSyncImportedAt": "İçe aktarıldı: {dateTime}",
+  "healthSyncRestore": "Geri yükle",
+  "sensorsTitle": "Sensörler",
+  "sensorsSettingsSubtitle": "Nabız monitörleri ve diğer harici sensörler",
+  "sensorsHeartRateSection": "Nabız",
+  "sensorsHeartRateHelp": "Nabzını canlı görmek için bir Bluetooth nabız monitörü eşleştir.",
+  "sensorsBluetoothOff": "Bluetooth kapalı. Bir sensör bağlamak için aç.",
+  "sensorsBluetoothUnauthorized": "Bir sensör bağlamak için Bluetooth erişimine izin ver.",
+  "sensorsBluetoothUnsupported": "Bu cihaz Bluetooth Low Energy'yi desteklemiyor.",
+  "sensorsScan": "Sensör ara",
+  "sensorsScanning": "Aranıyor…",
+  "sensorsStopScan": "Durdur",
+  "sensorsNoDevices": "Henüz nabız sensörü bulunamadı.",
+  "sensorsAvailableSection": "Kullanılabilir sensörler",
+  "sensorsSavedSection": "Kayıtlı sensör",
+  "sensorsConnect": "Bağlan",
+  "sensorsConnecting": "Bağlanıyor…",
+  "sensorsConnected": "Bağlandı",
+  "sensorsDisconnect": "Bağlantıyı kes",
+  "sensorsForget": "Unut",
+  "sensorsConnectionFailed": "Bağlanılamadı. Tekrar dene.",
+  "sensorsPermissionRequired": "Sensörleri bulmak için Bluetooth izni gerekli.",
+  "sensorsUnknownDevice": "Bilinmeyen sensör",
+  "sensorsBpm": "{bpm} bpm",
+  "activityStatHeartRate": "Nabız",
+  "activityStatAvgHeartRate": "Ort. nabız",
+  "sensorsPowerSection": "Güç",
+  "sensorsPowerHelp": "Gücünü canlı görmek için bir Bluetooth güç ölçer eşleştir.",
+  "sensorsNoPowerDevices": "Henüz güç ölçer bulunamadı.",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "Kadans",
+  "sensorsCadenceHelp": "Kadansını canlı görmek için bir Bluetooth kadans sensörü eşleştir.",
+  "sensorsNoCadenceDevices": "Henüz kadans sensörü bulunamadı.",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatPower": "Güç",
+  "activityStatAvgPower": "Ort. güç",
+  "activityStatCadence": "Kadans",
+  "activityStatAvgCadence": "Ort. kadans",
+  "diagnosticsRemoteTitle": "Uzaktan çökme raporlama",
+  "diagnosticsRemoteEnable": "Çökme raporları gönder",
+  "diagnosticsRemoteEnableSubtitle": "Çökme ve hata raporlarını bir tanılama sunucusuna gönder. Bu, yerel tanılamadan bağımsızdır; ikisini de, birini ya da hiçbirini etkinleştirebilirsin.",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "Uzaktan çökme raporlama bu sürümde kullanılamıyor.",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} m",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} km",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} ft",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} mi",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} km/h",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} mph",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} min/km",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} min/mi",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Birimler",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Mesafe, hız ve yükseklik birimleri",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "Cihaz bölgesini takip et",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Metrik (km)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "İngiliz (mi)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Sesli Duyurular",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Mesafe, süre, tempo veya hız hakkında sesli güncellemeler",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Aktivite ilerlemesini duyur",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Kayıt sırasında mesafenizi, sürenizi, temponuzu veya hızınızı sesli olarak söyler",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Konuşurken diğer sesi kıs",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Her duyuru sırasında diğer ses seviyesini geçici olarak azaltır",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Aktiviteye göre duyuru aralığı",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Mesafe",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Süre",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "Her {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "Her {minutes} dk",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Aralığı azalt",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Aralığı artır",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Örneği dinle",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "Anons önizlemesi bu cihazda kullanılamıyor",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "Değişiklikler bir sonraki kaydınızda geçerli olur.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Mesafe {distance}. Süre {duration}. Tur: {lapMetric}. Genel: {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}

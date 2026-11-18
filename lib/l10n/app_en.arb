@@ -1,0 +1,1959 @@
+{
+  "@@locale": "en",
+  "@@context": "Strivara mobile app - English translations organized by feature",
+  "@sectionCommon": "=== COMMON / SHARED (core/utils/dialog_utils.dart, core/utils/validators.dart) ===",
+  "error": "Error",
+  "@error": {
+    "description": "Generic error title - Used in: dialog_utils.dart"
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "OK button label - Used in: dialog_utils.dart"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Cancel button label - Used in: dialog_utils.dart, server_settings_screen.dart"
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Save button label - Used in: server_settings_screen.dart"
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Back button label - Used in: login_screen.dart"
+  },
+  "requiredField": "This field is required",
+  "@requiredField": {
+    "description": "Validation message for required fields - Used in: validators.dart"
+  },
+  "invalidUrl": "Please enter a valid URL",
+  "@invalidUrl": {
+    "description": "Validation message for invalid URL - Used in: validators.dart"
+  },
+  "@sectionErrors": "=== ERRORS (core/models/app_exception.dart, core/utils/error_localizations.dart) ===",
+  "errorActivityUploadFailed": "Could not upload activity",
+  "@errorActivityUploadFailed": {
+    "description": "Generic activity upload error - Used in: error_localizations.dart"
+  },
+  "errorActivityUploadFailedWithDetails": "Could not upload activity: {details}",
+  "@errorActivityUploadFailedWithDetails": {
+    "description": "Activity upload error with safe status details - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "HTTP 422"
+      }
+    }
+  },
+  "errorActivityIngestionUnsupportedFormat": "The file format isn't supported",
+  "@errorActivityIngestionUnsupportedFormat": {
+    "description": "Upload failed because the file format is unsupported - Used in: error_localizations.dart"
+  },
+  "errorActivityIngestionInvalidFile": "The file is corrupt or couldn't be read",
+  "@errorActivityIngestionInvalidFile": {
+    "description": "Upload failed because the file is corrupt or unreadable - Used in: error_localizations.dart"
+  },
+  "errorActivityIngestionNoActivitiesFound": "No activities were found in the file",
+  "@errorActivityIngestionNoActivitiesFound": {
+    "description": "Upload failed because the file contains no activities - Used in: error_localizations.dart"
+  },
+  "errorActivityIngestionProcessingFailed": "Something went wrong while importing the activity. Try again.",
+  "@errorActivityIngestionProcessingFailed": {
+    "description": "Upload failed because the server could not import the activity - Used in: error_localizations.dart"
+  },
+  "errorActivityIngestionProviderUnavailable": "The activity provider is unavailable right now. Try again later.",
+  "@errorActivityIngestionProviderUnavailable": {
+    "description": "Upload failed because the activity provider is unavailable - Used in: error_localizations.dart"
+  },
+  "errorActivityUploadNotConfigured": "Activity upload is not configured yet",
+  "@errorActivityUploadNotConfigured": {
+    "description": "Activity upload blocked because endpoint and multipart field are not configured - Used in: error_localizations.dart"
+  },
+  "errorActivityGpxCleanupFailed": "Could not delete the temporary activity file",
+  "@errorActivityGpxCleanupFailed": {
+    "description": "Activity GPX temporary file cleanup error without exposing file paths - Used in: error_localizations.dart"
+  },
+  "errorActivityGpxFileWriteFailed": "Could not prepare the activity upload file",
+  "@errorActivityGpxFileWriteFailed": {
+    "description": "Activity GPX temporary file write error without exposing file paths - Used in: error_localizations.dart"
+  },
+  "errorActivityLocalActivityNotFound": "Could not find this local activity",
+  "@errorActivityLocalActivityNotFound": {
+    "description": "Local activity record not found error without exposing storage details - Used in: error_localizations.dart"
+  },
+  "errorActivityLocalDeleteFailed": "Could not delete the local activity",
+  "@errorActivityLocalDeleteFailed": {
+    "description": "Local activity delete error without exposing file paths - Used in: error_localizations.dart"
+  },
+  "errorActivityLocalGpxMissing": "The local GPX file is not available",
+  "@errorActivityLocalGpxMissing": {
+    "description": "Local activity GPX missing error without exposing file paths - Used in: error_localizations.dart"
+  },
+  "errorActivityLocalLoadFailed": "Could not load local activities",
+  "@errorActivityLocalLoadFailed": {
+    "description": "Local activity load error without exposing file paths - Used in: error_localizations.dart"
+  },
+  "errorActivityLocalRecordInvalid": "Could not save this activity",
+  "@errorActivityLocalRecordInvalid": {
+    "description": "Local activity metadata validation error - Used in: error_localizations.dart"
+  },
+  "errorActivityLocalSaveFailed": "Could not save the activity locally",
+  "@errorActivityLocalSaveFailed": {
+    "description": "Local activity save error without exposing file paths - Used in: error_localizations.dart"
+  },
+  "errorFetchProvidersFailed": "Could not load sign-in providers",
+  "@errorFetchProvidersFailed": {
+    "description": "Generic sign-in provider loading error - Used in: error_localizations.dart"
+  },
+  "errorFetchProvidersFailedWithDetails": "Could not load sign-in providers: {details}",
+  "@errorFetchProvidersFailedWithDetails": {
+    "description": "Sign-in provider loading error with server details - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "SSO is unavailable"
+      }
+    }
+  },
+  "errorFetchServerSettingsFailed": "Could not load server settings",
+  "@errorFetchServerSettingsFailed": {
+    "description": "Generic server settings loading error - Used in: error_localizations.dart"
+  },
+  "errorFetchServerSettingsFailedWithDetails": "Could not load server settings: {details}",
+  "@errorFetchServerSettingsFailedWithDetails": {
+    "description": "Server settings loading error with server details - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Server unavailable"
+      }
+    }
+  },
+  "errorHealthGpxBuildFailed": "Could not convert workout to GPX",
+  "@errorHealthGpxBuildFailed": {
+    "description": "Health workout GPX conversion error - Used in: error_localizations.dart"
+  },
+  "errorHealthImportFailed": "Could not import workout",
+  "@errorHealthImportFailed": {
+    "description": "Generic health workout import error - Used in: error_localizations.dart"
+  },
+  "errorHealthImportFailedWithDetails": "Could not import workout: {details}",
+  "@errorHealthImportFailedWithDetails": {
+    "description": "Health workout import error with details - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Storage unavailable"
+      }
+    }
+  },
+  "errorHealthPermissionDenied": "Health data access was denied",
+  "@errorHealthPermissionDenied": {
+    "description": "Health authorization denied error - Used in: error_localizations.dart"
+  },
+  "errorHealthReadFailed": "Could not read health data",
+  "@errorHealthReadFailed": {
+    "description": "Health data read error - Used in: error_localizations.dart"
+  },
+  "errorHealthWriteFailed": "Could not write the activity to Health Connect",
+  "@errorHealthWriteFailed": {
+    "description": "Health data write error - Used in: error_localizations.dart"
+  },
+  "errorLoginError": "Could not sign in",
+  "@errorLoginError": {
+    "description": "Generic login error - Used in: error_localizations.dart"
+  },
+  "errorLoginErrorWithDetails": "Could not sign in: {details}",
+  "@errorLoginErrorWithDetails": {
+    "description": "Login error with technical details - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Network timeout"
+      }
+    }
+  },
+  "errorLoginFailed": "Sign-in failed",
+  "@errorLoginFailed": {
+    "description": "Generic login failure - Used in: error_localizations.dart"
+  },
+  "errorLoginFailedWithDetails": "Sign-in failed: {details}",
+  "@errorLoginFailedWithDetails": {
+    "description": "Login failure with server details - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Invalid credentials"
+      }
+    }
+  },
+  "errorMfaVerificationError": "Could not verify MFA code",
+  "@errorMfaVerificationError": {
+    "description": "Generic MFA verification error - Used in: error_localizations.dart"
+  },
+  "errorMfaVerificationErrorWithDetails": "Could not verify MFA code: {details}",
+  "@errorMfaVerificationErrorWithDetails": {
+    "description": "MFA verification error with technical details - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Network timeout"
+      }
+    }
+  },
+  "errorMfaVerificationFailed": "MFA verification failed",
+  "@errorMfaVerificationFailed": {
+    "description": "Generic MFA verification failure - Used in: error_localizations.dart"
+  },
+  "errorMfaVerificationFailedWithDetails": "MFA verification failed: {details}",
+  "@errorMfaVerificationFailedWithDetails": {
+    "description": "MFA verification failure with server details - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Invalid MFA code"
+      }
+    }
+  },
+  "errorNoSessionIdReceived": "No session ID was received from the server",
+  "@errorNoSessionIdReceived": {
+    "description": "Error when auth succeeds without session ID - Used in: error_localizations.dart"
+  },
+  "errorNotAuthenticated": "You are not signed in",
+  "@errorNotAuthenticated": {
+    "description": "Error when an authenticated request has no token - Used in: error_localizations.dart"
+  },
+  "errorPkceVerifierMissingRestartLogin": "The sign-in verifier was not found. Please start sign-in again.",
+  "@errorPkceVerifierMissingRestartLogin": {
+    "description": "Recoverable PKCE error asking user to restart login - Used in: error_localizations.dart"
+  },
+  "errorServerUrlNotConfigured": "Server URL is not configured",
+  "@errorServerUrlNotConfigured": {
+    "description": "Error when no server URL is configured - Used in: error_localizations.dart"
+  },
+  "errorInsecureTransportNotAllowed": "This server requires a secure (HTTPS) connection",
+  "@errorInsecureTransportNotAllowed": {
+    "description": "Error when an http:// URL is used for an origin that requires HTTPS (the Strivara Cloud origin) - Used in: error_localizations.dart"
+  },
+  "errorSessionExpired": "Your session expired. Please sign in again.",
+  "@errorSessionExpired": {
+    "description": "Error when token refresh fails - Used in: error_localizations.dart"
+  },
+  "errorSsoTokenExchangeError": "Could not complete SSO sign-in",
+  "@errorSsoTokenExchangeError": {
+    "description": "Generic SSO token exchange error - Used in: error_localizations.dart"
+  },
+  "errorSsoTokenExchangeErrorWithDetails": "Could not complete SSO sign-in: {details}",
+  "@errorSsoTokenExchangeErrorWithDetails": {
+    "description": "SSO token exchange error with technical details - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Network timeout"
+      }
+    }
+  },
+  "errorTokenExchangeFailed": "Token exchange failed",
+  "@errorTokenExchangeFailed": {
+    "description": "Generic token exchange failure - Used in: error_localizations.dart"
+  },
+  "errorTokenExchangeFailedWithDetails": "Token exchange failed: {details}",
+  "@errorTokenExchangeFailedWithDetails": {
+    "description": "Token exchange failure with server details - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Invalid session"
+      }
+    }
+  },
+  "errorRequestTimeout": "The request timed out. Check your connection and try again.",
+  "@errorRequestTimeout": {
+    "description": "Error shown when an API request or upload exceeds the time limit - Used in: error_localizations.dart"
+  },
+  "errorSecureStorageDeleteFailed": "Unable to delete from secure storage. Your device storage may be unavailable.",
+  "@errorSecureStorageDeleteFailed": {
+    "description": "Error shown when the platform keychain or secure storage fails to delete - Used in: error_localizations.dart"
+  },
+  "errorSecureStorageReadFailed": "Unable to read from secure storage. Your device storage may be unavailable.",
+  "@errorSecureStorageReadFailed": {
+    "description": "Error shown when the platform keychain or secure storage fails to read (distinct from a missing key) - Used in: error_localizations.dart"
+  },
+  "errorSecureStorageWriteFailed": "Unable to write to secure storage. Your device storage may be unavailable.",
+  "@errorSecureStorageWriteFailed": {
+    "description": "Error shown when the platform keychain or secure storage fails to write - Used in: error_localizations.dart"
+  },
+  "errorUnexpectedResponseFormat": "The server returned an unexpected response",
+  "@errorUnexpectedResponseFormat": {
+    "description": "Error for unsupported API response shape - Used in: error_localizations.dart"
+  },
+  "errorUnsupportedHttpMethod": "Unsupported HTTP method",
+  "@errorUnsupportedHttpMethod": {
+    "description": "Error for unsupported HTTP method - Used in: error_localizations.dart"
+  },
+  "errorUnsupportedHttpMethodWithDetails": "Unsupported HTTP method: {details}",
+  "@errorUnsupportedHttpMethodWithDetails": {
+    "description": "Unsupported HTTP method error with method name - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "PATCH"
+      }
+    }
+  },
+  "@sectionAuth": "=== AUTH (features/auth/screens/login_screen.dart) ===",
+  "loginTitle": "Login",
+  "@loginTitle": {
+    "description": "Title for login screen"
+  },
+  "login": "Login",
+  "@login": {
+    "description": "Login button label"
+  },
+  "logout": "Logout",
+  "@logout": {
+    "description": "Logout button label - Used in: settings_screen.dart, server_settings_screen.dart"
+  },
+  "logoutConfirmTitle": "Logout",
+  "@logoutConfirmTitle": {
+    "description": "Logout confirmation dialog title - Used in: dialog_utils.dart (via server_settings_screen)"
+  },
+  "logoutConfirmMessage": "Are you sure you want to logout?",
+  "@logoutConfirmMessage": {
+    "description": "Logout confirmation dialog message - Used in: server_settings_screen.dart"
+  },
+  "logoutServerFailedWarning": "Could not logout from server, but logged out locally",
+  "@logoutServerFailedWarning": {
+    "description": "Warning shown when server logout fails but local logout succeeds - Used in: server_settings_screen.dart"
+  },
+  "ssoBrowserLaunchFailed": "Could not open SSO sign-in in the system browser",
+  "@ssoBrowserLaunchFailed": {
+    "description": "Error shown when SSO system browser launch fails - Used in: login_screen.dart"
+  },
+  "ssoSignInWith": "Sign in with {provider}",
+  "@ssoSignInWith": {
+    "description": "SSO provider button label - Used in: login_screen.dart",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google"
+      }
+    }
+  },
+  "ssoOrDivider": "OR",
+  "@ssoOrDivider": {
+    "description": "Divider text between SSO and traditional login - Used in: login_screen.dart"
+  },
+  "next": "Next",
+  "@next": {
+    "description": "Next button label for multi-step flows - Used in: login_screen.dart"
+  },
+  "username": "Username",
+  "@username": {
+    "description": "Username field label - Used in: login_screen.dart, server_settings_screen.dart"
+  },
+  "usernameHint": "Enter your username",
+  "@usernameHint": {
+    "description": "Username field hint text"
+  },
+  "password": "Password",
+  "@password": {
+    "description": "Password field label - Used in: login_screen.dart"
+  },
+  "passwordHint": "Enter your password",
+  "@passwordHint": {
+    "description": "Password field hint text"
+  },
+  "showPassword": "Show password",
+  "@showPassword": {
+    "description": "Show/hide password toggle label"
+  },
+  "mfaTitle": "Two-Factor Authentication",
+  "@mfaTitle": {
+    "description": "MFA screen title"
+  },
+  "mfaCode": "MFA code",
+  "@mfaCode": {
+    "description": "MFA code field label"
+  },
+  "mfaCodeHint": "Enter 6-digit code",
+  "@mfaCodeHint": {
+    "description": "MFA code field hint text"
+  },
+  "mfaCodeRequired": "Please enter MFA code",
+  "@mfaCodeRequired": {
+    "description": "MFA code validation error message"
+  },
+  "verify": "Verify",
+  "@verify": {
+    "description": "MFA verification button label"
+  },
+  "@sectionActivity": "=== ACTIVITY (features/activity/) ===",
+  "activityDiscard": "Discard",
+  "@activityDiscard": {
+    "description": "Discard activity button label - Used in: activity_stop_confirmation_dialog.dart"
+  },
+  "activityDiscardConfirmMessage": "This will delete the recorded points for this activity.",
+  "@activityDiscardConfirmMessage": {
+    "description": "Discard activity confirmation message - Used in: activity_stop_confirmation_dialog.dart"
+  },
+  "activityDiscardConfirmTitle": "Discard activity?",
+  "@activityDiscardConfirmTitle": {
+    "description": "Discard activity confirmation dialog title - Used in: activity_stop_confirmation_dialog.dart"
+  },
+  "activityLocationPermissionDenied": "Location permission is required to record an activity.",
+  "@activityLocationPermissionDenied": {
+    "description": "Recording error shown when location permission is denied - Used in: activity_recording_controls.dart"
+  },
+  "activityLocationPermissionDeniedForever": "Location permission is blocked. Open settings to allow location access.",
+  "@activityLocationPermissionDeniedForever": {
+    "description": "Recording error shown when location permission is permanently denied - Used in: activity_recording_controls.dart"
+  },
+  "activityLocationServiceDisabled": "Location services are disabled.",
+  "@activityLocationServiceDisabled": {
+    "description": "Recording error shown when device location services are disabled - Used in: activity_recording_controls.dart"
+  },
+  "activityLocationStreamFailed": "Location updates stopped unexpectedly.",
+  "@activityLocationStreamFailed": {
+    "description": "Recording error shown when GPS stream fails - Used in: activity_recording_controls.dart"
+  },
+  "activityGpxGenerationFailed": "Could not create the activity GPX file.",
+  "@activityGpxGenerationFailed": {
+    "description": "Recording error shown when GPX generation fails after stopping - Used in: activity_recording_controls.dart"
+  },
+  "activityLocalSaveFailed": "Could not save this activity on this device.",
+  "@activityLocalSaveFailed": {
+    "description": "Recording error shown when retained local activity storage fails - Used in: activity_recording_controls.dart"
+  },
+  "activityOpenSettings": "Open settings",
+  "@activityOpenSettings": {
+    "description": "Button label to open app settings for location permission - Used in: activity_recording_controls.dart"
+  },
+  "activityPause": "Pause",
+  "@activityPause": {
+    "description": "Pause recording button label and tooltip - Used in: activity_recording_controls.dart"
+  },
+  "activityRecordingEmpty": "No GPS points were recorded.",
+  "@activityRecordingEmpty": {
+    "description": "Recording error shown when stopping without GPS points - Used in: activity_recording_controls.dart"
+  },
+  "activityRecordingFailed": "Recording failed.",
+  "@activityRecordingFailed": {
+    "description": "Fallback recording error message - Used in: activity_recording_controls.dart"
+  },
+  "activityResume": "Resume",
+  "@activityResume": {
+    "description": "Resume recording button label and tooltip - Used in: activity_recording_controls.dart"
+  },
+  "activityRetryUpload": "Retry upload",
+  "@activityRetryUpload": {
+    "description": "Retry activity upload button label - Used in: activity_upload_status_panel.dart, activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityDone": "Done",
+  "@activityDone": {
+    "description": "Non-destructive completion action after an activity is retained locally - Used in: activity_upload_status_panel.dart"
+  },
+  "activityViewHistory": "View history",
+  "@activityViewHistory": {
+    "description": "Action to open local activity history - Used in: activity_upload_status_panel.dart"
+  },
+  "activityDeleteLocal": "Delete local copy",
+  "@activityDeleteLocal": {
+    "description": "Destructive action for deleting a retained local activity and GPX - Used in: activity_upload_status_panel.dart, map_screen.dart, activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityExportGpx": "Share GPX file",
+  "@activityExportGpx": {
+    "description": "Action that opens the OS share sheet with the activity GPX file. Used in: activity_details_screen.dart"
+  },
+  "activityExportGpxSubject": "Strivara activity GPX",
+  "@activityExportGpxSubject": {
+    "description": "Subject line used when sharing a GPX file. Used in: activity_details_screen.dart"
+  },
+  "activityDeleteLocalConfirmTitle": "Delete local activity?",
+  "@activityDeleteLocalConfirmTitle": {
+    "description": "Confirmation dialog title for deleting a retained local activity - Used in: map_screen.dart, activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityDeleteLocalConfirmMessage": "This removes the local activity record and GPX file from this device.",
+  "@activityDeleteLocalConfirmMessage": {
+    "description": "Confirmation dialog message for deleting a retained local activity - Used in: map_screen.dart, activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityStart": "Start",
+  "@activityStart": {
+    "description": "Start recording button label and tooltip - Used in: activity_recording_controls.dart"
+  },
+  "activityBackgroundPermissionTitle": "Allow background tracking?",
+  "@activityBackgroundPermissionTitle": {
+    "description": "Dialog title explaining why background location is required before recording - Used in: map_screen.dart"
+  },
+  "activityBackgroundPermissionMessage": "Strivara needs background location set to Always so recording continues when the app is in the background, the screen is locked, or you switch apps.",
+  "@activityBackgroundPermissionMessage": {
+    "description": "Dialog message explaining why background location is required before recording - Used in: map_screen.dart"
+  },
+  "activityBackgroundPermissionContinue": "Continue",
+  "@activityBackgroundPermissionContinue": {
+    "description": "Dialog action to continue with the background location permission request - Used in: map_screen.dart"
+  },
+  "activityBackgroundPermissionRequired": "Background tracking on iPhone and iPad needs Location set to Always.",
+  "@activityBackgroundPermissionRequired": {
+    "description": "Recording error shown when Apple background permission is not strong enough for uninterrupted tracking - Used in: activity_recording_controls.dart"
+  },
+  "activityBackgroundPermissionSettingsTitle": "Background tracking is off",
+  "@activityBackgroundPermissionSettingsTitle": {
+    "description": "Dialog title shown when the user needs to open settings to enable Always location - Used in: map_screen.dart"
+  },
+  "activityBackgroundPermissionSettingsMessage": "To record reliably in the background or with the screen locked, open Settings and set Location to Always for Strivara.",
+  "@activityBackgroundPermissionSettingsMessage": {
+    "description": "Dialog message shown when the user needs to open settings to enable Always location - Used in: map_screen.dart"
+  },
+  "activityTrackingNotificationTitle": "Recording activity",
+  "@activityTrackingNotificationTitle": {
+    "description": "Title of the persistent notification shown while tracking continues in the background - Used in: map_screen.dart"
+  },
+  "activityTrackingNotificationText": "Strivara is tracking your location to record this activity.",
+  "@activityTrackingNotificationText": {
+    "description": "Body of the persistent notification shown while tracking continues in the background - Used in: map_screen.dart"
+  },
+  "activityStatDistance": "Distance",
+  "@activityStatDistance": {
+    "description": "Recording stats distance label - Used in: activity_stats_display.dart"
+  },
+  "activityStatDuration": "Time",
+  "@activityStatDuration": {
+    "description": "Recording stats duration label - Used in: activity_stats_display.dart"
+  },
+  "activityStatSpeed": "Speed",
+  "@activityStatSpeed": {
+    "description": "Recording stats speed label - Used in: activity_stats_display.dart"
+  },
+  "activityStatPace": "Pace",
+  "@activityStatPace": {
+    "description": "Recording stats pace label for runs - Used in: activity_stats_display.dart"
+  },
+  "activityStatMaxSpeed": "Max speed",
+  "@activityStatMaxSpeed": {
+    "description": "Post-recording summary maximum speed label - Used in: activity_completion_summary.dart"
+  },
+  "activityStatElevationGain": "Elevation gain",
+  "@activityStatElevationGain": {
+    "description": "Post-recording summary total ascent label - Used in: activity_completion_summary.dart"
+  },
+  "activityStatHeartRate": "Heart rate",
+  "@activityStatHeartRate": {
+    "description": "Recording stats current heart rate label - Used in: activity_stats_display.dart"
+  },
+  "activityStatAvgHeartRate": "Avg heart rate",
+  "@activityStatAvgHeartRate": {
+    "description": "Post-recording summary average heart rate label - Used in: activity_completion_summary.dart"
+  },
+  "activityStatPower": "Power",
+  "@activityStatPower": {
+    "description": "Recording stats current power label - Used in: activity_stats_display.dart"
+  },
+  "activityStatAvgPower": "Avg power",
+  "@activityStatAvgPower": {
+    "description": "Post-recording summary average power label - Used in: activity_completion_summary.dart"
+  },
+  "activityStatCadence": "Cadence",
+  "@activityStatCadence": {
+    "description": "Recording stats current cadence label - Used in: activity_stats_display.dart"
+  },
+  "activityStatAvgCadence": "Avg cadence",
+  "@activityStatAvgCadence": {
+    "description": "Post-recording summary average cadence label - Used in: activity_completion_summary.dart"
+  },
+  "activityStop": "Stop",
+  "@activityStop": {
+    "description": "Stop recording button label and tooltip - Used in: activity_recording_controls.dart"
+  },
+  "activityStopAndSave": "Stop and save",
+  "@activityStopAndSave": {
+    "description": "Stop and keep activity button label - Used in: activity_stop_confirmation_dialog.dart"
+  },
+  "activityStopConfirmMessage": "Choose whether to keep this recording or discard it.",
+  "@activityStopConfirmMessage": {
+    "description": "Stop activity confirmation message - Used in: activity_stop_confirmation_dialog.dart"
+  },
+  "activityStopConfirmTitle": "End activity?",
+  "@activityStopConfirmTitle": {
+    "description": "Stop activity confirmation dialog title - Used in: activity_stop_confirmation_dialog.dart"
+  },
+  "activityStopping": "Stopping",
+  "@activityStopping": {
+    "description": "Disabled stop button label while a recording is stopping - Used in: activity_recording_controls.dart"
+  },
+    "activityTypeTrailRun": "Trail run",
+  "@activityTypeTrailRun": {
+    "description": "Activity type label for trail running - Used in: activity_type_label.dart"
+  },
+  "activityTypeVirtualRun": "Virtual run",
+  "@activityTypeVirtualRun": {
+    "description": "Activity type label for virtual run - Used in: activity_type_label.dart"
+  },
+  "activityTypeGravelRide": "Gravel ride",
+  "@activityTypeGravelRide": {
+    "description": "Activity type label for gravel ride - Used in: activity_type_label.dart"
+  },
+  "activityTypeMtbRide": "MTB ride",
+  "@activityTypeMtbRide": {
+    "description": "Activity type label for MTB ride - Used in: activity_type_label.dart"
+  },
+  "activityTypeVirtualRide": "Virtual ride",
+  "@activityTypeVirtualRide": {
+    "description": "Activity type label for virtual ride - Used in: activity_type_label.dart"
+  },
+  "activityTypeLapSwimming": "Lap swimming",
+  "@activityTypeLapSwimming": {
+    "description": "Activity type label for lap swimming - Used in: activity_type_label.dart"
+  },
+  "activityTypeOpenWaterSwimming": "Open water swimming",
+  "@activityTypeOpenWaterSwimming": {
+    "description": "Activity type label for open water swimming - Used in: activity_type_label.dart"
+  },
+  "activityTypeRowing": "Rowing",
+  "@activityTypeRowing": {
+    "description": "Activity type label for rowing - Used in: activity_type_label.dart"
+  },
+  "activityTypeYoga": "Yoga",
+  "@activityTypeYoga": {
+    "description": "Activity type label for yoga - Used in: activity_type_label.dart"
+  },
+  "activityTypeAlpineSki": "Alpine ski",
+  "@activityTypeAlpineSki": {
+    "description": "Activity type label for alpine ski - Used in: activity_type_label.dart"
+  },
+  "activityTypeNordicSki": "Nordic ski",
+  "@activityTypeNordicSki": {
+    "description": "Activity type label for nordic ski - Used in: activity_type_label.dart"
+  },
+  "activityTypeSnowboard": "Snowboard",
+  "@activityTypeSnowboard": {
+    "description": "Activity type label for snowboard - Used in: activity_type_label.dart"
+  },
+  "activityTypeTransition": "Transition",
+  "@activityTypeTransition": {
+    "description": "Activity type label for transition - Used in: activity_type_label.dart"
+  },
+  "activityTypeStrengthTraining": "Strength training",
+  "@activityTypeStrengthTraining": {
+    "description": "Activity type label for strength training - Used in: activity_type_label.dart"
+  },
+  "activityTypeCrossfit": "Crossfit",
+  "@activityTypeCrossfit": {
+    "description": "Activity type label for crossfit - Used in: activity_type_label.dart"
+  },
+  "activityTypeTennis": "Tennis",
+  "@activityTypeTennis": {
+    "description": "Activity type label for tennis - Used in: activity_type_label.dart"
+  },
+  "activityTypeTableTennis": "Table tennis",
+  "@activityTypeTableTennis": {
+    "description": "Activity type label for table tennis - Used in: activity_type_label.dart"
+  },
+  "activityTypeBadminton": "Badminton",
+  "@activityTypeBadminton": {
+    "description": "Activity type label for badminton - Used in: activity_type_label.dart"
+  },
+  "activityTypeSquash": "Squash",
+  "@activityTypeSquash": {
+    "description": "Activity type label for squash - Used in: activity_type_label.dart"
+  },
+  "activityTypeRacquetball": "Racquetball",
+  "@activityTypeRacquetball": {
+    "description": "Activity type label for racquetball - Used in: activity_type_label.dart"
+  },
+  "activityTypePickleball": "Pickleball",
+  "@activityTypePickleball": {
+    "description": "Activity type label for pickleball - Used in: activity_type_label.dart"
+  },
+  "activityTypeCommutingRide": "Commuting ride",
+  "@activityTypeCommutingRide": {
+    "description": "Activity type label for commuting ride - Used in: activity_type_label.dart"
+  },
+  "activityTypeIndoorRide": "Indoor ride",
+  "@activityTypeIndoorRide": {
+    "description": "Activity type label for indoor ride - Used in: activity_type_label.dart"
+  },
+  "activityTypeMixedSurfaceRide": "Mixed surface ride",
+  "@activityTypeMixedSurfaceRide": {
+    "description": "Activity type label for mixed surface ride - Used in: activity_type_label.dart"
+  },
+  "activityTypeWindsurf": "Windsurf",
+  "@activityTypeWindsurf": {
+    "description": "Activity type label for windsurf - Used in: activity_type_label.dart"
+  },
+  "activityTypeIndoorWalk": "Indoor walk",
+  "@activityTypeIndoorWalk": {
+    "description": "Activity type label for indoor walk - Used in: activity_type_label.dart"
+  },
+  "activityTypeStandUpPaddling": "Stand up paddling",
+  "@activityTypeStandUpPaddling": {
+    "description": "Activity type label for stand up paddling - Used in: activity_type_label.dart"
+  },
+  "activityTypeSurf": "Surf",
+  "@activityTypeSurf": {
+    "description": "Activity type label for surf - Used in: activity_type_label.dart"
+  },
+  "activityTypeTrackRun": "Track run",
+  "@activityTypeTrackRun": {
+    "description": "Activity type label for track run - Used in: activity_type_label.dart"
+  },
+  "activityTypeEbikeRide": "E-Bike ride",
+  "@activityTypeEbikeRide": {
+    "description": "Activity type label for e-bike ride - Used in: activity_type_label.dart"
+  },
+  "activityTypeEbikeMountainRide": "E-Mountain Bike ride",
+  "@activityTypeEbikeMountainRide": {
+    "description": "Activity type label for e-MTB ride - Used in: activity_type_label.dart"
+  },
+  "activityTypeIceSkate": "Ice skate",
+  "@activityTypeIceSkate": {
+    "description": "Activity type label for ice skate - Used in: activity_type_label.dart"
+  },
+  "activityTypeSoccer": "Soccer",
+  "@activityTypeSoccer": {
+    "description": "Activity type label for soccer - Used in: activity_type_label.dart"
+  },
+  "activityTypePadel": "Padel",
+  "@activityTypePadel": {
+    "description": "Activity type label for padel - Used in: activity_type_label.dart"
+  },
+  "activityTypeTreadmill": "Treadmill",
+  "@activityTypeTreadmill": {
+    "description": "Activity type label for treadmill - Used in: activity_type_label.dart"
+  },
+  "activityTypeCardioTraining": "Cardio training",
+  "@activityTypeCardioTraining": {
+    "description": "Activity type label for cardio training - Used in: activity_type_label.dart"
+  },
+  "activityTypeKayaking": "Kayaking",
+  "@activityTypeKayaking": {
+    "description": "Activity type label for kayaking - Used in: activity_type_label.dart"
+  },
+  "activityTypeSailing": "Sailing",
+  "@activityTypeSailing": {
+    "description": "Activity type label for sailing - Used in: activity_type_label.dart"
+  },
+  "activityTypeSnowShoeing": "Snow shoeing",
+  "@activityTypeSnowShoeing": {
+    "description": "Activity type label for snow shoeing - Used in: activity_type_label.dart"
+  },
+  "activityTypeInlineSkating": "Inline skating",
+  "@activityTypeInlineSkating": {
+    "description": "Activity type label for inline skating - Used in: activity_type_label.dart"
+  },
+  "activityTypeHiit": "HIIT",
+  "@activityTypeHiit": {
+    "description": "Activity type label for HIIT - Used in: activity_type_label.dart"
+  },
+  "activityTypeJumpRope": "Jump rope",
+  "@activityTypeJumpRope": {
+    "description": "Activity type label for jump rope - Used in: activity_type_label.dart"
+  },
+  "settingsActivityTypes": "Activity types",
+  "@settingsActivityTypes": {
+    "description": "Settings row that opens the activity type enable/order screen"
+  },
+  "settingsActivityTypesHelp": "Choose which sports appear when starting a recording and their order.",
+  "@settingsActivityTypesHelp": {
+    "description": "Help text under the activity types settings row"
+  },
+  "activityTypeHike": "Hike",
+  "@activityTypeHike": {
+    "description": "Activity type label for hiking - Used in: activity_type_picker.dart"
+  },
+  "activityTypeLabel": "Activity type",
+  "@activityTypeLabel": {
+    "description": "Dropdown label for selecting the activity type before recording - Used in: activity_type_picker.dart"
+  },
+  "activityTypeOther": "Other",
+  "@activityTypeOther": {
+    "description": "Activity type label for uncategorized activities - Used in: activity_type_picker.dart"
+  },
+  "activityTypeRide": "Ride",
+  "@activityTypeRide": {
+    "description": "Activity type label for cycling - Used in: activity_type_picker.dart"
+  },
+  "activityTypeRun": "Run",
+  "@activityTypeRun": {
+    "description": "Activity type label for running - Used in: activity_type_picker.dart"
+  },
+  "activityTypeWalk": "Walk",
+  "@activityTypeWalk": {
+    "description": "Activity type label for walking - Used in: activity_type_picker.dart"
+  },
+  "activityTitlePeriodMorning": "Morning",
+  "@activityTitlePeriodMorning": {
+    "description": "Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart"
+  },
+  "activityTitlePeriodAfternoon": "Afternoon",
+  "@activityTitlePeriodAfternoon": {
+    "description": "Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart"
+  },
+  "activityTitlePeriodEvening": "Evening",
+  "@activityTitlePeriodEvening": {
+    "description": "Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart"
+  },
+  "activityTitlePeriodNight": "Night",
+  "@activityTitlePeriodNight": {
+    "description": "Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart"
+  },
+  "activityUploadFailed": "Upload failed",
+  "@activityUploadFailed": {
+    "description": "Activity upload failed status label - Used in: activity_upload_status_panel.dart"
+  },
+  "activityUploadCleanupFailed": "Uploaded, but cleanup failed",
+  "@activityUploadCleanupFailed": {
+    "description": "Activity upload status shown when the server upload succeeded but temporary GPX cleanup failed - Used in: activity_upload_status_panel.dart"
+  },
+  "activityUploadReady": "Ready to upload",
+  "@activityUploadReady": {
+    "description": "Activity upload pending status label - Used in: activity_upload_status_panel.dart"
+  },
+  "activityUploaded": "Uploaded",
+  "@activityUploaded": {
+    "description": "Activity uploaded status label - Used in: activity_upload_status_panel.dart"
+  },
+  "activityUploading": "Uploading",
+  "@activityUploading": {
+    "description": "Activity uploading status label - Used in: activity_upload_status_panel.dart"
+  },
+  "activityUploadStatusPending": "Pending",
+  "@activityUploadStatusPending": {
+    "description": "Local activity upload status label - Used in: activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityUploadStatusUploaded": "Uploaded",
+  "@activityUploadStatusUploaded": {
+    "description": "Local activity uploaded status label - Used in: activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityUploadStatusFailed": "Failed",
+  "@activityUploadStatusFailed": {
+    "description": "Local activity failed upload status label - Used in: activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityHistoryTitle": "Activity history",
+  "@activityHistoryTitle": {
+    "description": "Local activity history screen title and settings navigation label - Used in: activity_history_screen.dart, settings_screen.dart"
+  },
+  "activityHistorySettingsSubtitle": "Completed activities saved on this device",
+  "@activityHistorySettingsSubtitle": {
+    "description": "Settings subtitle for local activity history - Used in: settings_screen.dart"
+  },
+  "activityRetainUploadedGpx": "Keep uploaded GPX files",
+  "@activityRetainUploadedGpx": {
+    "description": "Settings switch label for local uploaded GPX retention - Used in: settings_screen.dart"
+  },
+  "activityRetainUploadedGpxSubtitle": "Stores completed route files in private app storage after upload.",
+  "@activityRetainUploadedGpxSubtitle": {
+    "description": "Settings switch subtitle explaining private local GPX retention - Used in: settings_screen.dart"
+  },
+  "activityAutoPauseTitle": "Auto-pause",
+  "@activityAutoPauseTitle": {
+    "description": "Auto-pause settings screen title and settings navigation label - Used in: auto_pause_settings_screen.dart, settings_screen.dart"
+  },
+  "activityAutoPauseSubtitle": "Pause automatically when you stop moving",
+  "@activityAutoPauseSubtitle": {
+    "description": "Settings subtitle for auto-pause navigation - Used in: settings_screen.dart"
+  },
+  "activityAutoPauseToggleLabel": "Automatically pause",
+  "@activityAutoPauseToggleLabel": {
+    "description": "Auto-pause switch label - Used in: auto_pause_settings_screen.dart"
+  },
+  "activityAutoPauseToggleDescription": "Pauses recording when you stop moving, and resumes once you start moving again.",
+  "@activityAutoPauseToggleDescription": {
+    "description": "Auto-pause switch subtitle explaining the behavior - Used in: auto_pause_settings_screen.dart"
+  },
+  "activityAutoPauseDelayHelperText": "Choose how long to wait without movement before pausing.",
+  "@activityAutoPauseDelayHelperText": {
+    "description": "Helper text above the auto-pause delay options - Used in: auto_pause_settings_screen.dart"
+  },
+  "activityAutoPauseDelayOptionLabel": "{seconds} seconds",
+  "@activityAutoPauseDelayOptionLabel": {
+    "description": "Auto-pause delay option label - Used in: auto_pause_settings_screen.dart",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "activityAutoPausedIndicator": "Auto-paused",
+  "@activityAutoPausedIndicator": {
+    "description": "Indicator shown on the recording screen while auto-paused - Used in: activity_recording_controls.dart"
+  },
+  "audioAnnouncementsAutoPaused": "Recording paused",
+  "@audioAnnouncementsAutoPaused": {
+    "description": "Spoken cue when automatic pause begins - Used in: audio_announcement_config.dart"
+  },
+  "audioAnnouncementsAutoResumed": "Recording resumed",
+  "@audioAnnouncementsAutoResumed": {
+    "description": "Spoken cue when recording automatically resumes - Used in: audio_announcement_config.dart"
+  },
+  "activityHistoryEmpty": "No completed activities saved on this device.",
+  "@activityHistoryEmpty": {
+    "description": "Empty state for local activity history - Used in: activity_history_screen.dart"
+  },
+  "activityHistoryLoadFailed": "Could not load local activities.",
+  "@activityHistoryLoadFailed": {
+    "description": "Load failure state for local activity history - Used in: activity_history_screen.dart"
+  },
+  "activityHistoryRefresh": "Refresh",
+  "@activityHistoryRefresh": {
+    "description": "Refresh action for local activity history - Used in: activity_history_screen.dart"
+  },
+  "activityHistoryLocalActivities": "Local activities",
+  "@activityHistoryLocalActivities": {
+    "description": "List section header for retained local activities - Used in: activity_history_screen.dart"
+  },
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "@activityHistoryEntryTitle": {
+    "description": "Local activity list item title - Used in: activity_history_screen.dart",
+    "placeholders": {
+      "activityType": {
+        "type": "String",
+        "example": "Run"
+      },
+      "endedAt": {
+        "type": "String",
+        "example": "2026-06-02 14:30"
+      }
+    }
+  },
+  "activityHistoryDuration": "Duration: {duration}",
+  "@activityHistoryDuration": {
+    "description": "Local activity list duration line - Used in: activity_history_screen.dart",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "42:10"
+      }
+    }
+  },
+  "activityHistoryDistance": "Distance: {distance}",
+  "@activityHistoryDistance": {
+    "description": "Local activity list distance line - Used in: activity_history_screen.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "5.20 km"
+      }
+    }
+  },
+  "activityHistoryUploadStatus": "Upload: {status}",
+  "@activityHistoryUploadStatus": {
+    "description": "Local activity list upload status line - Used in: activity_history_screen.dart",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "Uploaded"
+      }
+    }
+  },
+  "activityHistoryLoadMore": "Load more",
+  "@activityHistoryLoadMore": {
+    "description": "Button to load the next page of activities in the history list - Used in: activity_history_screen.dart"
+  },
+  "activityHistoryDetailsTitle": "Activity details",
+  "@activityHistoryDetailsTitle": {
+    "description": "Local activity details screen title - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryDetailsMissing": "This local activity is no longer available.",
+  "@activityHistoryDetailsMissing": {
+    "description": "Missing local activity details state - Used in: activity_details_screen.dart"
+  },
+  "activityHistorySummary": "Summary",
+  "@activityHistorySummary": {
+    "description": "Local activity details summary section header - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryActions": "Actions",
+  "@activityHistoryActions": {
+    "description": "Local activity details actions section header - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryType": "Type",
+  "@activityHistoryType": {
+    "description": "Local activity details type label - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryStartedAt": "Started",
+  "@activityHistoryStartedAt": {
+    "description": "Local activity details started time label - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryEndedAt": "Ended",
+  "@activityHistoryEndedAt": {
+    "description": "Local activity details ended time label - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryDurationLabel": "Duration",
+  "@activityHistoryDurationLabel": {
+    "description": "Local activity details duration label - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryDistanceLabel": "Distance",
+  "@activityHistoryDistanceLabel": {
+    "description": "Local activity details distance label - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryAverageSpeed": "Average speed",
+  "@activityHistoryAverageSpeed": {
+    "description": "Local activity details average speed label - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryPointCount": "GPS points",
+  "@activityHistoryPointCount": {
+    "description": "Local activity details point count label - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryUploadStatusLabel": "Upload",
+  "@activityHistoryUploadStatusLabel": {
+    "description": "Local activity details upload status label - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryGpxStatus": "GPX file",
+  "@activityHistoryGpxStatus": {
+    "description": "Local activity details GPX availability label - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryGpxAvailable": "Saved on this device",
+  "@activityHistoryGpxAvailable": {
+    "description": "Local activity details GPX available status - Used in: activity_details_screen.dart"
+  },
+  "activityHistoryGpxMissing": "Not available on this device",
+  "@activityHistoryGpxMissing": {
+    "description": "Local activity details GPX missing status - Used in: activity_details_screen.dart"
+  },
+  "@sectionWebView": "=== WEBVIEW HOME (features/webview/) ===",
+  "strivaraTab": "Strivara",
+  "@strivaraTab": {
+    "description": "Strivara WebView home tab label - Used in: app_bottom_nav.dart"
+  },
+  "webViewServerRequired": "Connect a server to open Strivara.",
+  "@webViewServerRequired": {
+    "description": "Empty state when no server URL is configured for the WebView tab - Used in: strivara_home_screen.dart"
+  },
+  "webViewDownloadSaved": "Downloaded: {name}",
+  "@webViewDownloadSaved": {
+    "description": "Toast/snackbar after a successful WebView file download - Used in: webview download flow",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "activity.gpx"
+      }
+    }
+  },
+  "webViewDownloadFailed": "Download failed",
+  "@webViewDownloadFailed": {
+    "description": "Toast/snackbar when a WebView file download fails - Used in: webview download flow"
+  },
+  "@sectionMap": "=== MAP (features/map/screens/map_screen.dart) ===",
+  "mapTab": "Map",
+  "@mapTab": {
+    "description": "Map tab label - Used in: app_bottom_nav.dart"
+  },
+  "myLocation": "My Location",
+  "@myLocation": {
+    "description": "Tooltip for the map button that centers on the user's location - Used in: map_screen.dart"
+  },
+  "@sectionSettings": "=== SETTINGS (features/settings/) ===",
+  "settingsTab": "Settings",
+  "@settingsTab": {
+    "description": "Settings tab label - Used in: app_bottom_nav.dart"
+  },
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "@originSoftwareNotice": {
+    "description": "AGPL origin credit shown in the settings footer - Used in: settings_screen.dart"
+  },
+  "settingsScreen": "Settings",
+  "@settingsScreen": {
+    "description": "Settings screen title - Used in: settings_screen.dart"
+  },
+  "deviceAccessTitle": "Device access",
+  "@deviceAccessTitle": {
+    "description": "Settings entry and screen title for mobile permissions - Used in: settings_screen.dart, device_access_screen.dart"
+  },
+  "deviceAccessSubtitle": "Manage location and health data access",
+  "@deviceAccessSubtitle": {
+    "description": "Subtitle for the device access settings entry - Used in: settings_screen.dart"
+  },
+  "deviceAccessLocationSection": "Location",
+  "@deviceAccessLocationSection": {
+    "description": "Device access screen section heading - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthSection": "Health data",
+  "@deviceAccessHealthSection": {
+    "description": "Device access screen section heading - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationTitle": "Location access",
+  "@deviceAccessLocationTitle": {
+    "description": "Location permission row title - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthTitle": "Health data access",
+  "@deviceAccessHealthTitle": {
+    "description": "Health permission row title - Used in: device_access_screen.dart"
+  },
+  "deviceAccessChecking": "Checking access…",
+  "@deviceAccessChecking": {
+    "description": "Temporary status while device permissions are checked - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationServicesOff": "Location services are turned off",
+  "@deviceAccessLocationServicesOff": {
+    "description": "Location status when device location services are disabled - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationAlways": "Allowed all the time",
+  "@deviceAccessLocationAlways": {
+    "description": "Location permission status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationWhileUsing": "Allowed while using the app",
+  "@deviceAccessLocationWhileUsing": {
+    "description": "Location permission status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationBlocked": "Blocked in system settings",
+  "@deviceAccessLocationBlocked": {
+    "description": "Location permission status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationNotAllowed": "Not allowed",
+  "@deviceAccessLocationNotAllowed": {
+    "description": "Location permission status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthUnavailable": "Not available on this device",
+  "@deviceAccessHealthUnavailable": {
+    "description": "Health platform status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthRequired": "Health Connect is required",
+  "@deviceAccessHealthRequired": {
+    "description": "Health platform status when provider is absent - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthSetUp": "Health access set up",
+  "@deviceAccessHealthSetUp": {
+    "description": "Health platform status without claiming individual read grants - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthNeedsAttention": "Access needs attention",
+  "@deviceAccessHealthNeedsAttention": {
+    "description": "Health platform status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthNotConnected": "Not connected",
+  "@deviceAccessHealthNotConnected": {
+    "description": "Health platform status - Used in: device_access_screen.dart"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Language settings entry and screen title - Used in: settings_screen.dart, language_settings_screen.dart"
+  },
+  "languageSystemDefault": "System default",
+  "@languageSystemDefault": {
+    "description": "Language option that follows the device locale - Used in: settings_screen.dart, language_settings_screen.dart"
+  },
+  "serverSettings": "Server",
+  "@serverSettings": {
+    "description": "Server settings navigation label - Used in: settings_screen.dart"
+  },
+  "signInConnectServer": "Sign in",
+  "@signInConnectServer": {
+    "description": "Settings entry shown in offline guest mode to sign in / connect a server - Used in: settings_screen.dart"
+  },
+  "signInConnectServerSubtitle": "Record offline now and sync your activities later",
+  "@signInConnectServerSubtitle": {
+    "description": "Subtitle for the offline guest sign-in entry - Used in: settings_screen.dart"
+  },
+  "serverSettingsTitle": "Server settings",
+  "@serverSettingsTitle": {
+    "description": "Server settings screen title - Used in: server_settings_screen.dart"
+  },
+  "connectedToServer": "Connected to {server}",
+  "@connectedToServer": {
+    "description": "Server settings subtitle showing the connected server - Used in: settings_screen.dart",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "https://strivara.example"
+      }
+    }
+  },
+  "loggedIn": "Logged in",
+  "@loggedIn": {
+    "description": "Logged in section header - Used in: server_settings_screen.dart"
+  },
+  "notConfigured": "Not configured",
+  "@notConfigured": {
+    "description": "Fallback shown when server settings have no configured value - Used in: server_settings_screen.dart"
+  },
+  "notLoggedIn": "Not logged in",
+  "@notLoggedIn": {
+    "description": "Fallback shown when no username is stored - Used in: server_settings_screen.dart"
+  },
+  "serverUrl": "Server URL",
+  "@serverUrl": {
+    "description": "Server URL field label - Used in: login_screen.dart, server_settings_screen.dart"
+  },
+  "serverProtocol": "Protocol",
+  "@serverProtocol": {
+    "description": "Server protocol selector label - Used in: login_screen.dart"
+  },
+  "serverUrlHint": "example.com",
+  "@serverUrlHint": {
+    "description": "Server address field hint text without a protocol - Used in: login_screen.dart"
+  },
+  "warnHttpServerUrlTitle": "Insecure connection",
+  "@warnHttpServerUrlTitle": {
+    "description": "Warning dialog title shown when user enters an http:// server URL - Used in: login_screen.dart"
+  },
+  "warnHttpServerUrlMessage": "This server URL uses plain HTTP. Your login credentials and data will be transmitted without encryption. Continue only if you understand and accept the risk.",
+  "@warnHttpServerUrlMessage": {
+    "description": "Warning dialog body when user enters an http:// server URL - Used in: login_screen.dart"
+  },
+  "warnHttpServerUrlConfirm": "Continue anyway",
+  "@warnHttpServerUrlConfirm": {
+    "description": "Confirm button for the HTTP server URL warning dialog - Used in: login_screen.dart"
+  },
+  "tileServerUrl": "Map tile server URL",
+  "@tileServerUrl": {
+    "description": "Tile server URL field label - Used in: server_settings_screen.dart"
+  },
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "@tileServerUrlHint": {
+    "description": "Tile server URL field hint text"
+  },
+  "tileServerHostWarningTitle": "Different tile server host",
+  "@tileServerHostWarningTitle": {
+    "description": "Title for tile server host mismatch warning dialog - Used in: server_settings_screen.dart"
+  },
+  "tileServerHostWarningMessage": "The tile server host is different from your Strivara server host. Tiles will be loaded from a third-party server. Do you want to continue?",
+  "@tileServerHostWarningMessage": {
+    "description": "Body of tile server host mismatch warning dialog - Used in: server_settings_screen.dart"
+  },
+  "savedSuccessfully": "Settings saved successfully",
+  "@savedSuccessfully": {
+    "description": "Settings save success message - Used in: server_settings_screen.dart"
+  },
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "@mapShowHeartRateDuringRecording": {
+    "description": "Settings toggle to show the floating heart-rate chip on the map during an activity - Used in: settings_screen.dart"
+  },
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "@mapShowHeartRateDuringRecordingSubtitle": {
+    "description": "Subtitle for the map heart-rate chip toggle - Used in: settings_screen.dart"
+  },
+  "diagnostics": "Diagnostics",
+  "@diagnostics": {
+    "description": "Diagnostics settings navigation label - Used in: settings_screen.dart"
+  },
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "@diagnosticsSubtitle": {
+    "description": "Diagnostics settings navigation subtitle - Used in: settings_screen.dart"
+  },
+  "sourceCode": "GitHub",
+  "@sourceCode": {
+    "description": "Settings entry that opens this fork's public GitHub repository - Used in: settings_screen.dart"
+  },
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "@sourceCodeSubtitle": {
+    "description": "Subtitle showing the destination of the source code entry; the GitHub path is not translated - Used in: settings_screen.dart"
+  },
+  "openLinkFailed": "Could not open the link",
+  "@openLinkFailed": {
+    "description": "Error shown when an external link cannot be opened in the browser - Used in: settings_screen.dart"
+  },
+  "diagnosticsTitle": "Diagnostics",
+  "@diagnosticsTitle": {
+    "description": "Diagnostics screen title - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsCollection": "Collection",
+  "@diagnosticsCollection": {
+    "description": "Diagnostics collection section header - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsEnable": "Collect diagnostics",
+  "@diagnosticsEnable": {
+    "description": "Toggle label to enable local diagnostics collection - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsEnableSubtitle": "Store recent app events and errors on this device",
+  "@diagnosticsEnableSubtitle": {
+    "description": "Subtitle explaining what enabling diagnostics collection does - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsDisabled": "Diagnostics collection is off. Turn it on to start capturing app events and errors on this device.",
+  "@diagnosticsDisabled": {
+    "description": "Message shown when diagnostics collection is disabled - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsEmpty": "No diagnostics have been captured yet.",
+  "@diagnosticsEmpty": {
+    "description": "Empty state for diagnostics report - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsCopy": "Copy",
+  "@diagnosticsCopy": {
+    "description": "Copy diagnostics report button label - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsCopied": "Diagnostics copied",
+  "@diagnosticsCopied": {
+    "description": "Message shown after copying diagnostics report - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsClear": "Clear",
+  "@diagnosticsClear": {
+    "description": "Clear diagnostics report button label - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsCleared": "Diagnostics cleared",
+  "@diagnosticsCleared": {
+    "description": "Message shown after clearing diagnostics report - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsSummary": "Summary",
+  "@diagnosticsSummary": {
+    "description": "Diagnostics summary section header - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsLastUpdated": "Last updated",
+  "@diagnosticsLastUpdated": {
+    "description": "Diagnostics last updated label - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsEventsCount": "Events: {count}",
+  "@diagnosticsEventsCount": {
+    "description": "Diagnostics event count label - Used in: diagnostics_screen.dart",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "diagnosticsErrorsCount": "Errors: {count}",
+  "@diagnosticsErrorsCount": {
+    "description": "Diagnostics error count label - Used in: diagnostics_screen.dart",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "diagnosticsEvents": "Events",
+  "@diagnosticsEvents": {
+    "description": "Diagnostics events section header - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsNoEvents": "No events captured",
+  "@diagnosticsNoEvents": {
+    "description": "Diagnostics empty events row - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsEventTitle": "Event: {event}",
+  "@diagnosticsEventTitle": {
+    "description": "Diagnostics event row title - Used in: diagnostics_screen.dart",
+    "placeholders": {
+      "event": {
+        "type": "String",
+        "example": "activity.started"
+      }
+    }
+  },
+  "diagnosticsErrors": "Errors",
+  "@diagnosticsErrors": {
+    "description": "Diagnostics errors section header - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsErrorTitle": "Error: {type}",
+  "@diagnosticsErrorTitle": {
+    "description": "Diagnostics error row title - Used in: diagnostics_screen.dart",
+    "placeholders": {
+      "type": {
+        "type": "String",
+        "example": "StateError"
+      }
+    }
+  },
+  "diagnosticsActions": "Actions",
+  "@diagnosticsActions": {
+    "description": "Diagnostics actions section header - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsRawReport": "Raw report",
+  "@diagnosticsRawReport": {
+    "description": "Diagnostics raw report section header - Used in: diagnostics_screen.dart"
+  },
+  "@@healthSection": "Health sync",
+  "healthSyncSettingsTitle": "Health sync",
+  "@healthSyncSettingsTitle": {
+    "description": "Settings tile label and screen title - Used in: settings_screen.dart, health_sync_screen.dart"
+  },
+  "healthSyncSettingsSubtitle": "Import workouts from your health platform",
+  "@healthSyncSettingsSubtitle": {
+    "description": "Settings tile subtitle - Used in: settings_screen.dart"
+  },
+  "healthSyncScreenTitle": "Health sync",
+  "@healthSyncScreenTitle": {
+    "description": "Health sync screen title - Used in: health_sync_screen.dart"
+  },
+  "healthAccessScreenTitle": "Health access",
+  "@healthAccessScreenTitle": {
+    "description": "Title for health permission details - Used in: health_access_screen.dart"
+  },
+  "healthAccessRequestedData": "Requested data",
+  "@healthAccessRequestedData": {
+    "description": "Section heading for health data categories - Used in: health_access_screen.dart"
+  },
+  "healthAccessWorkouts": "Workouts",
+  "@healthAccessWorkouts": {
+    "description": "Health data category - Used in: health_access_screen.dart"
+  },
+  "healthAccessWorkoutRoutes": "Workout routes",
+  "@healthAccessWorkoutRoutes": {
+    "description": "Health data category - Used in: health_access_screen.dart"
+  },
+  "healthAccessHeartRate": "Heart rate",
+  "@healthAccessHeartRate": {
+    "description": "Health data category - Used in: health_access_screen.dart"
+  },
+  "healthAccessDistance": "Distance",
+  "@healthAccessDistance": {
+    "description": "Health data category for workout distance - Used in: health_access_screen.dart"
+  },
+  "healthAccessCalories": "Calories",
+  "@healthAccessCalories": {
+    "description": "Health data category for active/total calories - Used in: health_access_screen.dart"
+  },
+  "healthAccessSteps": "Steps",
+  "@healthAccessSteps": {
+    "description": "Health data category for phone step count - Used in: health_access_screen.dart"
+  },
+  "healthAccessWorkoutSummary": "Workout distance, calories, and steps",
+  "@healthAccessWorkoutSummary": {
+    "description": "Android Health Connect workout enrichment categories required by the health package - Used in: health_access_screen.dart"
+  },
+  "healthAccessAllowed": "Allowed",
+  "@healthAccessAllowed": {
+    "description": "Android health data permission status - Used in: health_access_screen.dart"
+  },
+  "healthAccessNeedsAttention": "Needs attention",
+  "@healthAccessNeedsAttention": {
+    "description": "Android health data permission status - Used in: health_access_screen.dart"
+  },
+  "healthAccessManagedBySystem": "Managed in system settings",
+  "@healthAccessManagedBySystem": {
+    "description": "HealthKit data permission status - Used in: health_access_screen.dart"
+  },
+  "healthAccessSystemManagedNotice": "HealthKit does not disclose which data Strivara can read. Review access in the Health app.",
+  "@healthAccessSystemManagedNotice": {
+    "description": "Apple HealthKit read-permission limitation - Used in: health_access_screen.dart"
+  },
+  "healthAccessReview": "Review health access",
+  "@healthAccessReview": {
+    "description": "Action to request or re-request health data access - Used in: health_access_screen.dart"
+  },
+  "healthAccessReviewIos": "How to review access",
+  "@healthAccessReviewIos": {
+    "description": "Action that explains how to change HealthKit read access - Used in: health_access_screen.dart"
+  },
+  "healthAccessDisconnect": "Disconnect health data",
+  "@healthAccessDisconnect": {
+    "description": "Destructive action that disconnects health sync and clears import provenance - Used in: health_access_screen.dart"
+  },
+  "healthAccessDisconnectTitle": "Disconnect health data?",
+  "@healthAccessDisconnectTitle": {
+    "description": "Health disconnect confirmation title - Used in: health_access_screen.dart"
+  },
+  "healthAccessDisconnectMessage": "Automatic import and local import history for this server will be reset. Existing activities stay in your history.",
+  "@healthAccessDisconnectMessage": {
+    "description": "Health disconnect confirmation explanation - Used in: health_access_screen.dart"
+  },
+  "healthAccessReviewIosInstructions": "Open the Health app, tap your profile picture, then Apps and Services. Select Strivara and update the data categories.",
+  "@healthAccessReviewIosInstructions": {
+    "description": "Instructions for changing HealthKit read access - Used in: health_access_screen.dart"
+  },
+  "healthSyncAuthorize": "Connect to health data",
+  "@healthSyncAuthorize": {
+    "description": "Button to request health authorization - Used in: health_sync_screen.dart"
+  },
+  "healthSyncInstallProvider": "Install Health Connect",
+  "@healthSyncInstallProvider": {
+    "description": "Button shown when Health Connect is not installed - Used in: health_sync_screen.dart"
+  },
+  "healthSyncInstallProviderDescription": "Health Connect is required to sync workouts. Install it to continue.",
+  "@healthSyncInstallProviderDescription": {
+    "description": "Explanation shown above the install button when Health Connect is not installed - Used in: health_sync_screen.dart"
+  },
+  "healthSyncUnsupported": "Health sync is not available on this device.",
+  "@healthSyncUnsupported": {
+    "description": "Message shown when the health SDK is unsupported - Used in: health_sync_screen.dart"
+  },
+  "healthSyncSelectAll": "Select all",
+  "@healthSyncSelectAll": {
+    "description": "Select all importable workouts - Used in: health_sync_screen.dart"
+  },
+  "healthSyncClearSelection": "Clear",
+  "@healthSyncClearSelection": {
+    "description": "Clear the workout selection - Used in: health_sync_screen.dart"
+  },
+  "healthSyncImportSelected": "Import selected ({count})",
+  "@healthSyncImportSelected": {
+    "description": "Import the selected workouts - Used in: health_sync_screen.dart",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthSyncImportedCount": "Imported {count} workout(s).",
+  "@healthSyncImportedCount": {
+    "description": "Result message after a successful import - Used in: health_sync_screen.dart",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthSyncNoRouteLabel": "No GPS route",
+  "@healthSyncNoRouteLabel": {
+    "description": "Label shown on workouts without a GPS route (non-importable) - Used in: health_sync_screen.dart"
+  },
+  "healthSyncEmptyState": "No workouts found in the selected date range.",
+  "@healthSyncEmptyState": {
+    "description": "Empty state message when no importable workouts are found - Used in: health_sync_screen.dart"
+  },
+  "healthSyncRouteConsentGuidance": "Some workouts were skipped because exercise-route access was not granted. Open Health Connect › Permissions and allow exercise routes for Strivara.",
+  "@healthSyncRouteConsentGuidance": {
+    "description": "Guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart"
+  },
+  "healthSyncRouteConsentGuidanceIos": "Some workouts were skipped because Strivara could not read their GPS routes. In the Health app, open your profile, then Apps and Services, select Strivara, and allow Workout Routes.",
+  "@healthSyncRouteConsentGuidanceIos": {
+    "description": "iOS guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart"
+  },
+  "healthSyncReviewAccess": "Review access",
+  "@healthSyncReviewAccess": {
+    "description": "Button to request HealthKit permissions again - Used in: health_sync_screen.dart"
+  },
+  "healthSyncAutoSyncTitle": "Auto-sync on resume",
+  "@healthSyncAutoSyncTitle": {
+    "description": "Title of the auto-sync toggle - Used in: health_sync_screen.dart"
+  },
+  "healthSyncAutoSyncSubtitle": "Import new workouts automatically when the app opens.",
+  "@healthSyncAutoSyncSubtitle": {
+    "description": "Subtitle of the auto-sync toggle - Used in: health_sync_screen.dart"
+  },
+  "healthSyncNoRoutesExplanation": "None of these workouts can be imported yet. Workouts without a GPS route need calories, distance, or steps from Health Connect. Some apps share neither a route nor those metrics.",
+  "@healthSyncNoRoutesExplanation": {
+    "description": "Banner shown when workouts exist but none have GPS routes - Used in: health_sync_screen.dart"
+  },
+  "healthSyncBadgeNonImportable": "Non-importable",
+  "@healthSyncBadgeNonImportable": {
+    "description": "Badge on a workout row that has no GPS route and cannot be imported - Used in: health_sync_screen.dart"
+  },
+  "healthSyncViewAvailable": "Available",
+  "@healthSyncViewAvailable": {
+    "description": "Segment label for workouts available to import - Used in: health_sync_screen.dart"
+  },
+  "healthSyncViewImported": "Imported",
+  "@healthSyncViewImported": {
+    "description": "Segment label for imported workout history - Used in: health_sync_screen.dart"
+  },
+  "healthSyncDateRange": "Workout date range",
+  "@healthSyncDateRange": {
+    "description": "Health workout discovery range label - Used in: health_sync_screen.dart"
+  },
+  "healthSyncRange30Days": "Last 30 days",
+  "@healthSyncRange30Days": {
+    "description": "Health import range preset - Used in: health_sync_screen.dart"
+  },
+  "healthSyncRange3Months": "Last 3 months",
+  "@healthSyncRange3Months": {
+    "description": "Health import range preset - Used in: health_sync_screen.dart"
+  },
+  "healthSyncRange6Months": "Last 6 months",
+  "@healthSyncRange6Months": {
+    "description": "Health import range preset - Used in: health_sync_screen.dart"
+  },
+  "healthSyncRangeYear": "Last year",
+  "@healthSyncRangeYear": {
+    "description": "Health import range preset - Used in: health_sync_screen.dart"
+  },
+  "healthSyncRangeAll": "All history",
+  "@healthSyncRangeAll": {
+    "description": "Health import range preset - Used in: health_sync_screen.dart"
+  },
+  "healthSyncRangeCustom": "Custom range",
+  "@healthSyncRangeCustom": {
+    "description": "Health import custom range option - Used in: health_sync_screen.dart"
+  },
+  "healthSyncImportedEmpty": "No imported workouts for this connection.",
+  "@healthSyncImportedEmpty": {
+    "description": "Empty imported health history state - Used in: health_sync_screen.dart"
+  },
+  "healthSyncImportedAt": "Imported: {dateTime}",
+  "@healthSyncImportedAt": {
+    "description": "Imported health workout timestamp - Used in: health_sync_screen.dart",
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "healthSyncRestore": "Restore",
+  "@healthSyncRestore": {
+    "description": "Makes a deleted imported workout available to import again - Used in: health_sync_screen.dart"
+  },
+  "@sectionSensors": "=== SENSORS (features/sensors/) ===",
+  "sensorsTitle": "Sensors",
+  "@sensorsTitle": {
+    "description": "Sensors screen title and settings tile - Used in: sensor_settings_screen.dart, settings_screen.dart"
+  },
+  "sensorsSettingsSubtitle": "Heart rate monitors and other external sensors",
+  "@sensorsSettingsSubtitle": {
+    "description": "Settings tile subtitle - Used in: settings_screen.dart"
+  },
+  "sensorsHeartRateSection": "Heart rate",
+  "@sensorsHeartRateSection": {
+    "description": "Section header for heart-rate sensors - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsHeartRateHelp": "Pair a Bluetooth heart rate monitor to see your live heart rate.",
+  "@sensorsHeartRateHelp": {
+    "description": "Intro text explaining external heart-rate sensors - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsBluetoothOff": "Bluetooth is off. Turn it on to connect a sensor.",
+  "@sensorsBluetoothOff": {
+    "description": "Shown when the Bluetooth adapter is off - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsBluetoothUnauthorized": "Allow Bluetooth access to connect a sensor.",
+  "@sensorsBluetoothUnauthorized": {
+    "description": "Shown when Bluetooth permission is not granted - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsBluetoothUnsupported": "This device doesn't support Bluetooth Low Energy.",
+  "@sensorsBluetoothUnsupported": {
+    "description": "Shown when the device has no BLE support - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsScan": "Scan for sensors",
+  "@sensorsScan": {
+    "description": "Button to start scanning for sensors - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsScanning": "Scanning…",
+  "@sensorsScanning": {
+    "description": "Status shown while scanning - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsStopScan": "Stop",
+  "@sensorsStopScan": {
+    "description": "Button to stop scanning - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsNoDevices": "No heart rate sensors found yet.",
+  "@sensorsNoDevices": {
+    "description": "Empty state when no sensors are discovered - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsAvailableSection": "Available sensors",
+  "@sensorsAvailableSection": {
+    "description": "Section header for discovered sensors - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsSavedSection": "Saved sensor",
+  "@sensorsSavedSection": {
+    "description": "Section header for the remembered sensor - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsConnect": "Connect",
+  "@sensorsConnect": {
+    "description": "Action to connect to a sensor - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsConnecting": "Connecting…",
+  "@sensorsConnecting": {
+    "description": "Status shown while connecting - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsConnected": "Connected",
+  "@sensorsConnected": {
+    "description": "Status shown when a sensor is connected - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsDisconnect": "Disconnect",
+  "@sensorsDisconnect": {
+    "description": "Action to disconnect the sensor - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsForget": "Forget",
+  "@sensorsForget": {
+    "description": "Action to forget the remembered sensor - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsConnectionFailed": "Couldn't connect. Try again.",
+  "@sensorsConnectionFailed": {
+    "description": "Shown when a connection attempt fails - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsPermissionRequired": "Bluetooth permission is required to find sensors.",
+  "@sensorsPermissionRequired": {
+    "description": "Shown when scan permission is denied - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsUnknownDevice": "Unknown sensor",
+  "@sensorsUnknownDevice": {
+    "description": "Fallback name for an unnamed sensor - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsBpm": "{bpm} bpm",
+  "@sensorsBpm": {
+    "description": "Heart rate value with unit - Used in: sensor_settings_screen.dart",
+    "placeholders": {
+      "bpm": {
+        "type": "String"
+      }
+    }
+  },
+  "sensorsPowerSection": "Power",
+  "@sensorsPowerSection": {
+    "description": "Section header for power sensors - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsPowerHelp": "Pair a Bluetooth power meter to see your live power.",
+  "@sensorsPowerHelp": {
+    "description": "Intro text explaining external power meters - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsNoPowerDevices": "No power meters found yet.",
+  "@sensorsNoPowerDevices": {
+    "description": "Empty state when no power meters are discovered - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsWatts": "{watts} W",
+  "@sensorsWatts": {
+    "description": "Power value with unit - Used in: sensor_settings_screen.dart",
+    "placeholders": {
+      "watts": {
+        "type": "String"
+      }
+    }
+  },
+  "sensorsCadenceSection": "Cadence",
+  "@sensorsCadenceSection": {
+    "description": "Section header for cadence sensors - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsCadenceHelp": "Pair a Bluetooth cadence sensor to see your live cadence.",
+  "@sensorsCadenceHelp": {
+    "description": "Intro text explaining external cadence sensors - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsNoCadenceDevices": "No cadence sensors found yet.",
+  "@sensorsNoCadenceDevices": {
+    "description": "Empty state when no cadence sensors are discovered - Used in: sensor_settings_screen.dart"
+  },
+  "sensorsRpm": "{rpm} rpm",
+  "@sensorsRpm": {
+    "description": "Cadence value with unit (revolutions or steps per minute) - Used in: sensor_settings_screen.dart",
+    "placeholders": {
+      "rpm": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosticsRemoteTitle": "Remote crash reporting",
+  "@diagnosticsRemoteTitle": {
+    "description": "Remote crash reporting section header - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsRemoteEnable": "Send crash reports",
+  "@diagnosticsRemoteEnable": {
+    "description": "Toggle label to enable remote crash reporting - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsRemoteEnableSubtitle": "Send crash and error reports to a diagnostics server. This is separate from local diagnostics; you can enable either, both, or neither.",
+  "@diagnosticsRemoteEnableSubtitle": {
+    "description": "Subtitle explaining remote crash reporting - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsRemoteActive": "Crash reports are being sent",
+  "@diagnosticsRemoteActive": {
+    "description": "Status shown when remote crash reporting is active - Used in: diagnostics_screen.dart"
+  },
+  "diagnosticsRemoteNeedsServer": "Remote crash reporting isn't available in this build.",
+  "@diagnosticsRemoteNeedsServer": {
+    "description": "Status shown when remote crash reporting is on but this build has no managed diagnostics endpoint - Used in: diagnostics_screen.dart"
+  },
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} m",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} km",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} ft",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} mi",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} km/h",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} mph",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} min/km",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} min/mi",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Units",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Distance, speed, and elevation units",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "Follow device region",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Metric (km)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "Imperial (mi)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Audio Announcements",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Voice updates on distance, time, and pace or speed",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Announce activity progress",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Speaks your distance, time, and pace or speed during a recording",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Lower other audio while speaking",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Temporarily reduces other audio volume during each announcement",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Announcement interval by activity",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Distance",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Time",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "Every {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "Every {minutes} min",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Decrease interval",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Increase interval",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Play sample",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "Announcement preview is not available on this device",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "Changes apply to your next recording.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Distance {distance}. Time {duration}. Lap: {lapMetric}. Overall: {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}

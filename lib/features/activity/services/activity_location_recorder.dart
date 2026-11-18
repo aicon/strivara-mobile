@@ -1,0 +1,225 @@
+import 'package:strivara/core/services/location_settings_builder.dart';
+import 'package:strivara/features/activity/models/active_activity_session.dart';
+import 'package:strivara/features/activity/models/activity_type.dart';
+import 'package:strivara/features/activity/models/audio_announcement_config.dart';
+import 'package:strivara/features/activity/models/recorded_activity_point.dart';
+import 'package:strivara/features/activity/services/movement_auto_pause_detector.dart';
+import 'package:strivara/features/activity/models/recorded_sensor_sample.dart';
+
+/// Typed, language-free recorder failure reasons.
+///
+/// The UI layer is responsible for mapping these to localized error text; the
+/// recorder contract never emits user-facing strings.
+enum ActivityRecorderFailureReason {
+  locationStreamFailed,
+  locationUnavailable,
+  permissionLost,
+  persistenceFailed,
+  unsupportedPlatform,
+}
+
+/// The kind of [ActivityRecorderEvent] emitted by an [ActivityLocationRecorder].
+enum ActivityRecorderEventType {
+  started,
+  pointBatchAvailable,
+  paused,
+  resumed,
+  stopped,
+  failed,
+  recoverableStateChanged,
+
+  /// The recorder paused the recording on its own (movement/auto-pause
+  /// detector), not in response to an explicit [ActivityLocationRecorder.pause]
+  /// call. Distinct from [paused] so a listener can tell manual and automatic
+  /// pauses apart — the requirement that a manual pause never auto-resumes
+  /// depends on this distinction.
+  autoPaused,
+
+  /// The recorder resumed the recording on its own (movement/auto-pause
+  /// detector observed enough consecutive movement), not in response to an
+  /// explicit [ActivityLocationRecorder.resume] call.
+  autoResumed,
+
+  /// A live external-sensor sample from the native recorder (e.g. BLE HR),
+  /// independent of GPS point batches. Used to refresh UI BPM without waiting
+  /// for the next location fix.
+  sensorReading,
+}
+
+/// An event emitted by an [ActivityLocationRecorder].
+///
+/// Events stay free of localized text. Point batches carry already-persisted
+/// [RecordedActivityPoint]s so Flutter can render and aggregate without owning
+/// the only copy of the data.
+class ActivityRecorderEvent {
+  const ActivityRecorderEvent({
+    required this.type,
+    this.session,
+    this.points = const <RecordedActivityPoint>[],
+    this.failureReason,
+    this.localSessionId,
+    this.pointOffset,
+    this.sensorSample,
+  });
+
+  const ActivityRecorderEvent.started(ActiveActivitySession session)
+    : this(type: ActivityRecorderEventType.started, session: session);
+
+  const ActivityRecorderEvent.pointBatchAvailable(
+    List<RecordedActivityPoint> points, {
+    required String localSessionId,
+    required int pointOffset,
+  }) : this(
+         type: ActivityRecorderEventType.pointBatchAvailable,
+         points: points,
+         localSessionId: localSessionId,
+         pointOffset: pointOffset,
+       );
+
+  const ActivityRecorderEvent.paused(ActiveActivitySession session)
+    : this(type: ActivityRecorderEventType.paused, session: session);
+
+  const ActivityRecorderEvent.resumed(ActiveActivitySession session)
+    : this(type: ActivityRecorderEventType.resumed, session: session);
+
+  const ActivityRecorderEvent.autoPaused(ActiveActivitySession session)
+    : this(type: ActivityRecorderEventType.autoPaused, session: session);
+
+  const ActivityRecorderEvent.autoResumed(ActiveActivitySession session)
+    : this(type: ActivityRecorderEventType.autoResumed, session: session);
+
+  const ActivityRecorderEvent.stopped(ActiveActivitySession session)
+    : this(type: ActivityRecorderEventType.stopped, session: session);
+
+  const ActivityRecorderEvent.failed(ActivityRecorderFailureReason reason)
+    : this(type: ActivityRecorderEventType.failed, failureReason: reason);
+
+  const ActivityRecorderEvent.recoverableStateChanged(
+    ActiveActivitySession? session,
+  ) : this(
+        type: ActivityRecorderEventType.recoverableStateChanged,
+        session: session,
+      );
+
+  const ActivityRecorderEvent.sensorReading(RecordedSensorSample sample)
+    : this(
+        type: ActivityRecorderEventType.sensorReading,
+        sensorSample: sample,
+      );
+
+  final ActivityRecorderEventType type;
+  final ActiveActivitySession? session;
+  final List<RecordedActivityPoint> points;
+  final ActivityRecorderFailureReason? failureReason;
+  final String? localSessionId;
+  final int? pointOffset;
+
+  /// Present when [type] is [ActivityRecorderEventType.sensorReading].
+  final RecordedSensorSample? sensorSample;
+}
+
+/// Request used to start a new recording through an [ActivityLocationRecorder].
+class ActivityRecorderStartRequest {
+  const ActivityRecorderStartRequest({
+    required this.localSessionId,
+    required this.activityType,
+    required this.startedAt,
+    this.connectionOrigin,
+    this.connectionProfileId,
+    this.backgroundConfig,
+    this.audioAnnouncementConfig,
+    this.heartRateDeviceId,
+    this.powerDeviceId,
+    this.cadenceDeviceId,
+    this.autoPauseConfig = const MovementAutoPauseConfig(),
+  });
+
+  final String localSessionId;
+  final ActivityType activityType;
+  final DateTime startedAt;
+  final String? connectionOrigin;
+  final String? connectionProfileId;
+  final BackgroundLocationConfig? backgroundConfig;
+
+  /// Localized, immutable spoken-announcement configuration. `null` disables
+  /// announcements for this recording (recorders that do not support them
+  /// simply ignore it).
+  final AudioAnnouncementConfig? audioAnnouncementConfig;
+
+  /// BLE device id of the paired heart-rate sensor to capture from during the
+  /// recording, or `null` when none is paired. Recorders that support native
+  /// heart-rate capture connect to this device; others ignore it.
+  final String? heartRateDeviceId;
+
+  /// BLE device id of the paired cycling power meter to capture from during the
+  /// recording, or `null` when none is paired. Recorders that support native
+  /// power capture connect to this device; others ignore it.
+  final String? powerDeviceId;
+
+  /// BLE device id of the paired cadence sensor to capture from during the
+  /// recording, or `null` when none is paired. Recorders that support native
+  /// cadence capture connect to this device; others ignore it.
+  final String? cadenceDeviceId;
+
+  /// Auto-pause configuration snapshotted at recording start (see
+  /// `AutoPauseSettingsRepository`). Recorders that support auto-pause use
+  /// this to drive their movement detector; others ignore it.
+  final MovementAutoPauseConfig autoPauseConfig;
+}
+
+/// Abstraction over the platform mechanism that collects and persists location
+/// points for an active recording.
+///
+/// Implementations may be a foreground Dart stream (development/fallback) or a
+/// native background recorder. They must persist points durably before
+/// emitting [ActivityRecorderEventType.pointBatchAvailable], so the Flutter
+/// isolate is never the only owner of active-recording data.
+abstract class ActivityLocationRecorder {
+  /// Broadcast stream of recorder events.
+  Stream<ActivityRecorderEvent> get events;
+
+  /// Begins collecting and persisting points for [request].
+  Future<void> start(ActivityRecorderStartRequest request);
+
+  /// Pauses collection while keeping the active session recoverable.
+  ///
+  /// This is always a manual pause (i.e. an explicit user action bridged
+  /// through `ActivityRecordingService.pause`); implementations must stop
+  /// monitoring location entirely so a manual pause can never auto-resume.
+  /// Automatic pauses are signaled instead via
+  /// [ActivityRecorderEventType.autoPaused]/[ActivityRecorderEventType.autoResumed]
+  /// events, which keep monitoring alive.
+  Future<void> pause();
+
+  /// Resumes collection, starting a new track segment.
+  Future<void> resume();
+
+  /// Stops collection and marks the active session as completed.
+  Future<void> stop();
+
+  /// Cancels collection and clears the active session and its points.
+  Future<void> discard();
+
+  /// Returns persisted points from [sinceOffset] for incremental syncing.
+  Future<List<RecordedActivityPoint>> drain({int sinceOffset = 0});
+
+  /// Reconnects to the existing session without pausing a live recorder.
+  /// Returns `recording` only when collection is running or being restarted,
+  /// `paused` when explicit user action is needed, or `null` when absent.
+  /// Does not complete, discard, or replace an interrupted recording.
+  Future<ActiveActivitySession?> recoverActiveSession();
+
+  /// Releases resources held by the recorder.
+  Future<void> dispose();
+}
+
+abstract class ActivitySensorRecorder {
+  Future<void> appendSensorSample({
+    required String localSessionId,
+    required RecordedSensorSample sample,
+  });
+
+  Future<List<RecordedSensorSample>> drainSensorSamples({
+    required String localSessionId,
+  });
+}

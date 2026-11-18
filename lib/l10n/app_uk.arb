@@ -1,0 +1,563 @@
+{
+  "@@locale": "uk",
+  "activityStatMaxSpeed": "Макс. швидкість",
+  "activityStatElevationGain": "Набір висоти",
+  "error": "Помилка",
+  "ok": "OK",
+  "cancel": "Скасувати",
+  "save": "Зберегти",
+  "back": "Назад",
+  "requiredField": "Це поле обов'язкове",
+  "invalidUrl": "Введіть дійсний URL",
+  "errorActivityUploadFailed": "Не вдалося завантажити активність",
+  "errorActivityUploadFailedWithDetails": "Не вдалося завантажити активність: {details}",
+  "errorActivityIngestionUnsupportedFormat": "Формат файлу не підтримується",
+  "errorActivityIngestionInvalidFile": "Файл пошкоджено або його не вдалося прочитати",
+  "errorActivityIngestionNoActivitiesFound": "У файлі не знайдено активностей",
+  "errorActivityIngestionProcessingFailed": "Під час імпорту активності сталася помилка. Спробуйте ще раз.",
+  "errorActivityIngestionProviderUnavailable": "Постачальник активностей зараз недоступний. Спробуйте пізніше.",
+  "errorActivityUploadNotConfigured": "Завантаження активностей ще не налаштовано",
+  "errorActivityGpxCleanupFailed": "Не вдалося видалити тимчасовий файл активності",
+  "errorActivityGpxFileWriteFailed": "Не вдалося підготувати файл для завантаження активності",
+  "errorActivityLocalActivityNotFound": "Не вдалося знайти цю локальну активність",
+  "errorActivityLocalDeleteFailed": "Не вдалося видалити локальну активність",
+  "errorActivityLocalGpxMissing": "Локальний файл GPX недоступний",
+  "errorActivityLocalLoadFailed": "Не вдалося завантажити локальні активності",
+  "errorActivityLocalRecordInvalid": "Не вдалося зберегти цю активність",
+  "errorActivityLocalSaveFailed": "Не вдалося зберегти активність локально",
+  "errorFetchProvidersFailed": "Не вдалося завантажити постачальників входу",
+  "errorFetchProvidersFailedWithDetails": "Не вдалося завантажити постачальників входу: {details}",
+  "errorFetchServerSettingsFailed": "Не вдалося завантажити налаштування сервера",
+  "errorFetchServerSettingsFailedWithDetails": "Не вдалося завантажити налаштування сервера: {details}",
+  "errorLoginError": "Не вдалося увійти",
+  "errorLoginErrorWithDetails": "Не вдалося увійти: {details}",
+  "errorLoginFailed": "Помилка входу",
+  "errorLoginFailedWithDetails": "Помилка входу: {details}",
+  "errorMfaVerificationError": "Не вдалося перевірити код MFA",
+  "errorMfaVerificationErrorWithDetails": "Не вдалося перевірити код MFA: {details}",
+  "errorMfaVerificationFailed": "Помилка перевірки MFA",
+  "errorMfaVerificationFailedWithDetails": "Помилка перевірки MFA: {details}",
+  "errorNoSessionIdReceived": "Сервер не повернув ідентифікатор сеансу",
+  "errorNotAuthenticated": "Ви не ввійшли",
+  "errorPkceVerifierMissingRestartLogin": "Верифікатор входу не знайдено. Почніть вхід знову.",
+  "errorServerUrlNotConfigured": "URL сервера не налаштовано",
+  "errorInsecureTransportNotAllowed": "Цей сервер потребує безпечного (HTTPS) з'єднання",
+  "errorSessionExpired": "Ваш сеанс завершився. Увійдіть знову.",
+  "errorSsoTokenExchangeError": "Не вдалося завершити вхід через SSO",
+  "errorSsoTokenExchangeErrorWithDetails": "Не вдалося завершити вхід через SSO: {details}",
+  "errorTokenExchangeFailed": "Помилка обміну токенів",
+  "errorTokenExchangeFailedWithDetails": "Помилка обміну токенів: {details}",
+  "errorRequestTimeout": "Час очікування запиту вичерпано. Перевірте з'єднання й повторіть спробу.",
+  "errorSecureStorageDeleteFailed": "Не вдалося видалити з безпечного сховища. Сховище пристрою може бути недоступним.",
+  "errorSecureStorageReadFailed": "Не вдалося прочитати з безпечного сховища. Сховище пристрою може бути недоступним.",
+  "errorSecureStorageWriteFailed": "Не вдалося записати в безпечне сховище. Сховище пристрою може бути недоступним.",
+  "errorUnexpectedResponseFormat": "Сервер повернув неочікувану відповідь",
+  "errorUnsupportedHttpMethod": "Непідтримуваний метод HTTP",
+  "errorUnsupportedHttpMethodWithDetails": "Непідтримуваний метод HTTP: {details}",
+  "loginTitle": "Вхід",
+  "login": "Увійти",
+  "logout": "Вийти",
+  "logoutConfirmTitle": "Вийти",
+  "logoutConfirmMessage": "Ви впевнені, що хочете вийти?",
+  "logoutServerFailedWarning": "Не вдалося вийти із сервера, але вихід виконано локально",
+  "ssoBrowserLaunchFailed": "Не вдалося відкрити вхід через SSO у системному браузері",
+  "ssoSignInWith": "Увійти через {provider}",
+  "ssoOrDivider": "АБО",
+  "next": "Далі",
+  "username": "Ім'я користувача",
+  "usernameHint": "Введіть своє ім'я користувача",
+  "password": "Пароль",
+  "passwordHint": "Введіть свій пароль",
+  "showPassword": "Показати пароль",
+  "mfaTitle": "Двофакторна автентифікація",
+  "mfaCode": "Код MFA",
+  "mfaCodeHint": "Введіть 6-значний код",
+  "mfaCodeRequired": "Введіть код MFA",
+  "verify": "Перевірити",
+  "activityDiscard": "Відхилити",
+  "activityDiscardConfirmMessage": "Це видалить записані точки цієї активності.",
+  "activityDiscardConfirmTitle": "Відхилити активність?",
+  "activityLocationPermissionDenied": "Для запису активності потрібен дозвіл на доступ до геопозиції.",
+  "activityLocationPermissionDeniedForever": "Дозвіл на геопозицію заблоковано. Відкрийте налаштування, щоб дозволити доступ до геопозиції.",
+  "activityLocationServiceDisabled": "Служби геопозиції вимкнено.",
+  "activityLocationStreamFailed": "Оновлення геопозиції несподівано припинилися.",
+  "activityGpxGenerationFailed": "Не вдалося створити файл GPX активності.",
+  "activityLocalSaveFailed": "Не вдалося зберегти цю активність на цьому пристрої.",
+  "activityOpenSettings": "Відкрити налаштування",
+  "activityPause": "Пауза",
+  "activityRecordingEmpty": "Жодної точки GPS не записано.",
+  "activityRecordingFailed": "Помилка запису.",
+  "activityResume": "Продовжити",
+  "activityRetryUpload": "Повторити завантаження",
+  "activityDone": "Готово",
+  "activityViewHistory": "Переглянути історію",
+  "activityDeleteLocal": "Видалити локальну копію",
+  "activityExportGpx": "Поділитися файлом GPX",
+  "activityExportGpxSubject": "GPX активності Strivara",
+  "activityDeleteLocalConfirmTitle": "Видалити локальну активність?",
+  "activityDeleteLocalConfirmMessage": "Це видалить запис локальної активності та файл GPX із цього пристрою.",
+  "activityStart": "Почати",
+  "activityBackgroundPermissionTitle": "Дозволити відстеження у фоновому режимі?",
+  "activityBackgroundPermissionMessage": "Strivara потребує, щоб фонова геопозиція була встановлена на «Завжди», щоб запис тривав, коли застосунок у фоні, екран заблоковано або ви перемикаєте застосунки.",
+  "activityBackgroundPermissionContinue": "Продовжити",
+  "activityBackgroundPermissionRequired": "Відстеження у фоновому режимі на iPhone та iPad потребує геопозиції, встановленої на «Завжди».",
+  "activityBackgroundPermissionSettingsTitle": "Фонове відстеження вимкнено",
+  "activityBackgroundPermissionSettingsMessage": "Щоб надійно записувати у фоновому режимі або із заблокованим екраном, відкрийте Налаштування та встановіть Геопозицію на «Завжди» для Strivara.",
+  "activityTrackingNotificationTitle": "Запис активності",
+  "activityTrackingNotificationText": "Strivara відстежує вашу геопозицію, щоб записати цю активність.",
+  "activityStatDistance": "Відстань",
+  "activityStatDuration": "Час",
+  "activityStatSpeed": "Швидкість",
+  "activityStatPace": "Темп",
+  "activityStop": "Зупинити",
+  "activityStopAndSave": "Зупинити та зберегти",
+  "activityStopConfirmMessage": "Виберіть, чи зберегти цей запис, чи відхилити його.",
+  "activityStopConfirmTitle": "Завершити активність?",
+  "activityStopping": "Зупинка",
+  "activityTypeHike": "Похід",
+  "activityTypeLabel": "Тип активності",
+  "activityTypeOther": "Інше",
+  "activityTypeRide": "Велосипед",
+  "activityTypeRun": "Біг",
+  "activityTypeWalk": "Ходьба",
+  "activityUploadFailed": "Помилка завантаження",
+  "activityUploadCleanupFailed": "Завантажено, але не вдалося очистити",
+  "activityUploadReady": "Готово до завантаження",
+  "activityUploaded": "Завантажено",
+  "activityUploading": "Завантаження",
+  "activityUploadStatusPending": "Очікує",
+  "activityUploadStatusUploaded": "Завантажено",
+  "activityUploadStatusFailed": "Не вдалося",
+  "activityHistoryTitle": "Історія активностей",
+  "activityHistorySettingsSubtitle": "Завершені активності, збережені на цьому пристрої",
+  "activityRetainUploadedGpx": "Зберігати завантажені файли GPX",
+  "activityRetainUploadedGpxSubtitle": "Зберігає завершені файли маршрутів у приватному сховищі застосунку після завантаження.",
+  "activityAutoPauseTitle": "Автоматична пауза",
+  "activityAutoPauseSubtitle": "Автоматично призупиняє, коли ви припиняєте рух",
+  "activityAutoPauseToggleLabel": "Автоматично призупиняти",
+  "activityAutoPauseToggleDescription": "Запис автоматично призупиняється, коли ви припиняєте рух, і відновлюється, щойно ви знову починаєте рухатися.",
+  "activityAutoPauseDelayHelperText": "Виберіть, скільки часу без руху чекати перед призупиненням.",
+  "activityAutoPauseDelayOptionLabel": "{seconds} с",
+  "activityAutoPausedIndicator": "Автоматично призупинено",
+  "audioAnnouncementsAutoPaused": "Запис призупинено",
+  "audioAnnouncementsAutoResumed": "Запис відновлено",
+  "activityHistoryEmpty": "На цьому пристрої немає збережених завершених активностей.",
+  "activityHistoryLoadFailed": "Не вдалося завантажити локальні активності.",
+  "activityHistoryRefresh": "Оновити",
+  "activityHistoryLocalActivities": "Локальні активності",
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryDuration": "Тривалість: {duration}",
+  "activityHistoryDistance": "Відстань: {distance}",
+  "activityHistoryUploadStatus": "Завантаження: {status}",
+  "activityHistoryLoadMore": "Завантажити ще",
+  "activityHistoryDetailsTitle": "Деталі активності",
+  "activityHistoryDetailsMissing": "Ця локальна активність більше недоступна.",
+  "activityHistorySummary": "Підсумок",
+  "activityHistoryActions": "Дії",
+  "activityHistoryType": "Тип",
+  "activityHistoryStartedAt": "Початок",
+  "activityHistoryEndedAt": "Завершення",
+  "activityHistoryDurationLabel": "Тривалість",
+  "activityHistoryDistanceLabel": "Відстань",
+  "activityHistoryAverageSpeed": "Середня швидкість",
+  "activityHistoryPointCount": "Точки GPS",
+  "activityHistoryUploadStatusLabel": "Завантаження",
+  "activityHistoryGpxStatus": "Файл GPX",
+  "activityHistoryGpxAvailable": "Збережено на цьому пристрої",
+  "activityHistoryGpxMissing": "Недоступно на цьому пристрої",
+  "mapTab": "Мапа",
+  "myLocation": "Моє місцеположення",
+  "settingsTab": "Налаштування",
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "settingsScreen": "Налаштування",
+  "language": "Мова",
+  "languageSystemDefault": "Системна за замовчуванням",
+  "serverSettings": "Сервер",
+  "signInConnectServer": "Увійти",
+  "signInConnectServerSubtitle": "Записуйте офлайн зараз і синхронізуйте активності пізніше",
+  "serverSettingsTitle": "Налаштування сервера",
+  "loggedIn": "Ви ввійшли",
+  "notConfigured": "Не налаштовано",
+  "notLoggedIn": "Ви не ввійшли",
+  "serverUrl": "URL сервера",
+  "serverUrlHint": "example.com",
+  "warnHttpServerUrlTitle": "Незахищене з'єднання",
+  "warnHttpServerUrlMessage": "Цей URL сервера використовує звичайний HTTP. Ваші облікові дані та дані передаватимуться без шифрування. Продовжуйте, лише якщо ви розумієте й приймаєте ризик.",
+  "warnHttpServerUrlConfirm": "Усе одно продовжити",
+  "tileServerUrl": "URL сервера картографічних плиток",
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "tileServerHostWarningTitle": "Інший хост сервера плиток",
+  "tileServerHostWarningMessage": "Хост сервера плиток відрізняється від хоста вашого сервера Strivara. Плитки завантажуватимуться зі стороннього сервера. Продовжити?",
+  "savedSuccessfully": "Налаштування успішно збережено",
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "diagnostics": "Діагностика",
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "Не вдалося відкрити посилання",
+  "diagnosticsTitle": "Діагностика",
+  "diagnosticsCollection": "Збір",
+  "diagnosticsEnable": "Збирати діагностику",
+  "diagnosticsEnableSubtitle": "Зберігати останні події та помилки застосунку на цьому пристрої",
+  "diagnosticsDisabled": "Збір діагностики вимкнено. Увімкніть його, щоб почати фіксувати події та помилки застосунку на цьому пристрої.",
+  "diagnosticsEmpty": "Ще не зібрано жодних діагностичних даних.",
+  "diagnosticsCopy": "Копіювати",
+  "diagnosticsCopied": "Діагностику скопійовано",
+  "diagnosticsClear": "Очистити",
+  "diagnosticsCleared": "Діагностику очищено",
+  "diagnosticsSummary": "Підсумок",
+  "diagnosticsLastUpdated": "Останнє оновлення",
+  "diagnosticsEventsCount": "Події: {count}",
+  "diagnosticsErrorsCount": "Помилки: {count}",
+  "diagnosticsEvents": "Події",
+  "diagnosticsNoEvents": "Подій не зафіксовано",
+  "diagnosticsEventTitle": "Подія: {event}",
+  "diagnosticsErrors": "Помилки",
+  "diagnosticsErrorTitle": "Помилка: {type}",
+  "diagnosticsActions": "Дії",
+  "diagnosticsRawReport": "Необроблений звіт",
+  "errorHealthGpxBuildFailed": "Не вдалося конвертувати тренування в GPX",
+  "errorHealthImportFailed": "Не вдалося імпортувати тренування",
+  "errorHealthImportFailedWithDetails": "Не вдалося імпортувати тренування: {details}",
+  "errorHealthPermissionDenied": "У доступі до даних про здоров’я відмовлено",
+  "errorHealthReadFailed": "Не вдалося прочитати дані про стан здоров'я",
+  "healthSyncSettingsTitle": "Синхронізація здоров'я",
+  "healthSyncSettingsSubtitle": "Імпортуйте тренування зі своєї платформи здоров’я",
+  "healthSyncScreenTitle": "Синхронізація здоров'я",
+  "healthSyncAuthorize": "Підключіться до даних про здоров’я",
+  "healthSyncInstallProvider": "Встановіть Health Connect",
+  "healthSyncInstallProviderDescription": "Для синхронізації тренувань потрібен Health Connect. Встановіть його, щоб продовжити.",
+  "healthSyncUnsupported": "Синхронізація здоров'я недоступна на цьому пристрої.",
+  "healthSyncSelectAll": "Вибрати все",
+  "healthSyncClearSelection": "ясно",
+  "healthSyncImportSelected": "Імпорт вибраного ({count})",
+  "healthSyncImportedCount": "Імпортовано {count} тренувань.",
+  "healthSyncNoRouteLabel": "Немає маршруту GPS",
+  "healthSyncEmptyState": "Не знайдено тренувань за вибраний період.",
+  "healthSyncRouteConsentGuidance": "Деякі тренування було пропущено, оскільки не було надано доступ до маршруту вправ. Відкрийте Health Connect → Дозволи та дозвольте маршрути вправ для Strivara.",
+  "healthSyncAutoSyncTitle": "Автоматична синхронізація під час відновлення",
+  "healthSyncAutoSyncSubtitle": "Імпортувати нові тренування автоматично, коли відкривається програма.",
+  "healthSyncNoRoutesExplanation": "Ці тренування не включають GPS-маршрут, тому їх не можна імпортувати. Деякі програми (наприклад, Garmin Connect) записують дії в Apple Health, не повідомляючи маршрут. Тренування, записані за допомогою Apple Watch, містять маршрути та можуть бути імпортовані.",
+  "healthSyncBadgeNonImportable": "Неімпортний",
+  "deviceAccessTitle": "Доступ до пристрою",
+  "deviceAccessSubtitle": "Керуйте доступом до даних про місцезнаходження та здоров’я",
+  "deviceAccessLocationSection": "Розташування",
+  "deviceAccessHealthSection": "Дані про здоров'я",
+  "deviceAccessLocationTitle": "Доступ до місцезнаходження",
+  "deviceAccessHealthTitle": "Доступ до даних про здоров'я",
+  "deviceAccessChecking": "Перевірка доступу…",
+  "deviceAccessLocationServicesOff": "Служби локації вимкнено",
+  "deviceAccessLocationAlways": "Дозволено весь час",
+  "deviceAccessLocationWhileUsing": "Дозволено під час використання програми",
+  "deviceAccessLocationBlocked": "Заблоковано в системних налаштуваннях",
+  "deviceAccessLocationNotAllowed": "Не допускається",
+  "deviceAccessHealthUnavailable": "Недоступно на цьому пристрої",
+  "deviceAccessHealthRequired": "Потрібен Health Connect",
+  "deviceAccessHealthSetUp": "Оздоровчий доступ налаштований",
+  "deviceAccessHealthNeedsAttention": "Доступ потребує уваги",
+  "deviceAccessHealthNotConnected": "Не підключено",
+  "connectedToServer": "Підключено до {server}",
+  "serverProtocol": "Протокол",
+  "healthAccessScreenTitle": "Оздоровчий доступ",
+  "healthAccessRequestedData": "Запитувані дані",
+  "healthAccessWorkouts": "Тренування",
+  "healthAccessWorkoutRoutes": "Маршрути тренувань",
+  "healthAccessHeartRate": "ЧСС",
+  "healthAccessWorkoutSummary": "Відстань, калорії та кроки тренування",
+  "healthAccessAllowed": "Дозволено",
+  "healthAccessNeedsAttention": "Потребує уваги",
+  "healthAccessManagedBySystem": "Керується в налаштуваннях системи",
+  "healthAccessSystemManagedNotice": "HealthKit не розкриває, які дані може читати Strivara. Переглянути доступ у додатку Health.",
+  "healthAccessReview": "Перегляньте доступ до охорони здоров’я",
+  "healthAccessReviewIos": "Як перевірити доступ",
+  "healthAccessDisconnect": "Від’єднати дані про здоров’я",
+  "healthAccessDisconnectTitle": "Від’єднати дані про здоров’я?",
+  "healthAccessDisconnectMessage": "Автоматичний імпорт і локальну історію імпорту для цього сервера буде скинуто. Наявні активності залишаться в історії.",
+  "healthAccessReviewIosInstructions": "Відкрийте програму «Здоров’я», торкніться свого зображення профілю, а потім «Програми та служби». Виберіть Strivara і оновіть категорії даних.",
+  "healthSyncRouteConsentGuidanceIos": "Деякі тренування було пропущено, оскільки Strivara не міг прочитати їхні маршрути GPS. У програмі Health відкрийте свій профіль, потім Apps and Services, виберіть Strivara і дозвольте Workout Routes.",
+  "healthSyncReviewAccess": "Огляд доступу",
+  "healthSyncViewAvailable": "Доступні",
+  "healthSyncViewImported": "Імпортовані",
+  "healthSyncDateRange": "Період тренувань",
+  "healthSyncRange30Days": "Останні 30 днів",
+  "healthSyncRange3Months": "Останні 3 місяці",
+  "healthSyncRange6Months": "Останні 6 місяців",
+  "healthSyncRangeYear": "Останній рік",
+  "healthSyncRangeAll": "Уся історія",
+  "healthSyncRangeCustom": "Власний період",
+  "healthSyncImportedEmpty": "Немає імпортованих тренувань для цього підключення.",
+  "healthSyncImportedAt": "Імпортовано: {dateTime}",
+  "healthSyncRestore": "Відновити",
+  "sensorsTitle": "Датчики",
+  "sensorsSettingsSubtitle": "Монітори пульсу та інші зовнішні датчики",
+  "sensorsHeartRateSection": "Пульс",
+  "sensorsHeartRateHelp": "Підключіть Bluetooth-монітор пульсу, щоб бачити свій пульс у реальному часі.",
+  "sensorsBluetoothOff": "Bluetooth вимкнено. Увімкніть його, щоб підключити датчик.",
+  "sensorsBluetoothUnauthorized": "Дозвольте доступ до Bluetooth, щоб підключити датчик.",
+  "sensorsBluetoothUnsupported": "Цей пристрій не підтримує Bluetooth Low Energy.",
+  "sensorsScan": "Шукати датчики",
+  "sensorsScanning": "Пошук…",
+  "sensorsStopScan": "Зупинити",
+  "sensorsNoDevices": "Датчиків пульсу ще не знайдено.",
+  "sensorsAvailableSection": "Доступні датчики",
+  "sensorsSavedSection": "Збережений датчик",
+  "sensorsConnect": "Підключити",
+  "sensorsConnecting": "Підключення…",
+  "sensorsConnected": "Підключено",
+  "sensorsDisconnect": "Відключити",
+  "sensorsForget": "Забути",
+  "sensorsConnectionFailed": "Не вдалося підключитися. Спробуйте ще раз.",
+  "sensorsPermissionRequired": "Для пошуку датчиків потрібен дозвіл на Bluetooth.",
+  "sensorsUnknownDevice": "Невідомий датчик",
+  "sensorsBpm": "{bpm} bpm",
+  "activityStatHeartRate": "Пульс",
+  "activityStatAvgHeartRate": "Сер. пульс",
+  "sensorsPowerSection": "Потужність",
+  "sensorsPowerHelp": "Підключіть Bluetooth-вимірювач потужності, щоб бачити свою потужність у реальному часі.",
+  "sensorsNoPowerDevices": "Вимірювачів потужності ще не знайдено.",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "Каденс",
+  "sensorsCadenceHelp": "Підключіть Bluetooth-датчик каденсу, щоб бачити свій каденс у реальному часі.",
+  "sensorsNoCadenceDevices": "Датчиків каденсу ще не знайдено.",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatPower": "Потужність",
+  "activityStatAvgPower": "Сер. потужність",
+  "activityStatCadence": "Каденс",
+  "activityStatAvgCadence": "Сер. каденс",
+  "diagnosticsRemoteTitle": "Віддалене звітування про збої",
+  "diagnosticsRemoteEnable": "Надсилати звіти про збої",
+  "diagnosticsRemoteEnableSubtitle": "Надсилайте звіти про збої та помилки на діагностичний сервер. Це незалежно від локальної діагностики; можна ввімкнути обидва, одне або жодного.",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "Віддалене звітування про збої недоступне в цій версії.",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} м",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} км",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} фут",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} ми",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} км/год",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} ми/год",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} хв/км",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} хв/ми",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Одиниці виміру",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Одиниці відстані, швидкості та висоти",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "За регіоном пристрою",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Метричні (км)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "Імперські (ми)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Голосові оголошення",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Голосові оновлення про відстань, час, темп або швидкість",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Оголошувати прогрес активності",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Вимовляє вашу відстань, час, темп або швидкість під час запису",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Приглушувати інший звук під час озвучення",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Тимчасово знижує гучність іншого звуку під час кожного оголошення",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Інтервал оголошень за видом активності",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Відстань",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Час",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "Кожні {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "Кожні {minutes} хв",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Зменшити інтервал",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Збільшити інтервал",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Прослухати приклад",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "Попереднє відтворення оголошення недоступне на цьому пристрої",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "Зміни застосуються до наступного запису.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Відстань {distance}. Час {duration}. Коло: {lapMetric}. Загалом: {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}

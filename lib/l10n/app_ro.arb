@@ -1,0 +1,563 @@
+{
+  "@@locale": "ro",
+  "activityStatMaxSpeed": "Viteză maximă",
+  "activityStatElevationGain": "Urcare",
+  "error": "Eroare",
+  "ok": "OK",
+  "cancel": "Anulează",
+  "save": "Salvează",
+  "back": "Înapoi",
+  "requiredField": "Acest câmp este obligatoriu",
+  "invalidUrl": "Introduceți un URL valid",
+  "errorActivityUploadFailed": "Nu s-a putut încărca activitatea",
+  "errorActivityUploadFailedWithDetails": "Nu s-a putut încărca activitatea: {details}",
+  "errorActivityIngestionUnsupportedFormat": "Formatul fișierului nu este acceptat",
+  "errorActivityIngestionInvalidFile": "Fișierul este corupt sau nu a putut fi citit",
+  "errorActivityIngestionNoActivitiesFound": "Nu s-au găsit activități în fișier",
+  "errorActivityIngestionProcessingFailed": "A apărut o eroare la importarea activității. Încearcă din nou.",
+  "errorActivityIngestionProviderUnavailable": "Furnizorul de activități nu este disponibil momentan. Încearcă din nou mai târziu.",
+  "errorActivityUploadNotConfigured": "Încărcarea activităților nu este încă configurată",
+  "errorActivityGpxCleanupFailed": "Nu s-a putut șterge fișierul temporar al activității",
+  "errorActivityGpxFileWriteFailed": "Nu s-a putut pregăti fișierul pentru încărcarea activității",
+  "errorActivityLocalActivityNotFound": "Această activitate locală nu a putut fi găsită",
+  "errorActivityLocalDeleteFailed": "Activitatea locală nu a putut fi ștearsă",
+  "errorActivityLocalGpxMissing": "Fișierul GPX local nu este disponibil",
+  "errorActivityLocalLoadFailed": "Activitățile locale nu au putut fi încărcate",
+  "errorActivityLocalRecordInvalid": "Această activitate nu a putut fi salvată",
+  "errorActivityLocalSaveFailed": "Activitatea nu a putut fi salvată local",
+  "errorFetchProvidersFailed": "Furnizorii de autentificare nu au putut fi încărcați",
+  "errorFetchProvidersFailedWithDetails": "Furnizorii de autentificare nu au putut fi încărcați: {details}",
+  "errorFetchServerSettingsFailed": "Setările serverului nu au putut fi încărcate",
+  "errorFetchServerSettingsFailedWithDetails": "Setările serverului nu au putut fi încărcate: {details}",
+  "errorLoginError": "Autentificarea nu a reușit",
+  "errorLoginErrorWithDetails": "Autentificarea nu a reușit: {details}",
+  "errorLoginFailed": "Autentificare eșuată",
+  "errorLoginFailedWithDetails": "Autentificare eșuată: {details}",
+  "errorMfaVerificationError": "Codul MFA nu a putut fi verificat",
+  "errorMfaVerificationErrorWithDetails": "Codul MFA nu a putut fi verificat: {details}",
+  "errorMfaVerificationFailed": "Verificarea MFA a eșuat",
+  "errorMfaVerificationFailedWithDetails": "Verificarea MFA a eșuat: {details}",
+  "errorNoSessionIdReceived": "Nu s-a primit niciun ID de sesiune de la server",
+  "errorNotAuthenticated": "Nu sunteți autentificat",
+  "errorPkceVerifierMissingRestartLogin": "Verificatorul de autentificare nu a fost găsit. Reîncepeți autentificarea.",
+  "errorServerUrlNotConfigured": "URL-ul serverului nu este configurat",
+  "errorInsecureTransportNotAllowed": "Acest server necesită o conexiune securizată (HTTPS)",
+  "errorSessionExpired": "Sesiunea dvs. a expirat. Autentificați-vă din nou.",
+  "errorSsoTokenExchangeError": "Autentificarea SSO nu a putut fi finalizată",
+  "errorSsoTokenExchangeErrorWithDetails": "Autentificarea SSO nu a putut fi finalizată: {details}",
+  "errorTokenExchangeFailed": "Schimbul de token-uri a eșuat",
+  "errorTokenExchangeFailedWithDetails": "Schimbul de token-uri a eșuat: {details}",
+  "errorRequestTimeout": "Cererea a expirat. Verificați conexiunea și încercați din nou.",
+  "errorSecureStorageDeleteFailed": "Nu se poate șterge din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.",
+  "errorSecureStorageReadFailed": "Nu se poate citi din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.",
+  "errorSecureStorageWriteFailed": "Nu se poate scrie în stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.",
+  "errorUnexpectedResponseFormat": "Serverul a returnat un răspuns neahteptat",
+  "errorUnsupportedHttpMethod": "Metodă HTTP neacceptată",
+  "errorUnsupportedHttpMethodWithDetails": "Metodă HTTP neacceptată: {details}",
+  "loginTitle": "Autentificare",
+  "login": "Autentificare",
+  "logout": "Deconectare",
+  "logoutConfirmTitle": "Deconectare",
+  "logoutConfirmMessage": "Sigur doriți să vă deconectați?",
+  "logoutServerFailedWarning": "Deconectarea de la server nu a reușit, dar v-ați deconectat local",
+  "ssoBrowserLaunchFailed": "Autentificarea SSO nu a putut fi deschisă în browserul de sistem",
+  "ssoSignInWith": "Autentificare cu {provider}",
+  "ssoOrDivider": "SAU",
+  "next": "Înainte",
+  "username": "Nume de utilizator",
+  "usernameHint": "Introduceți numele de utilizator",
+  "password": "Parolă",
+  "passwordHint": "Introduceți parola",
+  "showPassword": "Afișează parola",
+  "mfaTitle": "Autentificare cu doi factori",
+  "mfaCode": "Cod MFA",
+  "mfaCodeHint": "Introduceți codul din 6 cifre",
+  "mfaCodeRequired": "Introduceți codul MFA",
+  "verify": "Verifică",
+  "activityDiscard": "Renunță",
+  "activityDiscardConfirmMessage": "Aceasta va șterge punctele înregistrate ale acestei activități.",
+  "activityDiscardConfirmTitle": "Renunțați la activitate?",
+  "activityLocationPermissionDenied": "Permisiunea de localizare este necesară pentru a înregistra o activitate.",
+  "activityLocationPermissionDeniedForever": "Permisiunea de localizare este blocată. Deschideți setările pentru a permite accesul la locație.",
+  "activityLocationServiceDisabled": "Serviciile de localizare sunt dezactivate.",
+  "activityLocationStreamFailed": "Actualizările de locație s-au oprit neașteptat.",
+  "activityGpxGenerationFailed": "Nu s-a putut crea fișierul GPX al activității.",
+  "activityLocalSaveFailed": "Această activitate nu a putut fi salvată pe acest dispozitiv.",
+  "activityOpenSettings": "Deschide setările",
+  "activityPause": "Pauză",
+  "activityRecordingEmpty": "Nu a fost înregistrat niciun punct GPS.",
+  "activityRecordingFailed": "Înregistrarea a eșuat.",
+  "activityResume": "Reia",
+  "activityRetryUpload": "Reîncearcă încărcarea",
+  "activityDone": "Gata",
+  "activityViewHistory": "Vezi istoricul",
+  "activityDeleteLocal": "Șterge copia locală",
+  "activityExportGpx": "Partajează fișierul GPX",
+  "activityExportGpxSubject": "GPX activitate Strivara",
+  "activityDeleteLocalConfirmTitle": "Ștergeți activitatea locală?",
+  "activityDeleteLocalConfirmMessage": "Aceasta elimină înregistrarea activității locale și fișierul GPX de pe acest dispozitiv.",
+  "activityStart": "Începe",
+  "activityBackgroundPermissionTitle": "Permiteți urmărirea în fundal?",
+  "activityBackgroundPermissionMessage": "Strivara necesită locația în fundal setată la Întotdeauna, pentru ca înregistrarea să continue când aplicația este în fundal, ecranul este blocat sau schimbați aplicația.",
+  "activityBackgroundPermissionContinue": "Continuă",
+  "activityBackgroundPermissionRequired": "Urmărirea în fundal pe iPhone și iPad necesită locația setată la Întotdeauna.",
+  "activityBackgroundPermissionSettingsTitle": "Urmărirea în fundal este dezactivată",
+  "activityBackgroundPermissionSettingsMessage": "Pentru a înregistra fiabil în fundal sau cu ecranul blocat, deschideți Setările și setați Locația la Întotdeauna pentru Strivara.",
+  "activityTrackingNotificationTitle": "Se înregistrează activitatea",
+  "activityTrackingNotificationText": "Strivara vă urmărește locația pentru a înregistra această activitate.",
+  "activityStatDistance": "Distanță",
+  "activityStatDuration": "Timp",
+  "activityStatSpeed": "Viteză",
+  "activityStatPace": "Ritm",
+  "activityStop": "Oprește",
+  "activityStopAndSave": "Oprește și salvează",
+  "activityStopConfirmMessage": "Alegeți dacă doriți să păstrați această înregistrare sau să renunțați la ea.",
+  "activityStopConfirmTitle": "Încheiați activitatea?",
+  "activityStopping": "Se oprește",
+  "activityTypeHike": "Drumeție",
+  "activityTypeLabel": "Tip de activitate",
+  "activityTypeOther": "Altele",
+  "activityTypeRide": "Ciclism",
+  "activityTypeRun": "Alergare",
+  "activityTypeWalk": "Mers pe jos",
+  "activityUploadFailed": "Încărcarea a eșuat",
+  "activityUploadCleanupFailed": "Încărcat, dar curățarea a eșuat",
+  "activityUploadReady": "Gata de încărcare",
+  "activityUploaded": "Încărcat",
+  "activityUploading": "Se încarcă",
+  "activityUploadStatusPending": "În așteptare",
+  "activityUploadStatusUploaded": "Încărcat",
+  "activityUploadStatusFailed": "Eșuat",
+  "activityHistoryTitle": "Istoricul activităților",
+  "activityHistorySettingsSubtitle": "Activități finalizate salvate pe acest dispozitiv",
+  "activityRetainUploadedGpx": "Păstrează fișierele GPX încărcate",
+  "activityRetainUploadedGpxSubtitle": "Salvează fișierele de traseu finalizate în stocarea privată a aplicației după încărcare.",
+  "activityAutoPauseTitle": "Pauză automată",
+  "activityAutoPauseSubtitle": "Pune automat pauză când te oprești din mișcare",
+  "activityAutoPauseToggleLabel": "Pauză automată",
+  "activityAutoPauseToggleDescription": "Înregistrarea este pusă automat pe pauză când te oprești din mișcare și reia imediat ce te miști din nou.",
+  "activityAutoPauseDelayHelperText": "Alege cât timp fără mișcare se așteaptă înainte de pauză.",
+  "activityAutoPauseDelayOptionLabel": "{seconds} secunde",
+  "activityAutoPausedIndicator": "În pauză automată",
+  "audioAnnouncementsAutoPaused": "Înregistrare întreruptă",
+  "audioAnnouncementsAutoResumed": "Înregistrare reluată",
+  "activityHistoryEmpty": "Nicio activitate finalizată salvată pe acest dispozitiv.",
+  "activityHistoryLoadFailed": "Activitățile locale nu au putut fi încărcate.",
+  "activityHistoryRefresh": "Reîmprospătează",
+  "activityHistoryLocalActivities": "Activități locale",
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryDuration": "Durată: {duration}",
+  "activityHistoryDistance": "Distanță: {distance}",
+  "activityHistoryUploadStatus": "Încărcare: {status}",
+  "activityHistoryLoadMore": "Încarcă mai multe",
+  "activityHistoryDetailsTitle": "Detalii activitate",
+  "activityHistoryDetailsMissing": "Această activitate locală nu mai este disponibilă.",
+  "activityHistorySummary": "Rezumat",
+  "activityHistoryActions": "Acțiuni",
+  "activityHistoryType": "Tip",
+  "activityHistoryStartedAt": "Început",
+  "activityHistoryEndedAt": "Încheiat",
+  "activityHistoryDurationLabel": "Durată",
+  "activityHistoryDistanceLabel": "Distanță",
+  "activityHistoryAverageSpeed": "Viteză medie",
+  "activityHistoryPointCount": "Puncte GPS",
+  "activityHistoryUploadStatusLabel": "Încărcare",
+  "activityHistoryGpxStatus": "Fișier GPX",
+  "activityHistoryGpxAvailable": "Salvat pe acest dispozitiv",
+  "activityHistoryGpxMissing": "Indisponibil pe acest dispozitiv",
+  "mapTab": "Hartă",
+  "myLocation": "Locația mea",
+  "settingsTab": "Setări",
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "settingsScreen": "Setări",
+  "language": "Limbă",
+  "languageSystemDefault": "Implicit de sistem",
+  "serverSettings": "Server",
+  "signInConnectServer": "Autentificare",
+  "signInConnectServerSubtitle": "Înregistrați offline acum și sincronizați activitățile mai târziu",
+  "serverSettingsTitle": "Setările serverului",
+  "loggedIn": "Autentificat",
+  "notConfigured": "Neconfigurat",
+  "notLoggedIn": "Neautentificat",
+  "serverUrl": "URL server",
+  "serverUrlHint": "exemplu.com",
+  "warnHttpServerUrlTitle": "Conexiune nesecurizată",
+  "warnHttpServerUrlMessage": "Acest URL de server folosește HTTP necriptat. Datele dvs. de autentificare și datele vor fi transmise fără criptare. Continuați doar dacă înțelegeți și acceptați riscul.",
+  "warnHttpServerUrlConfirm": "Continuă oricum",
+  "tileServerUrl": "URL server de dale pentru hartă",
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "tileServerHostWarningTitle": "Gazdă diferită a serverului de dale",
+  "tileServerHostWarningMessage": "Gazda serverului de dale este diferită de gazda serverului dvs. Strivara. Dalele vor fi încărcate de la un server terț. Doriți să continuați?",
+  "savedSuccessfully": "Setările au fost salvate cu succes",
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "diagnostics": "Diagnosticare",
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "Linkul nu a putut fi deschis",
+  "diagnosticsTitle": "Diagnosticare",
+  "diagnosticsCollection": "Colectare",
+  "diagnosticsEnable": "Colectează diagnostice",
+  "diagnosticsEnableSubtitle": "Stochează evenimentele și erorile recente ale aplicației pe acest dispozitiv",
+  "diagnosticsDisabled": "Colectarea diagnosticelor este dezactivată. Activează-o pentru a începe să înregistrezi evenimentele și erorile aplicației pe acest dispozitiv.",
+  "diagnosticsEmpty": "Nu au fost capturate încă date de diagnosticare.",
+  "diagnosticsCopy": "Copiază",
+  "diagnosticsCopied": "Diagnosticare copiată",
+  "diagnosticsClear": "Șterge",
+  "diagnosticsCleared": "Diagnosticare ștearsă",
+  "diagnosticsSummary": "Rezumat",
+  "diagnosticsLastUpdated": "Ultima actualizare",
+  "diagnosticsEventsCount": "Evenimente: {count}",
+  "diagnosticsErrorsCount": "Erori: {count}",
+  "diagnosticsEvents": "Evenimente",
+  "diagnosticsNoEvents": "Niciun eveniment capturat",
+  "diagnosticsEventTitle": "Eveniment: {event}",
+  "diagnosticsErrors": "Erori",
+  "diagnosticsErrorTitle": "Eroare: {type}",
+  "diagnosticsActions": "Acțiuni",
+  "diagnosticsRawReport": "Raport brut",
+  "errorHealthGpxBuildFailed": "Nu s-a putut converti antrenamentul în GPX",
+  "errorHealthImportFailed": "Nu s-a putut importa antrenamentul",
+  "errorHealthImportFailedWithDetails": "Nu s-a putut importa antrenamentul: {details}",
+  "errorHealthPermissionDenied": "Accesul la datele de sănătate a fost interzis",
+  "errorHealthReadFailed": "Nu s-au putut citi datele de sănătate",
+  "healthSyncSettingsTitle": "Sincronizarea sănătății",
+  "healthSyncSettingsSubtitle": "Importați antrenamente de pe platforma dvs. de sănătate",
+  "healthSyncScreenTitle": "Sincronizarea sănătății",
+  "healthSyncAuthorize": "Conectați-vă la datele de sănătate",
+  "healthSyncInstallProvider": "Instalați Health Connect",
+  "healthSyncInstallProviderDescription": "Health Connect este necesar pentru a sincroniza antrenamentele. Instalați-l pentru a continua.",
+  "healthSyncUnsupported": "Sincronizarea sănătății nu este disponibilă pe acest dispozitiv.",
+  "healthSyncSelectAll": "Selectați toate",
+  "healthSyncClearSelection": "Clar",
+  "healthSyncImportSelected": "Import selectat ({count})",
+  "healthSyncImportedCount": "Au importat {count} antrenament(e).",
+  "healthSyncNoRouteLabel": "Fără traseu GPS",
+  "healthSyncEmptyState": "Nu s-au găsit antrenamente în perioada selectată.",
+  "healthSyncRouteConsentGuidance": "Unele antrenamente au fost omise, deoarece accesul la traseul exercițiului nu a fost acordat. Deschideți Health Connect → Permisiuni și permiteți rute de exerciții pentru Strivara.",
+  "healthSyncAutoSyncTitle": "Sincronizare automată la reluare",
+  "healthSyncAutoSyncSubtitle": "Importați automat antrenamente noi când se deschide aplicația.",
+  "healthSyncNoRoutesExplanation": "Aceste antrenamente nu includ o rută GPS, așa că nu pot fi importate. Unele aplicații (cum ar fi Garmin Connect) înregistrează activități în Apple Health fără a partaja traseul. Antrenamentele înregistrate cu Apple Watch includ rute și pot fi importate.",
+  "healthSyncBadgeNonImportable": "Neimportabil",
+  "deviceAccessTitle": "Acces la dispozitiv",
+  "deviceAccessSubtitle": "Gestionați locația și accesul la datele de sănătate",
+  "deviceAccessLocationSection": "Locație",
+  "deviceAccessHealthSection": "Date de sănătate",
+  "deviceAccessLocationTitle": "Acces la locație",
+  "deviceAccessHealthTitle": "Accesul la datele de sănătate",
+  "deviceAccessChecking": "Se verifică accesul...",
+  "deviceAccessLocationServicesOff": "Serviciile de localizare sunt dezactivate",
+  "deviceAccessLocationAlways": "Permis tot timpul",
+  "deviceAccessLocationWhileUsing": "Permis în timpul utilizării aplicației",
+  "deviceAccessLocationBlocked": "Blocat în setările sistemului",
+  "deviceAccessLocationNotAllowed": "Nu este permis",
+  "deviceAccessHealthUnavailable": "Nu este disponibil pe acest dispozitiv",
+  "deviceAccessHealthRequired": "Health Connect este necesar",
+  "deviceAccessHealthSetUp": "Accesul la sănătate configurat",
+  "deviceAccessHealthNeedsAttention": "Accesul necesită atenție",
+  "deviceAccessHealthNotConnected": "Nu este conectat",
+  "connectedToServer": "Conectat la {server}",
+  "serverProtocol": "Protocol de server",
+  "healthAccessScreenTitle": "Acces la sănătate",
+  "healthAccessRequestedData": "Date solicitate",
+  "healthAccessWorkouts": "Antrenamente",
+  "healthAccessWorkoutRoutes": "Trasee de antrenament",
+  "healthAccessHeartRate": "Ritmul cardiac",
+  "healthAccessWorkoutSummary": "Distanță, calorii și pași din antrenament",
+  "healthAccessAllowed": "Permis",
+  "healthAccessNeedsAttention": "Necesită atenție",
+  "healthAccessManagedBySystem": "Gestionat în setările sistemului",
+  "healthAccessSystemManagedNotice": "HealthKit nu dezvăluie ce date poate citi Strivara. Examinați accesul în aplicația Sănătate.",
+  "healthAccessReview": "Examinați accesul la sănătate",
+  "healthAccessReviewIos": "Cum să revizuiți accesul",
+  "healthAccessDisconnect": "Deconectează datele de sănătate",
+  "healthAccessDisconnectTitle": "Deconectați datele de sănătate?",
+  "healthAccessDisconnectMessage": "Importul automat și istoricul local al importurilor pentru acest server vor fi resetate. Activitățile existente rămân în istoric.",
+  "healthAccessReviewIosInstructions": "Deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii. Selectați Strivara și actualizați categoriile de date.",
+  "healthSyncRouteConsentGuidanceIos": "Unele antrenamente au fost omise, deoarece Strivara nu a putut citi traseele GPS. În aplicația Sănătate, deschideți profilul, apoi Aplicații și servicii, selectați Strivara și permiteți Rute de antrenament.",
+  "healthSyncReviewAccess": "Examinați accesul",
+  "healthSyncViewAvailable": "Disponibile",
+  "healthSyncViewImported": "Importate",
+  "healthSyncDateRange": "Perioada antrenamentelor",
+  "healthSyncRange30Days": "Ultimele 30 de zile",
+  "healthSyncRange3Months": "Ultimele 3 luni",
+  "healthSyncRange6Months": "Ultimele 6 luni",
+  "healthSyncRangeYear": "Ultimul an",
+  "healthSyncRangeAll": "Tot istoricul",
+  "healthSyncRangeCustom": "Perioadă personalizată",
+  "healthSyncImportedEmpty": "Nu există antrenamente importate pentru această conexiune.",
+  "healthSyncImportedAt": "Importat: {dateTime}",
+  "healthSyncRestore": "Restaurează",
+  "sensorsTitle": "Senzori",
+  "sensorsSettingsSubtitle": "Monitoare de ritm cardiac și alți senzori externi",
+  "sensorsHeartRateSection": "Ritm cardiac",
+  "sensorsHeartRateHelp": "Asociază un monitor de ritm cardiac Bluetooth pentru a-ți vedea ritmul cardiac în timp real.",
+  "sensorsBluetoothOff": "Bluetooth este dezactivat. Activează-l pentru a conecta un senzor.",
+  "sensorsBluetoothUnauthorized": "Permite accesul la Bluetooth pentru a conecta un senzor.",
+  "sensorsBluetoothUnsupported": "Acest dispozitiv nu acceptă Bluetooth Low Energy.",
+  "sensorsScan": "Caută senzori",
+  "sensorsScanning": "Se caută…",
+  "sensorsStopScan": "Oprește",
+  "sensorsNoDevices": "Nu s-au găsit încă senzori de ritm cardiac.",
+  "sensorsAvailableSection": "Senzori disponibili",
+  "sensorsSavedSection": "Senzor salvat",
+  "sensorsConnect": "Conectează",
+  "sensorsConnecting": "Se conectează…",
+  "sensorsConnected": "Conectat",
+  "sensorsDisconnect": "Deconectează",
+  "sensorsForget": "Uită",
+  "sensorsConnectionFailed": "Conectarea a eșuat. Încearcă din nou.",
+  "sensorsPermissionRequired": "Este necesară permisiunea Bluetooth pentru a găsi senzori.",
+  "sensorsUnknownDevice": "Senzor necunoscut",
+  "sensorsBpm": "{bpm} bpm",
+  "activityStatHeartRate": "Ritm cardiac",
+  "activityStatAvgHeartRate": "Ritm cardiac mediu",
+  "sensorsPowerSection": "Putere",
+  "sensorsPowerHelp": "Asociază un senzor de putere Bluetooth pentru a-ți vedea puterea în timp real.",
+  "sensorsNoPowerDevices": "Nu s-au găsit încă senzori de putere.",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "Cadență",
+  "sensorsCadenceHelp": "Asociază un senzor de cadență Bluetooth pentru a-ți vedea cadența în timp real.",
+  "sensorsNoCadenceDevices": "Nu s-au găsit încă senzori de cadență.",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatPower": "Putere",
+  "activityStatAvgPower": "Putere medie",
+  "activityStatCadence": "Cadență",
+  "activityStatAvgCadence": "Cadență medie",
+  "diagnosticsRemoteTitle": "Raportare de la distanță a blocărilor",
+  "diagnosticsRemoteEnable": "Trimite rapoarte de blocare",
+  "diagnosticsRemoteEnableSubtitle": "Trimite rapoarte de blocare și de eroare către un server de diagnosticare. Este independent de diagnosticarea locală; poți activa ambele, una sau niciuna.",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "Raportarea de la distanță a blocărilor nu este disponibilă în această versiune.",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} m",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} km",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} ft",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} mi",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} km/h",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} mph",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} min/km",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} min/mi",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Unități",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Unități de distanță, viteză și altitudine",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "Urmează regiunea dispozitivului",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Metric (km)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "Imperial (mi)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Anunțuri vocale",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Actualizări vocale despre distanță, timp, ritm sau viteză",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Anunță progresul activității",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Rostește distanța, timpul, ritmul sau viteza în timpul unei înregistrări",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Reduce alte sunete în timpul vorbirii",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Reduce temporar volumul altor sunete în timpul fiecărui anunț",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Interval de anunț în funcție de activitate",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Distanță",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Timp",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "La fiecare {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "La fiecare {minutes} min",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Micșorează intervalul",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Mărește intervalul",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Ascultă un exemplu",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "Previzualizarea anunțului nu este disponibilă pe acest dispozitiv",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "Modificările se aplică la următoarea înregistrare.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Distanță {distance}. Timp {duration}. Tură: {lapMetric}. Total: {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}

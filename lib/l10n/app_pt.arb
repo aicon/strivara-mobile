@@ -1,0 +1,1529 @@
+{
+  "@@locale": "pt",
+  "@@context": "Strivara mobile app - Traduções em português europeu (pt-PT) organizadas por funcionalidade; geradas como o locale base 'pt'",
+  "@sectionCommon": "=== COMUM / PARTILHADO (core/utils/dialog_utils.dart, core/utils/validators.dart) ===",
+  "error": "Erro",
+  "@error": {
+    "description": "Título de erro genérico - Usado em: dialog_utils.dart"
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "Rótulo do botão OK - Usado em: dialog_utils.dart"
+  },
+  "cancel": "Cancelar",
+  "@cancel": {
+    "description": "Rótulo do botão Cancelar - Usado em: dialog_utils.dart, server_settings_screen.dart"
+  },
+  "save": "Guardar",
+  "@save": {
+    "description": "Rótulo do botão Guardar - Usado em: server_settings_screen.dart"
+  },
+  "back": "Voltar",
+  "@back": {
+    "description": "Rótulo do botão Voltar - Usado em: login_screen.dart"
+  },
+  "requiredField": "Este campo é obrigatório",
+  "@requiredField": {
+    "description": "Mensagem de validação para campos obrigatórios - Usado em: validators.dart"
+  },
+  "invalidUrl": "Por favor, insira um URL válido",
+  "@invalidUrl": {
+    "description": "Mensagem de validação para URL inválido - Usado em: validators.dart"
+  },
+  "@sectionErrors": "=== ERROS (core/models/app_exception.dart, core/utils/error_localizations.dart) ===",
+  "errorActivityUploadFailed": "Não foi possível enviar a atividade",
+  "@errorActivityUploadFailed": {
+    "description": "Erro genérico de envio de atividade - Usado em: error_localizations.dart"
+  },
+  "errorActivityUploadFailedWithDetails": "Não foi possível enviar a atividade: {details}",
+  "@errorActivityUploadFailedWithDetails": {
+    "description": "Erro de envio de atividade com detalhes seguros de estado - Usado em: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "HTTP 422"
+      }
+    }
+  },
+  "errorActivityIngestionUnsupportedFormat": "O formato do ficheiro não é suportado",
+  "@errorActivityIngestionUnsupportedFormat": {
+    "description": "Envio falhou porque o formato do ficheiro não é suportado - Usado em: error_localizations.dart"
+  },
+  "errorActivityIngestionInvalidFile": "O ficheiro está corrompido ou não foi possível lê-lo",
+  "@errorActivityIngestionInvalidFile": {
+    "description": "Envio falhou porque o ficheiro está corrompido ou ilegível - Usado em: error_localizations.dart"
+  },
+  "errorActivityIngestionNoActivitiesFound": "Não foram encontradas atividades no ficheiro",
+  "@errorActivityIngestionNoActivitiesFound": {
+    "description": "Envio falhou porque o ficheiro não contém atividades - Usado em: error_localizations.dart"
+  },
+  "errorActivityIngestionProcessingFailed": "Ocorreu um erro ao importar a atividade. Tente novamente.",
+  "@errorActivityIngestionProcessingFailed": {
+    "description": "Envio falhou porque o servidor não conseguiu importar a atividade - Usado em: error_localizations.dart"
+  },
+  "errorActivityIngestionProviderUnavailable": "O fornecedor de atividades não está disponível neste momento. Tente novamente mais tarde.",
+  "@errorActivityIngestionProviderUnavailable": {
+    "description": "Envio falhou porque o fornecedor de atividades não está disponível - Usado em: error_localizations.dart"
+  },
+  "errorActivityUploadNotConfigured": "O envio de atividades ainda não está configurado",
+  "@errorActivityUploadNotConfigured": {
+    "description": "Envio de atividade bloqueado porque endpoint e campo multipart não estão configurados - Usado em: error_localizations.dart"
+  },
+  "errorActivityGpxCleanupFailed": "Não foi possível apagar o ficheiro temporário da atividade",
+  "@errorActivityGpxCleanupFailed": {
+    "description": "Erro ao limpar ficheiro GPX temporário da atividade sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
+  },
+  "errorActivityGpxFileWriteFailed": "Não foi possível preparar o ficheiro de envio da atividade",
+  "@errorActivityGpxFileWriteFailed": {
+    "description": "Erro ao escrever ficheiro GPX temporário da atividade sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
+  },
+  "errorActivityLocalActivityNotFound": "Não foi possível encontrar esta atividade local",
+  "@errorActivityLocalActivityNotFound": {
+    "description": "Erro quando o registo local da atividade não é encontrado sem expor detalhes de armazenamento - Usado em: error_localizations.dart"
+  },
+  "errorActivityLocalDeleteFailed": "Não foi possível apagar a atividade local",
+  "@errorActivityLocalDeleteFailed": {
+    "description": "Erro ao apagar atividade local sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
+  },
+  "errorActivityLocalGpxMissing": "O ficheiro GPX local não está disponível",
+  "@errorActivityLocalGpxMissing": {
+    "description": "Erro de GPX local indisponível sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
+  },
+  "errorActivityLocalLoadFailed": "Não foi possível carregar atividades locais",
+  "@errorActivityLocalLoadFailed": {
+    "description": "Erro ao carregar atividades locais sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
+  },
+  "errorActivityLocalRecordInvalid": "Não foi possível guardar esta atividade",
+  "@errorActivityLocalRecordInvalid": {
+    "description": "Erro de validação dos metadados da atividade local - Usado em: error_localizations.dart"
+  },
+  "errorActivityLocalSaveFailed": "Não foi possível guardar a atividade localmente",
+  "@errorActivityLocalSaveFailed": {
+    "description": "Erro ao guardar atividade local sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
+  },
+  "errorFetchProvidersFailed": "Não foi possível carregar os provedores de login",
+  "@errorFetchProvidersFailed": {
+    "description": "Erro genérico ao carregar provedores de login - Usado em: error_localizations.dart"
+  },
+  "errorFetchProvidersFailedWithDetails": "Não foi possível carregar os provedores de login: {details}",
+  "@errorFetchProvidersFailedWithDetails": {
+    "description": "Erro ao carregar provedores de login com detalhes do servidor - Usado em: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "SSO indisponível"
+      }
+    }
+  },
+  "errorFetchServerSettingsFailed": "Não foi possível carregar as definições do servidor",
+  "@errorFetchServerSettingsFailed": {
+    "description": "Erro genérico ao carregar definições do servidor - Usado em: error_localizations.dart"
+  },
+  "errorFetchServerSettingsFailedWithDetails": "Não foi possível carregar as definições do servidor: {details}",
+  "@errorFetchServerSettingsFailedWithDetails": {
+    "description": "Erro ao carregar definições do servidor com detalhes do servidor - Usado em: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Servidor indisponível"
+      }
+    }
+  },
+  "errorHealthGpxBuildFailed": "Não foi possível converter o treino para GPX",
+  "@errorHealthGpxBuildFailed": {
+    "description": "Erro de conversão de treino para GPX - Usado em: error_localizations.dart"
+  },
+  "errorHealthImportFailed": "Não foi possível importar o treino",
+  "@errorHealthImportFailed": {
+    "description": "Erro genérico de importação de treino de saúde - Usado em: error_localizations.dart"
+  },
+  "errorHealthImportFailedWithDetails": "Não foi possível importar o treino: {details}",
+  "@errorHealthImportFailedWithDetails": {
+    "description": "Erro de importação de treino de saúde com detalhes - Usado em: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Armazenamento indisponível"
+      }
+    }
+  },
+  "errorHealthPermissionDenied": "O acesso aos dados de saúde foi negado",
+  "@errorHealthPermissionDenied": {
+    "description": "Erro de autorização de saúde negada - Usado em: error_localizations.dart"
+  },
+  "errorHealthReadFailed": "Não foi possível ler os dados de saúde",
+  "@errorHealthReadFailed": {
+    "description": "Erro de leitura de dados de saúde - Usado em: error_localizations.dart"
+  },
+  "errorLoginError": "Não foi possível iniciar sessão",
+  "@errorLoginError": {
+    "description": "Erro genérico de login - Usado em: error_localizations.dart"
+  },
+  "errorLoginErrorWithDetails": "Não foi possível iniciar sessão: {details}",
+  "@errorLoginErrorWithDetails": {
+    "description": "Erro de login com detalhes técnicos - Usado em: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Tempo de ligação esgotado"
+      }
+    }
+  },
+  "errorLoginFailed": "Falha ao iniciar sessão",
+  "@errorLoginFailed": {
+    "description": "Falha genérica de login - Usado em: error_localizations.dart"
+  },
+  "errorLoginFailedWithDetails": "Falha ao iniciar sessão: {details}",
+  "@errorLoginFailedWithDetails": {
+    "description": "Falha de login com detalhes do servidor - Usado em: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Credenciais inválidas"
+      }
+    }
+  },
+  "errorMfaVerificationError": "Não foi possível verificar o código MFA",
+  "@errorMfaVerificationError": {
+    "description": "Erro genérico de verificação MFA - Usado em: error_localizations.dart"
+  },
+  "errorMfaVerificationErrorWithDetails": "Não foi possível verificar o código MFA: {details}",
+  "@errorMfaVerificationErrorWithDetails": {
+    "description": "Erro de verificação MFA com detalhes técnicos - Usado em: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Tempo de ligação esgotado"
+      }
+    }
+  },
+  "errorMfaVerificationFailed": "Falha na verificação MFA",
+  "@errorMfaVerificationFailed": {
+    "description": "Falha genérica de verificação MFA - Usado em: error_localizations.dart"
+  },
+  "errorMfaVerificationFailedWithDetails": "Falha na verificação MFA: {details}",
+  "@errorMfaVerificationFailedWithDetails": {
+    "description": "Falha de verificação MFA com detalhes do servidor - Usado em: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Código MFA inválido"
+      }
+    }
+  },
+  "errorNoSessionIdReceived": "O servidor não devolveu um ID de sessão",
+  "@errorNoSessionIdReceived": {
+    "description": "Erro quando a autenticação é concluída sem ID de sessão - Usado em: error_localizations.dart"
+  },
+  "errorNotAuthenticated": "Não tem sessão iniciada",
+  "@errorNotAuthenticated": {
+    "description": "Erro quando um pedido autenticado não tem token - Usado em: error_localizations.dart"
+  },
+  "errorPkceVerifierMissingRestartLogin": "O verificador de login não foi encontrado. Inicie sessão novamente.",
+  "@errorPkceVerifierMissingRestartLogin": {
+    "description": "Erro PKCE recuperável pedindo ao utilizador para reiniciar o login - Usado em: error_localizations.dart"
+  },
+  "errorServerUrlNotConfigured": "O URL do servidor não está configurado",
+  "@errorServerUrlNotConfigured": {
+    "description": "Erro quando não existe URL do servidor configurado - Usado em: error_localizations.dart"
+  },
+  "errorInsecureTransportNotAllowed": "Este servidor requer uma ligação segura (HTTPS)",
+  "@errorInsecureTransportNotAllowed": {
+    "description": "Erro quando um URL http:// é usado para uma origem que requer HTTPS (a origem Strivara Cloud) - Usado em: error_localizations.dart"
+  },
+  "errorSessionExpired": "A sua sessão expirou. Inicie sessão novamente.",
+  "@errorSessionExpired": {
+    "description": "Erro quando a renovação do token falha - Usado em: error_localizations.dart"
+  },
+  "errorSsoTokenExchangeError": "Não foi possível concluir o login SSO",
+  "@errorSsoTokenExchangeError": {
+    "description": "Erro genérico de troca de token SSO - Usado em: error_localizations.dart"
+  },
+  "errorSsoTokenExchangeErrorWithDetails": "Não foi possível concluir o login SSO: {details}",
+  "@errorSsoTokenExchangeErrorWithDetails": {
+    "description": "Erro de troca de token SSO com detalhes técnicos - Usado em: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Tempo de ligação esgotado"
+      }
+    }
+  },
+  "errorTokenExchangeFailed": "Falha na troca de token",
+  "@errorTokenExchangeFailed": {
+    "description": "Falha genérica de troca de token - Usado em: error_localizations.dart"
+  },
+  "errorTokenExchangeFailedWithDetails": "Falha na troca de token: {details}",
+  "@errorTokenExchangeFailedWithDetails": {
+    "description": "Falha de troca de token com detalhes do servidor - Usado em: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Sessão inválida"
+      }
+    }
+  },
+  "errorRequestTimeout": "O pedido expirou. Verifique a sua ligação e tente novamente.",
+  "@errorRequestTimeout": {
+    "description": "Error shown when an API request or upload exceeds the time limit - Used in: error_localizations.dart"
+  },
+  "errorSecureStorageDeleteFailed": "Não foi possível eliminar do armazenamento seguro. O armazenamento do seu dispositivo pode estar indisponível.",
+  "@errorSecureStorageDeleteFailed": {
+    "description": "Error shown when the platform keychain or secure storage fails to delete - Used in: error_localizations.dart"
+  },
+  "errorSecureStorageReadFailed": "Não foi possível ler o armazenamento seguro. O armazenamento do seu dispositivo pode estar indisponível.",
+  "@errorSecureStorageReadFailed": {
+    "description": "Error shown when the platform keychain or secure storage fails to read (distinct from a missing key) - Used in: error_localizations.dart"
+  },
+  "errorSecureStorageWriteFailed": "Não foi possível escrever no armazenamento seguro. O armazenamento do seu dispositivo pode estar indisponível.",
+  "@errorSecureStorageWriteFailed": {
+    "description": "Error shown when the platform keychain or secure storage fails to write - Used in: error_localizations.dart"
+  },
+  "errorUnexpectedResponseFormat": "O servidor devolveu uma resposta inesperada",
+  "@errorUnexpectedResponseFormat": {
+    "description": "Erro para formato de resposta de API não suportado - Usado em: error_localizations.dart"
+  },
+  "errorUnsupportedHttpMethod": "Método HTTP não suportado",
+  "@errorUnsupportedHttpMethod": {
+    "description": "Erro para método HTTP não suportado - Usado em: error_localizations.dart"
+  },
+  "errorUnsupportedHttpMethodWithDetails": "Método HTTP não suportado: {details}",
+  "@errorUnsupportedHttpMethodWithDetails": {
+    "description": "Erro de método HTTP não suportado com nome do método - Usado em: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "PATCH"
+      }
+    }
+  },
+  "@sectionAuth": "=== AUTENTICAÇÃO (features/auth/screens/login_screen.dart) ===",
+  "loginTitle": "Iniciar sessão",
+  "@loginTitle": {
+    "description": "Título do ecrã de login"
+  },
+  "login": "Entrar",
+  "@login": {
+    "description": "Rótulo do botão de login"
+  },
+  "logout": "Sair",
+  "@logout": {
+    "description": "Rótulo do botão de logout - Usado em: settings_screen.dart, server_settings_screen.dart"
+  },
+  "logoutConfirmTitle": "Sair",
+  "@logoutConfirmTitle": {
+    "description": "Título do diálogo de confirmação de logout - Usado em: dialog_utils.dart (via server_settings_screen)"
+  },
+  "logoutConfirmMessage": "Tem certeza que deseja sair?",
+  "@logoutConfirmMessage": {
+    "description": "Mensagem do diálogo de confirmação de logout - Usado em: server_settings_screen.dart"
+  },
+  "logoutServerFailedWarning": "Não foi possível sair do servidor, mas saiu localmente",
+  "@logoutServerFailedWarning": {
+    "description": "Aviso exibido quando o logout do servidor falha mas o logout local é bem-sucedido - Usado em: server_settings_screen.dart"
+  },
+  "ssoBrowserLaunchFailed": "Não foi possível abrir o login SSO no navegador do sistema",
+  "@ssoBrowserLaunchFailed": {
+    "description": "Erro exibido quando a abertura do navegador do sistema para SSO falha - Usado em: login_screen.dart"
+  },
+  "ssoSignInWith": "Entrar com {provider}",
+  "@ssoSignInWith": {
+    "description": "Rótulo do botão de provedor SSO - Usado em: login_screen.dart",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google"
+      }
+    }
+  },
+  "ssoOrDivider": "OU",
+  "@ssoOrDivider": {
+    "description": "Texto divisor entre SSO e login tradicional - Usado em: login_screen.dart"
+  },
+  "next": "Próximo",
+  "@next": {
+    "description": "Rótulo do botão próximo para fluxos de várias etapas - Usado em: login_screen.dart"
+  },
+  "username": "Nome de utilizador",
+  "@username": {
+    "description": "Rótulo do campo de nome de utilizador - Usado em: login_screen.dart, server_settings_screen.dart"
+  },
+  "usernameHint": "Insira o seu nome de utilizador",
+  "@usernameHint": {
+    "description": "Texto de dica do campo de nome de utilizador"
+  },
+  "password": "Palavra-passe",
+  "@password": {
+    "description": "Rótulo do campo de palavra-passe - Usado em: login_screen.dart"
+  },
+  "passwordHint": "Insira a sua palavra-passe",
+  "@passwordHint": {
+    "description": "Texto de dica do campo de palavra-passe"
+  },
+  "showPassword": "Mostrar senha",
+  "@showPassword": {
+    "description": "Rótulo da alternância de mostrar/ocultar palavra-passe"
+  },
+  "mfaTitle": "Autenticação de Dois Fatores",
+  "@mfaTitle": {
+    "description": "Título do ecrã de MFA"
+  },
+  "mfaCode": "Código MFA",
+  "@mfaCode": {
+    "description": "Rótulo do campo de código MFA"
+  },
+  "mfaCodeHint": "Insira o código de 6 dígitos",
+  "@mfaCodeHint": {
+    "description": "Texto de dica do campo de código MFA"
+  },
+  "mfaCodeRequired": "Por favor, insira o código MFA",
+  "@mfaCodeRequired": {
+    "description": "Mensagem de erro de validação do código MFA"
+  },
+  "verify": "Verificar",
+  "@verify": {
+    "description": "Rótulo do botão de verificação MFA"
+  },
+  "@sectionActivity": "=== ATIVIDADE (features/activity/) ===",
+  "activityDiscard": "Descartar",
+  "@activityDiscard": {
+    "description": "Rótulo do botão de descartar atividade - Usado em: activity_stop_confirmation_dialog.dart"
+  },
+  "activityDiscardConfirmMessage": "Isto irá apagar os pontos gravados para esta atividade.",
+  "@activityDiscardConfirmMessage": {
+    "description": "Mensagem de confirmação para descartar atividade - Usado em: activity_stop_confirmation_dialog.dart"
+  },
+  "activityDiscardConfirmTitle": "Descartar atividade?",
+  "@activityDiscardConfirmTitle": {
+    "description": "Título do diálogo de confirmação para descartar atividade - Usado em: activity_stop_confirmation_dialog.dart"
+  },
+  "activityLocationPermissionDenied": "É necessária permissão de localização para gravar uma atividade.",
+  "@activityLocationPermissionDenied": {
+    "description": "Erro exibido quando a permissão de localização é negada - Usado em: activity_recording_controls.dart"
+  },
+  "activityLocationPermissionDeniedForever": "A permissão de localização está bloqueada. Abra as definições para permitir o acesso à localização.",
+  "@activityLocationPermissionDeniedForever": {
+    "description": "Erro exibido quando a permissão de localização foi negada permanentemente - Usado em: activity_recording_controls.dart"
+  },
+  "activityLocationServiceDisabled": "Os serviços de localização estão desativados.",
+  "@activityLocationServiceDisabled": {
+    "description": "Erro exibido quando os serviços de localização do dispositivo estão desativados - Usado em: activity_recording_controls.dart"
+  },
+  "activityLocationStreamFailed": "As atualizações de localização pararam inesperadamente.",
+  "@activityLocationStreamFailed": {
+    "description": "Erro de gravação exibido quando o stream GPS falha - Usado em: activity_recording_controls.dart"
+  },
+  "activityGpxGenerationFailed": "Não foi possível criar o ficheiro GPX da atividade.",
+  "@activityGpxGenerationFailed": {
+    "description": "Erro exibido quando a geração do GPX falha depois de parar - Usado em: activity_recording_controls.dart"
+  },
+  "activityLocalSaveFailed": "Não foi possível guardar esta atividade neste dispositivo.",
+  "@activityLocalSaveFailed": {
+    "description": "Erro exibido quando o armazenamento local da atividade falha - Usado em: activity_recording_controls.dart"
+  },
+  "activityOpenSettings": "Abrir definições",
+  "@activityOpenSettings": {
+    "description": "Rótulo do botão para abrir definições da app para permissão de localização - Usado em: activity_recording_controls.dart"
+  },
+  "activityPause": "Pausar",
+  "@activityPause": {
+    "description": "Rótulo e dica do botão de pausar gravação - Usado em: activity_recording_controls.dart"
+  },
+  "activityRecordingEmpty": "Não foram gravados pontos GPS.",
+  "@activityRecordingEmpty": {
+    "description": "Erro exibido ao parar sem pontos GPS - Usado em: activity_recording_controls.dart"
+  },
+  "activityRecordingFailed": "A gravação falhou.",
+  "@activityRecordingFailed": {
+    "description": "Mensagem genérica de erro de gravação - Usado em: activity_recording_controls.dart"
+  },
+  "activityResume": "Retomar",
+  "@activityResume": {
+    "description": "Rótulo e dica do botão de retomar gravação - Usado em: activity_recording_controls.dart"
+  },
+  "activityRetryUpload": "Tentar envio novamente",
+  "@activityRetryUpload": {
+    "description": "Rótulo do botão de repetir envio da atividade - Usado em: activity_upload_status_panel.dart, activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityDone": "Concluído",
+  "@activityDone": {
+    "description": "Ação não destrutiva depois de uma atividade ser guardada localmente - Usado em: activity_upload_status_panel.dart"
+  },
+  "activityViewHistory": "Ver histórico",
+  "@activityViewHistory": {
+    "description": "Ação para abrir o histórico local de atividades - Usado em: activity_upload_status_panel.dart"
+  },
+  "activityDeleteLocal": "Apagar cópia local",
+  "@activityDeleteLocal": {
+    "description": "Ação destrutiva para apagar atividade local e GPX retidos - Usado em: activity_upload_status_panel.dart, map_screen.dart, activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityExportGpx": "Partilhar ficheiro GPX",
+  "@activityExportGpx": {
+    "description": "Action that opens the OS share sheet with the activity GPX file. Used in: activity_details_screen.dart"
+  },
+  "activityExportGpxSubject": "Atividade Strivara GPX",
+  "@activityExportGpxSubject": {
+    "description": "Subject line used when sharing a GPX file. Used in: activity_details_screen.dart"
+  },
+  "activityDeleteLocalConfirmTitle": "Apagar atividade local?",
+  "@activityDeleteLocalConfirmTitle": {
+    "description": "Título do diálogo de confirmação para apagar atividade local retida - Usado em: map_screen.dart, activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityDeleteLocalConfirmMessage": "Isto remove o registo local da atividade e o ficheiro GPX deste dispositivo.",
+  "@activityDeleteLocalConfirmMessage": {
+    "description": "Mensagem do diálogo de confirmação para apagar atividade local retida - Usado em: map_screen.dart, activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityStart": "Iniciar",
+  "@activityStart": {
+    "description": "Rótulo e dica do botão de iniciar gravação - Usado em: activity_recording_controls.dart"
+  },
+  "activityBackgroundPermissionTitle": "Permitir rastreamento em segundo plano?",
+  "@activityBackgroundPermissionTitle": {
+    "description": "Título do diálogo que explica por que a localização em segundo plano é necessária antes da gravação - Usado em: map_screen.dart"
+  },
+  "activityBackgroundPermissionMessage": "O Strivara precisa da localização em segundo plano definida como Sempre para continuar a gravar quando a app fica em segundo plano, o ecrã está bloqueado ou muda para outra app.",
+  "@activityBackgroundPermissionMessage": {
+    "description": "Mensagem do diálogo que explica por que a localização em segundo plano é necessária antes da gravação - Usado em: map_screen.dart"
+  },
+  "activityBackgroundPermissionContinue": "Continuar",
+  "@activityBackgroundPermissionContinue": {
+    "description": "Ação do diálogo para continuar com o pedido de permissão de localização em segundo plano - Usado em: map_screen.dart"
+  },
+  "activityBackgroundPermissionRequired": "O rastreamento em segundo plano no iPhone e iPad precisa de Localização definida como Sempre.",
+  "@activityBackgroundPermissionRequired": {
+    "description": "Erro mostrado quando a permissão Apple de segundo plano não é suficiente para um rastreamento contínuo - Usado em: activity_recording_controls.dart"
+  },
+  "activityBackgroundPermissionSettingsTitle": "Rastreamento em segundo plano desativado",
+  "@activityBackgroundPermissionSettingsTitle": {
+    "description": "Título do diálogo mostrado quando o utilizador precisa de abrir as definições para ativar a localização Sempre - Usado em: map_screen.dart"
+  },
+  "activityBackgroundPermissionSettingsMessage": "Para gravar de forma fiável em segundo plano ou com o ecrã bloqueado, abra as Definições e defina a Localização como Sempre para o Strivara.",
+  "@activityBackgroundPermissionSettingsMessage": {
+    "description": "Mensagem do diálogo mostrada quando o utilizador precisa de abrir as definições para ativar a localização Sempre - Usado em: map_screen.dart"
+  },
+  "activityTrackingNotificationTitle": "A gravar atividade",
+  "@activityTrackingNotificationTitle": {
+    "description": "Título da notificação persistente exibida enquanto o rastreamento continua em segundo plano - Usado em: map_screen.dart"
+  },
+  "activityTrackingNotificationText": "O Strivara está a registar a sua localização para gravar esta atividade.",
+  "@activityTrackingNotificationText": {
+    "description": "Corpo da notificação persistente exibida enquanto o rastreamento continua em segundo plano - Usado em: map_screen.dart"
+  },
+  "activityStatDistance": "Distância",
+  "@activityStatDistance": {
+    "description": "Rótulo da distância nas estatísticas da gravação - Usado em: activity_stats_display.dart"
+  },
+  "activityStatDuration": "Tempo",
+  "@activityStatDuration": {
+    "description": "Rótulo da duração nas estatísticas da gravação - Usado em: activity_stats_display.dart"
+  },
+  "activityStatSpeed": "Velocidade",
+  "@activityStatSpeed": {
+    "description": "Rótulo da velocidade nas estatísticas da gravação - Usado em: activity_stats_display.dart"
+  },
+  "activityStatPace": "Ritmo",
+  "@activityStatPace": {
+    "description": "Rótulo do ritmo nas estatísticas de corrida - Usado em: activity_stats_display.dart"
+  },
+  "activityStatMaxSpeed": "Velocidade máxima",
+  "@activityStatMaxSpeed": {
+    "description": "Rótulo da velocidade máxima no resumo pós-gravação - Usado em: activity_completion_summary.dart"
+  },
+  "activityStatElevationGain": "Ganho de elevação",
+  "@activityStatElevationGain": {
+    "description": "Rótulo do desnível positivo no resumo pós-gravação - Usado em: activity_completion_summary.dart"
+  },
+  "activityStop": "Parar",
+  "@activityStop": {
+    "description": "Rótulo e dica do botão de parar gravação - Usado em: activity_recording_controls.dart"
+  },
+  "activityStopAndSave": "Parar e guardar",
+  "@activityStopAndSave": {
+    "description": "Rótulo do botão de parar e manter atividade - Usado em: activity_stop_confirmation_dialog.dart"
+  },
+  "activityStopConfirmMessage": "Escolha se pretende guardar esta gravação ou descartá-la.",
+  "@activityStopConfirmMessage": {
+    "description": "Mensagem de confirmação para parar atividade - Usado em: activity_stop_confirmation_dialog.dart"
+  },
+  "activityStopConfirmTitle": "Terminar atividade?",
+  "@activityStopConfirmTitle": {
+    "description": "Título do diálogo de confirmação para parar atividade - Usado em: activity_stop_confirmation_dialog.dart"
+  },
+  "activityStopping": "A parar",
+  "@activityStopping": {
+    "description": "Rótulo do botão desativado enquanto a gravação está a parar - Usado em: activity_recording_controls.dart"
+  },
+  "activityTypeHike": "Caminhada",
+  "@activityTypeHike": {
+    "description": "Rótulo do tipo de atividade para trilhos/caminhadas - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeLabel": "Tipo de atividade",
+  "@activityTypeLabel": {
+    "description": "Rótulo do seletor de tipo de atividade antes da gravação - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeOther": "Outra",
+  "@activityTypeOther": {
+    "description": "Rótulo do tipo de atividade para atividades sem categoria - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeRide": "Ciclismo",
+  "@activityTypeRide": {
+    "description": "Rótulo do tipo de atividade para bicicleta - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeRun": "Corrida",
+  "@activityTypeRun": {
+    "description": "Rótulo do tipo de atividade para corrida - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeWalk": "Passeio",
+  "@activityTypeWalk": {
+    "description": "Rótulo do tipo de atividade para caminhada urbana - Usado em: activity_type_picker.dart"
+  },
+  "activityUploadFailed": "Falha no envio",
+  "@activityUploadFailed": {
+    "description": "Estado de falha no envio de atividade - Usado em: activity_upload_status_panel.dart"
+  },
+  "activityUploadCleanupFailed": "Enviado, mas a limpeza falhou",
+  "@activityUploadCleanupFailed": {
+    "description": "Estado exibido quando o envio para o servidor foi concluído mas a limpeza do GPX temporário falhou - Usado em: activity_upload_status_panel.dart"
+  },
+  "activityUploadReady": "Pronto para enviar",
+  "@activityUploadReady": {
+    "description": "Estado de envio pendente de atividade - Usado em: activity_upload_status_panel.dart"
+  },
+  "activityUploaded": "Enviado",
+  "@activityUploaded": {
+    "description": "Estado de atividade enviada - Usado em: activity_upload_status_panel.dart"
+  },
+  "activityUploading": "A enviar",
+  "@activityUploading": {
+    "description": "Estado de envio da atividade em curso - Usado em: activity_upload_status_panel.dart"
+  },
+  "activityUploadStatusPending": "Pendente",
+  "@activityUploadStatusPending": {
+    "description": "Rótulo de estado de envio de atividade local - Usado em: activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityUploadStatusUploaded": "Enviado",
+  "@activityUploadStatusUploaded": {
+    "description": "Rótulo de atividade local enviada - Usado em: activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityUploadStatusFailed": "Falhou",
+  "@activityUploadStatusFailed": {
+    "description": "Rótulo de falha no envio de atividade local - Usado em: activity_history_screen.dart, activity_details_screen.dart"
+  },
+  "activityHistoryTitle": "Histórico de atividades",
+  "@activityHistoryTitle": {
+    "description": "Título do ecrã de histórico local de atividades e rótulo de navegação nas definições - Usado em: activity_history_screen.dart, settings_screen.dart"
+  },
+  "activityHistorySettingsSubtitle": "Atividades concluídas guardadas neste dispositivo",
+  "@activityHistorySettingsSubtitle": {
+    "description": "Subtítulo nas definições para histórico local de atividades - Usado em: settings_screen.dart"
+  },
+  "activityRetainUploadedGpx": "Manter ficheiros GPX enviados",
+  "@activityRetainUploadedGpx": {
+    "description": "Rótulo da opção de retenção local de GPX enviados - Usado em: settings_screen.dart"
+  },
+  "activityRetainUploadedGpxSubtitle": "Guarda ficheiros de percurso concluídos no armazenamento privado da app depois do envio.",
+  "@activityRetainUploadedGpxSubtitle": {
+    "description": "Subtítulo que explica a retenção privada local de GPX - Usado em: settings_screen.dart"
+  },
+  "activityAutoPauseTitle": "Pausa automática",
+  "activityAutoPauseSubtitle": "Coloca em pausa automaticamente quando pára de se mover",
+  "activityAutoPauseToggleLabel": "Pausar automaticamente",
+  "activityAutoPauseToggleDescription": "Coloca a gravação em pausa quando pára de se mover e retoma assim que voltar a mover-se.",
+  "activityAutoPauseDelayHelperText": "Escolha quanto tempo sem movimento esperar antes de pausar.",
+  "activityAutoPauseDelayOptionLabel": "{seconds} segundos",
+  "activityAutoPausedIndicator": "Em pausa automática",
+  "audioAnnouncementsAutoPaused": "Gravação em pausa",
+  "audioAnnouncementsAutoResumed": "Gravação retomada",
+  "activityHistoryEmpty": "Não há atividades concluídas guardadas neste dispositivo.",
+  "@activityHistoryEmpty": {
+    "description": "Estado vazio do histórico local de atividades - Usado em: activity_history_screen.dart"
+  },
+  "activityHistoryLoadFailed": "Não foi possível carregar atividades locais.",
+  "@activityHistoryLoadFailed": {
+    "description": "Estado de falha ao carregar histórico local de atividades - Usado em: activity_history_screen.dart"
+  },
+  "activityHistoryRefresh": "Atualizar",
+  "@activityHistoryRefresh": {
+    "description": "Ação para atualizar histórico local de atividades - Usado em: activity_history_screen.dart"
+  },
+  "activityHistoryLocalActivities": "Atividades locais",
+  "@activityHistoryLocalActivities": {
+    "description": "Cabeçalho da lista de atividades locais retidas - Usado em: activity_history_screen.dart"
+  },
+  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "@activityHistoryEntryTitle": {
+    "description": "Título do item de atividade local - Usado em: activity_history_screen.dart",
+    "placeholders": {
+      "activityType": {
+        "type": "String",
+        "example": "Corrida"
+      },
+      "endedAt": {
+        "type": "String",
+        "example": "2026-06-02 14:30"
+      }
+    }
+  },
+  "activityHistoryDuration": "Duração: {duration}",
+  "@activityHistoryDuration": {
+    "description": "Linha de duração da atividade local - Usado em: activity_history_screen.dart",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "42:10"
+      }
+    }
+  },
+  "activityHistoryDistance": "Distância: {distance}",
+  "@activityHistoryDistance": {
+    "description": "Linha de distância da atividade local - Usado em: activity_history_screen.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "5.20 km"
+      }
+    }
+  },
+  "activityHistoryUploadStatus": "Envio: {status}",
+  "@activityHistoryUploadStatus": {
+    "description": "Linha de estado de envio da atividade local - Usado em: activity_history_screen.dart",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "Enviado"
+      }
+    }
+  },
+  "activityHistoryLoadMore": "Carregar mais",
+  "@activityHistoryLoadMore": {
+    "description": "Botão para carregar a próxima página de atividades na lista de histórico - Usado em: activity_history_screen.dart"
+  },
+  "activityHistoryDetailsTitle": "Detalhes da atividade",
+  "@activityHistoryDetailsTitle": {
+    "description": "Título do ecrã de detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryDetailsMissing": "Esta atividade local já não está disponível.",
+  "@activityHistoryDetailsMissing": {
+    "description": "Estado de detalhes de atividade local em falta - Usado em: activity_details_screen.dart"
+  },
+  "activityHistorySummary": "Resumo",
+  "@activityHistorySummary": {
+    "description": "Cabeçalho da secção de resumo dos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryActions": "Ações",
+  "@activityHistoryActions": {
+    "description": "Cabeçalho da secção de ações dos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryType": "Tipo",
+  "@activityHistoryType": {
+    "description": "Rótulo do tipo nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryStartedAt": "Início",
+  "@activityHistoryStartedAt": {
+    "description": "Rótulo da hora de início nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryEndedAt": "Fim",
+  "@activityHistoryEndedAt": {
+    "description": "Rótulo da hora de fim nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryDurationLabel": "Duração",
+  "@activityHistoryDurationLabel": {
+    "description": "Rótulo da duração nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryDistanceLabel": "Distância",
+  "@activityHistoryDistanceLabel": {
+    "description": "Rótulo da distância nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryAverageSpeed": "Velocidade média",
+  "@activityHistoryAverageSpeed": {
+    "description": "Rótulo da velocidade média nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryPointCount": "Pontos GPS",
+  "@activityHistoryPointCount": {
+    "description": "Rótulo da contagem de pontos nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryUploadStatusLabel": "Envio",
+  "@activityHistoryUploadStatusLabel": {
+    "description": "Rótulo do estado de envio nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryGpxStatus": "Ficheiro GPX",
+  "@activityHistoryGpxStatus": {
+    "description": "Rótulo de disponibilidade do GPX nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryGpxAvailable": "Guardado neste dispositivo",
+  "@activityHistoryGpxAvailable": {
+    "description": "Estado de GPX disponível nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "activityHistoryGpxMissing": "Não disponível neste dispositivo",
+  "@activityHistoryGpxMissing": {
+    "description": "Estado de GPX em falta nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  },
+  "@sectionMap": "=== MAPA (features/map/screens/map_screen.dart) ===",
+  "mapTab": "Mapa",
+  "@mapTab": {
+    "description": "Rótulo da aba do mapa - Usado em: app_bottom_nav.dart"
+  },
+  "myLocation": "A minha localização",
+  "@myLocation": {
+    "description": "Dica do botão do mapa que centra na localização do utilizador - Usado em: map_screen.dart"
+  },
+  "@sectionSettings": "=== CONFIGURAÇÕES (features/settings/) ===",
+  "settingsTab": "Configurações",
+  "@settingsTab": {
+    "description": "Rótulo da aba de configurações - Usado em: app_bottom_nav.dart"
+  },
+  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
+  "@originSoftwareNotice": {
+    "description": "Atribuição da marca registada apresentada no rodapé das configurações - Usado em: settings_screen.dart"
+  },
+  "settingsScreen": "Configurações",
+  "@settingsScreen": {
+    "description": "Título do ecrã de configurações - Usado em: settings_screen.dart"
+  },
+  "deviceAccessTitle": "Acesso ao dispositivo",
+  "@deviceAccessTitle": {
+    "description": "Settings entry and screen title for mobile permissions - Used in: settings_screen.dart, device_access_screen.dart"
+  },
+  "deviceAccessSubtitle": "Gerencie o acesso à localização e aos dados de saúde",
+  "@deviceAccessSubtitle": {
+    "description": "Subtitle for the device access settings entry - Used in: settings_screen.dart"
+  },
+  "deviceAccessLocationSection": "Localização",
+  "@deviceAccessLocationSection": {
+    "description": "Device access screen section heading - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthSection": "Dados de saúde",
+  "@deviceAccessHealthSection": {
+    "description": "Device access screen section heading - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationTitle": "Acesso à localização",
+  "@deviceAccessLocationTitle": {
+    "description": "Location permission row title - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthTitle": "Acesso aos dados de saúde",
+  "@deviceAccessHealthTitle": {
+    "description": "Health permission row title - Used in: device_access_screen.dart"
+  },
+  "deviceAccessChecking": "Verificando o acesso…",
+  "@deviceAccessChecking": {
+    "description": "Temporary status while device permissions are checked - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationServicesOff": "Os serviços de localização estão desativados",
+  "@deviceAccessLocationServicesOff": {
+    "description": "Location status when device location services are disabled - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationAlways": "Permitido o tempo todo",
+  "@deviceAccessLocationAlways": {
+    "description": "Location permission status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationWhileUsing": "Permitido ao usar o aplicativo",
+  "@deviceAccessLocationWhileUsing": {
+    "description": "Location permission status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationBlocked": "Bloqueado nas configurações do sistema",
+  "@deviceAccessLocationBlocked": {
+    "description": "Location permission status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationNotAllowed": "Não permitido",
+  "@deviceAccessLocationNotAllowed": {
+    "description": "Location permission status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthUnavailable": "Não disponível neste dispositivo",
+  "@deviceAccessHealthUnavailable": {
+    "description": "Health platform status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthRequired": "O Health Connect é necessário",
+  "@deviceAccessHealthRequired": {
+    "description": "Health platform status when provider is absent - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthSetUp": "Acesso à saúde configurado",
+  "@deviceAccessHealthSetUp": {
+    "description": "Estado sem afirmar permissões de leitura individuais - Usado em: device_access_screen.dart"
+  },
+  "deviceAccessHealthNeedsAttention": "O acesso precisa de atenção",
+  "@deviceAccessHealthNeedsAttention": {
+    "description": "Health platform status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessHealthNotConnected": "Não conectado",
+  "@deviceAccessHealthNotConnected": {
+    "description": "Health platform status - Used in: device_access_screen.dart"
+  },
+  "language": "Idioma",
+  "@language": {
+    "description": "Language settings entry and screen title - Used in: settings_screen.dart, language_settings_screen.dart"
+  },
+  "languageSystemDefault": "Predefinição do sistema",
+  "@languageSystemDefault": {
+    "description": "Language option that follows the device locale - Used in: settings_screen.dart, language_settings_screen.dart"
+  },
+  "serverSettings": "Servidor",
+  "@serverSettings": {
+    "description": "Rótulo de navegação para configurações do servidor - Usado em: settings_screen.dart"
+  },
+  "signInConnectServer": "Iniciar sessão",
+  "@signInConnectServer": {
+    "description": "Settings entry shown in offline guest mode to sign in / connect a server - Used in: settings_screen.dart"
+  },
+  "signInConnectServerSubtitle": "Registe offline agora e sincronize as suas atividades mais tarde",
+  "@signInConnectServerSubtitle": {
+    "description": "Subtitle for the offline guest sign-in entry - Used in: settings_screen.dart"
+  },
+  "serverSettingsTitle": "Definições do servidor",
+  "@serverSettingsTitle": {
+    "description": "Título do ecrã de configurações do servidor - Usado em: server_settings_screen.dart"
+  },
+  "connectedToServer": "Ligado a {server}",
+  "@connectedToServer": {
+    "description": "Subtítulo das definições do servidor que mostra o servidor ligado - Usado em: settings_screen.dart",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "https://strivara.example"
+      }
+    }
+  },
+  "loggedIn": "Autenticado",
+  "@loggedIn": {
+    "description": "Cabeçalho da secção de autenticação - Usado em: server_settings_screen.dart"
+  },
+  "notConfigured": "Não configurado",
+  "@notConfigured": {
+    "description": "Texto exibido quando uma definição do servidor não tem valor configurado - Usado em: server_settings_screen.dart"
+  },
+  "notLoggedIn": "Sem sessão iniciada",
+  "@notLoggedIn": {
+    "description": "Texto exibido quando não existe nome de utilizador guardado - Usado em: server_settings_screen.dart"
+  },
+  "serverUrl": "URL do servidor",
+  "@serverUrl": {
+    "description": "Rótulo do campo de URL do servidor - Usado em: login_screen.dart, server_settings_screen.dart"
+  },
+  "serverProtocol": "Protocolo",
+  "@serverProtocol": {
+    "description": "Rótulo do seletor de protocolo do servidor - Usado em: login_screen.dart"
+  },
+  "serverUrlHint": "exemplo.com",
+  "@serverUrlHint": {
+    "description": "Texto de dica do campo de endereço do servidor sem protocolo - Usado em: login_screen.dart"
+  },
+  "warnHttpServerUrlTitle": "Ligação não segura",
+  "@warnHttpServerUrlTitle": {
+    "description": "Warning dialog title shown when user enters an http:// server URL - Used in: login_screen.dart"
+  },
+  "warnHttpServerUrlMessage": "O URL do servidor utiliza HTTP simples. As suas credenciais e dados serão transmitidos sem encriptação. Continue apenas se compreender e aceitar o risco.",
+  "@warnHttpServerUrlMessage": {
+    "description": "Warning dialog body when user enters an http:// server URL - Used in: login_screen.dart"
+  },
+  "warnHttpServerUrlConfirm": "Continuar mesmo assim",
+  "@warnHttpServerUrlConfirm": {
+    "description": "Confirm button for the HTTP server URL warning dialog - Used in: login_screen.dart"
+  },
+  "tileServerUrl": "URL do servidor de mapas",
+  "@tileServerUrl": {
+    "description": "Rótulo do campo de URL do servidor de mapas - Usado em: server_settings_screen.dart"
+  },
+  "tileServerUrlHint": "https://tile.openstreetmap.org/...",
+  "@tileServerUrlHint": {
+    "description": "Texto de dica do campo de URL do servidor de mapas"
+  },
+  "tileServerHostWarningTitle": "Host do servidor de tiles diferente",
+  "@tileServerHostWarningTitle": {
+    "description": "Title for tile server host mismatch warning dialog - Used in: server_settings_screen.dart"
+  },
+  "tileServerHostWarningMessage": "O host do servidor de tiles é diferente do host do servidor Strivara. Os tiles serão carregados de um servidor externo. Deseja continuar?",
+  "@tileServerHostWarningMessage": {
+    "description": "Body of tile server host mismatch warning dialog - Used in: server_settings_screen.dart"
+  },
+  "savedSuccessfully": "Definições guardadas com sucesso",
+  "@savedSuccessfully": {
+    "description": "Mensagem de sucesso ao guardar configurações - Usado em: server_settings_screen.dart"
+  },
+  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "diagnostics": "Diagnóstico",
+  "@diagnostics": {
+    "description": "Rótulo de navegação para diagnóstico - Usado em: settings_screen.dart"
+  },
+  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "sourceCode": "GitHub",
+  "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
+  "openLinkFailed": "Não foi possível abrir a ligação",
+  "@diagnosticsSubtitle": {
+    "description": "Subtítulo de navegação para diagnóstico - Usado em: settings_screen.dart"
+  },
+  "diagnosticsTitle": "Diagnóstico",
+  "diagnosticsCollection": "Recolha",
+  "diagnosticsEnable": "Recolher diagnósticos",
+  "diagnosticsEnableSubtitle": "Guardar os eventos e erros recentes da aplicação neste dispositivo",
+  "diagnosticsDisabled": "A recolha de diagnósticos está desativada. Ative-a para começar a registar eventos e erros da aplicação neste dispositivo.",
+  "@diagnosticsTitle": {
+    "description": "Título do ecrã de diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsEmpty": "Ainda não foi capturado nenhum diagnóstico.",
+  "@diagnosticsEmpty": {
+    "description": "Estado vazio do relatório de diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsCopy": "Copiar",
+  "@diagnosticsCopy": {
+    "description": "Rótulo do botão para copiar relatório de diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsCopied": "Diagnóstico copiado",
+  "@diagnosticsCopied": {
+    "description": "Mensagem após copiar relatório de diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsClear": "Limpar",
+  "@diagnosticsClear": {
+    "description": "Rótulo do botão para limpar relatório de diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsCleared": "Diagnóstico limpo",
+  "@diagnosticsCleared": {
+    "description": "Mensagem após limpar relatório de diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsSummary": "Resumo",
+  "@diagnosticsSummary": {
+    "description": "Cabeçalho da secção de resumo do diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsLastUpdated": "Última atualização",
+  "@diagnosticsLastUpdated": {
+    "description": "Rótulo de última atualização do diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsEventsCount": "Eventos: {count}",
+  "@diagnosticsEventsCount": {
+    "description": "Rótulo da contagem de eventos de diagnóstico - Usado em: diagnostics_screen.dart",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "diagnosticsErrorsCount": "Erros: {count}",
+  "@diagnosticsErrorsCount": {
+    "description": "Rótulo da contagem de erros de diagnóstico - Usado em: diagnostics_screen.dart",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "diagnosticsEvents": "Eventos",
+  "@diagnosticsEvents": {
+    "description": "Cabeçalho da secção de eventos de diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsNoEvents": "Nenhum evento capturado",
+  "@diagnosticsNoEvents": {
+    "description": "Linha vazia de eventos de diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsEventTitle": "Evento: {event}",
+  "@diagnosticsEventTitle": {
+    "description": "Título da linha de evento de diagnóstico - Usado em: diagnostics_screen.dart",
+    "placeholders": {
+      "event": {
+        "type": "String",
+        "example": "activity.started"
+      }
+    }
+  },
+  "diagnosticsErrors": "Erros",
+  "@diagnosticsErrors": {
+    "description": "Cabeçalho da secção de erros de diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsErrorTitle": "Erro: {type}",
+  "@diagnosticsErrorTitle": {
+    "description": "Título da linha de erro de diagnóstico - Usado em: diagnostics_screen.dart",
+    "placeholders": {
+      "type": {
+        "type": "String",
+        "example": "StateError"
+      }
+    }
+  },
+  "diagnosticsActions": "Ações",
+  "@diagnosticsActions": {
+    "description": "Cabeçalho da secção de ações de diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "diagnosticsRawReport": "Relatório bruto",
+  "@diagnosticsRawReport": {
+    "description": "Cabeçalho da secção do relatório bruto de diagnóstico - Usado em: diagnostics_screen.dart"
+  },
+  "@@healthSection": "Sincronização de saúde",
+  "healthSyncSettingsTitle": "Sincronização de saúde",
+  "@healthSyncSettingsTitle": {
+    "description": "Etiqueta do painel de definições e título do ecrã - Usado em: settings_screen.dart, health_sync_screen.dart"
+  },
+  "healthSyncSettingsSubtitle": "Importar treinos da plataforma de saúde",
+  "@healthSyncSettingsSubtitle": {
+    "description": "Subtítulo do painel de definições - Usado em: settings_screen.dart"
+  },
+  "healthSyncScreenTitle": "Sincronização de saúde",
+  "@healthSyncScreenTitle": {
+    "description": "Título do ecrã de sincronização de saúde - Usado em: health_sync_screen.dart"
+  },
+  "healthAccessScreenTitle": "Acesso à saúde",
+  "@healthAccessScreenTitle": {
+    "description": "Título dos detalhes de permissões de saúde - Usado em: health_access_screen.dart"
+  },
+  "healthAccessRequestedData": "Dados solicitados",
+  "@healthAccessRequestedData": {
+    "description": "Cabeçalho da secção de categorias de dados de saúde - Usado em: health_access_screen.dart"
+  },
+  "healthAccessWorkouts": "Treinos",
+  "@healthAccessWorkouts": {
+    "description": "Categoria de dados de saúde - Usado em: health_access_screen.dart"
+  },
+  "healthAccessWorkoutRoutes": "Rotas de treino",
+  "@healthAccessWorkoutRoutes": {
+    "description": "Categoria de dados de saúde - Usado em: health_access_screen.dart"
+  },
+  "healthAccessHeartRate": "Frequência cardíaca",
+  "@healthAccessHeartRate": {
+    "description": "Categoria de dados de saúde - Usado em: health_access_screen.dart"
+  },
+  "healthAccessWorkoutSummary": "Distância, calorias e passos do treino",
+  "@healthAccessWorkoutSummary": {
+    "description": "Categorias de enriquecimento de treino do Health Connect exigidas pelo pacote de saúde - Usado em: health_access_screen.dart"
+  },
+  "healthAccessAllowed": "Permitido",
+  "@healthAccessAllowed": {
+    "description": "Estado de permissão de dados de saúde no Android - Usado em: health_access_screen.dart"
+  },
+  "healthAccessNeedsAttention": "Requer atenção",
+  "@healthAccessNeedsAttention": {
+    "description": "Estado de permissão de dados de saúde no Android - Usado em: health_access_screen.dart"
+  },
+  "healthAccessManagedBySystem": "Gerido nas definições do sistema",
+  "@healthAccessManagedBySystem": {
+    "description": "Estado de permissão de dados no HealthKit - Usado em: health_access_screen.dart"
+  },
+  "healthAccessSystemManagedNotice": "O HealthKit não revela que dados o Strivara pode ler. Reveja o acesso na app Saúde.",
+  "@healthAccessSystemManagedNotice": {
+    "description": "Limitação das permissões de leitura do Apple HealthKit - Usado em: health_access_screen.dart"
+  },
+  "healthAccessReview": "Rever acesso à saúde",
+  "@healthAccessReview": {
+    "description": "Ação para pedir ou voltar a pedir acesso a dados de saúde - Usado em: health_access_screen.dart"
+  },
+  "healthAccessReviewIos": "Como rever o acesso",
+  "@healthAccessReviewIos": {
+    "description": "Ação que explica como alterar o acesso de leitura do HealthKit - Usado em: health_access_screen.dart"
+  },
+  "healthAccessDisconnect": "Desligar dados de saúde",
+  "@healthAccessDisconnect": {
+    "description": "Ação destrutiva que desliga a sincronização de saúde e limpa a proveniência das importações - Usado em: health_access_screen.dart"
+  },
+  "healthAccessDisconnectTitle": "Desligar os dados de saúde?",
+  "@healthAccessDisconnectTitle": {
+    "description": "Título da confirmação para desligar dados de saúde - Usado em: health_access_screen.dart"
+  },
+  "healthAccessDisconnectMessage": "A importação automática e o histórico local de importações deste servidor serão repostos. As atividades existentes permanecem no histórico.",
+  "@healthAccessDisconnectMessage": {
+    "description": "Explicação da confirmação para desligar dados de saúde - Usado em: health_access_screen.dart"
+  },
+  "healthAccessReviewIosInstructions": "Abra a app Saúde, toque na sua fotografia de perfil e depois em Apps e Serviços. Selecione Strivara e atualize as categorias de dados.",
+  "@healthAccessReviewIosInstructions": {
+    "description": "Instruções para alterar o acesso de leitura do HealthKit - Usado em: health_access_screen.dart"
+  },
+  "healthSyncAuthorize": "Ligar aos dados de saúde",
+  "@healthSyncAuthorize": {
+    "description": "Botão para solicitar autorização de saúde - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncInstallProvider": "Instalar Health Connect",
+  "@healthSyncInstallProvider": {
+    "description": "Botão mostrado quando o Health Connect não está instalado - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncInstallProviderDescription": "O Health Connect é necessário para sincronizar treinos. Instale-o para continuar.",
+  "@healthSyncInstallProviderDescription": {
+    "description": "Explicação mostrada acima do botão de instalação quando o Health Connect não está instalado - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncUnsupported": "A sincronização de saúde não está disponível neste dispositivo.",
+  "@healthSyncUnsupported": {
+    "description": "Mensagem mostrada quando o SDK de saúde não é suportado - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncSelectAll": "Selecionar tudo",
+  "@healthSyncSelectAll": {
+    "description": "Selecionar todos os treinos importáveis - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncClearSelection": "Limpar",
+  "@healthSyncClearSelection": {
+    "description": "Limpar a seleção de treinos - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncImportSelected": "Importar selecionados ({count})",
+  "@healthSyncImportSelected": {
+    "description": "Importar os treinos selecionados - Usado em: health_sync_screen.dart",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthSyncImportedCount": "{count} treino(s) importado(s).",
+  "@healthSyncImportedCount": {
+    "description": "Mensagem de resultado após importação bem-sucedida - Usado em: health_sync_screen.dart",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthSyncNoRouteLabel": "Sem rota GPS",
+  "@healthSyncNoRouteLabel": {
+    "description": "Etiqueta para treinos sem rota GPS (não importáveis) - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncEmptyState": "Nenhum treino encontrado no período selecionado.",
+  "@healthSyncEmptyState": {
+    "description": "Mensagem de estado vazio quando não há treinos importáveis - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncRouteConsentGuidance": "Alguns treinos foram ignorados porque o acesso às rotas de exercício não foi concedido. Abra o Health Connect → Permissões e autorize as rotas de exercício para o Strivara.",
+  "@healthSyncRouteConsentGuidance": {
+    "description": "Orientação mostrada quando routeConsentDeniedCount > 0 - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncRouteConsentGuidanceIos": "Alguns treinos foram ignorados porque o Strivara não conseguiu ler as respetivas rotas GPS. Na aplicação Saúde, abra o seu perfil, depois Apps e Serviços, selecione Strivara e autorize Rotas de treino.",
+  "@healthSyncRouteConsentGuidanceIos": {
+    "description": "Orientação para iOS mostrada quando routeConsentDeniedCount > 0 - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncReviewAccess": "Rever acessos",
+  "@healthSyncReviewAccess": {
+    "description": "Botão para pedir novamente permissões do HealthKit - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncAutoSyncTitle": "Sincronizar ao abrir",
+  "@healthSyncAutoSyncTitle": {
+    "description": "Título do botão de sincronização automática - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncAutoSyncSubtitle": "Importar novos treinos automaticamente ao abrir a aplicação.",
+  "@healthSyncAutoSyncSubtitle": {
+    "description": "Subtítulo do botão de sincronização automática - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncNoRoutesExplanation": "Estes treinos não incluem uma rota GPS, por isso não podem ser importados. Algumas aplicações (como o Garmin Connect) registam atividades no Apple Health sem partilhar a rota. Os treinos registados com o Apple Watch incluem rotas e podem ser importados.",
+  "@healthSyncNoRoutesExplanation": {
+    "description": "Banner shown when workouts exist but none have GPS routes - Used in: health_sync_screen.dart"
+  },
+  "healthSyncBadgeNonImportable": "Não importável",
+  "@healthSyncBadgeNonImportable": {
+    "description": "Badge on a workout row that has no GPS route and cannot be imported - Used in: health_sync_screen.dart"
+  },
+  "healthSyncViewAvailable": "Disponíveis",
+  "@healthSyncViewAvailable": {
+    "description": "Separador de treinos disponíveis para importar - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncViewImported": "Importados",
+  "@healthSyncViewImported": {
+    "description": "Separador do histórico de treinos importados - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncDateRange": "Período dos treinos",
+  "@healthSyncDateRange": {
+    "description": "Etiqueta do período de pesquisa de treinos de saúde - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncRange30Days": "Últimos 30 dias",
+  "@healthSyncRange30Days": {
+    "description": "Período predefinido de importação de saúde - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncRange3Months": "Últimos 3 meses",
+  "@healthSyncRange3Months": {
+    "description": "Período predefinido de importação de saúde - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncRange6Months": "Últimos 6 meses",
+  "@healthSyncRange6Months": {
+    "description": "Período predefinido de importação de saúde - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncRangeYear": "Último ano",
+  "@healthSyncRangeYear": {
+    "description": "Período predefinido de importação de saúde - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncRangeAll": "Todo o histórico",
+  "@healthSyncRangeAll": {
+    "description": "Período predefinido de importação de saúde - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncRangeCustom": "Período personalizado",
+  "@healthSyncRangeCustom": {
+    "description": "Opção de período personalizado - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncImportedEmpty": "Nenhum treino importado para esta ligação.",
+  "@healthSyncImportedEmpty": {
+    "description": "Estado vazio do histórico de treinos importados - Usado em: health_sync_screen.dart"
+  },
+  "healthSyncImportedAt": "Importado: {dateTime}",
+  "@healthSyncImportedAt": {
+    "description": "Data de importação do treino de saúde - Usado em: health_sync_screen.dart",
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "healthSyncRestore": "Restaurar",
+  "@healthSyncRestore": {
+    "description": "Volta a disponibilizar um treino apagado para importação - Usado em: health_sync_screen.dart"
+  },
+  "sensorsTitle": "Sensores",
+  "sensorsSettingsSubtitle": "Monitores de frequência cardíaca e outros sensores externos",
+  "sensorsHeartRateSection": "Frequência cardíaca",
+  "sensorsHeartRateHelp": "Emparelhe um monitor de frequência cardíaca Bluetooth para ver a sua frequência cardíaca em tempo real.",
+  "sensorsBluetoothOff": "O Bluetooth está desligado. Ligue-o para conectar um sensor.",
+  "sensorsBluetoothUnauthorized": "Permita o acesso ao Bluetooth para conectar um sensor.",
+  "sensorsBluetoothUnsupported": "Este dispositivo não suporta Bluetooth Low Energy.",
+  "sensorsScan": "Procurar sensores",
+  "sensorsScanning": "A procurar…",
+  "sensorsStopScan": "Parar",
+  "sensorsNoDevices": "Ainda não foram encontrados sensores de frequência cardíaca.",
+  "sensorsAvailableSection": "Sensores disponíveis",
+  "sensorsSavedSection": "Sensor guardado",
+  "sensorsConnect": "Conectar",
+  "sensorsConnecting": "A conectar…",
+  "sensorsConnected": "Conectado",
+  "sensorsDisconnect": "Desconectar",
+  "sensorsForget": "Esquecer",
+  "sensorsConnectionFailed": "Não foi possível conectar. Tente novamente.",
+  "sensorsPermissionRequired": "É necessária permissão de Bluetooth para encontrar sensores.",
+  "sensorsUnknownDevice": "Sensor desconhecido",
+  "sensorsBpm": "{bpm} bpm",
+  "sensorsPowerSection": "Potência",
+  "sensorsPowerHelp": "Emparelhe um medidor de potência Bluetooth para ver a sua potência em tempo real.",
+  "sensorsNoPowerDevices": "Ainda não foram encontrados medidores de potência.",
+  "sensorsWatts": "{watts} W",
+  "sensorsCadenceSection": "Cadência",
+  "sensorsCadenceHelp": "Emparelhe um sensor de cadência Bluetooth para ver a sua cadência em tempo real.",
+  "sensorsNoCadenceDevices": "Ainda não foram encontrados sensores de cadência.",
+  "sensorsRpm": "{rpm} rpm",
+  "activityStatHeartRate": "Frequência cardíaca",
+  "activityStatAvgHeartRate": "FC média",
+  "activityStatPower": "Potência",
+  "activityStatAvgPower": "Potência média",
+  "activityStatCadence": "Cadência",
+  "activityStatAvgCadence": "Cadência média",
+  "diagnosticsRemoteTitle": "Relatórios de falhas remotos",
+  "diagnosticsRemoteEnable": "Enviar relatórios de falhas",
+  "diagnosticsRemoteEnableSubtitle": "Enviar relatórios de falhas e de erros para um servidor de diagnóstico. É independente do diagnóstico local; pode ativar ambos, um ou nenhum.",
+  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteNeedsServer": "O relatório remoto de falhas não está disponível nesta versão.",
+  "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
+  "unitMeter": "{value} m",
+  "@unitMeter": {
+    "description": "Distance in metres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometer": "{value} km",
+  "@unitKilometer": {
+    "description": "Distance in kilometres - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFoot": "{value} ft",
+  "@unitFoot": {
+    "description": "Elevation in feet - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMile": "{value} mi",
+  "@unitMile": {
+    "description": "Distance in miles - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKilometersPerHour": "{value} km/h",
+  "@unitKilometersPerHour": {
+    "description": "Speed in kilometres per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilesPerHour": "{value} mph",
+  "@unitMilesPerHour": {
+    "description": "Speed in miles per hour - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerKilometer": "{value} min/km",
+  "@unitMinutesPerKilometer": {
+    "description": "Pace in minutes per kilometre - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMinutesPerMile": "{value} min/mi",
+  "@unitMinutesPerMile": {
+    "description": "Pace in minutes per mile - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitBpm": "{value} bpm",
+  "@unitBpm": {
+    "description": "Heart rate in beats per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitWatt": "{value} W",
+  "@unitWatt": {
+    "description": "Power in watts - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitRpm": "{value} rpm",
+  "@unitRpm": {
+    "description": "Cadence in revolutions per minute - Used in: activity_stats_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTitle": "Unidades",
+  "@unitsTitle": {
+    "description": "Units settings entry title - Used in: settings_screen.dart"
+  },
+  "unitsSubtitle": "Unidades de distância, velocidade e altitude",
+  "@unitsSubtitle": {
+    "description": "Units settings entry subtitle - Used in: settings_screen.dart"
+  },
+  "unitsSystemDefault": "Seguir região do dispositivo",
+  "@unitsSystemDefault": {
+    "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
+  },
+  "unitsMetric": "Métrico (km)",
+  "@unitsMetric": {
+    "description": "Metric units option - Used in: units_settings_screen.dart"
+  },
+  "unitsImperial": "Imperial (mi)",
+  "@unitsImperial": {
+    "description": "Imperial units option - Used in: units_settings_screen.dart"
+  },
+  "errorInsecureRedirectRejected": "O servidor tentou redirecionar para uma ligação insegura. O pedido foi bloqueado para proteger as suas credenciais.",
+  "@errorInsecureRedirectRejected": {
+    "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
+  },
+  "errorTooManyRedirects": "O servidor redirecionou demasiadas vezes. Verifique o endereço do servidor.",
+  "@errorTooManyRedirects": {
+    "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
+  },
+  "audioAnnouncementsTitle": "Anúncios de voz",
+  "@audioAnnouncementsTitle": {
+    "description": "Settings entry title and screen title for spoken progress announcements - Used in: settings_screen.dart, audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSubtitle": "Atualizações de voz sobre distância, tempo, ritmo ou velocidade",
+  "@audioAnnouncementsSubtitle": {
+    "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitch": "Anunciar o progresso da atividade",
+  "@audioAnnouncementsMasterSwitch": {
+    "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsMasterSwitchSubtitle": "Diz em voz alta a sua distância, tempo, ritmo ou velocidade durante uma gravação",
+  "@audioAnnouncementsMasterSwitchSubtitle": {
+    "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitch": "Reduzir outro áudio durante a fala",
+  "@audioAnnouncementsDuckSwitch": {
+    "description": "Switch label to duck other audio (music, podcasts) during an announcement - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsDuckSwitchSubtitle": "Reduz temporariamente o volume de outro áudio durante cada anúncio",
+  "@audioAnnouncementsDuckSwitchSubtitle": {
+    "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalsHeader": "Intervalo de anúncio por atividade",
+  "@audioAnnouncementsIntervalsHeader": {
+    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByDistance": "Distância",
+  "@audioAnnouncementsByDistance": {
+    "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsByTime": "Tempo",
+  "@audioAnnouncementsByTime": {
+    "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIntervalDistance": "A cada {value} {unit}",
+  "@audioAnnouncementsIntervalDistance": {
+    "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
+  },
+  "audioAnnouncementsIntervalTime": "A cada {minutes} min",
+  "@audioAnnouncementsIntervalTime": {
+    "description": "Subtitle showing the configured time interval in minutes, e.g. \"Every 5 min\" - Used in: audio_announcement_settings_screen.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "audioAnnouncementsDecreaseInterval": "Diminuir intervalo",
+  "@audioAnnouncementsDecreaseInterval": {
+    "description": "Accessibility label for the button that lowers the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsIncreaseInterval": "Aumentar intervalo",
+  "@audioAnnouncementsIncreaseInterval": {
+    "description": "Accessibility label for the button that raises the announcement interval - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreview": "Ouvir exemplo",
+  "@audioAnnouncementsPreview": {
+    "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsPreviewUnavailable": "A pré-visualização do anúncio não está disponível neste dispositivo",
+  "@audioAnnouncementsPreviewUnavailable": {
+    "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsAppliesNextRecording": "As alterações aplicam-se à sua próxima gravação.",
+  "@audioAnnouncementsAppliesNextRecording": {
+    "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "audioAnnouncementsSpokenMessage": "Distância {distance}. Tempo {duration}. Volta: {lapMetric}. Total: {overallMetric}.",
+  "@audioAnnouncementsSpokenMessage": {
+    "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.0 km"
+      },
+      "duration": {
+        "type": "String",
+        "example": "23:45"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 5:15 min/km"
+      },
+      "overallMetric": {
+        "type": "String",
+        "example": "Pace 5:30 min/km"
+      }
+    }
+  }
+}
