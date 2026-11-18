@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:strivara/core/services/app_scope.dart';
 import 'package:strivara/core/services/platform/url_launcher_service.dart';
 import 'package:strivara/core/theme/app_theme_tokens.dart';
 import 'package:strivara/core/theme/brand_colors.dart';
@@ -10,6 +11,7 @@ import 'package:strivara/features/webview/webview_blob_download_script.dart';
 import 'package:strivara/features/webview/webview_download_service.dart';
 import 'package:strivara/features/webview/webview_mobile_chrome_script.dart';
 import 'package:strivara/features/webview/webview_origin_policy.dart';
+import 'package:strivara/features/webview/webview_session_bridge.dart';
 
 /// Embedded Strivara server UI.
 ///
@@ -20,16 +22,20 @@ import 'package:strivara/features/webview/webview_origin_policy.dart';
 /// - Back uses WebView history first
 /// - File chooser via plugin; HTTP + blob downloads via [WebViewDownloadService]
 /// - Mobile chrome: hide web brand header; flush web bottom nav to native tabs
+/// - Optional [sessionBootstrap] injects native web tokens before SPA boot
 class StrivaraWebView extends StatefulWidget {
   const StrivaraWebView({
     super.key,
     required this.rootUrl,
+    this.sessionBootstrap,
     this.downloadService,
     this.urlLauncher = const UrlLauncherService(),
     this.onCanGoBackChanged,
   });
 
   final Uri rootUrl;
+  /// Tokens from [WebViewSessionBridge.bootstrapWebSession] (single login).
+  final NativeWebBootstrap? sessionBootstrap;
   final WebViewDownloadService? downloadService;
   final UrlLauncherService urlLauncher;
   final ValueChanged<bool>? onCanGoBackChanged;
@@ -49,12 +55,24 @@ class StrivaraWebViewState extends State<StrivaraWebView> {
   var _canGoBack = false;
   final _blobBuffers = <String, _BlobIncoming>{};
 
-  static final _chromeUserScripts = UnmodifiableListView<UserScript>([
-    UserScript(
-      source: webViewMobileChromeScript,
-      injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
-    ),
-  ]);
+  UnmodifiableListView<UserScript> get _userScripts {
+    final scripts = <UserScript>[
+      UserScript(
+        source: webViewMobileChromeScript,
+        injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+      ),
+    ];
+    final boot = widget.sessionBootstrap;
+    if (boot != null) {
+      scripts.add(
+        UserScript(
+          source: boot.toUserScriptSource(),
+          injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+        ),
+      );
+    }
+    return UnmodifiableListView(scripts);
+  }
 
   @override
   void initState() {
@@ -240,8 +258,10 @@ class StrivaraWebViewState extends State<StrivaraWebView> {
           ),
         Expanded(
           child: InAppWebView(
+            // Load the server root immediately. Session bootstrap/cookies are
+            // prepared by the home screen *before* this widget is mounted.
             initialUrlRequest: URLRequest(url: WebUri.uri(widget.rootUrl)),
-            initialUserScripts: _chromeUserScripts,
+            initialUserScripts: _userScripts,
             pullToRefreshController: _pullToRefreshController,
             initialSettings: InAppWebViewSettings(
               javaScriptEnabled: true,
@@ -270,10 +290,29 @@ class StrivaraWebViewState extends State<StrivaraWebView> {
               _onProgressChanged(progress);
             },
             onLoadStop: (controller, url) async {
+              final bridge = AppScope.servicesOf(
+                context,
+                listen: false,
+              ).webViewSession;
               await _pullToRefreshController?.endRefreshing();
+              // Re-assert chrome CSS after navigation — AT_DOCUMENT_START can
+              // miss SPA shells, and a wrong sticky `top` leaves the map mid-page.
+              await controller.evaluateJavascript(
+                source: webViewMobileChromeScript,
+              );
               await controller.evaluateJavascript(
                 source: webViewBlobDownloadScript,
               );
+              // SPA restoreSession may have rotated the refresh cookie — pull
+              // it back into native secure storage so both sides stay aligned.
+              final origin = url?.origin ?? widget.rootUrl.origin;
+              if (origin.isNotEmpty) {
+                try {
+                  await bridge.syncWebViewSessionToNative(origin: origin);
+                } catch (_) {
+                  // Best-effort; native refresh still works with its own token.
+                }
+              }
               if (_clearHistoryOnNextPage) {
                 await controller.clearHistory();
                 _clearHistoryOnNextPage = false;

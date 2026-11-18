@@ -36,6 +36,8 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
   int currentAuthorizationStatusCallCount = 0;
   int readWorkoutsCallCount = 0;
   int installHealthConnectCallCount = 0;
+  int openHealthConnectSettingsCallCount = 0;
+  bool openHealthConnectSettingsResult = true;
   int revokePermissionsCallCount = 0;
   int writeWorkoutCallCount = 0;
   int readSessionMetricsCallCount = 0;
@@ -86,6 +88,12 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
   @override
   Future<void> installHealthConnect() async {
     installHealthConnectCallCount++;
+  }
+
+  @override
+  Future<bool> openHealthConnectSettings() async {
+    openHealthConnectSettingsCallCount++;
+    return openHealthConnectSettingsResult;
   }
 
   @override

@@ -51,7 +51,8 @@ void main() {
       await _tapVisible(tester, find.text(l10n.healthAccessReview));
       await _pumpHealthAccess(tester);
 
-      expect(service.requestAccessCallCount, 1);
+      expect(service.openHealthConnectSettingsCallCount, 1);
+      expect(service.requestAccessCallCount, 0);
     },
   );
 

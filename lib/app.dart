@@ -130,6 +130,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   void _onLoginSuccess() {
     _sessionController.markAuthenticated();
+    // Seed WebView refresh cookie so the SPA restores without a second login.
+    unawaited(_services.webViewSession.syncNativeSessionToWebView());
     // Activities recorded in guest mode have no connection yet. Draining now
     // binds that offline backlog to the newly-connected account and uploads it.
     unawaited(_services.activityUploadQueue.drain());
@@ -138,6 +140,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void _onLogout() {
     // Local-first: signing out drops back to the map in guest mode rather than
     // gating the app behind the login screen.
+    unawaited(_services.webViewSession.clearWebViewSession());
     _sessionController.continueAsGuest();
   }
 

@@ -772,8 +772,8 @@
   "@settingsTab": {
     "description": "Rótulo da aba de configurações - Usado em: app_bottom_nav.dart"
   },
-  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
-  "@originSoftwareNotice": {
+  "buyMeACoffee": "Convida-me para um café",
+  "@buyMeACoffee": {
     "description": "Atribuição da marca registada apresentada no rodapé das configurações - Usado em: settings_screen.dart"
   },
   "settingsScreen": "Configurações",
@@ -939,7 +939,7 @@
     "description": "Mensagem de sucesso ao guardar configurações - Usado em: server_settings_screen.dart"
   },
   "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
   "diagnostics": "Diagnóstico",
   "@diagnostics": {
     "description": "Rótulo de navegação para diagnóstico - Usado em: settings_screen.dart"

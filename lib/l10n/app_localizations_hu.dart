@@ -802,8 +802,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settingsTab => 'Beállítások';
 
   @override
-  String get originSoftwareNotice =>
-      'Based on AGPL-licensed Endurain® code by João Vitória Silva';
+  String get buyMeACoffee => 'Hívj meg egy kávéra';
 
   @override
   String get settingsScreen => 'Beállítások';
@@ -937,7 +936,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Lebegő pulzusjelző a térkép felett aktivitás közben (alapból ki; a BPM a rögzítési kártyán továbbra is látszik)';
+      'Lebegő pulzusjelző a térkép felett aktivitás közben';
 
   @override
   String get diagnostics => 'Diagnosztika';
@@ -1118,7 +1117,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get healthSyncSelectAll => 'Válassza ki az összeset';
 
   @override
-  String get healthSyncClearSelection => 'Világos';
+  String get healthSyncClearSelection => 'Töröl';
 
   @override
   String healthSyncImportSelected(int count) {

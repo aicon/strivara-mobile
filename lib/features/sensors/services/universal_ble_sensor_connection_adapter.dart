@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
-
 import 'package:strivara/features/sensors/models/ble_sensor_device.dart';
 import 'package:strivara/features/sensors/models/sensor_bluetooth_state.dart';
 import 'package:strivara/features/sensors/models/sensor_connection_status.dart';

@@ -52,6 +52,10 @@ LocationSettings buildLocationSettings({
         foregroundNotificationConfig: ForegroundNotificationConfig(
           notificationTitle: background.notificationTitle,
           notificationText: background.notificationText,
+          notificationIcon: const AndroidResource(
+            name: 'ic_notification',
+            defType: 'drawable',
+          ),
           enableWakeLock: true,
           setOngoing: true,
         ),

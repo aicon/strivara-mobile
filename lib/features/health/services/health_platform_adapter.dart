@@ -55,6 +55,14 @@ abstract class HealthPlatformAdapter {
   /// (iOS, desktop, web).
   Future<void> installHealthConnect();
 
+  /// Opens the system Health Connect settings UI so the user can review
+  /// permissions for this app.
+  ///
+  /// Returns `true` when an activity was launched. Returns `false` on
+  /// platforms without Health Connect settings (iOS, desktop, web) or when
+  /// no suitable activity is available.
+  Future<bool> openHealthConnectSettings();
+
   /// Revokes health permissions where the platform supports it.
   /// HealthKit is system-managed, so the iOS implementation is a no-op.
   Future<void> revokePermissions();
@@ -124,6 +132,9 @@ class UnsupportedHealthPlatformAdapter implements HealthPlatformAdapter {
 
   @override
   Future<void> installHealthConnect() async {}
+
+  @override
+  Future<bool> openHealthConnectSettings() async => false;
 
   @override
   Future<void> revokePermissions() async {}

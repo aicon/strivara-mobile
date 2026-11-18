@@ -36,6 +36,9 @@ class AppBottomNav extends StatelessWidget {
           materialIcon: Icons.home,
           cupertinoIcon: CupertinoIcons.house_fill,
           builder: (context) => StrivaraHomeScreen(
+            // Remount when session mode flips so the WebView re-reads the
+            // server URL after first login without an app restart.
+            key: ValueKey<bool>(isGuest),
             isGuest: isGuest,
             onSignIn: onSignIn,
           ),

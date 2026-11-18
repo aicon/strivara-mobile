@@ -28,7 +28,6 @@ class AndroidBlePresenceAdapter implements SensorConnectionAdapter {
 
   StreamSubscription<SensorMeasurement>? _measurementSub;
   StreamSubscription<SensorConnectionStatus>? _statusSub;
-  String? _deviceId;
 
   static String _labelFor(SensorMeasurementKind kind) {
     return switch (kind) {
@@ -64,7 +63,6 @@ class AndroidBlePresenceAdapter implements SensorConnectionAdapter {
 
   @override
   Future<void> connect(BleSensorDevice device) async {
-    _deviceId = device.id;
     await _inner.connect(device);
     await _client.showPresence(
       deviceId: device.id,
@@ -80,7 +78,6 @@ class AndroidBlePresenceAdapter implements SensorConnectionAdapter {
     } catch (_) {
       // Presence is best-effort; GATT disconnect must still run.
     }
-    _deviceId = null;
     await _inner.disconnect();
   }
 
@@ -103,7 +100,6 @@ class AndroidBlePresenceAdapter implements SensorConnectionAdapter {
     if (status == SensorConnectionStatus.disconnected ||
         status == SensorConnectionStatus.failed) {
       unawaited(_client.hidePresence(kind: kind.name).catchError((_) {}));
-      _deviceId = null;
     }
   }
 }

@@ -795,8 +795,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsTab => 'Instellingen';
 
   @override
-  String get originSoftwareNotice =>
-      'Based on AGPL-licensed Endurain® code by João Vitória Silva';
+  String get buyMeACoffee => 'Trakteer me op een koffie';
 
   @override
   String get settingsScreen => 'Instellingen';
@@ -931,7 +930,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)';
+      'Floating heart-rate chip above the map during an activity';
 
   @override
   String get diagnostics => 'Diagnostiek';
@@ -1112,7 +1111,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get healthSyncSelectAll => 'Selecteer alles';
 
   @override
-  String get healthSyncClearSelection => 'Duidelijk';
+  String get healthSyncClearSelection => 'Wissen';
 
   @override
   String healthSyncImportSelected(int count) {

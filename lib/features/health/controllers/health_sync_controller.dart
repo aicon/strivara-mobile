@@ -176,6 +176,33 @@ class HealthSyncController extends SafeNotifier {
     }
   }
 
+  /// Opens Health Connect settings so the user can review granted access.
+  ///
+  /// Does not re-request permissions (that is a silent no-op once grants
+  /// exist) and does not flip the screen into a loading state — the system
+  /// settings UI is the feedback.
+  Future<bool> openHealthConnectSettings() async {
+    try {
+      final opened = await _service.openHealthConnectSettings();
+      if (!opened) {
+        _update(
+          _state.copyWith(
+            error: const AppException(AppErrorCode.healthPermissionDenied),
+          ),
+        );
+      }
+      return opened;
+    } catch (error) {
+      final e = _asAppException(error);
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthOpenSettingsFailed,
+        details: {'code': e.code.name},
+      );
+      _update(_state.copyWith(error: e));
+      return false;
+    }
+  }
+
   Future<void> disconnect() async {
     try {
       await _service.disconnect();

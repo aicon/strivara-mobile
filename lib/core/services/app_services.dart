@@ -38,6 +38,7 @@ import 'package:strivara/features/health/services/health_platform_adapter.dart';
 import 'package:strivara/features/health/services/health_sync_service.dart';
 import 'package:strivara/features/map/controllers/map_display_settings_controller.dart';
 import 'package:strivara/features/map/repositories/map_settings_repository.dart';
+import 'package:strivara/features/webview/webview_session_bridge.dart';
 import 'package:strivara/features/sensors/models/sensor_measurement.dart';
 import 'package:strivara/features/sensors/services/sensor_connection_adapter.dart';
 import 'package:strivara/features/sensors/services/sensor_profile.dart';
@@ -112,6 +113,7 @@ class AppServices {
   SsoService get sso => _auth.sso;
   ServerSettingsService get serverSettings => _auth.serverSettings;
   ApiClient get apiClient => _auth.apiClient;
+  WebViewSessionBridge get webViewSession => _auth.webViewSession;
 
   // ── Activity ───────────────────────────────────────────────────────────────
 

@@ -1545,11 +1545,11 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTab;
 
-  /// AGPL origin credit shown in the settings footer - Used in: settings_screen.dart
+  /// Ko-fi support link label in the settings footer - Used in: settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Based on AGPL-licensed Endurain® code by João Vitória Silva'**
-  String get originSoftwareNotice;
+  /// **'Buy me a coffee'**
+  String get buyMeACoffee;
 
   /// Settings screen title - Used in: settings_screen.dart
   ///
@@ -1794,7 +1794,7 @@ abstract class AppLocalizations {
   /// Subtitle for the map heart-rate chip toggle - Used in: settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)'**
+  /// **'Floating heart-rate chip above the map during an activity'**
   String get mapShowHeartRateDuringRecordingSubtitle;
 
   /// Diagnostics settings navigation label - Used in: settings_screen.dart
@@ -2115,7 +2115,7 @@ abstract class AppLocalizations {
   /// **'Select all'**
   String get healthSyncSelectAll;
 
-  /// Clear the workout selection - Used in: health_sync_screen.dart
+  /// Clear/deselect the workout selection (not theme light) - Used in: health_sync_screen.dart
   ///
   /// In en, this message translates to:
   /// **'Clear'**

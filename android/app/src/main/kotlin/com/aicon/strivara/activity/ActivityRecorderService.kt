@@ -945,7 +945,9 @@ class ActivityRecorderService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(text)
-            .setSmallIcon(applicationInfo.icon)
+            // White-on-transparent mark — launcher mipmaps render as a blank
+            // square in the status bar (Android keeps alpha only).
+            .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)

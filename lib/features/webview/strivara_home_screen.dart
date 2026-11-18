@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:strivara/core/services/app_scope.dart';
+import 'package:strivara/features/webview/home_web_session_prep.dart';
 import 'package:strivara/features/webview/strivara_webview.dart';
 import 'package:strivara/features/webview/webview_origin_policy.dart';
+import 'package:strivara/features/webview/webview_session_bridge.dart';
 import 'package:strivara/l10n/app_localizations.dart';
 import 'package:strivara/shared/adaptive/adaptive.dart';
 
@@ -10,6 +14,8 @@ import 'package:strivara/shared/adaptive/adaptive.dart';
 ///
 /// Fresh page load happens once when the WebView is created (app/session
 /// start). Returning to this tab keeps SPA state; pull-to-refresh reloads.
+/// After first login the guest→authenticated transition remounts or re-resolves
+/// so the stored server URL loads without force-closing the app.
 class StrivaraHomeScreen extends StatefulWidget {
   const StrivaraHomeScreen({
     super.key,
@@ -28,6 +34,7 @@ class _StrivaraHomeScreenState extends State<StrivaraHomeScreen> {
   final GlobalKey<StrivaraWebViewState> _webViewKey =
       GlobalKey<StrivaraWebViewState>();
   Uri? _rootUrl;
+  NativeWebBootstrap? _sessionBootstrap;
   var _loadingUrl = true;
   var _webCanGoBack = false;
 
@@ -37,12 +44,33 @@ class _StrivaraHomeScreenState extends State<StrivaraHomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _resolveServerUrl());
   }
 
+  @override
+  void didUpdateWidget(covariant StrivaraHomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Guest home is kept alive in IndexedStack; after login re-read storage.
+    if (oldWidget.isGuest && !widget.isGuest) {
+      setState(() => _loadingUrl = true);
+      unawaited(_resolveServerUrl());
+    }
+  }
+
   Future<void> _resolveServerUrl() async {
     final services = AppScope.servicesOf(context, listen: false);
     final stored = await services.secureStorage.getServerUrl();
+
+    NativeWebBootstrap? bootstrap;
+    if (!widget.isGuest) {
+      // Hard timeout: never leave the home tab on a spinner for network/cookie.
+      bootstrap = await HomeWebSessionPrep.prepare(
+        bootstrap: services.webViewSession.bootstrapWebSession,
+        syncCookies: services.webViewSession.syncNativeSessionToWebView,
+      );
+    }
+
     if (!mounted) return;
     setState(() {
       _loadingUrl = false;
+      _sessionBootstrap = bootstrap;
       if (stored == null || stored.isEmpty) {
         _rootUrl = null;
       } else {
@@ -110,6 +138,7 @@ class _StrivaraHomeScreenState extends State<StrivaraHomeScreen> {
           child: StrivaraWebView(
             key: _webViewKey,
             rootUrl: root,
+            sessionBootstrap: _sessionBootstrap,
             onCanGoBackChanged: (canGoBack) {
               if (!mounted) return;
               setState(() => _webCanGoBack = canGoBack);

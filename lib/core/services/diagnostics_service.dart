@@ -229,6 +229,10 @@ class DiagnosticsEvents {
       'health.request_authorization_error';
   static const String healthInstallProviderRequested =
       'health.install_provider_requested';
+  static const String healthOpenSettingsRequested =
+      'health.open_settings_requested';
+  static const String healthOpenSettingsFailed =
+      'health.open_settings_failed';
   static const String healthReadWorkouts = 'health.read_workouts';
   static const String healthWriteWorkout = 'health.write_workout';
   static const String healthWriteWorkoutSkipped =
@@ -249,6 +253,16 @@ class DiagnosticsEvents {
   static const String ssoProvidersFetchFailed = 'sso.providers_fetch_failed';
   /// Android BLE handoff to the native recorder (no device identifiers).
   static const String bleHandoff = 'ble.handoff';
+  static const String webviewSessionCookieSynced =
+      'webview.session_cookie_synced';
+  static const String webviewSessionCookieImported =
+      'webview.session_cookie_imported';
+  static const String webviewSessionCookieCleared =
+      'webview.session_cookie_cleared';
+  static const String webviewSessionBootstrapOk =
+      'webview.session_bootstrap_ok';
+  static const String webviewSessionBootstrapFailed =
+      'webview.session_bootstrap_failed';
 }
 
 class DiagnosticsService implements DiagnosticsStore {

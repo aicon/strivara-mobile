@@ -749,8 +749,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsTab => '设置';
 
   @override
-  String get originSoftwareNotice =>
-      'Based on AGPL-licensed Endurain® code by João Vitória Silva';
+  String get buyMeACoffee => '请我喝杯咖啡';
 
   @override
   String get settingsScreen => '设置';
@@ -879,7 +878,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)';
+      'Floating heart-rate chip above the map during an activity';
 
   @override
   String get diagnostics => '诊断';
@@ -1971,8 +1970,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsTab => '設定';
 
   @override
-  String get originSoftwareNotice =>
-      'Based on AGPL-licensed Endurain® code by João Vitória Silva';
+  String get buyMeACoffee => '請我喝杯咖啡';
 
   @override
   String get settingsScreen => '設定';
@@ -2101,7 +2099,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)';
+      'Floating heart-rate chip above the map during an activity';
 
   @override
   String get diagnostics => '診斷';

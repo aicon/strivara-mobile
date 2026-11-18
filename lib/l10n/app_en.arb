@@ -1048,9 +1048,9 @@
   "@settingsTab": {
     "description": "Settings tab label - Used in: app_bottom_nav.dart"
   },
-  "originSoftwareNotice": "Based on AGPL-licensed Endurain® code by João Vitória Silva",
-  "@originSoftwareNotice": {
-    "description": "AGPL origin credit shown in the settings footer - Used in: settings_screen.dart"
+  "buyMeACoffee": "Buy me a coffee",
+  "@buyMeACoffee": {
+    "description": "Ko-fi support link label in the settings footer - Used in: settings_screen.dart"
   },
   "settingsScreen": "Settings",
   "@settingsScreen": {
@@ -1218,7 +1218,7 @@
   "@mapShowHeartRateDuringRecording": {
     "description": "Settings toggle to show the floating heart-rate chip on the map during an activity - Used in: settings_screen.dart"
   },
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity (off by default; BPM still appears in the activity card)",
+  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
   "@mapShowHeartRateDuringRecordingSubtitle": {
     "description": "Subtitle for the map heart-rate chip toggle - Used in: settings_screen.dart"
   },
@@ -1461,7 +1461,7 @@
   },
   "healthSyncClearSelection": "Clear",
   "@healthSyncClearSelection": {
-    "description": "Clear the workout selection - Used in: health_sync_screen.dart"
+    "description": "Clear/deselect the workout selection (not theme light) - Used in: health_sync_screen.dart"
   },
   "healthSyncImportSelected": "Import selected ({count})",
   "@healthSyncImportSelected": {

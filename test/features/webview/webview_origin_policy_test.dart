@@ -34,5 +34,12 @@ void main() {
       );
       expect(root.toString(), 'https://strivara.example/');
     });
+
+    test('about:blank stays in WebView', () {
+      expect(
+        policy.decide(Uri.parse('about:blank')),
+        WebViewNavigationDecision.allowInWebView,
+      );
+    });
   });
 }

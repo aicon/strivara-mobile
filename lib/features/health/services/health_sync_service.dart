@@ -172,6 +172,14 @@ class HealthSyncService {
     await _adapter.installHealthConnect();
   }
 
+  /// Opens the system Health Connect settings so the user can review access.
+  ///
+  /// Returns `false` when disabled or when no settings activity is available.
+  Future<bool> openHealthConnectSettings() async {
+    if (!_healthSyncEnabled) return false;
+    return _adapter.openHealthConnectSettings();
+  }
+
   Future<void> disconnect() {
     return _serialize(() async {
       final profile = await _requireActiveProfile();

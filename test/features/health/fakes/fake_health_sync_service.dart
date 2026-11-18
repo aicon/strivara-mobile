@@ -25,6 +25,8 @@ class FakeHealthSyncService implements HealthSyncService {
   int importWorkoutsCallCount = 0;
   int importAllCallCount = 0;
   int installHealthConnectCallCount = 0;
+  int openHealthConnectSettingsCallCount = 0;
+  bool openHealthConnectSettingsResult = true;
   int requestAccessCallCount = 0;
   int disconnectCallCount = 0;
   int loadAvailableCallCount = 0;
@@ -77,6 +79,13 @@ class FakeHealthSyncService implements HealthSyncService {
   Future<void> installHealthConnect() async {
     _maybeThrow();
     installHealthConnectCallCount++;
+  }
+
+  @override
+  Future<bool> openHealthConnectSettings() async {
+    _maybeThrow();
+    openHealthConnectSettingsCallCount++;
+    return openHealthConnectSettingsResult;
   }
 
   @override

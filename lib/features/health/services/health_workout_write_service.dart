@@ -113,6 +113,10 @@ class HealthWorkoutWriteService {
         distanceMeters: distance > 0 ? distance : null,
         energyKilocalories: energy != null && energy > 0 ? energy : null,
         stepsCount: steps != null && steps > 0 ? steps : null,
+        // Exercise session title shown in Health Connect / Fit aggregators.
+        // Package-level dataOrigin (com.aicon.strivara → "Strivara" + app icon)
+        // is set by the OS; the title makes the session recognizable in lists.
+        title: 'Strivara · ${record.activityType.apiValue}',
         route: _routePoints(state.points),
       );
 

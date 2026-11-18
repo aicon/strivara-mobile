@@ -27,6 +27,9 @@ import 'package:strivara/shared/state/owned_controllers.dart';
 /// Public GitHub repository for this fork, opened from the settings screen.
 const String _sourceCodeUrl = 'https://github.com/aicon/strivara-mobile';
 
+/// Ko-fi support page linked from the settings footer.
+const String _buyMeACoffeeUrl = 'https://ko-fi.com/aiconwg';
+
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
@@ -95,6 +98,16 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
     }
   }
 
+  Future<void> _openBuyMeACoffee() async {
+    final l10n = AppLocalizations.of(context)!;
+    final launched = await _urlLauncherService.launchExternalApplication(
+      Uri.parse(_buyMeACoffeeUrl),
+    );
+    if (!launched && mounted) {
+      await DialogUtils.showErrorDialog(context, l10n.openLinkFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -109,15 +122,20 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
     final appVersion = _controller.appVersion;
     final versionText = appVersion == null
         ? ''
-        : '© ${UIConstants.copyrightStartYear} - ${DateTime.now().year} '
-              'Strivara • $appVersion';
+        : 'Strivara • $appVersion';
     final footerTextStyle = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
 
+    // No AppBar title: the active bottom-nav tab already labels this screen,
+    // and dropping the header frees a full toolbar of vertical space.
     return AdaptiveScaffold(
-      title: l10n.settingsScreen,
       body: ListView(
-        padding: const EdgeInsets.all(UIConstants.paddingStandard),
+        padding: const EdgeInsets.fromLTRB(
+          UIConstants.paddingStandard,
+          UIConstants.paddingCompact,
+          UIConstants.paddingStandard,
+          UIConstants.paddingCompact,
+        ),
         children: [
           AdaptiveListSection(
             children: [
@@ -329,25 +347,46 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
                 subtitle: l10n.sourceCodeSubtitle,
                 onTap: _openSourceCode,
               ),
+              AdaptiveListTile(
+                leading: const _BuyMeACoffeeIcon(),
+                title: l10n.buyMeACoffee,
+                subtitle: 'ko-fi.com/aiconwg',
+                onTap: _openBuyMeACoffee,
+              ),
             ],
           ),
           if (versionText.isNotEmpty) ...[
-            const SizedBox(height: UIConstants.paddingLarge),
+            const SizedBox(height: UIConstants.paddingCompact),
             Text(
               versionText,
               textAlign: TextAlign.center,
-              style: footerTextStyle,
+              style: footerTextStyle?.copyWith(fontSize: 11, height: 1.1),
             ),
           ],
-          const SizedBox(height: UIConstants.paddingSmall),
-          Text(
-            l10n.originSoftwareNotice,
-            textAlign: TextAlign.center,
-            style: footerTextStyle,
-          ),
-          const SizedBox(height: UIConstants.paddingStandard),
         ],
       ),
     );
   }
 }
+
+/// Compact Ko-fi-style cup mark: yellow tile + dark cafe icon.
+class _BuyMeACoffeeIcon extends StatelessWidget {
+  const _BuyMeACoffeeIcon();
+
+  static const Color _yellow = Color(0xFFFFDD00);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: _yellow,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: const Icon(Icons.local_cafe, size: 18, color: Color(0xFF1A1A1A)),
+    );
+  }
+}
+

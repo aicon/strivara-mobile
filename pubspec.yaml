@@ -198,8 +198,9 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
+  # Source of truth: ../../img/strivara-icon.svg → assets/logo/*.png
   image_path: "assets/logo/brand_logo_light_theme.png"
-  adaptive_icon_background: "#19AB88"
+  adaptive_icon_background: "#0096C7"
   adaptive_icon_foreground: "assets/logo/brand_logo_light_theme.png"
   image_path_ios_dark_transparent: "assets/logo/brand_logo_dark_theme.png"
   image_path_ios_tinted_grayscale: "assets/logo/brand_logo_light_theme.png"

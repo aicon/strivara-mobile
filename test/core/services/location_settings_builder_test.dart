@@ -46,6 +46,14 @@ void main() {
         android.foregroundNotificationConfig!.notificationText,
         'Tracking your location.',
       );
+      expect(
+        android.foregroundNotificationConfig!.notificationIcon.name,
+        'ic_notification',
+      );
+      expect(
+        android.foregroundNotificationConfig!.notificationIcon.defType,
+        'drawable',
+      );
     });
 
     test('builds Apple background settings for iOS and macOS', () {

@@ -12,6 +12,7 @@ import 'package:strivara/core/models/app_exception.dart';
 import 'package:strivara/core/utils/pkce_utils.dart';
 import 'package:strivara/core/utils/run_with_cleanup.dart';
 import 'package:strivara/core/utils/server_url_resolver.dart';
+import 'package:strivara/features/webview/webview_session_bridge.dart';
 
 class AuthService {
   AuthService({
@@ -22,7 +23,8 @@ class AuthService {
     http.Client? httpClient,
     AppConfig config = AppConfig.defaults,
     ApiEndpoints? endpoints,
-  }) {
+    WebViewSessionBridge? webViewSession,
+  }) : _webViewSession = webViewSession {
     final resolvedStorage = storage ?? SecureStorageService();
     _sessionStore =
         sessionStore ??
@@ -44,6 +46,7 @@ class AuthService {
   late final BaseHttpClient _http;
   late final ApiEndpoints _endpoints;
   late final PkceTokenExchanger _exchanger;
+  final WebViewSessionBridge? _webViewSession;
 
   // Store PKCE temporarily during auth flow
   PkcePair? _pkce;
@@ -237,13 +240,17 @@ class AuthService {
         );
         final expiresIn = ApiResponse.requiredPositiveInt(data, 'expires_in');
 
-        return await _sessionStore.replaceSessionIfCurrent(
+        final replaced = await _sessionStore.replaceSessionIfCurrent(
           expected: session,
           accessToken: newAccessToken,
           refreshToken: newRefreshToken,
           sessionId: returnedSessionId,
           expiresInSeconds: expiresIn,
         );
+        if (replaced) {
+          await _webViewSession?.syncNativeSessionToWebView();
+        }
+        return replaced;
       } catch (_) {
         // 200 with a malformed body is a definitive contract failure, not a
         // transient blip: the stored tokens cannot be trusted. Clear them.
@@ -298,12 +305,14 @@ class AuthService {
       }
     }
 
-    // Always clear local tokens
+    // Always clear local tokens + WebView refresh cookie (single-login bridge).
+    final origin = session?.origin;
     if (session == null) {
       await _sessionStore.clear();
     } else {
       await _sessionStore.clearIfProfileCurrent(session);
     }
+    await _webViewSession?.clearWebViewSession(origin: origin);
 
     return serverLogoutSuccess;
   }

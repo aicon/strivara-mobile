@@ -159,7 +159,9 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
       );
       return;
     }
-    await _controller.requestAccess();
+    // Re-requesting permissions is a silent no-op once grants exist; open the
+    // Health Connect settings UI so the user can actually review access.
+    await _controller.openHealthConnectSettings();
   }
 
   AdaptiveListTile _dataTile(

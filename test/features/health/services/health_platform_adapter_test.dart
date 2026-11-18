@@ -42,6 +42,10 @@ void main() {
       await adapter.revokePermissions();
     });
 
+    test('openHealthConnectSettings returns false', () async {
+      expect(await adapter.openHealthConnectSettings(), isFalse);
+    });
+
     test('readWorkouts returns empty list', () async {
       final workouts = await adapter.readWorkouts(
         start: DateTime.utc(2025, 6, 1),

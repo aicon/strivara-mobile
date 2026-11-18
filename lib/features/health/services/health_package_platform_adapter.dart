@@ -9,8 +9,10 @@ import 'package:strivara/features/health/models/health_session_metrics.dart';
 import 'package:strivara/features/health/models/health_workout.dart';
 import 'package:strivara/features/health/models/health_workout_type.dart';
 import 'package:strivara/features/health/models/health_workout_write_request.dart';
+import 'package:strivara/features/activity/services/activity_recording_metrics.dart';
 import 'package:strivara/features/health/services/activity_type_health_mapper.dart';
 import 'package:strivara/features/health/services/health_platform_adapter.dart';
+import 'package:strivara/features/health/services/health_settings_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
 
@@ -68,15 +70,18 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   HealthPackagePlatformAdapter({
     Health? health,
     DiagnosticsRecorder? diagnostics,
+    HealthSettingsClient? healthSettingsClient,
     TargetPlatform Function()? targetPlatform,
     DateTime Function()? now,
   }) : _health = health ?? Health(),
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
+       _healthSettings = healthSettingsClient ?? HealthSettingsClient(),
        _targetPlatform = targetPlatform ?? _defaultTargetPlatform,
        _now = now ?? DateTime.now;
 
   final Health _health;
   final DiagnosticsRecorder _diagnostics;
+  final HealthSettingsClient _healthSettings;
   final TargetPlatform Function() _targetPlatform;
   final DateTime Function() _now;
   int _routeConsentDeniedCount = 0;
@@ -275,6 +280,15 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   }
 
   @override
+  Future<bool> openHealthConnectSettings() async {
+    if (_targetPlatform() != TargetPlatform.android) return false;
+    _diagnostics.recordBreadcrumbSync(
+      DiagnosticsEvents.healthOpenSettingsRequested,
+    );
+    return _healthSettings.openHealthConnectSettings();
+  }
+
+  @override
   Future<void> revokePermissions() async {
     try {
       await _ensureConfigured();
@@ -451,7 +465,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         end: request.endedAt,
         totalDistance: distance != null && distance > 0 ? distance : null,
         totalEnergyBurned: energy != null && energy > 0 ? energy : null,
-        title: request.title ?? request.activityType.apiValue,
+        title: request.title ?? 'Strivara · ${request.activityType.apiValue}',
         recordingMethod: RecordingMethod.manual,
       );
       if (uuid == null || uuid.isEmpty || uuid == 'null') {
@@ -770,6 +784,19 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       if (summed != null && summed > 0) {
         distance = summed;
       }
+    }
+
+    // Many watch vendors (Fitbit/Polar) sync exercise sessions without a
+    // StepsRecord in the same window. For foot sports, fall back to the same
+    // distance/duration estimate used when writing Strivara recordings so the
+    // server GPX gets gpxtpx:Steps → total_cycles.
+    if (steps == null || steps <= 0) {
+      final durationSeconds = end.difference(start).inSeconds;
+      steps = const ActivityRecordingMetrics().estimateSteps(
+        activityType: workout.type.toActivityType(),
+        distanceMeters: distance ?? 0,
+        durationSeconds: durationSeconds,
+      );
     }
 
     if (energy == workout.energyKilocalories &&

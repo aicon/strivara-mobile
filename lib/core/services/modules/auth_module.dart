@@ -4,6 +4,7 @@ import 'package:strivara/core/services/auth_service.dart';
 import 'package:strivara/core/services/auth_session_store.dart';
 import 'package:strivara/core/services/server_settings_service.dart';
 import 'package:strivara/core/services/sso_service.dart';
+import 'package:strivara/features/webview/webview_session_bridge.dart';
 
 /// Wires the authentication feature: session storage, password/MFA login, SSO,
 /// public server-settings discovery, and the authenticated API client.
@@ -21,12 +22,20 @@ class AuthModule {
     config: _infra.config,
   );
 
+  /// Copies the native refresh token into the WebView cookie jar (and back).
+  late final WebViewSessionBridge webViewSession = WebViewSessionBridge(
+    sessionStore: session,
+    config: _infra.config,
+    diagnostics: _infra.diagnostics,
+  );
+
   /// Password/MFA login, token refresh, and logout.
   late final AuthService service = AuthService(
     storage: _infra.secureStorage,
     sessionStore: session,
     config: _infra.config,
     endpoints: _infra.endpoints,
+    webViewSession: webViewSession,
   );
 
   /// SSO/OAuth (PKCE) login against the server's identity providers.

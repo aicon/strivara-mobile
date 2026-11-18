@@ -13,6 +13,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var recorderChannel: ActivityRecorderChannel? = null
     private var deviceMeasurementSystemChannel: DeviceMeasurementSystemChannel? = null
     private var webViewDownloadChannel: WebViewDownloadChannel? = null
+    private var healthSettingsChannel: HealthSettingsChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +31,9 @@ class MainActivity : FlutterFragmentActivity() {
         webViewDownloadChannel = WebViewDownloadChannel(applicationContext).also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
+        healthSettingsChannel = HealthSettingsChannel(this).also {
+            it.register(flutterEngine.dartExecutor.binaryMessenger)
+        }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -39,6 +43,8 @@ class MainActivity : FlutterFragmentActivity() {
         recorderChannel = null
         webViewDownloadChannel?.unregister()
         webViewDownloadChannel = null
+        healthSettingsChannel?.unregister()
+        healthSettingsChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
