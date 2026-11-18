@@ -117,7 +117,7 @@ void main() {
     expect(await provenance.platformUuidFor('local-1'), 'fake-hc-uuid');
   });
 
-  test('pulls phone HC calories and steps into the write request', () async {
+  test('does not echo phone HC calories/steps into the HC write', () async {
     adapter.nextSessionMetrics = const HealthSessionMetrics(
       energyKilocalories: 421.4,
       stepsCount: 6120,
@@ -128,12 +128,15 @@ void main() {
       record: makeRecord(),
     );
 
-    expect(adapter.readSessionMetricsCallCount, 1);
-    expect(adapter.lastWriteRequest?.energyKilocalories, 421);
-    expect(adapter.lastWriteRequest?.stepsCount, 6120);
+    // HC write uses local estimates only (Google: do not write HC data back).
+    expect(adapter.readSessionMetricsCallCount, 0);
+    expect(adapter.lastWriteRequest?.energyKilocalories, isNot(421));
+    expect(adapter.lastWriteRequest?.stepsCount, isNot(6120));
+    expect(adapter.lastWriteRequest?.energyKilocalories, isNotNull);
+    expect(adapter.lastWriteRequest?.stepsCount, isNotNull);
   });
 
-  test('prefers cadence-derived steps over phone HC steps', () async {
+  test('uses cadence-derived steps for HC write (ignores phone HC)', () async {
     adapter.nextSessionMetrics = const HealthSessionMetrics(
       energyKilocalories: 200,
       stepsCount: 9999,
@@ -164,9 +167,10 @@ void main() {
       record: makeRecord(),
     );
 
-    // 160 steps/min * 10 min = 1600
+    // 160 steps/min * 10 min = 1600; phone 9999 / 200 must not be echoed.
     expect(adapter.lastWriteRequest?.stepsCount, 1600);
-    expect(adapter.lastWriteRequest?.energyKilocalories, 200);
+    expect(adapter.lastWriteRequest?.energyKilocalories, isNot(200));
+    expect(adapter.readSessionMetricsCallCount, 0);
   });
 
   test('skips duplicate write when provenance exists', () async {

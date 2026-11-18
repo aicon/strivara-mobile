@@ -22,6 +22,8 @@ class HealthConnectWriteClient {
     required DateTime start,
     required DateTime end,
     String? title,
+    String? clientRecordId,
+    int clientRecordVersion = 0,
     int? totalDistanceMeters,
     int? totalEnergyKilocalories,
     bool activelyRecorded = true,
@@ -34,6 +36,8 @@ class HealthConnectWriteClient {
           'startTimeMs': start.toUtc().millisecondsSinceEpoch,
           'endTimeMs': end.toUtc().millisecondsSinceEpoch,
           'title': title,
+          'clientRecordId': clientRecordId,
+          'clientRecordVersion': clientRecordVersion,
           'totalDistanceMeters': totalDistanceMeters,
           'totalEnergyKilocalories': totalEnergyKilocalories,
           'activelyRecorded': activelyRecorded,
@@ -52,8 +56,8 @@ class HealthConnectWriteClient {
 
   /// Ground-truth check: newest Strivara [ExerciseSessionRecord] metadata.
   ///
-  /// Returns packageName / recordingMethod / title as stored in Health Connect
-  /// (not as rendered by Google Fit Journal).
+  /// Returns packageName / recordingMethod / deviceType / clientRecordId /
+  /// title as stored in Health Connect (not Fit Journal rendering).
   Future<Map<String, Object?>?> readOwnSessionProvenance({
     int lookbackHours = 24,
   }) async {

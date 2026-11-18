@@ -485,6 +485,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
           start: request.startedAt,
           end: request.endedAt,
           title: resolvedTitle,
+          clientRecordId: request.clientRecordId,
           totalDistanceMeters: distance != null && distance > 0
               ? distance
               : null,

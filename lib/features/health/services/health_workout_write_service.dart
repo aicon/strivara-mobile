@@ -107,16 +107,32 @@ class HealthWorkoutWriteService {
         return;
       }
 
-      final resolved =
-          metrics ??
-          await resolveSessionMetrics(
-            state,
-            startedAt: record.startedAt,
-            endedAt: record.endedAt,
-          );
+      // HC write must not echo phone HC aggregates back into HC (Google writing
+      // guidance). Local cadence / distance / HR estimates only.
+      // GPX/server upload may still use [resolveSessionMetrics] with phone HC.
+      // Ignore caller [metrics] here — it may contain phone HC values.
+      final stats = _statsCalculator.calculate(
+        state.segments,
+        activityType: state.activityType,
+      );
+      final wallSeconds = record.endedAt.difference(record.startedAt).inSeconds;
+      final durationSeconds = stats.durationSeconds > 0
+          ? stats.durationSeconds
+          : (state.elapsedDurationSeconds > 0
+                ? state.elapsedDurationSeconds
+                : (wallSeconds > 0 ? wallSeconds : 0));
+      final localOnly = _recordingMetrics.resolve(
+        state: state,
+        phone: HealthSessionMetrics.empty,
+        distanceMeters: stats.distanceMeters > 0
+            ? stats.distanceMeters
+            : record.distanceMeters,
+        durationSeconds: durationSeconds,
+        averageHeartRateBpm: stats.averageHeartRateBpm,
+      );
       final distance = record.distanceMeters;
-      final energy = resolved.energyKilocalories?.round();
-      final steps = resolved.stepsCount;
+      final energy = localOnly.energyKilocalories?.round();
+      final steps = localOnly.stepsCount;
       final request = HealthWorkoutWriteRequest(
         clientRecordId: record.id,
         activityType: record.activityType,

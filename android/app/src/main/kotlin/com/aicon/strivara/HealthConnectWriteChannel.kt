@@ -72,6 +72,9 @@ class HealthConnectWriteChannel(
         val totalDistance = call.argument<Number>("totalDistanceMeters")?.toInt()
         val totalEnergy = call.argument<Number>("totalEnergyKilocalories")?.toInt()
         val activelyRecorded = call.argument<Boolean>("activelyRecorded") ?: true
+        val clientRecordId = call.argument<String>("clientRecordId")?.trim()?.takeIf { it.isNotEmpty() }
+        val clientRecordVersion =
+            call.argument<Number>("clientRecordVersion")?.toLong() ?: 0L
 
         if (startMs == null || endMs == null || exerciseTypeKey.isNullOrBlank()) {
             result.error("ARGUMENT_ERROR", "Missing start/end/exerciseType", null)
@@ -99,12 +102,34 @@ class HealthConnectWriteChannel(
         scope.launch(Dispatchers.IO) {
             try {
                 val client = HealthConnectClient.getOrCreate(context)
-                val metadata =
-                    if (activelyRecorded) {
-                        Metadata.activelyRecorded(device = Device(type = Device.TYPE_PHONE))
+                val phone = Device(type = Device.TYPE_PHONE)
+                fun buildMetadata(recordIdSuffix: String?): Metadata {
+                    val recordId =
+                        when {
+                            clientRecordId == null -> null
+                            recordIdSuffix == null -> clientRecordId
+                            else -> "${clientRecordId}_$recordIdSuffix"
+                        }
+                    return if (activelyRecorded) {
+                        if (recordId != null) {
+                            Metadata.activelyRecorded(
+                                device = phone,
+                                clientRecordId = recordId,
+                                clientRecordVersion = clientRecordVersion,
+                            )
+                        } else {
+                            Metadata.activelyRecorded(device = phone)
+                        }
+                    } else if (recordId != null) {
+                        Metadata.manualEntry(
+                            device = phone,
+                            clientRecordId = recordId,
+                            clientRecordVersion = clientRecordVersion,
+                        )
                     } else {
                         Metadata.manualEntry()
                     }
+                }
 
                 val start = Instant.ofEpochMilli(startMs)
                 val end = Instant.ofEpochMilli(endMs)
@@ -116,7 +141,7 @@ class HealthConnectWriteChannel(
                         endZoneOffset = null,
                         exerciseType = exerciseType,
                         title = title?.takeIf { it.isNotBlank() } ?: exerciseTypeKey,
-                        metadata = metadata,
+                        metadata = buildMetadata(null),
                     ),
                 )
 
@@ -128,7 +153,7 @@ class HealthConnectWriteChannel(
                             endTime = end,
                             endZoneOffset = null,
                             distance = Length.meters(totalDistance.toDouble()),
-                            metadata = metadata,
+                            metadata = buildMetadata("distance"),
                         ),
                     )
                 }
@@ -140,7 +165,7 @@ class HealthConnectWriteChannel(
                             endTime = end,
                             endZoneOffset = null,
                             energy = Energy.kilocalories(totalEnergy.toDouble()),
-                            metadata = metadata,
+                            metadata = buildMetadata("calories"),
                         ),
                     )
                 }
@@ -199,6 +224,8 @@ class HealthConnectWriteChannel(
                         mapOf(
                             "packageName" to own.metadata.dataOrigin.packageName,
                             "recordingMethod" to own.metadata.recordingMethod,
+                            "deviceType" to own.metadata.device?.type,
+                            "clientRecordId" to own.metadata.clientRecordId,
                             "title" to (own.title ?: ""),
                             "startTimeMs" to own.startTime.toEpochMilli(),
                             "endTimeMs" to own.endTime.toEpochMilli(),

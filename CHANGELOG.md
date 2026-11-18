@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.11.2+36] - 2026-11-18
+
+### Fixed
+
+- Health Connect write no longer echoes phone HC calories/steps back into HC (local estimates / cadence only; GPX may still use phone aggregates).
+- Native exercise Metadata now sets stable `clientRecordId` (session id; `_distance` / `_calories` suffixes on related records) for HC upsert/dedup.
+
+### Changed
+
+- Provenance readback includes `deviceType` + `clientRecordId`.
+- Fit Journal app-name/icon attribution remains **suspended**: HC Edzés list confirms Case A (`dataOrigin` = Strivara); missing Fit Napló branding is Fit-side.
+
+### Notes
+
+- Release tag must match pubspec: `v0.11.2+36`.
+- Re-test with a **new** recording; older HC rows are not rewritten.
+
 ## [v0.11.0+34] - 2026-11-18
 
 First aicon/Strivara Mobile release line after the Endurain rebrand fork workstream (home widget, durable login/URL, CI cleanup).
