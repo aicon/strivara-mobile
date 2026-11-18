@@ -785,21 +785,29 @@
   "@activityTypeWalk": {
     "description": "Activity type label for walking - Used in: activity_type_picker.dart"
   },
+  "activityTitlePeriodEarlyMorning": "Early Morning",
+  "@activityTitlePeriodEarlyMorning": {
+    "description": "Time-of-day prefix for activity titles (04:00–07:00) - Used in: activity_title_formatter.dart"
+  },
   "activityTitlePeriodMorning": "Morning",
   "@activityTitlePeriodMorning": {
-    "description": "Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart"
+    "description": "Time-of-day prefix for activity titles (07:00–09:00) - Used in: activity_title_formatter.dart"
+  },
+  "activityTitlePeriodLateMorning": "Late Morning",
+  "@activityTitlePeriodLateMorning": {
+    "description": "Time-of-day prefix for activity titles (09:00–12:00) - Used in: activity_title_formatter.dart"
   },
   "activityTitlePeriodAfternoon": "Afternoon",
   "@activityTitlePeriodAfternoon": {
-    "description": "Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart"
+    "description": "Time-of-day prefix for activity titles (12:00–18:00) - Used in: activity_title_formatter.dart"
   },
   "activityTitlePeriodEvening": "Evening",
   "@activityTitlePeriodEvening": {
-    "description": "Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart"
+    "description": "Time-of-day prefix for activity titles (18:00–22:00) - Used in: activity_title_formatter.dart"
   },
   "activityTitlePeriodNight": "Night",
   "@activityTitlePeriodNight": {
-    "description": "Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart"
+    "description": "Time-of-day prefix for activity titles (22:00–04:00) - Used in: activity_title_formatter.dart"
   },
   "activityUploadFailed": "Upload failed",
   "@activityUploadFailed": {
@@ -1452,21 +1460,33 @@
   "@healthAccessReview": {
     "description": "Action to request or re-request health data access - Used in: health_access_screen.dart"
   },
+  "healthAccessOpenHealthConnect": "Open Health Connect",
+  "@healthAccessOpenHealthConnect": {
+    "description": "Single Android action that opens Health Connect focused on Strivara - Used in: health_access_screen.dart"
+  },
+  "healthAccessOpenDescription": "Connect Strivara to Health Connect to import workouts and write recorded activities. Permissions are managed for this app.",
+  "@healthAccessOpenDescription": {
+    "description": "Short explanation above the Health Connect open button - Used in: health_access_screen.dart"
+  },
+  "healthAccessDisconnectInProviderHint": "To disconnect, revoke Strivara in Health Connect (or Apple Health). This screen does not disconnect.",
+  "@healthAccessDisconnectInProviderHint": {
+    "description": "Hint that revoke/disconnect only happens in the system health app - Used in: health_access_screen.dart"
+  },
   "healthAccessReviewIos": "How to review access",
   "@healthAccessReviewIos": {
     "description": "Action that explains how to change HealthKit read access - Used in: health_access_screen.dart"
   },
   "healthAccessDisconnect": "Disconnect health data",
   "@healthAccessDisconnect": {
-    "description": "Destructive action that disconnects health sync and clears import provenance - Used in: health_access_screen.dart"
+    "description": "Legacy disconnect label kept for older strings - unused in simplified Health Access UI"
   },
   "healthAccessDisconnectTitle": "Disconnect health data?",
   "@healthAccessDisconnectTitle": {
-    "description": "Health disconnect confirmation title - Used in: health_access_screen.dart"
+    "description": "Legacy disconnect title - unused in simplified Health Access UI"
   },
   "healthAccessDisconnectMessage": "Automatic import and local import history for this server will be reset. Existing activities stay in your history.",
   "@healthAccessDisconnectMessage": {
-    "description": "Health disconnect confirmation explanation - Used in: health_access_screen.dart"
+    "description": "Legacy disconnect message - unused in simplified Health Access UI"
   },
   "healthAccessReviewIosInstructions": "Open the Health app, tap your profile picture, then Apps and Services. Select Strivara and update the data categories.",
   "@healthAccessReviewIosInstructions": {
@@ -1522,13 +1542,13 @@
   "@healthSyncEmptyState": {
     "description": "Empty state message when no importable workouts are found - Used in: health_sync_screen.dart"
   },
-  "healthSyncRouteConsentGuidance": "Some workouts were skipped because exercise-route access was not granted. Open Health Connect › Permissions and allow exercise routes for Strivara.",
+  "healthSyncRouteConsentGuidance": "Some workouts have no GPS route Strivara can read yet. Health Connect may require an extra on-device consent for routes written by other apps (for example Fitbit). Workouts with distance or calories can still be imported without a route.",
   "@healthSyncRouteConsentGuidance": {
-    "description": "Guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart"
+    "description": "Shown only when route ConsentRequired leaves a workout non-importable - Used in: health_sync_available_view.dart"
   },
-  "healthSyncRouteConsentGuidanceIos": "Some workouts were skipped because Strivara could not read their GPS routes. In the Health app, open your profile, then Apps and Services, select Strivara, and allow Workout Routes.",
+  "healthSyncRouteConsentGuidanceIos": "Some workouts have no GPS route Strivara can read. In the Health app, open your profile, then Apps and Services, select Strivara, and allow Workout Routes. Workouts with distance or calories can still be imported without a route.",
   "@healthSyncRouteConsentGuidanceIos": {
-    "description": "iOS guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart"
+    "description": "iOS guidance when missing routes leave a workout non-importable - Used in: health_sync_available_view.dart"
   },
   "healthSyncReviewAccess": "Review access",
   "@healthSyncReviewAccess": {

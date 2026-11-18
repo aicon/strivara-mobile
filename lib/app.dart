@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:strivara/core/navigation/app_router.dart';
@@ -66,6 +67,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // restore the last activity-type pick and any durable in-progress recording
     // before the map mounts.
     _services.ensureHealthWriteAttached();
+    // Android startup location/notifications/Always run in MainActivity
+    // (H02-style). iOS still needs an early Geolocator Always prompt here.
+    unawaited(_requestIosStartupLocationPermission());
     unawaited(
       _services.activityRecordingController.restoreSelectedActivityType(),
     );
@@ -73,6 +77,15 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       _services.activityRecordingController.recoverActiveRecording(),
     );
     unawaited(_startHomeWidgetBridge());
+  }
+
+  Future<void> _requestIosStartupLocationPermission() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    try {
+      await _services.location.requestPermission();
+    } catch (_) {
+      // Best-effort; recording / Device access can retry later.
+    }
   }
 
   Future<void> _startHomeWidgetBridge() async {

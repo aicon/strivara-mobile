@@ -616,7 +616,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityTypeWalk => 'Séta';
 
   @override
+  String get activityTitlePeriodEarlyMorning => 'Kora reggeli';
+
+  @override
   String get activityTitlePeriodMorning => 'Reggeli';
+
+  @override
+  String get activityTitlePeriodLateMorning => 'Délelőtti';
 
   @override
   String get activityTitlePeriodAfternoon => 'Délutáni';
@@ -1107,6 +1113,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get healthAccessReview => 'Tekintse át az egészségügyi hozzáférést';
 
   @override
+  String get healthAccessOpenHealthConnect => 'Health Connect megnyitása';
+
+  @override
+  String get healthAccessOpenDescription =>
+      'Kapcsolja össze a Strivarát a Health Connecttel az edzések importálásához és a rögzített aktivitások visszaírásához. Az engedélyek ehhez az alkalmazáshoz tartoznak.';
+
+  @override
+  String get healthAccessDisconnectInProviderHint =>
+      'Leválasztás csak a Health Connectben (vagy az Apple Egészségben) lehetséges — itt nem.';
+
+  @override
   String get healthAccessReviewIos => 'A hozzáférés felülvizsgálata';
 
   @override
@@ -1163,11 +1180,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Néhány edzést kihagytunk, mert nem biztosítottak hozzáférést az edzési útvonalhoz. Nyissa meg a Health Connect → Engedélyek lehetőséget, és engedélyezze az edzési útvonalakat az Strivara számára.';
+      'Néhány edzéshez a Strivara még nem tud GPS-útvonalat olvasni. A Health Connect más alkalmazások (pl. Fitbit) útvonalaihoz külön, eszközön megjelenő hozzájárulást kérhet. A távolsággal vagy kalóriával rendelkező edzések útvonal nélkül is importálhatók.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
-      'Néhány edzést kihagytak, mert az Strivara nem tudta leolvasni a GPS-útvonalait. Az Egészség alkalmazásban nyissa meg profilját, majd az Alkalmazások és szolgáltatások lehetőséget, válassza az Strivarat, és engedélyezze az edzési útvonalakat.';
+      'Néhány edzéshez a Strivara nem tud GPS-útvonalat olvasni. Az Egészség alkalmazásban nyissa meg a profilját, majd Alkalmazások és szolgáltatások → Strivara, és engedélyezze az edzési útvonalakat. A távolsággal vagy kalóriával rendelkező edzések útvonal nélkül is importálhatók.';
 
   @override
   String get healthSyncReviewAccess => 'Tekintse át a hozzáférést';

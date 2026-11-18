@@ -10,11 +10,12 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Opens the system Health Connect UI so the user can review app permissions.
+ * Opens Health Connect focused on **this app's** permissions.
  *
- * Prefer the Health Connect settings / manage-permissions screens. Never let a
- * failed intent crash the process — some OEMs throw SecurityException on
- * MANAGE_HEALTH_PERMISSIONS even when resolveActivity succeeds.
+ * Prefer [ACTION_MANAGE_HEALTH_PERMISSIONS] with [Intent.EXTRA_PACKAGE_NAME] so
+ * the user lands on Strivara's grant screen instead of hunting the app list.
+ * Never let a failed intent crash the process — some OEMs throw
+ * SecurityException even when resolveActivity succeeds.
  */
 class HealthSettingsChannel(
     private val activity: Activity,
@@ -40,24 +41,30 @@ class HealthSettingsChannel(
     }
 
     private fun openHealthConnectSettings(): Boolean {
+        val pkg = activity.packageName
         val candidates = buildList {
-            // Android 14+ per-app permission manager (best when it works).
+            // Per-app permission manager — keep Strivara in focus.
+            add(
+                Intent(ACTION_MANAGE_HEALTH_PERMISSIONS).apply {
+                    putExtra(Intent.EXTRA_PACKAGE_NAME, pkg)
+                    putExtra(EXTRA_PACKAGE_NAME_ALT, pkg)
+                },
+            )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 add(
                     Intent(ACTION_MANAGE_HEALTH_PERMISSIONS).apply {
-                        putExtra(Intent.EXTRA_PACKAGE_NAME, activity.packageName)
+                        data = Uri.parse("package:$pkg")
+                        putExtra(Intent.EXTRA_PACKAGE_NAME, pkg)
                     },
                 )
             }
-            // Jetpack / pre-14 settings entry (also resolves on many API 34 builds).
+            // Jetpack / pre-14 settings entry.
             add(Intent(ACTION_HEALTH_CONNECT_SETTINGS))
             add(Intent(ACTION_HEALTH_CONNECT_SETTINGS_LEGACY))
             add(Intent(ACTION_HEALTH_HOME_SETTINGS))
-            // Launch the Health Connect app itself.
             activity.packageManager
                 .getLaunchIntentForPackage(HEALTH_CONNECT_PACKAGE)
                 ?.let { add(it) }
-            // Play Store Health Connect listing as last resort.
             add(
                 Intent(
                     Intent.ACTION_VIEW,
@@ -96,6 +103,8 @@ class HealthSettingsChannel(
         const val METHOD_OPEN = "openHealthConnectSettings"
         private const val ACTION_MANAGE_HEALTH_PERMISSIONS =
             "android.health.connect.action.MANAGE_HEALTH_PERMISSIONS"
+        private const val EXTRA_PACKAGE_NAME_ALT =
+            "androidx.health.connect.client.extra.PACKAGE_NAME"
         private const val ACTION_HEALTH_CONNECT_SETTINGS =
             "androidx.health.connect.client.action.HEALTH_CONNECT_SETTINGS"
         private const val ACTION_HEALTH_CONNECT_SETTINGS_LEGACY =

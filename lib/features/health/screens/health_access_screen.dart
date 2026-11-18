@@ -5,17 +5,19 @@ import 'package:strivara/core/services/app_scope.dart';
 import 'package:strivara/core/utils/dialog_utils.dart';
 import 'package:strivara/core/utils/error_localizations.dart';
 import 'package:strivara/features/health/controllers/health_sync_controller.dart';
-import 'package:strivara/features/health/models/health_data_access_details.dart';
+import 'package:strivara/features/health/models/health_authorization_status.dart';
 import 'package:strivara/features/health/models/health_sdk_status.dart';
 import 'package:strivara/l10n/app_localizations.dart';
 import 'package:strivara/shared/adaptive/adaptive.dart';
 import 'package:strivara/shared/state/owned_controllers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shows the health data Strivara requests and its platform permission state.
+/// Health Connect / HealthKit access for Strivara.
 ///
-/// Importing workouts remains in the Health Sync screen. This screen only
-/// manages the read access needed for that workflow.
+/// Android: one action — open Health Connect focused on this app (requests
+/// grants, then the per-app HC permission screen). Revoke only in HC itself.
+/// iOS: short instructions to review access in Apple Health.
 class HealthAccessScreen extends StatefulWidget {
   const HealthAccessScreen({super.key, this.controller});
 
@@ -84,106 +86,111 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
   }
 
   Widget _buildAvailableBody(AppLocalizations l10n) {
-    final details = _controller.state.accessDetails;
-    return RefreshIndicator.adaptive(
-      onRefresh: _controller.loadStatus,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(UIConstants.paddingStandard),
-        children: [
-          AdaptiveListSection(
-            header: l10n.healthAccessRequestedData,
+    final isIos = defaultTargetPlatform == TargetPlatform.iOS;
+    final auth = _controller.state.authStatus;
+    final statusText = switch (auth) {
+      HealthAuthorizationStatus.granted => l10n.deviceAccessHealthSetUp,
+      HealthAuthorizationStatus.denied => l10n.deviceAccessHealthNeedsAttention,
+      HealthAuthorizationStatus.notDetermined =>
+        l10n.deviceAccessHealthNotConnected,
+    };
+
+    return ListView(
+      padding: const EdgeInsets.all(UIConstants.paddingStandard),
+      children: [
+        Text(
+          l10n.healthAccessOpenDescription,
+          style: Theme.of(context).textTheme.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: UIConstants.paddingStandard),
+        Text(
+          statusText,
+          style: Theme.of(context).textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: UIConstants.paddingLarge),
+        if (isIos)
+          AdaptiveButton(
+            label: l10n.healthAccessReviewIos,
+            onPressed: () => DialogUtils.showMessage(
+              context,
+              l10n.healthAccessReviewIosInstructions,
+            ),
+          )
+        else
+          _HealthConnectOpenButton(
+            label: l10n.healthAccessOpenHealthConnect,
+            onPressed: () {
+              unawaited(_controller.openHealthConnectForApp());
+            },
+          ),
+        if (_controller.state.error case final error?) ...[
+          const SizedBox(height: UIConstants.paddingSmall),
+          Text(
+            localizedErrorMessage(error, l10n),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+            textAlign: TextAlign.center,
+          ),
+        ],
+        const SizedBox(height: UIConstants.paddingLarge),
+        Text(
+          l10n.healthAccessDisconnectInProviderHint,
+          style: Theme.of(context).textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+}
+
+class _HealthConnectOpenButton extends StatelessWidget {
+  const _HealthConnectOpenButton({
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.primaryContainer,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: UIConstants.paddingStandard,
+            vertical: UIConstants.paddingStandard,
+          ),
+          child: Row(
             children: [
-              _dataTile(l10n.healthAccessWorkouts, details.workouts, l10n),
-              _dataTile(
-                l10n.healthAccessWorkoutRoutes,
-                details.workoutRoutes,
-                l10n,
+              // Health Connect–style heart mark (platform HC icon is not a
+              // public asset; this keeps the control recognizable).
+              Icon(
+                Icons.favorite,
+                size: 36,
+                color: scheme.primary,
               ),
-              _dataTile(l10n.healthAccessHeartRate, details.heartRate, l10n),
-              _dataTile(l10n.healthAccessDistance, details.distance, l10n),
-              _dataTile(l10n.healthAccessCalories, details.calories, l10n),
-              _dataTile(l10n.healthAccessSteps, details.steps, l10n),
+              const SizedBox(width: UIConstants.paddingStandard),
+              Expanded(
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: scheme.onPrimaryContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(Icons.open_in_new, color: scheme.onPrimaryContainer),
             ],
           ),
-          if (!details.canInspectIndividualPermissions)
-            Padding(
-              padding: const EdgeInsets.only(top: UIConstants.paddingStandard),
-              child: Text(
-                l10n.healthAccessSystemManagedNotice,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ),
-          const SizedBox(height: UIConstants.paddingLarge),
-          AdaptiveButton(
-            label: details.canInspectIndividualPermissions
-                ? l10n.healthAccessReview
-                : l10n.healthAccessReviewIos,
-            onPressed: () => _reviewAccess(details, l10n),
-          ),
-          const SizedBox(height: UIConstants.paddingSmall),
-          AdaptiveButton(
-            label: l10n.healthAccessDisconnect,
-            onPressed: () => _disconnect(l10n),
-            destructive: true,
-          ),
-          if (_controller.state.error case final error?) ...[
-            const SizedBox(height: UIConstants.paddingSmall),
-            Text(
-              localizedErrorMessage(error, l10n),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ],
+        ),
       ),
-    );
-  }
-
-  Future<void> _disconnect(AppLocalizations l10n) async {
-    final confirmed = await DialogUtils.showConfirmDialog(
-      context,
-      title: l10n.healthAccessDisconnectTitle,
-      message: l10n.healthAccessDisconnectMessage,
-      confirmText: l10n.healthAccessDisconnect,
-      isDestructive: true,
-    );
-    if (!confirmed || !mounted) return;
-    await _controller.disconnect();
-  }
-
-  Future<void> _reviewAccess(
-    HealthDataAccessDetails details,
-    AppLocalizations l10n,
-  ) async {
-    if (!details.canInspectIndividualPermissions) {
-      await DialogUtils.showMessage(
-        context,
-        l10n.healthAccessReviewIosInstructions,
-      );
-      return;
-    }
-    // Re-requesting permissions is a silent no-op once grants exist; open the
-    // Health Connect settings UI so the user can actually review access.
-    await _controller.openHealthConnectSettings();
-  }
-
-  AdaptiveListTile _dataTile(
-    String title,
-    HealthDataAccessStatus status,
-    AppLocalizations l10n,
-  ) {
-    final canInspect =
-        _controller.state.accessDetails.canInspectIndividualPermissions;
-    return AdaptiveListTile(
-      title: title,
-      subtitle: canInspect
-          ? switch (status) {
-              HealthDataAccessStatus.allowed => l10n.healthAccessAllowed,
-              HealthDataAccessStatus.needsAttention =>
-                l10n.healthAccessNeedsAttention,
-            }
-          : l10n.healthAccessManagedBySystem,
     );
   }
 }

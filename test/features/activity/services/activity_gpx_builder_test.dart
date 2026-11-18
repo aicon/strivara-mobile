@@ -24,7 +24,7 @@ void main() {
       expect(gpx, startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
       expect(
         gpx,
-        contains('<gpx version="1.1" creator="Strivara mobile app (no-baro)"'),
+        contains('<gpx version="1.1" creator="Strivara mobile app"'),
       );
       expect(gpx, contains('  <metadata>'));
       expect(gpx, contains('    <name>run</name>'));

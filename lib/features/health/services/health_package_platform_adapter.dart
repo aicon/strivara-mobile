@@ -11,7 +11,9 @@ import 'package:strivara/features/health/models/health_workout_type.dart';
 import 'package:strivara/features/health/models/health_workout_write_request.dart';
 import 'package:strivara/features/activity/services/activity_recording_metrics.dart';
 import 'package:strivara/features/health/services/activity_type_health_mapper.dart';
+import 'package:strivara/features/health/services/health_connect_write_client.dart';
 import 'package:strivara/features/health/services/health_platform_adapter.dart';
+import 'package:strivara/features/health/services/health_recording_method.dart';
 import 'package:strivara/features/health/services/health_settings_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
@@ -34,6 +36,8 @@ const _androidWorkoutSummaryReadTypes = [
   ..._sessionMetricReadTypes,
 ];
 
+/// Types requested for write authorization. `WORKOUT_ROUTE` also pulls in
+/// `WRITE_EXERCISE_ROUTE` via the health plugin's Android permission mapping.
 const _writeTypes = [
   HealthDataType.WORKOUT,
   HealthDataType.WORKOUT_ROUTE,
@@ -42,6 +46,7 @@ const _writeTypes = [
   HealthDataType.ACTIVE_ENERGY_BURNED,
   HealthDataType.TOTAL_CALORIES_BURNED,
   HealthDataType.STEPS,
+  HealthDataType.SPEED,
 ];
 
 const _healthConnectHistoryWindow = Duration(days: 30);
@@ -71,17 +76,21 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     Health? health,
     DiagnosticsRecorder? diagnostics,
     HealthSettingsClient? healthSettingsClient,
+    HealthConnectWriteClient? healthConnectWriteClient,
     TargetPlatform Function()? targetPlatform,
     DateTime Function()? now,
   }) : _health = health ?? Health(),
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
        _healthSettings = healthSettingsClient ?? HealthSettingsClient(),
+       _healthConnectWrite =
+           healthConnectWriteClient ?? HealthConnectWriteClient(),
        _targetPlatform = targetPlatform ?? _defaultTargetPlatform,
        _now = now ?? DateTime.now;
 
   final Health _health;
   final DiagnosticsRecorder _diagnostics;
   final HealthSettingsClient _healthSettings;
+  final HealthConnectWriteClient _healthConnectWrite;
   final TargetPlatform Function() _targetPlatform;
   final DateTime Function() _now;
   int _routeConsentDeniedCount = 0;
@@ -453,83 +462,146 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   Future<String?> writeWorkout(HealthWorkoutWriteRequest request) async {
     try {
       await _ensureConfigured();
+      final platform = _targetPlatform();
       final activityType = healthWorkoutActivityTypeFor(
         request.activityType,
-        platform: _targetPlatform(),
+        platform: platform,
       );
       final distance = request.distanceMeters?.round();
       final energy = request.energyKilocalories;
-      final uuid = await _health.writeWorkoutDataUUID(
-        activityType: activityType,
-        start: request.startedAt,
-        end: request.endedAt,
-        totalDistance: distance != null && distance > 0 ? distance : null,
-        totalEnergyBurned: energy != null && energy > 0 ? energy : null,
-        title: request.title ?? request.activityType.apiValue,
-        recordingMethod: RecordingMethod.manual,
-      );
+      // Title = activity name only (e.g. "Délutáni Séta"). HC writers show the
+      // Health Connect heart on map thumbnails (Fitbit / Google Health style).
+      final title = request.title?.trim();
+      final resolvedTitle = (title != null && title.isNotEmpty)
+          ? title
+          : activityType.name;
+
+      final String? uuid;
+      if (platform == TargetPlatform.android) {
+        // Native path: Metadata.activelyRecorded(Device.TYPE_PHONE) — avoids
+        // health 13.3.2 plugin active↔manual switch quirk.
+        uuid = await _healthConnectWrite.writeExerciseSession(
+          exerciseType: activityType.name,
+          start: request.startedAt,
+          end: request.endedAt,
+          title: resolvedTitle,
+          totalDistanceMeters: distance != null && distance > 0
+              ? distance
+              : null,
+          totalEnergyKilocalories: energy != null && energy > 0
+              ? energy
+              : null,
+          activelyRecorded: true,
+        );
+      } else {
+        uuid = await _health.writeWorkoutDataUUID(
+          activityType: activityType,
+          start: request.startedAt,
+          end: request.endedAt,
+          totalDistance: distance != null && distance > 0 ? distance : null,
+          totalEnergyBurned: energy != null && energy > 0 ? energy : null,
+          title: resolvedTitle,
+          recordingMethod: RecordingMethod.automatic,
+        );
+      }
       if (uuid == null || uuid.isEmpty || uuid == 'null') {
         return null;
       }
 
-      if (request.route.isNotEmpty) {
-        await _writeRoute(workoutUuid: uuid, route: request.route);
+      final clampedRoute = _clampRouteToSession(
+        route: request.route,
+        start: request.startedAt,
+        end: request.endedAt,
+      );
+
+      if (clampedRoute.isNotEmpty) {
+        await _writeRoute(workoutUuid: uuid, route: clampedRoute);
       }
 
-      // Optional point HR samples (best-effort; never invent BPM).
-      for (final point in request.route) {
-        final hr = point.heartRate;
-        if (hr == null || hr <= 0) continue;
-        try {
-          await _health.writeHealthData(
-            value: hr.toDouble(),
-            type: HealthDataType.HEART_RATE,
-            startTime: point.time,
-            endTime: point.time,
-            recordingMethod: RecordingMethod.manual,
-          );
-        } catch (_) {
-          // Soft-fail individual HR points; session write already succeeded.
-        }
-      }
-
-      if (energy != null && energy > 0) {
-        try {
-          await _health.writeHealthData(
-            value: energy.toDouble(),
-            type: HealthDataType.ACTIVE_ENERGY_BURNED,
-            unit: HealthDataUnit.KILOCALORIE,
-            startTime: request.startedAt,
-            endTime: request.endedAt,
-            recordingMethod: RecordingMethod.manual,
-            clientRecordId: '${request.clientRecordId}_active_energy',
-          );
-        } catch (_) {
-          // Active energy is optional; session write already succeeded.
-        }
-      }
-
-      final steps = request.stepsCount;
-      if (steps != null && steps > 0) {
-        try {
-          await _health.writeHealthData(
-            value: steps.toDouble(),
-            type: HealthDataType.STEPS,
-            startTime: request.startedAt,
-            endTime: request.endedAt,
-            recordingMethod: RecordingMethod.manual,
-            clientRecordId: '${request.clientRecordId}_steps',
-          );
-        } catch (_) {
-          // Steps are optional; session write already succeeded.
-        }
-      }
+      // Ancillary samples via plugin: remap only on Android (health 13.3.2).
+      final sampleMethod = healthPluginRecordingMethod(
+        activelyRecorded: true,
+        platform: platform,
+      );
+      await _writeSessionSamples(
+        request: request,
+        route: clampedRoute,
+        recordingMethod: sampleMethod,
+      );
 
       return uuid;
     } on AppException {
       rethrow;
     } catch (error) {
       throw AppException(AppErrorCode.healthWriteFailed, cause: error);
+    }
+  }
+
+  /// Optional metrics aligned to the session window (soft-fail per sample).
+  Future<void> _writeSessionSamples({
+    required HealthWorkoutWriteRequest request,
+    required List<HealthRoutePoint> route,
+    required RecordingMethod recordingMethod,
+  }) async {
+    final start = request.startedAt;
+    final end = request.endedAt;
+
+    for (final point in route) {
+      final hr = point.heartRate;
+      if (hr != null && hr > 0) {
+        try {
+          await _health.writeHealthData(
+            value: hr.toDouble(),
+            type: HealthDataType.HEART_RATE,
+            startTime: point.time,
+            endTime: point.time,
+            recordingMethod: recordingMethod,
+          );
+        } catch (_) {}
+      }
+
+      final speed = point.speedMetersPerSecond;
+      if (speed != null && speed > 0 && speed.isFinite) {
+        try {
+          await _health.writeHealthData(
+            value: speed,
+            type: HealthDataType.SPEED,
+            unit: HealthDataUnit.METER_PER_SECOND,
+            startTime: point.time,
+            endTime: point.time,
+            recordingMethod: recordingMethod,
+          );
+        } catch (_) {}
+      }
+    }
+
+    final energy = request.energyKilocalories;
+    if (energy != null && energy > 0) {
+      try {
+        await _health.writeHealthData(
+          value: energy.toDouble(),
+          type: HealthDataType.ACTIVE_ENERGY_BURNED,
+          unit: HealthDataUnit.KILOCALORIE,
+          startTime: start,
+          endTime: end,
+          recordingMethod: recordingMethod,
+          clientRecordId: '${request.clientRecordId}_active_energy',
+        );
+      } catch (_) {}
+    }
+
+    final steps = request.stepsCount;
+    if (steps != null && steps > 0) {
+      try {
+        await _health.writeHealthData(
+          value: steps.toDouble(),
+          type: HealthDataType.STEPS,
+          startTime: start,
+          endTime: end,
+          recordingMethod: recordingMethod,
+          clientRecordId: '${request.clientRecordId}_steps',
+        );
+      } catch (_) {}
     }
   }
 
@@ -552,6 +624,8 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
                 longitude: point.longitude,
                 timestamp: point.time,
                 altitude: point.elevation,
+                horizontalAccuracy: point.horizontalAccuracyMeters,
+                verticalAccuracy: point.verticalAccuracyMeters,
               ),
           ],
         );
@@ -567,8 +641,37 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
           await _health.discardWorkoutRoute(builderId);
         } catch (_) {}
       }
-      // Route is optional relative to the session record.
+      // Route is optional: missing WRITE_EXERCISE_ROUTE or empty GPS must not
+      // fail the ExerciseSessionRecord already inserted.
     }
+  }
+
+  /// Keeps sample times inside [start]..[end] so Health Connect accepts them.
+  List<HealthRoutePoint> _clampRouteToSession({
+    required List<HealthRoutePoint> route,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    if (route.isEmpty) return const [];
+    return [
+      for (final point in route)
+        HealthRoutePoint(
+          latitude: point.latitude,
+          longitude: point.longitude,
+          time: _clampDateTime(point.time, start, end),
+          elevation: point.elevation,
+          horizontalAccuracyMeters: point.horizontalAccuracyMeters,
+          verticalAccuracyMeters: point.verticalAccuracyMeters,
+          speedMetersPerSecond: point.speedMetersPerSecond,
+          heartRate: point.heartRate,
+        ),
+    ];
+  }
+
+  DateTime _clampDateTime(DateTime value, DateTime start, DateTime end) {
+    if (value.isBefore(start)) return start;
+    if (value.isAfter(end)) return end;
+    return value;
   }
 
   // ── Private helpers ─────────────────────────────────────────────────────
@@ -786,10 +889,10 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       }
     }
 
-    // Many watch vendors (Fitbit/Polar) sync exercise sessions without a
-    // StepsRecord in the same window. For foot sports, fall back to the same
-    // distance/duration estimate used when writing Strivara recordings so the
-    // server GPX gets gpxtpx:Steps → total_cycles.
+    // Many watch vendors sync exercise sessions without a StepsRecord in the
+    // same window. For foot sports, fall back to the same distance/duration
+    // estimate used when writing Strivara recordings so the server GPX gets
+    // gpxtpx:Steps → total_cycles.
     if (steps == null || steps <= 0) {
       final durationSeconds = end.difference(start).inSeconds;
       steps = const ActivityRecordingMetrics().estimateSteps(

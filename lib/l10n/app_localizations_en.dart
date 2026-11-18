@@ -604,7 +604,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityTypeWalk => 'Walk';
 
   @override
+  String get activityTitlePeriodEarlyMorning => 'Early Morning';
+
+  @override
   String get activityTitlePeriodMorning => 'Morning';
+
+  @override
+  String get activityTitlePeriodLateMorning => 'Late Morning';
 
   @override
   String get activityTitlePeriodAfternoon => 'Afternoon';
@@ -1089,6 +1095,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthAccessReview => 'Review health access';
 
   @override
+  String get healthAccessOpenHealthConnect => 'Open Health Connect';
+
+  @override
+  String get healthAccessOpenDescription =>
+      'Connect Strivara to Health Connect to import workouts and write recorded activities. Permissions are managed for this app.';
+
+  @override
+  String get healthAccessDisconnectInProviderHint =>
+      'To disconnect, revoke Strivara in Health Connect (or Apple Health). This screen does not disconnect.';
+
+  @override
   String get healthAccessReviewIos => 'How to review access';
 
   @override
@@ -1144,11 +1161,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Some workouts were skipped because exercise-route access was not granted. Open Health Connect › Permissions and allow exercise routes for Strivara.';
+      'Some workouts have no GPS route Strivara can read yet. Health Connect may require an extra on-device consent for routes written by other apps (for example Fitbit). Workouts with distance or calories can still be imported without a route.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
-      'Some workouts were skipped because Strivara could not read their GPS routes. In the Health app, open your profile, then Apps and Services, select Strivara, and allow Workout Routes.';
+      'Some workouts have no GPS route Strivara can read. In the Health app, open your profile, then Apps and Services, select Strivara, and allow Workout Routes. Workouts with distance or calories can still be imported without a route.';
 
   @override
   String get healthSyncReviewAccess => 'Review access';

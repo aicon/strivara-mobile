@@ -9,6 +9,8 @@ import 'package:strivara/core/services/platform/url_launcher_service.dart';
 import 'package:strivara/core/utils/dialog_utils.dart';
 import 'package:strivara/features/activity/screens/activity_history_screen.dart';
 import 'package:strivara/features/activity/screens/auto_pause_settings_screen.dart';
+import 'package:strivara/features/health/controllers/health_sync_controller.dart';
+import 'package:strivara/features/health/models/health_authorization_status.dart';
 import 'package:strivara/features/health/screens/health_sync_screen.dart';
 import 'package:strivara/features/settings/controllers/locale_controller.dart';
 import 'package:strivara/features/settings/controllers/settings_controller.dart';
@@ -63,14 +65,17 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
+class _SettingsScreenState extends State<SettingsScreen>
+    with OwnedControllers, WidgetsBindingObserver {
   late final SettingsController _controller;
   late final bool _healthSyncEnabled;
   late final UrlLauncherService _urlLauncherService;
+  HealthSyncController? _healthMenuController;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final services = AppScope.servicesOf(context, listen: false);
     _healthSyncEnabled = services.config.healthSyncEnabled;
     _urlLauncherService = widget.urlLauncherService ?? services.urlLauncher;
@@ -80,12 +85,44 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
       onChanged: _onControllerChanged,
     );
     unawaited(_controller.load());
+    if (_healthSyncEnabled && !widget.isGuest) {
+      _healthMenuController = services.createHealthSyncController()
+        ..addListener(_onControllerChanged);
+      unawaited(_healthMenuController!.loadStatus());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    final health = _healthMenuController;
+    if (health != null) {
+      health.removeListener(_onControllerChanged);
+      health.dispose();
+      _healthMenuController = null;
+    }
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_healthMenuController?.loadStatus());
+    }
   }
 
   void _onControllerChanged() {
     if (mounted) {
       setState(() {});
     }
+  }
+
+  /// Health Sync import UI only after HC/HealthKit grants exist.
+  bool get _showHealthSyncMenu {
+    if (!_healthSyncEnabled || widget.isGuest) return false;
+    final health = _healthMenuController;
+    if (health == null || health.state.isCheckingStatus) return false;
+    return health.state.authStatus == HealthAuthorizationStatus.granted;
   }
 
   Future<void> _openSourceCode() async {
@@ -287,7 +324,7 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
                   );
                 },
               ),
-              if (_healthSyncEnabled && !widget.isGuest)
+              if (_showHealthSyncMenu)
                 AdaptiveListTile(
                   leading: const AdaptiveIcon(
                     materialIcon: Icons.monitor_heart,

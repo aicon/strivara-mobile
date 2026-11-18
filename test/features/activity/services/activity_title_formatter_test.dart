@@ -10,37 +10,53 @@ void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
 
   group('ActivityTitleFormatter.bandForHour', () {
-    test('matches FitBridge / Dreeve bands', () {
+    test('matches Google Fit journal bands', () {
       expect(
-        ActivityTitleFormatter.bandForHour(5),
+        ActivityTitleFormatter.bandForHour(4),
+        ActivityTimeOfDayBand.earlyMorning,
+      );
+      expect(
+        ActivityTitleFormatter.bandForHour(6),
+        ActivityTimeOfDayBand.earlyMorning,
+      );
+      expect(
+        ActivityTitleFormatter.bandForHour(7),
         ActivityTimeOfDayBand.morning,
       );
       expect(
-        ActivityTitleFormatter.bandForHour(11),
+        ActivityTitleFormatter.bandForHour(8),
         ActivityTimeOfDayBand.morning,
+      );
+      expect(
+        ActivityTitleFormatter.bandForHour(9),
+        ActivityTimeOfDayBand.lateMorning,
+      );
+      expect(
+        ActivityTitleFormatter.bandForHour(11),
+        ActivityTimeOfDayBand.lateMorning,
       );
       expect(
         ActivityTitleFormatter.bandForHour(12),
         ActivityTimeOfDayBand.afternoon,
       );
       expect(
-        ActivityTitleFormatter.bandForHour(16),
+        ActivityTitleFormatter.bandForHour(17),
         ActivityTimeOfDayBand.afternoon,
       );
       expect(
-        ActivityTitleFormatter.bandForHour(17),
-        ActivityTimeOfDayBand.evening,
-      );
-      expect(
-        ActivityTitleFormatter.bandForHour(20),
+        ActivityTitleFormatter.bandForHour(18),
         ActivityTimeOfDayBand.evening,
       );
       expect(
         ActivityTitleFormatter.bandForHour(21),
+        ActivityTimeOfDayBand.evening,
+      );
+      expect(
+        ActivityTitleFormatter.bandForHour(22),
         ActivityTimeOfDayBand.night,
       );
       expect(
-        ActivityTitleFormatter.bandForHour(4),
+        ActivityTitleFormatter.bandForHour(3),
         ActivityTimeOfDayBand.night,
       );
     });
@@ -48,8 +64,6 @@ void main() {
 
   group('ActivityTitleFormatter.format', () {
     test('builds period + localized type in English', () {
-      // 14:00 UTC — afternoon in most positive/zero offsets; pin via local
-      // by using a DateTime already in local terms through DateTime construction.
       final started = DateTime(2026, 11, 17, 14, 30);
       final title = formatter.format(
         l10n: l10n,
@@ -68,6 +82,36 @@ void main() {
         startedAt: started,
       );
       expect(title, 'Délutáni Séta');
+    });
+
+    test('uses early-morning and late-morning Hungarian prefixes', () {
+      final hu = lookupAppLocalizations(const Locale('hu'));
+      expect(
+        formatter.format(
+          l10n: hu,
+          type: ActivityType.walk,
+          startedAt: DateTime(2026, 11, 17, 6, 30),
+        ),
+        'Kora reggeli Séta',
+      );
+      expect(
+        formatter.format(
+          l10n: hu,
+          type: ActivityType.walk,
+          startedAt: DateTime(2026, 11, 17, 10, 0),
+        ),
+        'Délelőtti Séta',
+      );
+    });
+
+    test('prefers custom title when provided', () {
+      final title = formatter.format(
+        l10n: l10n,
+        type: ActivityType.walk,
+        startedAt: DateTime(2026, 11, 17, 14, 30),
+        customTitle: '  Saját edzés  ',
+      );
+      expect(title, 'Saját edzés');
     });
   });
 }

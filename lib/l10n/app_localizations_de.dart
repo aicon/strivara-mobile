@@ -619,7 +619,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get activityTypeWalk => 'Gehen';
 
   @override
+  String get activityTitlePeriodEarlyMorning => 'Early Morning';
+
+  @override
   String get activityTitlePeriodMorning => 'Morning';
+
+  @override
+  String get activityTitlePeriodLateMorning => 'Late Morning';
 
   @override
   String get activityTitlePeriodAfternoon => 'Afternoon';
@@ -1110,6 +1116,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthAccessReview => 'Überprüfen Sie den Gesundheitszugang';
+
+  @override
+  String get healthAccessOpenHealthConnect => 'Open Health Connect';
+
+  @override
+  String get healthAccessOpenDescription =>
+      'Connect Strivara to Health Connect to import workouts and write recorded activities. Permissions are managed for this app.';
+
+  @override
+  String get healthAccessDisconnectInProviderHint =>
+      'To disconnect, revoke Strivara in Health Connect (or Apple Health). This screen does not disconnect.';
 
   @override
   String get healthAccessReviewIos => 'So überprüfen Sie den Zugriff';

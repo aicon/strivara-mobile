@@ -72,7 +72,7 @@ class HealthSyncAvailableView extends StatelessWidget {
               ),
             ),
           ],
-          if (state.routeConsentDeniedCount > 0)
+          if (_shouldShowRouteConsentNotice(state))
             _buildRouteConsentNotice(context, l10n),
           if (_showNoRoutesExplanation(state))
             _buildNoRoutesNotice(context, l10n),
@@ -288,13 +288,22 @@ class HealthSyncAvailableView extends StatelessWidget {
     );
   }
 
+  /// Android HC returns ConsentRequired for many third-party routes (Fitbit,
+  /// etc.). That is not the same as missing READ_EXERCISE_ROUTES, and those
+  /// workouts often remain importable via distance/calories/steps. Only warn
+  /// when consent actually leaves a workout non-importable.
+  bool _shouldShowRouteConsentNotice(HealthSyncState state) {
+    if (state.routeConsentDeniedCount <= 0) return false;
+    return state.importableWorkouts.any((workout) => !workout.isImportable);
+  }
+
   /// Shows guidance when workouts were found but none carry a GPS route (e.g.
   /// activities written to the health platform by apps like Garmin Connect
   /// that don't share routes). Suppressed while loading and when the absence is
   /// already explained by the route-consent guidance.
   bool _showNoRoutesExplanation(HealthSyncState state) {
     return !state.isLoadingWorkouts &&
-        state.routeConsentDeniedCount == 0 &&
+        !_shouldShowRouteConsentNotice(state) &&
         state.importableWorkouts.isNotEmpty &&
         !state.importableWorkouts.any((w) => w.isImportable);
   }

@@ -11,6 +11,8 @@ import 'package:strivara/features/activity/models/local_activity_record.dart';
 import 'package:strivara/features/health/models/health_session_metrics.dart';
 import 'package:strivara/features/health/repositories/health_write_provenance_repository.dart';
 import 'package:strivara/features/health/services/health_workout_write_service.dart';
+import 'package:strivara/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
 
 import '../fakes/fake_health_platform_adapter.dart';
 
@@ -32,8 +34,9 @@ class _MemoryPreferencesBackend implements AppPreferencesBackend {
 }
 
 void main() {
-  final start = DateTime.utc(2025, 6, 1, 9, 0);
-  final end = DateTime.utc(2025, 6, 1, 10, 0);
+  // Local afternoon so title band is stable across CI timezones.
+  final start = DateTime(2025, 6, 1, 14, 0);
+  final end = DateTime(2025, 6, 1, 15, 0);
 
   LocalActivityRecord makeRecord() => LocalActivityRecord(
     id: 'local-1',
@@ -88,6 +91,7 @@ void main() {
       adapter: adapter,
       provenance: provenance,
       diagnostics: const NoopDiagnosticsRecorder(),
+      resolveLocalizations: () => lookupAppLocalizations(const Locale('en')),
     );
   });
 
@@ -107,7 +111,8 @@ void main() {
     expect(adapter.lastWriteRequest?.clientRecordId, 'local-1');
     expect(adapter.lastWriteRequest?.distanceMeters, 5000);
     expect(adapter.lastWriteRequest?.route, hasLength(2));
-    expect(adapter.lastWriteRequest?.title, 'run');
+    // Afternoon local → Fit-style activity name only (no brand in title).
+    expect(adapter.lastWriteRequest?.title, 'Afternoon Run');
     expect(adapter.lastWriteRequest?.title, isNot(contains('Strivara')));
     expect(await provenance.platformUuidFor('local-1'), 'fake-hc-uuid');
   });

@@ -203,6 +203,38 @@ class HealthSyncController extends SafeNotifier {
     }
   }
 
+  /// Opens Health Connect focused on Strivara.
+  ///
+  /// If grants are missing, prompts for them first — without flipping the
+  /// Health Access screen into a full-screen loader or discovering workouts
+  /// (that belongs on Health Sync). When already granted, opens HC immediately
+  /// so the button always has visible feedback.
+  Future<void> openHealthConnectForApp() async {
+    if (_state.authStatus != HealthAuthorizationStatus.granted) {
+      try {
+        final authStatus = await _service.requestAccess();
+        final accessDetails = await _service.accessDetails();
+        _update(
+          _state.copyWith(
+            authStatus: authStatus,
+            accessDetails: accessDetails,
+            error: authStatus == HealthAuthorizationStatus.denied
+                ? const AppException(AppErrorCode.healthPermissionDenied)
+                : null,
+          ),
+        );
+      } catch (error) {
+        final e = _asAppException(error);
+        _diagnostics.recordBreadcrumbSync(
+          DiagnosticsEvents.healthRequestAccessFailed,
+          details: {'code': e.code.name},
+        );
+        _update(_state.copyWith(error: e));
+      }
+    }
+    await openHealthConnectSettings();
+  }
+
   Future<void> disconnect() async {
     try {
       await _service.disconnect();

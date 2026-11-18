@@ -5,17 +5,23 @@ import 'package:strivara/features/activity/models/activity_track_point.dart';
 import 'package:strivara/features/activity/models/local_activity_record.dart';
 import 'package:strivara/features/activity/services/activity_recording_metrics.dart';
 import 'package:strivara/features/activity/services/activity_stats_calculator.dart';
+import 'package:strivara/features/activity/services/activity_title_formatter.dart';
 import 'package:strivara/features/health/models/health_route_point.dart';
 import 'package:strivara/features/health/models/health_session_metrics.dart';
 import 'package:strivara/features/health/models/health_workout_write_request.dart';
 import 'package:strivara/features/health/repositories/health_write_provenance_repository.dart';
 import 'package:strivara/features/health/services/health_platform_adapter.dart';
+import 'package:strivara/l10n/app_localizations.dart';
 
 /// Writes completed mobile recordings into Health Connect / HealthKit.
 ///
 /// Calories and steps prefer phone Health Connect aggregates, then cadence /
 /// distance / HR fallbacks so short walks still upload both fields. Failures
 /// are soft so local save / upload never block.
+///
+/// Google Fit / Health Connect readers: [HealthWorkoutWriteRequest.title] is
+/// the activity name (e.g. "Délutáni Séta"). Map thumbnails use the HC heart
+/// for Health Connect writers (same path as Fitbit → Google Health).
 class HealthWorkoutWriteService {
   HealthWorkoutWriteService({
     required HealthPlatformAdapter adapter,
@@ -24,12 +30,16 @@ class HealthWorkoutWriteService {
     ActivityRecordingMetrics recordingMetrics =
         const ActivityRecordingMetrics(),
     ActivityStatsCalculator? statsCalculator,
+    AppLocalizations Function()? resolveLocalizations,
+    ActivityTitleFormatter titleFormatter = const ActivityTitleFormatter(),
     bool enabled = true,
   }) : _adapter = adapter,
        _provenance = provenance,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
        _recordingMetrics = recordingMetrics,
        _statsCalculator = statsCalculator ?? ActivityStatsCalculator(),
+       _resolveLocalizations = resolveLocalizations,
+       _titleFormatter = titleFormatter,
        _enabled = enabled;
 
   final HealthPlatformAdapter _adapter;
@@ -37,6 +47,8 @@ class HealthWorkoutWriteService {
   final DiagnosticsRecorder _diagnostics;
   final ActivityRecordingMetrics _recordingMetrics;
   final ActivityStatsCalculator _statsCalculator;
+  final AppLocalizations Function()? _resolveLocalizations;
+  final ActivityTitleFormatter _titleFormatter;
   final bool _enabled;
 
   /// Resolves calories + steps for GPX / HC write (HC + local fallbacks).
@@ -113,10 +125,8 @@ class HealthWorkoutWriteService {
         distanceMeters: distance > 0 ? distance : null,
         energyKilocalories: energy != null && energy > 0 ? energy : null,
         stepsCount: steps != null && steps > 0 ? steps : null,
-        // Title only — never brand with "Strivara". The OS still attributes
-        // dataOrigin to this package if write is enabled; callers should keep
-        // write-back off so Google Fit does not show Strivara name + icon.
-        title: record.activityType.apiValue,
+        // Activity name only — do not put the app brand in the title.
+        title: _sessionTitle(record),
         route: _routePoints(state.points),
       );
 
@@ -166,8 +176,27 @@ class HealthWorkoutWriteService {
           longitude: point.longitude,
           time: point.timestamp.toUtc(),
           elevation: point.elevationMeters,
+          horizontalAccuracyMeters: point.horizontalAccuracyMeters,
+          verticalAccuracyMeters: point.verticalAccuracyMeters,
+          speedMetersPerSecond: point.speedMetersPerSecond,
           heartRate: point.heartRateBpm,
         ),
     ];
+  }
+
+  /// Localized Fit-style title, e.g. "Délutáni Séta" / "Afternoon Walk".
+  ///
+  /// Never includes the app brand in the title.
+  String _sessionTitle(LocalActivityRecord record) {
+    final l10n = _resolveLocalizations?.call();
+    if (l10n != null) {
+      return _titleFormatter.format(
+        l10n: l10n,
+        type: record.activityType,
+        startedAt: record.startedAt,
+      );
+    }
+    // Fallback without l10n: still avoid "Strivara · walk" branding.
+    return record.activityType.apiValue;
   }
 }

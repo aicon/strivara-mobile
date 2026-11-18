@@ -10,9 +10,9 @@
     <!-- Location permissions -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- Background collection while recording is provided by the location
-         foreground service; ACCESS_BACKGROUND_LOCATION is intentionally not
-         declared. -->
+    <!-- Always / background location (H02-style two-step grant: while-in-use
+         first, then ACCESS_BACKGROUND_LOCATION so the system offers Always). -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- Lets the recording foreground service keep a BLE heart-rate sensor
@@ -44,6 +44,7 @@
     <uses-permission android:name="android.permission.health.WRITE_TOTAL_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.WRITE_STEPS" />
     <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.WRITE_SPEED" />
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE_ROUTE" />
 
     <!-- Bluetooth Low Energy for external sensors (e.g. heart-rate straps).

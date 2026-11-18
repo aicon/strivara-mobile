@@ -1215,25 +1215,37 @@ abstract class AppLocalizations {
   /// **'Walk'**
   String get activityTypeWalk;
 
-  /// Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart
+  /// Time-of-day prefix for activity titles (04:00–07:00) - Used in: activity_title_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Early Morning'**
+  String get activityTitlePeriodEarlyMorning;
+
+  /// Time-of-day prefix for activity titles (07:00–09:00) - Used in: activity_title_formatter.dart
   ///
   /// In en, this message translates to:
   /// **'Morning'**
   String get activityTitlePeriodMorning;
 
-  /// Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart
+  /// Time-of-day prefix for activity titles (09:00–12:00) - Used in: activity_title_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Late Morning'**
+  String get activityTitlePeriodLateMorning;
+
+  /// Time-of-day prefix for activity titles (12:00–18:00) - Used in: activity_title_formatter.dart
   ///
   /// In en, this message translates to:
   /// **'Afternoon'**
   String get activityTitlePeriodAfternoon;
 
-  /// Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart
+  /// Time-of-day prefix for activity titles (18:00–22:00) - Used in: activity_title_formatter.dart
   ///
   /// In en, this message translates to:
   /// **'Evening'**
   String get activityTitlePeriodEvening;
 
-  /// Time-of-day prefix for activity titles (bridge-style) - Used in: activity_title_formatter.dart
+  /// Time-of-day prefix for activity titles (22:00–04:00) - Used in: activity_title_formatter.dart
   ///
   /// In en, this message translates to:
   /// **'Night'**
@@ -2103,25 +2115,43 @@ abstract class AppLocalizations {
   /// **'Review health access'**
   String get healthAccessReview;
 
+  /// Single Android action that opens Health Connect focused on Strivara - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Open Health Connect'**
+  String get healthAccessOpenHealthConnect;
+
+  /// Short explanation above the Health Connect open button - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Strivara to Health Connect to import workouts and write recorded activities. Permissions are managed for this app.'**
+  String get healthAccessOpenDescription;
+
+  /// Hint that revoke/disconnect only happens in the system health app - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'To disconnect, revoke Strivara in Health Connect (or Apple Health). This screen does not disconnect.'**
+  String get healthAccessDisconnectInProviderHint;
+
   /// Action that explains how to change HealthKit read access - Used in: health_access_screen.dart
   ///
   /// In en, this message translates to:
   /// **'How to review access'**
   String get healthAccessReviewIos;
 
-  /// Destructive action that disconnects health sync and clears import provenance - Used in: health_access_screen.dart
+  /// Legacy disconnect label kept for older strings - unused in simplified Health Access UI
   ///
   /// In en, this message translates to:
   /// **'Disconnect health data'**
   String get healthAccessDisconnect;
 
-  /// Health disconnect confirmation title - Used in: health_access_screen.dart
+  /// Legacy disconnect title - unused in simplified Health Access UI
   ///
   /// In en, this message translates to:
   /// **'Disconnect health data?'**
   String get healthAccessDisconnectTitle;
 
-  /// Health disconnect confirmation explanation - Used in: health_access_screen.dart
+  /// Legacy disconnect message - unused in simplified Health Access UI
   ///
   /// In en, this message translates to:
   /// **'Automatic import and local import history for this server will be reset. Existing activities stay in your history.'**
@@ -2193,16 +2223,16 @@ abstract class AppLocalizations {
   /// **'No workouts found in the selected date range.'**
   String get healthSyncEmptyState;
 
-  /// Guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart
+  /// Shown only when route ConsentRequired leaves a workout non-importable - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
-  /// **'Some workouts were skipped because exercise-route access was not granted. Open Health Connect › Permissions and allow exercise routes for Strivara.'**
+  /// **'Some workouts have no GPS route Strivara can read yet. Health Connect may require an extra on-device consent for routes written by other apps (for example Fitbit). Workouts with distance or calories can still be imported without a route.'**
   String get healthSyncRouteConsentGuidance;
 
-  /// iOS guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart
+  /// iOS guidance when missing routes leave a workout non-importable - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
-  /// **'Some workouts were skipped because Strivara could not read their GPS routes. In the Health app, open your profile, then Apps and Services, select Strivara, and allow Workout Routes.'**
+  /// **'Some workouts have no GPS route Strivara can read. In the Health app, open your profile, then Apps and Services, select Strivara, and allow Workout Routes. Workouts with distance or calories can still be imported without a route.'**
   String get healthSyncRouteConsentGuidanceIos;
 
   /// Button to request HealthKit permissions again - Used in: health_sync_screen.dart

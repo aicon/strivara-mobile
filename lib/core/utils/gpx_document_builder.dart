@@ -115,9 +115,7 @@ String buildGpxDocument({
 
   final buffer = StringBuffer()
     ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
-    // "no-baro" tells the server this phone stream lacks a barometer so GPS
-    // <ele> may be noisy and is eligible for DEM / spike sanitization.
-    ..write('<gpx version="1.1" creator="Strivara mobile app (no-baro)" ')
+    ..write('<gpx version="1.1" creator="Strivara mobile app" ')
     ..write('xmlns="http://www.topografix.com/GPX/1/1"');
   if (hasHeartRate || hasCadence || hasTrackStats) {
     buffer.write(' $_gpxtpxNamespace');
