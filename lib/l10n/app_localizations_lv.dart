@@ -94,6 +94,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Neizdevās saglabāt aktivitāti lokāli';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Neizdevās ielādēt aktivitāšu kopsavilkumu';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Neizdevās ielādēt pieteikšanās nodrošinātājus';
 
@@ -789,6 +793,27 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get myLocation => 'Mana atrašanās vieta';
+
+  @override
+  String get widgetStartRecording => 'Sākt ierakstu';
+
+  @override
+  String get widgetStop => 'Stop';
+
+  @override
+  String get widgetResume => 'Turpināt';
+
+  @override
+  String get widgetFinish => 'Pabeigt';
+
+  @override
+  String get widgetWeeklyProgress => 'Nedēļas progress';
+
+  @override
+  String get widgetTime => 'Laiks';
+
+  @override
+  String get widgetPaused => 'Pauzēts';
 
   @override
   String get settingsTab => 'Iestatījumi';

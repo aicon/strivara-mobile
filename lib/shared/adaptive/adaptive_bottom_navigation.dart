@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:strivara/core/constants/ui_constants.dart';
+import 'package:strivara/core/navigation/app_tab_controller.dart';
 import 'package:strivara/core/utils/platform_utils.dart';
 
 class AdaptiveTab {
@@ -25,6 +26,7 @@ class AdaptiveBottomNavigation extends StatefulWidget {
     required this.tabs,
     this.initialIndex = 0,
     this.onTabChanged,
+    this.tabController,
   });
 
   final List<AdaptiveTab> tabs;
@@ -34,6 +36,9 @@ class AdaptiveBottomNavigation extends StatefulWidget {
 
   /// Fired whenever the selected tab index changes (Material or Cupertino).
   final ValueChanged<int>? onTabChanged;
+
+  /// Optional external tab driver (e.g. home-widget deep links → Map).
+  final AppTabController? tabController;
 
   @override
   State<AdaptiveBottomNavigation> createState() =>
@@ -47,21 +52,48 @@ class _AdaptiveBottomNavigationState extends State<AdaptiveBottomNavigation> {
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex.clamp(0, widget.tabs.length - 1);
+    final initial = widget.tabController?.index ?? widget.initialIndex;
+    _currentIndex = initial.clamp(0, widget.tabs.length - 1);
     if (PlatformUtils.isApplePlatform) {
       _cupertinoController = CupertinoTabController(initialIndex: _currentIndex)
         ..addListener(_onCupertinoIndexChanged);
     }
+    widget.tabController?.addListener(_onExternalTabChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.onTabChanged?.call(_currentIndex);
+      widget.tabController?.select(_currentIndex);
     });
   }
 
   @override
+  void didUpdateWidget(covariant AdaptiveBottomNavigation oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.tabController != widget.tabController) {
+      oldWidget.tabController?.removeListener(_onExternalTabChanged);
+      widget.tabController?.addListener(_onExternalTabChanged);
+      _onExternalTabChanged();
+    }
+  }
+
+  @override
   void dispose() {
+    widget.tabController?.removeListener(_onExternalTabChanged);
     _cupertinoController?.removeListener(_onCupertinoIndexChanged);
     _cupertinoController?.dispose();
     super.dispose();
+  }
+
+  void _onExternalTabChanged() {
+    final controller = widget.tabController;
+    if (controller == null) return;
+    final index = controller.index.clamp(0, widget.tabs.length - 1);
+    if (index == _currentIndex) return;
+    if (PlatformUtils.isApplePlatform) {
+      _cupertinoController?.index = index;
+    } else {
+      setState(() => _currentIndex = index);
+      widget.onTabChanged?.call(index);
+    }
   }
 
   void _onCupertinoIndexChanged() {
@@ -69,12 +101,14 @@ class _AdaptiveBottomNavigationState extends State<AdaptiveBottomNavigation> {
     if (index == _currentIndex) return;
     setState(() => _currentIndex = index);
     widget.onTabChanged?.call(index);
+    widget.tabController?.select(index);
   }
 
   void _selectMaterialIndex(int index) {
     if (index == _currentIndex) return;
     setState(() => _currentIndex = index);
     widget.onTabChanged?.call(index);
+    widget.tabController?.select(index);
   }
 
   @override

@@ -92,6 +92,9 @@ class AppLocalizationsLt extends AppLocalizations {
   String get errorActivityLocalSaveFailed => 'Nepavyko įrašyti veiklos vietoje';
 
   @override
+  String get errorActivitySummaryFailed => 'Nepavyko įkelti veiklos santraukos';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Nepavyko įkelti prisijungimo tiekėjų';
 
@@ -785,6 +788,27 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get myLocation => 'Mano vieta';
+
+  @override
+  String get widgetStartRecording => 'Pradėti įrašymą';
+
+  @override
+  String get widgetStop => 'Stop';
+
+  @override
+  String get widgetResume => 'Tęsti';
+
+  @override
+  String get widgetFinish => 'Baigti';
+
+  @override
+  String get widgetWeeklyProgress => 'Savaitės pažanga';
+
+  @override
+  String get widgetTime => 'Laikas';
+
+  @override
+  String get widgetPaused => 'Pristabdyta';
 
   @override
   String get settingsTab => 'Nustatymai';

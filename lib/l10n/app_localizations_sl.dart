@@ -94,6 +94,10 @@ class AppLocalizationsSl extends AppLocalizations {
       'Aktivnosti ni bilo mogoče shraniti lokalno';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Povzetka aktivnosti ni bilo mogoče naložiti';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Ponudnikov prijave ni bilo mogoče naložiti';
 
@@ -791,6 +795,27 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get myLocation => 'Moja lokacija';
+
+  @override
+  String get widgetStartRecording => 'Začni snemanje';
+
+  @override
+  String get widgetStop => 'Stop';
+
+  @override
+  String get widgetResume => 'Nadaljuj';
+
+  @override
+  String get widgetFinish => 'Končaj';
+
+  @override
+  String get widgetWeeklyProgress => 'Tedenski napredek';
+
+  @override
+  String get widgetTime => 'Čas';
+
+  @override
+  String get widgetPaused => 'Zaustavljeno';
 
   @override
   String get settingsTab => 'Nastavitve';

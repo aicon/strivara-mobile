@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "fi",
   "activityStatMaxSpeed": "Huippunopeus",
   "activityStatElevationGain": "Nousu",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Paikallisia aktiviteetteja ei voitu ladata",
   "errorActivityLocalRecordInvalid": "Tätä aktiviteettia ei voitu tallentaa",
   "errorActivityLocalSaveFailed": "Aktiviteettia ei voitu tallentaa paikallisesti",
+  "errorActivitySummaryFailed": "Aktiviteettiyhteenvedon lataaminen epäonnistui",
   "errorFetchProvidersFailed": "Kirjautumispalveluntarjoajia ei voitu ladata",
   "errorFetchProvidersFailedWithDetails": "Kirjautumispalveluntarjoajia ei voitu ladata: {details}",
   "errorFetchServerSettingsFailed": "Palvelinasetuksia ei voitu ladata",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Tallennettu tälle laitteelle",
   "activityHistoryGpxMissing": "Ei käytettävissä tällä laitteella",
   "mapTab": "Kartta",
+  "widgetStartRecording": "Aloita tallennus",
+  "widgetStop": "Stop",
+  "widgetResume": "Jatka",
+  "widgetFinish": "Lopeta",
+  "widgetWeeklyProgress": "Viikon edistyminen",
+  "widgetTime": "Aika",
+  "widgetPaused": "Keskeytetty",
   "myLocation": "Oma sijainti",
   "settingsTab": "Asetukset",
   "buyMeACoffee": "Kutsu minut kahville",

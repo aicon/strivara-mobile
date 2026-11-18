@@ -1,4 +1,7 @@
+import 'dart:ui';
+
 import 'package:strivara/core/config/app_config.dart';
+import 'package:strivara/core/navigation/app_tab_controller.dart';
 import 'package:strivara/core/services/api_client.dart';
 import 'package:strivara/core/services/app_infrastructure.dart';
 import 'package:strivara/core/services/app_preferences_store.dart';
@@ -28,6 +31,7 @@ import 'package:strivara/features/activity/repositories/auto_pause_settings_repo
 import 'package:strivara/features/activity/repositories/local_activity_repository.dart';
 import 'package:strivara/features/activity/services/activity_location_recorder.dart';
 import 'package:strivara/features/activity/services/activity_recording_service.dart';
+import 'package:strivara/features/activity/services/activity_summaries_service.dart';
 import 'package:strivara/features/activity/services/activity_upload_queue.dart';
 import 'package:strivara/features/activity/services/activity_upload_service.dart';
 import 'package:strivara/features/activity/services/local_activity_gpx_storage.dart';
@@ -36,6 +40,7 @@ import 'package:strivara/features/health/repositories/health_import_repository.d
 import 'package:strivara/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:strivara/features/health/services/health_platform_adapter.dart';
 import 'package:strivara/features/health/services/health_sync_service.dart';
+import 'package:strivara/features/home_widget/home_widget_controller.dart';
 import 'package:strivara/features/map/controllers/map_display_settings_controller.dart';
 import 'package:strivara/features/map/repositories/map_settings_repository.dart';
 import 'package:strivara/features/webview/webview_session_bridge.dart';
@@ -47,6 +52,7 @@ import 'package:strivara/features/settings/controllers/audio_announcement_settin
 import 'package:strivara/features/settings/controllers/locale_controller.dart';
 import 'package:strivara/features/settings/controllers/measurement_system_controller.dart';
 import 'package:strivara/features/settings/controllers/settings_controller.dart';
+import 'package:strivara/l10n/app_localizations.dart';
 
 /// The application's composition root.
 ///
@@ -129,6 +135,13 @@ class AppServices {
   ActivityUploadQueue get activityUploadQueue => _activity.uploadQueue;
   ActivityRecordingController get activityRecordingController =>
       _activity.recordingController;
+
+  /// JWT weekly/period summaries for the home widget calendar.
+  late final ActivitySummariesService activitySummaries =
+      ActivitySummariesService(
+        apiClient: apiClient,
+        endpoints: _infra.endpoints,
+      );
 
   /// App-lifetime controller for the audio-announcement preferences (master
   /// on/off, ducking, and the per-activity-type interval). Read from the
@@ -252,5 +265,45 @@ class AppServices {
   /// settings screen.
   AutoPauseSettingsController createAutoPauseSettingsController() {
     return AutoPauseSettingsController(repository: _activity.autoPauseSettings);
+  }
+
+  // ── Home widget / tabs ─────────────────────────────────────────────────────
+
+  /// Soft bottom-nav index (Map = 1) for widget Finish / open actions.
+  late final AppTabController appTabController = AppTabController();
+
+  /// Android home-widget bridge (no-op start on non-Android).
+  late final HomeWidgetController homeWidgetController = HomeWidgetController(
+    recording: activityRecordingController,
+    localActivities: localActivities,
+    activityTypes: activityTypeSettings,
+    measurement: measurementSystemController,
+    tabs: appTabController,
+    heartRateSensor: heartRateSensorService,
+    l10nProvider: _resolveL10n,
+    localeTagProvider: _resolveLocaleTag,
+    auth: auth,
+    summaries: activitySummaries,
+    uploadQueue: activityUploadQueue,
+  );
+
+  AppLocalizations _resolveL10n() {
+    final override = localeController.locale;
+    final locale = override ?? PlatformDispatcher.instance.locale;
+    try {
+      return lookupAppLocalizations(locale);
+    } catch (_) {
+      return lookupAppLocalizations(const Locale('en'));
+    }
+  }
+
+  String _resolveLocaleTag() {
+    final override = localeController.locale;
+    final locale = override ?? PlatformDispatcher.instance.locale;
+    final country = locale.countryCode;
+    if (country == null || country.isEmpty) {
+      return locale.languageCode;
+    }
+    return '${locale.languageCode}_$country';
   }
 }

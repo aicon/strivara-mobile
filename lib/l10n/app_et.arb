@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "et",
   "activityStatMaxSpeed": "Maks. kiirus",
   "activityStatElevationGain": "Tõus",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Kohalikke tegevusi ei õnnestunud laadida",
   "errorActivityLocalRecordInvalid": "Seda tegevust ei õnnestunud salvestada",
   "errorActivityLocalSaveFailed": "Tegevust ei õnnestunud kohapeal salvestada",
+  "errorActivitySummaryFailed": "Tegevuste kokkuvõtet ei õnnestunud laadida",
   "errorFetchProvidersFailed": "Sisselogimispakkujaid ei õnnestunud laadida",
   "errorFetchProvidersFailedWithDetails": "Sisselogimispakkujaid ei õnnestunud laadida: {details}",
   "errorFetchServerSettingsFailed": "Serveri sätteid ei õnnestunud laadida",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Salvestatud sellesse seadmesse",
   "activityHistoryGpxMissing": "Selles seadmes pole saadaval",
   "mapTab": "Kaart",
+  "widgetStartRecording": "Alusta salvestamist",
+  "widgetStop": "Stopp",
+  "widgetResume": "Jätka",
+  "widgetFinish": "Lõpeta",
+  "widgetWeeklyProgress": "Nädala edenemine",
+  "widgetTime": "Aeg",
+  "widgetPaused": "Pausil",
   "myLocation": "Minu asukoht",
   "settingsTab": "Sätted",
   "buyMeACoffee": "Kutsu mind kohvile",

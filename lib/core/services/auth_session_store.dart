@@ -66,6 +66,10 @@ class AuthSessionStore {
 
   Future<String?> getLastServerUrl() => _storage.getServerUrl();
 
+  /// Prefs-only hint — never treat as proof of login.
+  Future<bool> hasSessionPresenceHint() =>
+      _storage.hasAuthSessionPresenceHint();
+
   Future<String?> getAccessToken() async => (await readSession())?.accessToken;
 
   Future<String?> getRefreshToken() async =>
@@ -202,6 +206,8 @@ class AuthSessionStore {
     await _storage.setServerUrl(session.origin);
     await _storage.setAuthSession(jsonEncode(session.toJson()));
     await _storage.clearLegacyAuthTokens();
+    // Hint after Keystore write so a failed prefs write is retried here last.
+    await _storage.setAuthSessionPresenceHint(true);
     if (session.username != null) {
       await _storage.setUsername(session.username!);
     }

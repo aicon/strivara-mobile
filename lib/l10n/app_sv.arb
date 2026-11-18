@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "sv",
   "activityStatMaxSpeed": "Maxhastighet",
   "activityStatElevationGain": "Stigning",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Det gick inte att läsa in lokala aktiviteter",
   "errorActivityLocalRecordInvalid": "Det gick inte att spara den här aktiviteten",
   "errorActivityLocalSaveFailed": "Det gick inte att spara aktiviteten lokalt",
+  "errorActivitySummaryFailed": "Kunde inte läsa in aktivitetsöversikten",
   "errorFetchProvidersFailed": "Det gick inte att läsa in inloggningsleverantörer",
   "errorFetchProvidersFailedWithDetails": "Det gick inte att läsa in inloggningsleverantörer: {details}",
   "errorFetchServerSettingsFailed": "Det gick inte att läsa in serverinställningar",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Sparad på den här enheten",
   "activityHistoryGpxMissing": "Inte tillgänglig på den här enheten",
   "mapTab": "Karta",
+  "widgetStartRecording": "Starta inspelning",
+  "widgetStop": "Stopp",
+  "widgetResume": "Fortsätt",
+  "widgetFinish": "Avsluta",
+  "widgetWeeklyProgress": "Veckovis framsteg",
+  "widgetTime": "Tid",
+  "widgetPaused": "Pausad",
   "myLocation": "Min plats",
   "settingsTab": "Inställningar",
   "buyMeACoffee": "Bjud mig på en kaffe",

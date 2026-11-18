@@ -1,8 +1,8 @@
 # Strivara – Megvalósítási terv
 
-**Dátum:** 2026-11-17  
+**Dátum:** 2026-11-18  
 **Alap:** [`PROJECT_ANALYSIS.md`](./PROJECT_ANALYSIS.md) + elfogadott termékdöntések  
-**Státusz:** Fázis 1, 3, 4, 5 kész. **Fázis 6 elemzés** kész (`docs/MAP_REDESIGN_ANALYSIS.md`); grafikai redesign külön ticket. **Fázis 2** következő / párhuzamos: Health Connect kétirányú (olvasás + írás), kalória/lépés, meglévő memória/no-route javítások.
+**Státusz:** Fázis **1–5** és **7 (Android widget)** kész. **Fázis 2** Health Connect kétirányú (olvasás + írás, kalória/lépés, memória) — kész (`docs/HEALTH_CONNECT_FIX.md`, 0.10.2+26). **Fázis 6** elemzés kész; grafikai redesign később. **Következő:** stabil **release APK**, majd szerver **2B** (`activities:read` API-key a `/summaries` endpointra).
 
 **Alkalmazás:** Strivara  
 **Package ID:** `com.aicon.strivara`  
@@ -22,9 +22,9 @@ Saját, hosszú távú Strivara Android kliens, amely:
 - későbbi launcher widgethez kész központi aktivitáskezelővel rendelkezik.
 
 ### Most nem készül
-- Android kezdőképernyős widget implementáció
 - Térkép grafikai redesign (csak elemzés + terv)
 - Upstream PR-ek (saját fork irány)
+- iOS WidgetKit (Android home widget: Fázis 7)
 
 ---
 
@@ -306,10 +306,16 @@ Saját, hosszú távú Strivara Android kliens, amely:
 
 ---
 
-### Fázis 7 – Widget (később, out of scope most)
+### Fázis 7 – Widget (Android) — **kész (mobil 1A+2A)**
 
-Csak emlékeztető: több widget, típusonkénti config, ugyanaz a fázis 3 API.  
-Most: **ne** dependency, **ne** `HomeWidget` kód.
+Lásd [`docs/HOME_WIDGET.md`](./HOME_WIDGET.md).
+
+- Idle: heti táv **minden típusra** (JWT `GET /activities/summaries?period=week`, offline local fallback) + Start Recording a konfigurált típusra
+- Aktív: idő / táv / sebesség, BT+GPS ikon ha élő; **Stop=pause**, **Finish=stop/save**
+- Configure: enabled aktivitástípusokból választás widget-példányonként
+- Bridge: MethodChannel + `strivara-mobile://widget` deep link → `ActivityRecordingController`
+- Frissítés: app resume + recording változás + upload queue drain + login/auth mode (nem AlarmManager)
+- **Később (2B, szerver):** API-key `activities:read` ugyanarra a `/summaries` endpointra (Dreeve / külső) — release APK után
 
 ---
 
@@ -422,8 +428,8 @@ Kérjük a következőkre a zöld utat a kód indítása előtt:
 - [ ] Térkép: csak elemzés most elfogadva
 - [ ] Privát fork létrehozása / bekötése mehet a 0. fázisban
 
-**Jóváhagyás után első konkrét lépés:** Fázis 0 (git remotes + package id + WebView spike), majd feature branch a Fázis 1-hez.
+**Következő konkrét lépés:** stabil signed **release APK** (tag + workflow), majd szerver **2B** summaries API-key.
 
 ---
 
-*Várjuk a felhasználói jóváhagyást a fejlesztési lépésekre. Eddig csak dokumentáció készült.*
+*Fázis 1–5 + 7 mobil kész; Fázis 6 grafika és 2B szerver várakozik.*

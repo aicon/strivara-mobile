@@ -1,21 +1,28 @@
-name: Build Android
+name: Build Android APK
+
+# Signed 32-bit + 64-bit release APKs when a version tag is pushed (e.g. v0.10.2+33).
+# Tag must match pubspec.yaml `version:` (with optional leading v).
+# Secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+#          ANDROID_KEY_PASSWORD, ANDROID_UPLOAD_CERT_SHA256
 
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       version_name:
-        description: Release version name, for example 0.3.1
+        description: Release version name, for example 0.10.2
         required: true
         type: string
       version_code:
         description: Monotonically increasing Android version code
         required: true
         type: string
-  release:
-    types: [published]
 
 env:
-  FLUTTER_VERSION: 3.47.3
+  FLUTTER_VERSION: '3.47.3'
+  APP_NAME: Strivara
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,28 +30,42 @@ concurrency:
 
 permissions:
   contents: write
-  packages: read
 
 jobs:
   build-android:
-    name: Build Android APK
+    name: Build Android APKs
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/aicon/strivara-flutter-ci:3.47.3
     steps:
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          fetch-depth: 1
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Set up Flutter
-        uses: ./.github/actions/setup-flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
 
-      - name: Prepare signed release inputs
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses >/dev/null || true
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Resolve version and decode keystore
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
           INPUT_VERSION_NAME: ${{ inputs.version_name }}
           INPUT_VERSION_CODE: ${{ inputs.version_code }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -55,11 +76,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [[ "$EVENT_NAME" == "release" ]]; then
-            # Release tags mirror pubspec's `version:` field: vX.Y.Z+BUILD.
-            tag="${RELEASE_TAG#v}"
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            tag="${REF_NAME#v}"
             if [[ "$tag" != *+* ]]; then
-              echo "Release tag '$RELEASE_TAG' must be vX.Y.Z+BUILD, for example v0.8.0+11." >&2
+              echo "Tag '$REF_NAME' must be vX.Y.Z+BUILD, for example v0.10.2+33." >&2
               exit 1
             fi
             VERSION_NAME="${tag%%+*}"
@@ -67,7 +87,7 @@ jobs:
 
             pubspec_version="$(awk '/^version:/{print $2; exit}' pubspec.yaml)"
             if [[ "$pubspec_version" != "$tag" ]]; then
-              echo "Release tag '$tag' does not match pubspec.yaml version '$pubspec_version'." >&2
+              echo "Tag '$tag' does not match pubspec.yaml version '$pubspec_version'." >&2
               exit 1
             fi
           else
@@ -110,9 +130,10 @@ jobs:
             echo "VERSION_NAME=$VERSION_NAME"
             echo "VERSION_CODE=$VERSION_CODE"
             echo "EXPECTED_CERT_SHA256=$expected_fingerprint"
+            echo "ARTIFACT_STEM=${APP_NAME}-${VERSION_NAME}"
           } >> "$GITHUB_ENV"
 
-      - name: Build release APK
+      - name: Build release APKs (armeabi-v7a + arm64-v8a)
         shell: bash
         env:
           GRADLE_OPTS: >-
@@ -128,52 +149,53 @@ jobs:
             -XX:ReservedCodeCacheSize=128m
           STRIVARA_CRASH_REPORTING_DSN: ${{ vars.STRIVARA_CRASH_REPORTING_DSN }}
         run: |
-          pkill -f 'GradleDaemon' || true
+          set -euo pipefail
           flutter build apk --release \
             --build-name="$VERSION_NAME" \
             --build-number="$VERSION_CODE" \
-            --target-platform android-arm64 \
+            --split-per-abi \
+            --target-platform android-arm,android-arm64 \
             --split-debug-info=build/debug-info \
             --dart-define=STRIVARA_CRASH_REPORTING_DSN="${STRIVARA_CRASH_REPORTING_DSN:-}"
 
-      - name: Verify signed APK
+          out_dir=build/app/outputs/flutter-apk
+          mkdir -p dist
+          cp "$out_dir/app-armeabi-v7a-release.apk" "dist/${ARTIFACT_STEM}-armeabi-v7a.apk"
+          cp "$out_dir/app-arm64-v8a-release.apk" "dist/${ARTIFACT_STEM}-arm64-v8a.apk"
+
+      - name: Verify signed APKs
         shell: bash
-        env:
-          APK_PATH: build/app/outputs/flutter-apk/app-release.apk
         run: |
           set -euo pipefail
-          test -s "$APK_PATH"
-          apksigner="$(find "$ANDROID_SDK_ROOT/build-tools" -path '*/apksigner' -type f | sort -V | tail -n 1)"
-          test -n "$apksigner"
-          "$apksigner" verify --verbose --print-certs "$APK_PATH"
-          actual_fingerprint="$(
-            "$apksigner" verify --print-certs "$APK_PATH" |
-              awk -F': ' '/Signer #1 certificate SHA-256 digest:/{gsub(":", "", $2); print toupper($2); exit}'
-          )"
-          [[ "$actual_fingerprint" == "$EXPECTED_CERT_SHA256" ]]
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/Sdk}}"
+          apksigner="$(find "$sdk_root/build-tools" -path '*/apksigner' -type f 2>/dev/null | sort -V | tail -n 1)"
+          if [[ -z "$apksigner" ]]; then
+            echo "apksigner not found under $sdk_root" >&2
+            exit 1
+          fi
+          for apk in dist/"${ARTIFACT_STEM}"-*.apk; do
+            test -s "$apk"
+            "$apksigner" verify --verbose --print-certs "$apk"
+            actual_fingerprint="$(
+              "$apksigner" verify --print-certs "$apk" |
+                awk -F': ' '/Signer #1 certificate SHA-256 digest:/{gsub(":", "", $2); print toupper($2); exit}'
+            )"
+            [[ "$actual_fingerprint" == "$EXPECTED_CERT_SHA256" ]]
+            echo "Verified: $apk"
+          done
 
-      - name: Upload APK as workflow artifact
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
         with:
-          name: strivara-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: ${{ env.ARTIFACT_STEM }}-apk
+          path: dist/${{ env.ARTIFACT_STEM }}-*.apk
           if-no-files-found: error
 
-      - name: Attach APK to the release
-        if: github.event_name == 'release'
-        shell: bash
-        env:
-          UPLOAD_URL: ${{ github.event.release.upload_url }}
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APK_PATH: build/app/outputs/flutter-apk/app-release.apk
-        run: |
-          set -euo pipefail
-          upload_url="${UPLOAD_URL%%\{*}"
-          curl --fail --show-error --location \
-            --request POST \
-            --header "Accept: application/vnd.github+json" \
-            --header "Authorization: Bearer $TOKEN" \
-            --header "Content-Type: application/vnd.android.package-archive" \
-            --data-binary "@$APK_PATH" \
-            "${upload_url}?name=app-release.apk"
+      - name: Create GitHub Release with APKs
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: dist/${{ env.ARTIFACT_STEM }}-*.apk
+          generate_release_notes: true
+          fail_on_unmatched_files: true

@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "hu",
   "activityStatMaxSpeed": "Max. sebesség",
   "activityStatElevationGain": "Szintemelkedés",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Nem sikerült betölteni a helyi tevékenységeket",
   "errorActivityLocalRecordInvalid": "Nem sikerült menteni ezt a tevékenységet",
   "errorActivityLocalSaveFailed": "Nem sikerült helyben menteni a tevékenységet",
+  "errorActivitySummaryFailed": "Nem sikerült betölteni az aktivitás-összesítőt",
   "errorFetchProvidersFailed": "Nem sikerült betölteni a bejelentkezési szolgáltatókat",
   "errorFetchProvidersFailedWithDetails": "Nem sikerült betölteni a bejelentkezési szolgáltatókat: {details}",
   "errorFetchServerSettingsFailed": "Nem sikerült betölteni a kiszolgálóbeállításokat",
@@ -174,6 +175,13 @@
   "webViewDownloadSaved": "Letöltve: {name}",
   "webViewDownloadFailed": "A letöltés nem sikerült",
   "mapTab": "Térkép",
+  "widgetStartRecording": "Felvétel indítása",
+  "widgetStop": "Szünet",
+  "widgetResume": "Folytatás",
+  "widgetFinish": "Befejezés",
+  "widgetWeeklyProgress": "Heti haladás",
+  "widgetTime": "Idő",
+  "widgetPaused": "Szüneteltetve",
   "myLocation": "Saját hely",
   "settingsTab": "Beállítások",
   "buyMeACoffee": "Hívj meg egy kávéra",

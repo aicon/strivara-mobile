@@ -97,7 +97,10 @@ class SsoService {
   Future<List<IdentityProvider>> getEnabledProviders({
     String? serverUrl,
   }) async {
-    final url = await _urlResolver.resolve(serverUrl: serverUrl);
+    final url = await _urlResolver.resolve(
+      serverUrl: serverUrl,
+      save: serverUrl != null && serverUrl.isNotEmpty,
+    );
     final apiUrl = Uri.parse('$url${_endpoints.idpListEndpoint}');
 
     try {

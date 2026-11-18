@@ -96,6 +96,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att spara aktiviteten lokalt';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Kunde inte läsa in aktivitetsöversikten';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Det gick inte att läsa in inloggningsleverantörer';
 
@@ -794,6 +798,27 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get myLocation => 'Min plats';
+
+  @override
+  String get widgetStartRecording => 'Starta inspelning';
+
+  @override
+  String get widgetStop => 'Stopp';
+
+  @override
+  String get widgetResume => 'Fortsätt';
+
+  @override
+  String get widgetFinish => 'Avsluta';
+
+  @override
+  String get widgetWeeklyProgress => 'Veckovis framsteg';
+
+  @override
+  String get widgetTime => 'Tid';
+
+  @override
+  String get widgetPaused => 'Pausad';
 
   @override
   String get settingsTab => 'Inställningar';

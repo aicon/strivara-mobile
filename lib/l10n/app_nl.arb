@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "nl",
   "activityStatMaxSpeed": "Max. snelheid",
   "activityStatElevationGain": "Stijging",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Kan lokale activiteiten niet laden",
   "errorActivityLocalRecordInvalid": "Kan deze activiteit niet opslaan",
   "errorActivityLocalSaveFailed": "Kan de activiteit niet lokaal opslaan",
+  "errorActivitySummaryFailed": "Activiteitssamenvatting kon niet worden geladen",
   "errorFetchProvidersFailed": "Kan aanmeldproviders niet laden",
   "errorFetchProvidersFailedWithDetails": "Kan aanmeldproviders niet laden: {details}",
   "errorFetchServerSettingsFailed": "Kan serverinstellingen niet laden",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Opgeslagen op dit apparaat",
   "activityHistoryGpxMissing": "Niet beschikbaar op dit apparaat",
   "mapTab": "Kaart",
+  "widgetStartRecording": "Opname starten",
+  "widgetStop": "Stop",
+  "widgetResume": "Hervatten",
+  "widgetFinish": "Voltooien",
+  "widgetWeeklyProgress": "Wekelijkse voortgang",
+  "widgetTime": "Tijd",
+  "widgetPaused": "Gepauzeerd",
   "myLocation": "Mijn locatie",
   "settingsTab": "Instellingen",
   "buyMeACoffee": "Trakteer me op een koffie",

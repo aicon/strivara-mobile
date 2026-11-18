@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "pt",
   "@@context": "Strivara mobile app - Traduções em português europeu (pt-PT) organizadas por funcionalidade; geradas como o locale base 'pt'",
   "@sectionCommon": "=== COMUM / PARTILHADO (core/utils/dialog_utils.dart, core/utils/validators.dart) ===",
@@ -98,6 +98,7 @@
     "description": "Erro de validação dos metadados da atividade local - Usado em: error_localizations.dart"
   },
   "errorActivityLocalSaveFailed": "Não foi possível guardar a atividade localmente",
+  "errorActivitySummaryFailed": "Não foi possível carregar o resumo da atividade",
   "@errorActivityLocalSaveFailed": {
     "description": "Erro ao guardar atividade local sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
   },
@@ -760,6 +761,13 @@
   },
   "@sectionMap": "=== MAPA (features/map/screens/map_screen.dart) ===",
   "mapTab": "Mapa",
+  "widgetStartRecording": "Iniciar gravação",
+  "widgetStop": "Parar",
+  "widgetResume": "Retomar",
+  "widgetFinish": "Terminar",
+  "widgetWeeklyProgress": "Progresso semanal",
+  "widgetTime": "Tempo",
+  "widgetPaused": "Em pausa",
   "@mapTab": {
     "description": "Rótulo da aba do mapa - Usado em: app_bottom_nav.dart"
   },

@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "fr",
   "activityStatMaxSpeed": "Vitesse max.",
   "activityStatElevationGain": "Dénivelé positif",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Impossible de charger les activités locales",
   "errorActivityLocalRecordInvalid": "Impossible d'enregistrer cette activité",
   "errorActivityLocalSaveFailed": "Impossible d'enregistrer l'activité localement",
+  "errorActivitySummaryFailed": "Impossible de charger le résumé d'activité",
   "errorFetchProvidersFailed": "Impossible de charger les fournisseurs de connexion",
   "errorFetchProvidersFailedWithDetails": "Impossible de charger les fournisseurs de connexion : {details}",
   "errorFetchServerSettingsFailed": "Impossible de charger les paramètres du serveur",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Enregistré sur cet appareil",
   "activityHistoryGpxMissing": "Non disponible sur cet appareil",
   "mapTab": "Carte",
+  "widgetStartRecording": "Démarrer l'enregistrement",
+  "widgetStop": "Stop",
+  "widgetResume": "Reprendre",
+  "widgetFinish": "Terminer",
+  "widgetWeeklyProgress": "Progression hebdomadaire",
+  "widgetTime": "Temps",
+  "widgetPaused": "En pause",
   "myLocation": "Ma position",
   "settingsTab": "Réglages",
   "buyMeACoffee": "Invitez-moi à un café",

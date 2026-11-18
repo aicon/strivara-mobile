@@ -95,6 +95,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Aktiviteettia ei voitu tallentaa paikallisesti';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Aktiviteettiyhteenvedon lataaminen epäonnistui';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Kirjautumispalveluntarjoajia ei voitu ladata';
 
@@ -794,6 +798,27 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get myLocation => 'Oma sijainti';
+
+  @override
+  String get widgetStartRecording => 'Aloita tallennus';
+
+  @override
+  String get widgetStop => 'Stop';
+
+  @override
+  String get widgetResume => 'Jatka';
+
+  @override
+  String get widgetFinish => 'Lopeta';
+
+  @override
+  String get widgetWeeklyProgress => 'Viikon edistyminen';
+
+  @override
+  String get widgetTime => 'Aika';
+
+  @override
+  String get widgetPaused => 'Keskeytetty';
 
   @override
   String get settingsTab => 'Asetukset';

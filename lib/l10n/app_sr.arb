@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "sr",
   "activityStatMaxSpeed": "Макс. брзина",
   "activityStatElevationGain": "Успон",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Није могуће учитати локалне активности",
   "errorActivityLocalRecordInvalid": "Ову активност није могуће сачувати",
   "errorActivityLocalSaveFailed": "Није могуће локално сачувати активност",
+  "errorActivitySummaryFailed": "Није могуће учитати резиме активности",
   "errorFetchProvidersFailed": "Није могуће учитати добављаче пријаве",
   "errorFetchProvidersFailedWithDetails": "Није могуће учитати добављаче пријаве: {details}",
   "errorFetchServerSettingsFailed": "Није могуће учитати подешавања сервера",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Сачувано на овом уређају",
   "activityHistoryGpxMissing": "Није доступно на овом уређају",
   "mapTab": "Мапа",
+  "widgetStartRecording": "Започни снимање",
+  "widgetStop": "Стоп",
+  "widgetResume": "Настави",
+  "widgetFinish": "Заврши",
+  "widgetWeeklyProgress": "Недељни напредак",
+  "widgetTime": "Време",
+  "widgetPaused": "Паузирано",
   "myLocation": "Моја локација",
   "settingsTab": "Подешавања",
   "buyMeACoffee": "Почасти ме кафом",

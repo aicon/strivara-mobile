@@ -99,7 +99,35 @@
                     android:host="auth"
                     android:path="/sso/callback" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="strivara-mobile"
+                    android:host="widget" />
+            </intent-filter>
         </activity>
+        <activity
+            android:name=".widget.StrivaraWidgetConfigureActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name=".widget.StrivaraRecordingWidgetProvider"
+            android:exported="true"
+            android:label="@string/strivara_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.aicon.strivara.widget.ACTION_WIDGET_COMMAND" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/strivara_recording_widget_info" />
+        </receiver>
         <activity
             android:name=".HealthPermissionsRationaleActivity"
             android:exported="true">

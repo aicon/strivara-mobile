@@ -27,6 +27,42 @@ void main() {
 
         expect(controller.isGuest, isTrue);
         expect(controller.isLoading, isFalse);
+        expect(controller.sessionUnreadable, isTrue);
+        controller.dispose();
+      },
+    );
+
+    test(
+      'unreadable launch immediately retries via revalidate',
+      () async {
+        final service = _FakeAuthService(throws: true);
+        final controller = AuthSessionController(authService: service);
+
+        await controller.initialize();
+        await pumpEventQueue();
+
+        expect(service.isAuthenticatedCalls, greaterThan(0));
+        expect(controller.isGuest, isTrue);
+        controller.dispose();
+      },
+    );
+
+    test(
+      'revalidate during loading is deferred until initialize finishes',
+      () async {
+        final service = _FakeAuthService(authenticated: true, hangHasStored: true);
+        final controller = AuthSessionController(authService: service);
+        final init = controller.initialize();
+        await controller.revalidate(); // while still loading
+        expect(service.isAuthenticatedCalls, 0);
+
+        service.hangHasStored = false;
+        service.hasStoredCompleter.complete(true);
+        await init;
+        await pumpEventQueue();
+
+        expect(controller.isAuthenticated, isTrue);
+        expect(service.isAuthenticatedCalls, greaterThan(0));
         controller.dispose();
       },
     );
@@ -37,6 +73,7 @@ void main() {
         final service = _FakeAuthService(throws: true);
         final controller = AuthSessionController(authService: service);
         await controller.initialize();
+        await pumpEventQueue();
         expect(controller.isGuest, isTrue);
 
         service.throws = false;
@@ -59,6 +96,25 @@ void main() {
       expect(controller.isGuest, isTrue);
       controller.dispose();
     });
+
+    test(
+      'presence hint without readable Keystore marks unreadable, not silent guest',
+      () async {
+        final service = _FakeAuthService(
+          authenticated: false,
+          presenceHint: true,
+        );
+        final controller = AuthSessionController(authService: service);
+
+        await controller.initialize();
+
+        expect(controller.isGuest, isTrue);
+        expect(controller.sessionUnreadable, isTrue);
+        await pumpEventQueue();
+        expect(service.isAuthenticatedCalls, greaterThan(0));
+        controller.dispose();
+      },
+    );
 
     test('initializes from stored auth state', () async {
       final storage = SecureStorageService();
@@ -223,6 +279,8 @@ class _FakeAuthService extends AuthService {
     this.throws = false,
     this.hang = false,
     this.rejectOnConfirm = false,
+    this.hangHasStored = false,
+    this.presenceHint = false,
   }) : super(
          storage: SecureStorageService(),
          sessionStore: AuthSessionStore(storage: SecureStorageService()),
@@ -230,6 +288,10 @@ class _FakeAuthService extends AuthService {
 
   bool authenticated;
   bool throws;
+  bool hangHasStored;
+  bool presenceHint;
+  final Completer<bool> hasStoredCompleter = Completer<bool>();
+  var isAuthenticatedCalls = 0;
 
   /// [isAuthenticated] (the server confirmation) never completes.
   final bool hang;
@@ -239,6 +301,9 @@ class _FakeAuthService extends AuthService {
 
   @override
   Future<bool> hasStoredSession() async {
+    if (hangHasStored) {
+      return hasStoredCompleter.future;
+    }
     if (throws) {
       throw const AppException(AppErrorCode.secureStorageReadFailed);
     }
@@ -246,7 +311,11 @@ class _FakeAuthService extends AuthService {
   }
 
   @override
+  Future<bool> hasSessionPresenceHint() async => presenceHint;
+
+  @override
   Future<bool> isAuthenticated() async {
+    isAuthenticatedCalls += 1;
     if (hang) {
       return Completer<bool>().future;
     }

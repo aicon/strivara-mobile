@@ -78,7 +78,11 @@ class AuthService {
     String password, {
     String? serverUrl,
   }) async {
-    final url = await _urlResolver.resolve(serverUrl: serverUrl);
+    // Persist the typed URL immediately (prefs-first) — do not wait for PKCE.
+    final url = await _urlResolver.resolve(
+      serverUrl: serverUrl,
+      save: serverUrl != null && serverUrl.isNotEmpty,
+    );
     _pendingLoginOrigin = url;
 
     // Generate PKCE parameters
@@ -239,6 +243,8 @@ class AuthService {
           'session_id',
         );
         final expiresIn = ApiResponse.requiredPositiveInt(data, 'expires_in');
+        final refreshExpiresIn =
+            (data['refresh_token_expires_in'] as num?)?.toInt();
 
         final replaced = await _sessionStore.replaceSessionIfCurrent(
           expected: session,
@@ -248,7 +254,9 @@ class AuthService {
           expiresInSeconds: expiresIn,
         );
         if (replaced) {
-          await _webViewSession?.syncNativeSessionToWebView();
+          await _webViewSession?.syncNativeSessionToWebView(
+            maxAgeSeconds: refreshExpiresIn,
+          );
         }
         return replaced;
       } catch (_) {
@@ -259,8 +267,19 @@ class AuthService {
     }
 
     // The server explicitly rejected the refresh token (e.g. revoked, expired,
-    // rotated away): clear the session and force re-login.
+    // rotated away). Before wiping, check whether a peer refresh (WebView
+    // bootstrap, another ApiClient retry) already rotated the stored session —
+    // clearing by profileId would delete that newer login and look like a
+    // mysterious logout after process death.
     if (response.statusCode == 401 || response.statusCode == 403) {
+      final current = await _sessionStore.readSession();
+      // Peer rotate (WebView cookie import / bootstrap) already moved past
+      // this snapshot — keep the newer session.
+      if (current != null &&
+          (current.revision != session.revision ||
+              current.refreshToken != session.refreshToken)) {
+        return true;
+      }
       return _clearSessionAfterRefreshFailure(session);
     }
 
@@ -270,7 +289,10 @@ class AuthService {
   }
 
   Future<bool> _clearSessionAfterRefreshFailure(AuthSession session) async {
-    await _sessionStore.clearIfProfileCurrent(session);
+    // Revision-scoped only. clearIfProfileCurrent would wipe a concurrent
+    // successful rotation for the same account (home WebView bootstrap vs
+    // Bearer refresh after swipe-kill).
+    await _sessionStore.clearIfCurrent(session);
     return false;
   }
 
@@ -322,6 +344,10 @@ class AuthService {
   /// the session is still accepted by the server.
   Future<bool> hasStoredSession() async =>
       await _sessionStore.readSession() != null;
+
+  /// Prefs hint that Keystore may hold a session. Never means authenticated.
+  Future<bool> hasSessionPresenceHint() =>
+      _sessionStore.hasSessionPresenceHint();
 
   /// Check if user is authenticated
   Future<bool> isAuthenticated() async {

@@ -95,6 +95,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Aktivitu se nepodařilo uložit místně';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Nepodařilo se načíst souhrn aktivit';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Poskytovatele přihlášení se nepodařilo načíst';
 
@@ -793,6 +797,27 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get myLocation => 'Moje poloha';
+
+  @override
+  String get widgetStartRecording => 'Spustit nahrávání';
+
+  @override
+  String get widgetStop => 'Stop';
+
+  @override
+  String get widgetResume => 'Pokračovat';
+
+  @override
+  String get widgetFinish => 'Dokončit';
+
+  @override
+  String get widgetWeeklyProgress => 'Týdenní pokrok';
+
+  @override
+  String get widgetTime => 'Čas';
+
+  @override
+  String get widgetPaused => 'Pozastaveno';
 
   @override
   String get settingsTab => 'Nastavení';

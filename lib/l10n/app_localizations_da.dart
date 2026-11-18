@@ -95,6 +95,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Aktiviteten kunne ikke gemmes lokalt';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Kunne ikke indlæse aktivitetsoversigt';
+
+  @override
   String get errorFetchProvidersFailed => 'Loginudbydere kunne ikke indlæses';
 
   @override
@@ -791,6 +795,27 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get myLocation => 'Min placering';
+
+  @override
+  String get widgetStartRecording => 'Start optagelse';
+
+  @override
+  String get widgetStop => 'Stop';
+
+  @override
+  String get widgetResume => 'Genoptag';
+
+  @override
+  String get widgetFinish => 'Afslut';
+
+  @override
+  String get widgetWeeklyProgress => 'Ugentlig fremgang';
+
+  @override
+  String get widgetTime => 'Tid';
+
+  @override
+  String get widgetPaused => 'På pause';
 
   @override
   String get settingsTab => 'Indstillinger';

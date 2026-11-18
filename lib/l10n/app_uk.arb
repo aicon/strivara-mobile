@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "uk",
   "activityStatMaxSpeed": "Макс. швидкість",
   "activityStatElevationGain": "Набір висоти",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Не вдалося завантажити локальні активності",
   "errorActivityLocalRecordInvalid": "Не вдалося зберегти цю активність",
   "errorActivityLocalSaveFailed": "Не вдалося зберегти активність локально",
+  "errorActivitySummaryFailed": "Не вдалося завантажити підсумок активності",
   "errorFetchProvidersFailed": "Не вдалося завантажити постачальників входу",
   "errorFetchProvidersFailedWithDetails": "Не вдалося завантажити постачальників входу: {details}",
   "errorFetchServerSettingsFailed": "Не вдалося завантажити налаштування сервера",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Збережено на цьому пристрої",
   "activityHistoryGpxMissing": "Недоступно на цьому пристрої",
   "mapTab": "Мапа",
+  "widgetStartRecording": "Почати запис",
+  "widgetStop": "Стоп",
+  "widgetResume": "Продовжити",
+  "widgetFinish": "Завершити",
+  "widgetWeeklyProgress": "Тижневий прогрес",
+  "widgetTime": "Час",
+  "widgetPaused": "Пауза",
   "myLocation": "Моє місцеположення",
   "settingsTab": "Налаштування",
   "buyMeACoffee": "Запроси мене на каву",

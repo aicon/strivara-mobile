@@ -95,6 +95,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Activitatea nu a putut fi salvată local';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Nu s-a putut încărca sumarul activității';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Furnizorii de autentificare nu au putut fi încărcați';
 
@@ -795,6 +799,27 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get myLocation => 'Locația mea';
+
+  @override
+  String get widgetStartRecording => 'Începe înregistrarea';
+
+  @override
+  String get widgetStop => 'Stop';
+
+  @override
+  String get widgetResume => 'Reia';
+
+  @override
+  String get widgetFinish => 'Finalizează';
+
+  @override
+  String get widgetWeeklyProgress => 'Progres săptămânal';
+
+  @override
+  String get widgetTime => 'Timp';
+
+  @override
+  String get widgetPaused => 'În pauză';
 
   @override
   String get settingsTab => 'Setări';

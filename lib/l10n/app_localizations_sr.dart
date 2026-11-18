@@ -95,6 +95,10 @@ class AppLocalizationsSr extends AppLocalizations {
       'Није могуће локално сачувати активност';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Није могуће учитати резиме активности';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Није могуће учитати добављаче пријаве';
 
@@ -793,6 +797,27 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get myLocation => 'Моја локација';
+
+  @override
+  String get widgetStartRecording => 'Започни снимање';
+
+  @override
+  String get widgetStop => 'Стоп';
+
+  @override
+  String get widgetResume => 'Настави';
+
+  @override
+  String get widgetFinish => 'Заврши';
+
+  @override
+  String get widgetWeeklyProgress => 'Недељни напредак';
+
+  @override
+  String get widgetTime => 'Време';
+
+  @override
+  String get widgetPaused => 'Паузирано';
 
   @override
   String get settingsTab => 'Подешавања';

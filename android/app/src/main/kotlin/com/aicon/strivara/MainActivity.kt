@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import com.aicon.strivara.activity.ActivityRecorderChannel
 import com.aicon.strivara.webview.WebViewDownloadChannel
+import com.aicon.strivara.widget.HomeWidgetChannel
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -34,6 +35,10 @@ class MainActivity : FlutterFragmentActivity() {
         healthSettingsChannel = HealthSettingsChannel(this).also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
+        HomeWidgetChannel.register(
+            applicationContext,
+            flutterEngine.dartExecutor.binaryMessenger,
+        )
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -45,6 +50,7 @@ class MainActivity : FlutterFragmentActivity() {
         webViewDownloadChannel = null
         healthSettingsChannel?.unregister()
         healthSettingsChannel = null
+        HomeWidgetChannel.unregister()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

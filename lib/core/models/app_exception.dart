@@ -9,6 +9,7 @@ enum AppErrorCode {
   activityLocalLoadFailed,
   activityLocalRecordInvalid,
   activityLocalSaveFailed,
+  activitySummaryFailed,
   activityUploadFailed,
   activityUploadNotConfigured,
   fetchProvidersFailed,

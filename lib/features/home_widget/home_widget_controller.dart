@@ -1,0 +1,280 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
+import 'package:strivara/core/models/measurement_system.dart';
+import 'package:strivara/core/navigation/app_tab_controller.dart';
+import 'package:strivara/core/services/auth_service.dart';
+import 'package:strivara/features/activity/controllers/activity_recording_controller.dart';
+import 'package:strivara/features/activity/models/activity_type.dart';
+import 'package:strivara/features/activity/repositories/activity_type_settings_repository.dart';
+import 'package:strivara/features/activity/repositories/local_activity_repository.dart';
+import 'package:strivara/features/activity/services/activity_stats_calculator.dart';
+import 'package:strivara/features/activity/services/activity_summaries_service.dart';
+import 'package:strivara/features/activity/services/activity_upload_queue.dart';
+import 'package:strivara/features/activity/widgets/activity_type_label.dart';
+import 'package:strivara/features/home_widget/home_widget_platform.dart';
+import 'package:strivara/features/home_widget/home_widget_snapshot.dart';
+import 'package:strivara/features/home_widget/weekly_progress.dart';
+import 'package:strivara/features/sensors/services/sensor_service.dart';
+import 'package:strivara/features/settings/controllers/measurement_system_controller.dart';
+import 'package:strivara/l10n/app_localizations.dart';
+
+/// Orchestrates Android home-widget snapshots and deep-link actions.
+class HomeWidgetController {
+  HomeWidgetController({
+    required ActivityRecordingController recording,
+    required LocalActivityRepository localActivities,
+    required ActivityTypeSettingsRepository activityTypes,
+    required MeasurementSystemController measurement,
+    required AppTabController tabs,
+    required SensorService heartRateSensor,
+    required AppLocalizations Function() l10nProvider,
+    required String Function() localeTagProvider,
+    AuthService? auth,
+    ActivitySummariesService? summaries,
+    ActivityUploadQueue? uploadQueue,
+    HomeWidgetPlatform? platform,
+    ActivityStatsCalculator? statsCalculator,
+    DateTime Function()? now,
+  }) : _recording = recording,
+       _localActivities = localActivities,
+       _activityTypes = activityTypes,
+       _measurement = measurement,
+       _tabs = tabs,
+       _heartRateSensor = heartRateSensor,
+       _l10nProvider = l10nProvider,
+       _localeTagProvider = localeTagProvider,
+       _auth = auth,
+       _summaries = summaries,
+       _uploadQueue = uploadQueue,
+       _platform = platform ?? MethodChannelHomeWidgetPlatform(),
+       _stats = statsCalculator ?? ActivityStatsCalculator(),
+       _now = now ?? DateTime.now;
+
+  final ActivityRecordingController _recording;
+  final LocalActivityRepository _localActivities;
+  final ActivityTypeSettingsRepository _activityTypes;
+  final MeasurementSystemController _measurement;
+  final AppTabController _tabs;
+  final SensorService _heartRateSensor;
+  final AppLocalizations Function() _l10nProvider;
+  final String Function() _localeTagProvider;
+  final AuthService? _auth;
+  final ActivitySummariesService? _summaries;
+  final ActivityUploadQueue? _uploadQueue;
+  final HomeWidgetPlatform _platform;
+  final ActivityStatsCalculator _stats;
+  final DateTime Function() _now;
+
+  StreamSubscription<Uri>? _actions;
+  StreamSubscription<void>? _uploadDrainSub;
+  Timer? _tick;
+  var _started = false;
+  /// Monotonic id so a slower guest refresh cannot overwrite a newer snapshot.
+  var _refreshGeneration = 0;
+
+  Future<void> start() async {
+    if (_started) return;
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        _platform is MethodChannelHomeWidgetPlatform) {
+      return;
+    }
+    _started = true;
+    _recording.addListener(_onRecordingChanged);
+    _activityTypes.addListener(_onTypesChanged);
+    _measurement.addListener(_scheduleRefresh);
+    _actions = _platform.actionStream.listen(_handleActionUri);
+    _uploadDrainSub = _uploadQueue?.onDrainCompleted.listen((_) {
+      _scheduleRefresh();
+    });
+    await _syncCatalog();
+    await refresh();
+    _restartTick();
+  }
+
+  void dispose() {
+    _recording.removeListener(_onRecordingChanged);
+    _activityTypes.removeListener(_onTypesChanged);
+    _measurement.removeListener(_scheduleRefresh);
+    _actions?.cancel();
+    _uploadDrainSub?.cancel();
+    _tick?.cancel();
+  }
+
+  Future<void> refresh() async {
+    final generation = ++_refreshGeneration;
+    final configured = await _platform.readConfiguredTypes();
+    if (generation != _refreshGeneration) return;
+    final typeId = configured.values.isNotEmpty
+        ? configured.values.first
+        : (await _activityTypes.lastSelectedType())?.id ??
+              ActivityType.ride.id;
+    final type = ActivityType.fromId(typeId) ?? ActivityType.ride;
+    final l10n = _l10nProvider();
+    final imperial =
+        _measurement.resolve(null) == MeasurementSystem.imperial;
+    final weekly = await _resolveWeeklyProgress(type);
+    if (generation != _refreshGeneration) return;
+    final state = _recording.state;
+    final mode = HomeWidgetSnapshot.modeFor(state);
+    final stats = _stats.calculate(state.segments, activityType: type);
+    final lastPointAt = state.points.isEmpty
+        ? null
+        : state.points.last.timestamp;
+    final gpsActive =
+        mode != HomeWidgetMode.idle &&
+        lastPointAt != null &&
+        _now().difference(lastPointAt) <= const Duration(seconds: 15);
+    final dayLabels = _weekdayLabels(weekly);
+
+    final snapshot = HomeWidgetSnapshot(
+      mode: mode,
+      activityTypeId: type.id,
+      activityTypeLabel: type.localizedLabel(l10n),
+      weeklyDistanceLabel: HomeWidgetSnapshot.formatDistanceMeters(
+        weekly.totalDistanceMeters,
+        imperial: imperial,
+      ),
+      weeklyProgressLabel: l10n.widgetWeeklyProgress,
+      dayLabels: dayLabels,
+      dayHeights: HomeWidgetSnapshot.heightsFor(weekly),
+      todayIndex: _now()
+          .difference(weekly.weekStart)
+          .inDays
+          .clamp(0, 6),
+      startRecordingLabel: l10n.widgetStartRecording,
+      stopLabel: l10n.widgetStop,
+      resumeLabel: l10n.widgetResume,
+      finishLabel: l10n.widgetFinish,
+      elapsedLabel: HomeWidgetSnapshot.formatElapsed(
+        state.elapsedDurationSeconds,
+      ),
+      elapsedStatusLabel: mode == HomeWidgetMode.paused
+          ? l10n.widgetPaused
+          : l10n.widgetTime,
+      distanceLabel: HomeWidgetSnapshot.formatDistanceMeters(
+        stats.distanceMeters,
+        imperial: imperial,
+      ),
+      speedLabel: HomeWidgetSnapshot.formatSpeedMps(
+        stats.currentSpeedMetersPerSecond ??
+            stats.averageSpeedMetersPerSecond,
+        imperial: imperial,
+      ),
+      bluetoothActive:
+          mode != HomeWidgetMode.idle && _heartRateSensor.isConnected,
+      gpsActive: gpsActive,
+    );
+    if (generation != _refreshGeneration) return;
+    await _platform.updateSnapshot(snapshot);
+  }
+
+  Future<void> handleDeepLink(Uri uri) => _handleActionUri(uri);
+
+  Future<WeeklyProgress> _resolveWeeklyProgress(ActivityType type) async {
+    final now = _now();
+    final summaries = _summaries;
+    final auth = _auth;
+    if (summaries != null && auth != null) {
+      try {
+        if (await auth.isAuthenticated()) {
+          final summary = await summaries.fetchWeekSummary(anchorDate: now);
+          return WeeklyProgress.fromServerSummary(
+            summary: summary,
+            now: now,
+            activityType: type,
+          );
+        }
+      } catch (_) {
+        // Fall through to local all-types aggregator.
+      }
+    }
+    final records = await _localActivities.list();
+    return WeeklyProgress.fromRecords(
+      records: records,
+      now: now,
+      // All local types (1A); configured type is only the Start binding.
+    );
+  }
+
+  Future<void> _handleActionUri(Uri uri) async {
+    if (uri.scheme != 'strivara-mobile' || uri.host != 'widget') {
+      return;
+    }
+    final action = uri.queryParameters['action'] ?? '';
+    final typeId =
+        int.tryParse(uri.queryParameters['typeId'] ?? '') ??
+        (await _platform.readConfiguredTypes()).values.firstOrNull ??
+        ActivityType.ride.id;
+    final type = ActivityType.fromId(typeId) ?? ActivityType.ride;
+
+    switch (action) {
+      case 'start':
+        await _recording.openActiveOrStart(type);
+        _tabs.goToMap();
+        break;
+      case 'pause':
+        await _recording.pause();
+        break;
+      case 'resume':
+        await _recording.resume();
+        break;
+      case 'finish':
+        await _recording.stop();
+        _tabs.goToMap();
+        break;
+      case 'open':
+        _tabs.goToMap();
+        break;
+      default:
+        break;
+    }
+    await refresh();
+    _restartTick();
+  }
+
+  void _onRecordingChanged() {
+    _scheduleRefresh();
+    _restartTick();
+  }
+
+  void _onTypesChanged() {
+    unawaited(_syncCatalog());
+    _scheduleRefresh();
+  }
+
+  void _scheduleRefresh() => unawaited(refresh());
+
+  Future<void> _syncCatalog() async {
+    final l10n = _l10nProvider();
+    final enabled = await _activityTypes.enabledOrderedTypes();
+    await _platform.syncEnabledTypesCatalog([
+      for (final type in enabled)
+        {
+          'id': type.id,
+          'label': type.localizedLabel(l10n),
+        },
+    ]);
+  }
+
+  void _restartTick() {
+    _tick?.cancel();
+    if (!_recording.state.isActive) return;
+    _tick = Timer.periodic(const Duration(seconds: 2), (_) {
+      unawaited(refresh());
+    });
+  }
+
+  List<String> _weekdayLabels(WeeklyProgress weekly) {
+    try {
+      final dayFmt = DateFormat.E(_localeTagProvider());
+      return [for (final day in weekly.days) dayFmt.format(day.date)];
+    } catch (_) {
+      const fallback = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      return [
+        for (final day in weekly.days) fallback[day.date.weekday - 1],
+      ];
+    }
+  }
+}

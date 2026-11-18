@@ -95,6 +95,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Kunne ikke lagre aktiviteten lokalt';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Kunne ikke laste aktivitetsammendrag';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Kunne ikke laste inn påloggingsleverandører';
 
@@ -790,6 +794,27 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get myLocation => 'Min posisjon';
+
+  @override
+  String get widgetStartRecording => 'Start opptak';
+
+  @override
+  String get widgetStop => 'Stopp';
+
+  @override
+  String get widgetResume => 'Fortsett';
+
+  @override
+  String get widgetFinish => 'Fullfør';
+
+  @override
+  String get widgetWeeklyProgress => 'Ukentlig fremgang';
+
+  @override
+  String get widgetTime => 'Tid';
+
+  @override
+  String get widgetPaused => 'Pauset';
 
   @override
   String get settingsTab => 'Innstillinger';

@@ -31,6 +31,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   late final AuthSessionController _sessionController;
   late final bool _ownsSessionController;
   late final GoRouter _router;
+  StreamSubscription<Uri>? _widgetLinkSubscription;
 
   @override
   void initState() {
@@ -58,6 +59,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (_ownsSessionController) {
       _sessionController.initialize();
     }
+    // Cold-start revalidate / unreadable→authenticated promotion must refresh
+    // the home widget (JWT weekly summaries) without waiting for another resume.
+    _sessionController.addListener(_onSessionControllerChanged);
     // Attach Health Connect write-on-stop before any recording can finish, then
     // restore the last activity-type pick and any durable in-progress recording
     // before the map mounts.
@@ -68,16 +72,37 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     unawaited(
       _services.activityRecordingController.recoverActiveRecording(),
     );
+    unawaited(_startHomeWidgetBridge());
+  }
+
+  Future<void> _startHomeWidgetBridge() async {
+    await _services.homeWidgetController.start();
+    final initial = await _services.appLinks.getInitialLink();
+    if (initial != null) {
+      await _services.homeWidgetController.handleDeepLink(initial);
+    }
+    _widgetLinkSubscription = _services.appLinks.uriLinkStream.listen((uri) {
+      unawaited(_services.homeWidgetController.handleDeepLink(uri));
+    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _sessionController.removeListener(_onSessionControllerChanged);
+    _widgetLinkSubscription?.cancel();
+    _services.homeWidgetController.dispose();
     _router.dispose();
     if (_ownsSessionController) {
       _sessionController.dispose();
     }
     super.dispose();
+  }
+
+  void _onSessionControllerChanged() {
+    if (_sessionController.isAuthenticated) {
+      unawaited(_services.homeWidgetController.refresh());
+    }
   }
 
   @override
@@ -88,32 +113,43 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       details: {'state': state.name},
     );
     if (state == AppLifecycleState.resumed) {
-      unawaited(_sessionController.revalidate());
-      // Durably retry any activity uploads that did not reach the server
-      // (e.g. recorded with no connectivity). Best-effort; errors are handled
-      // and recorded inside the queue.
-      unawaited(_services.activityUploadQueue.drain());
-      // If the user enabled auto-sync, import any new workouts from the health
-      // platform silently. Best-effort failures are contained and recorded
-      // without depending on mutable Health Sync screen state.
-      if (_services.config.healthSyncEnabled) {
-        unawaited(_autoSyncHealthOnResume());
-      }
-      // Reconnect any remembered heart-rate, power, and cadence sensors that
-      // may have dropped while backgrounded. Best-effort and self-guarded: each
-      // no-ops when none is paired, Bluetooth is off, or a recording currently
-      // owns the sensor.
-      unawaited(_services.reconnectRememberedSensors());
-      // Coalesced with any in-flight recovery; no-op when already active.
-      unawaited(
-        _services.activityRecordingController.recoverActiveRecording(),
-      );
+      unawaited(_onAppResumed());
     }
-    if (state == AppLifecycleState.paused ||
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
-      // Persist any buffered diagnostics before the OS can reclaim the
-      // backgrounded process. Best-effort; a no-op when diagnostics is off.
+      // Pull SPA-rotated refresh cookie into Keystore before process death.
+      unawaited(_importWebViewSessionToNative());
       unawaited(_services.diagnostics.flush());
+    }
+  }
+
+  Future<void> _onAppResumed() async {
+    // Cookie import must precede revalidate so Bearer refresh uses T_latest.
+    await _importWebViewSessionToNative();
+    await _sessionController.revalidate();
+    unawaited(_services.homeWidgetController.refresh());
+    unawaited(_services.activityUploadQueue.drain());
+    if (_services.config.healthSyncEnabled) {
+      unawaited(_autoSyncHealthOnResume());
+    }
+    unawaited(_services.reconnectRememberedSensors());
+    unawaited(
+      _services.activityRecordingController.recoverActiveRecording(),
+    );
+  }
+
+  Future<void> _importWebViewSessionToNative() async {
+    try {
+      final origin =
+          await _services.secureStorage.getServerUrl() ??
+          (await _services.authSession.readSession())?.origin;
+      if (origin == null || origin.isEmpty) return;
+      await _services.webViewSession
+          .syncWebViewSessionToNative(origin: origin)
+          .timeout(const Duration(seconds: 2));
+    } catch (_) {
+      // Best-effort; revalidate still runs with whatever Keystore holds.
     }
   }
 
@@ -135,6 +171,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // Activities recorded in guest mode have no connection yet. Draining now
     // binds that offline backlog to the newly-connected account and uploads it.
     unawaited(_services.activityUploadQueue.drain());
+    // Weekly widget uses JWT summaries — push a fresh snapshot now that auth
+    // exists (resume alone is not enough if the user stays in the app).
+    unawaited(_services.homeWidgetController.refresh());
   }
 
   void _onLogout() {

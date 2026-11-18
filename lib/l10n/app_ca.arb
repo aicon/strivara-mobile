@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "ca",
   "activityStatMaxSpeed": "Velocitat màxima",
   "activityStatElevationGain": "Desnivell positiu",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "No s'han pogut carregar les activitats locals",
   "errorActivityLocalRecordInvalid": "No s'ha pogut desar aquesta activitat",
   "errorActivityLocalSaveFailed": "No s'ha pogut desar l'activitat localment",
+  "errorActivitySummaryFailed": "No s'ha pogut carregar el resum d'activitat",
   "errorFetchProvidersFailed": "No s'han pogut carregar els proveïdors d'inici de sessió",
   "errorFetchProvidersFailedWithDetails": "No s'han pogut carregar els proveïdors d'inici de sessió: {details}",
   "errorFetchServerSettingsFailed": "No s'ha pogut carregar la configuració del servidor",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Desat en aquest dispositiu",
   "activityHistoryGpxMissing": "No disponible en aquest dispositiu",
   "mapTab": "Mapa",
+  "widgetStartRecording": "Comença a gravar",
+  "widgetStop": "Atura",
+  "widgetResume": "Reprèn",
+  "widgetFinish": "Finalitza",
+  "widgetWeeklyProgress": "Progrés setmanal",
+  "widgetTime": "Temps",
+  "widgetPaused": "En pausa",
   "myLocation": "La meva ubicació",
   "settingsTab": "Configuració",
   "buyMeACoffee": "Convida'm a un cafè",

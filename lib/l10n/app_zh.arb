@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "zh",
   "activityStatMaxSpeed": "最高速度",
   "activityStatElevationGain": "累计爬升",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "无法加载本地活动",
   "errorActivityLocalRecordInvalid": "无法保存此活动",
   "errorActivityLocalSaveFailed": "无法在本地保存活动",
+  "errorActivitySummaryFailed": "无法加载活动汇总",
   "errorFetchProvidersFailed": "无法加载登录提供商",
   "errorFetchProvidersFailedWithDetails": "无法加载登录提供商：{details}",
   "errorFetchServerSettingsFailed": "无法加载服务器设置",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "已保存在此设备上",
   "activityHistoryGpxMissing": "此设备上不可用",
   "mapTab": "地图",
+  "widgetStartRecording": "开始记录",
+  "widgetStop": "停止",
+  "widgetResume": "继续",
+  "widgetFinish": "完成",
+  "widgetWeeklyProgress": "本周进度",
+  "widgetTime": "时间",
+  "widgetPaused": "已暂停",
   "myLocation": "我的位置",
   "settingsTab": "设置",
   "buyMeACoffee": "请我喝杯咖啡",

@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "el",
   "activityStatMaxSpeed": "Μέγιστη ταχύτητα",
   "activityStatElevationGain": "Ανάβαση",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Δεν ήταν δυνατή η φόρτωση των τοπικών δραστηριοτήτων",
   "errorActivityLocalRecordInvalid": "Δεν ήταν δυνατή η αποθήκευση αυτής της δραστηριότητας",
   "errorActivityLocalSaveFailed": "Δεν ήταν δυνατή η τοπική αποθήκευση της δραστηριότητας",
+  "errorActivitySummaryFailed": "Αδυναμία φόρτωσης σύνοψης δραστηριότητας",
   "errorFetchProvidersFailed": "Δεν ήταν δυνατή η φόρτωση των παρόχων σύνδεσης",
   "errorFetchProvidersFailedWithDetails": "Δεν ήταν δυνατή η φόρτωση των παρόχων σύνδεσης: {details}",
   "errorFetchServerSettingsFailed": "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων διακομιστή",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Αποθηκευμένο σε αυτήν τη συσκευή",
   "activityHistoryGpxMissing": "Μη διαθέσιμο σε αυτήν τη συσκευή",
   "mapTab": "Χάρτης",
+  "widgetStartRecording": "Έναρξη εγγραφής",
+  "widgetStop": "Διακοπή",
+  "widgetResume": "Συνέχεια",
+  "widgetFinish": "Τέλος",
+  "widgetWeeklyProgress": "Εβδομαδιαία πρόοδος",
+  "widgetTime": "Χρόνος",
+  "widgetPaused": "Σε παύση",
   "myLocation": "Η τοποθεσία μου",
   "settingsTab": "Ρυθμίσεις",
   "buyMeACoffee": "Κέρασέ με έναν καφέ",

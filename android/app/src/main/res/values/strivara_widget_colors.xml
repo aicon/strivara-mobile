@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="strivara_widget_brand">#0096C7</color>
+    <color name="strivara_widget_brand_accent">#00B4D8</color>
+    <color name="strivara_widget_surface">#FFFFFF</color>
+    <color name="strivara_widget_text">#1A1A1A</color>
+    <color name="strivara_widget_muted">#9AA0A6</color>
+    <color name="strivara_widget_day_active">#CAF0F8</color>
+</resources>

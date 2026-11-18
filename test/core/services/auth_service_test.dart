@@ -8,6 +8,7 @@ import 'package:strivara/core/config/api_endpoints.dart';
 import 'package:strivara/core/config/app_config.dart';
 import 'package:strivara/core/constants/api_constants.dart';
 import 'package:strivara/core/models/app_exception.dart';
+import 'package:strivara/core/services/app_preferences_store.dart';
 import 'package:strivara/core/services/auth_service.dart';
 import 'package:strivara/core/services/auth_session_store.dart';
 import 'package:strivara/core/services/secure_storage_service.dart';
@@ -19,9 +20,13 @@ void main() {
     FlutterSecureStorage.setMockInitialValues(<String, String>{});
   });
 
+  SecureStorageService durableStorage() => SecureStorageService(
+    preferences: AppPreferencesStore(backend: _MemoryPrefsBackend()),
+  );
+
   group('AuthService', () {
     test('stores tokens after login session exchange succeeds', () async {
-      final storage = SecureStorageService();
+      final storage = durableStorage();
       final requests = <http.Request>[];
       final service = AuthService(
         storage: storage,
@@ -65,6 +70,8 @@ void main() {
       expect(session?.sessionId, 'session-2');
       expect(session?.accountId, '42');
       expect(await storage.getUsername(), 'joao');
+      expect(await storage.getServerUrl(), 'https://example.test');
+      expect(await storage.hasAuthSessionPresenceHint(), isTrue);
       expect(requests, hasLength(3));
     });
 
@@ -592,6 +599,47 @@ void main() {
       expect(current?.accessToken, 'access-b');
     });
 
+    test(
+      'stale refresh 401 does not wipe a peer-rotated session',
+      () async {
+        // Simulates swipe-kill resume: Bearer refresh and WebView bootstrap both
+        // hit /auth/refresh. The loser gets 401 after the winner rotated the
+        // refresh JWT — must keep the newer session (same account/profile).
+        final storage = SecureStorageService();
+        final store = AuthSessionStore(storage: storage);
+        await _seedSession(storage, store: store, origin: 'https://a.example');
+        final requestStarted = Completer<void>();
+        final response = Completer<http.Response>();
+        final service = AuthService(
+          storage: storage,
+          sessionStore: store,
+          httpClient: MockClient((request) async {
+            requestStarted.complete();
+            return response.future;
+          }),
+        );
+
+        final refresh = service.refreshToken();
+        await requestStarted.future;
+        await _seedSession(
+          storage,
+          store: store,
+          origin: 'https://a.example',
+          accessToken: 'access-peer',
+          refreshToken: 'refresh-peer',
+          sessionId: 'session-peer',
+          accountId: '42',
+        );
+        response.complete(http.Response('{"detail":"Invalid refresh"}', 401));
+
+        expect(await refresh, isTrue);
+        final current = await store.readSession();
+        expect(current, isNotNull);
+        expect(current?.refreshToken, 'refresh-peer');
+        expect(current?.accessToken, 'access-peer');
+      },
+    );
+
     test('refreshToken can run again after an in-flight refresh completes', () async {
       final storage = SecureStorageService();
       await _seedSession(storage);
@@ -929,6 +977,19 @@ Future<void> _seedSession(
 
 Future<dynamic> _readSession(SecureStorageService storage) {
   return AuthSessionStore(storage: storage).readSession();
+}
+
+class _MemoryPrefsBackend implements AppPreferencesBackend {
+  final Map<String, String> _values = {};
+
+  @override
+  Future<String?> read(String key) async => _values[key];
+
+  @override
+  Future<void> write(String key, String value) async => _values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => _values.remove(key);
 }
 
 /// Fake [FlutterSecureStorage] whose reads fail but deletes succeed.

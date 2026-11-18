@@ -291,6 +291,12 @@ abstract class AppLocalizations {
   /// **'Could not save the activity locally'**
   String get errorActivityLocalSaveFailed;
 
+  /// Error when GET /activities/summaries fails - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load activity summary'**
+  String get errorActivitySummaryFailed;
+
   /// Generic sign-in provider loading error - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -1538,6 +1544,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My Location'**
   String get myLocation;
+
+  /// Idle home-widget primary CTA - Used in: home widget RemoteViews
+  ///
+  /// In en, this message translates to:
+  /// **'Start Recording'**
+  String get widgetStartRecording;
+
+  /// Recording home-widget pause button (Strava-style Stop) - Used in: home widget RemoteViews
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get widgetStop;
+
+  /// Paused home-widget resume button - Used in: home widget RemoteViews
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get widgetResume;
+
+  /// Active home-widget finish/save button - Used in: home widget RemoteViews
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get widgetFinish;
+
+  /// Idle home-widget caption under weekly distance - Used in: home widget RemoteViews
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly progress'**
+  String get widgetWeeklyProgress;
+
+  /// Active home-widget caption under elapsed timer while recording - Used in: home widget RemoteViews
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get widgetTime;
+
+  /// Active home-widget caption under elapsed timer while paused - Used in: home widget RemoteViews
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get widgetPaused;
 
   /// Settings tab label - Used in: app_bottom_nav.dart
   ///

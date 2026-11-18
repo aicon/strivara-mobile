@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "bg",
   "activityStatMaxSpeed": "Макс. скорост",
   "activityStatElevationGain": "Изкачване",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Локалните дейности не можаха да бъдат заредени",
   "errorActivityLocalRecordInvalid": "Тази дейност не можа да бъде записана",
   "errorActivityLocalSaveFailed": "Дейността не можа да бъде записана локално",
+  "errorActivitySummaryFailed": "Неуспешно зареждане на обобщението на активностите",
   "errorFetchProvidersFailed": "Доставчиците за вход не можаха да бъдат заредени",
   "errorFetchProvidersFailedWithDetails": "Доставчиците за вход не можаха да бъдат заредени: {details}",
   "errorFetchServerSettingsFailed": "Настройките на сървъра не можаха да бъдат заредени",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Записано на това устройство",
   "activityHistoryGpxMissing": "Не е налично на това устройство",
   "mapTab": "Карта",
+  "widgetStartRecording": "Започни запис",
+  "widgetStop": "Стоп",
+  "widgetResume": "Продължи",
+  "widgetFinish": "Край",
+  "widgetWeeklyProgress": "Седмичен напредък",
+  "widgetTime": "Време",
+  "widgetPaused": "На пауза",
   "myLocation": "Моето местоположение",
   "settingsTab": "Настройки",
   "buyMeACoffee": "Покани ме на кафе",

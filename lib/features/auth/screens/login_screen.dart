@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -73,6 +75,21 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
       onLoginSuccess: () => widget.onLoginSuccess?.call(),
       onError: _showError,
     );
+    unawaited(_prefillRememberedServerUrl());
+  }
+
+  Future<void> _prefillRememberedServerUrl() async {
+    final services = AppScope.servicesOf(context, listen: false);
+    final stored = await services.secureStorage.getServerUrl();
+    if (!mounted || stored == null || stored.isEmpty) return;
+    final uri = Uri.tryParse(stored);
+    if (uri == null || uri.host.isEmpty) return;
+    setState(() {
+      _serverScheme = uri.scheme.isNotEmpty ? uri.scheme : 'https';
+      _serverHostController.text = uri.hasPort
+          ? '${uri.host}:${uri.port}'
+          : uri.host;
+    });
   }
 
   LoginController _createController() {
@@ -86,6 +103,7 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
       ),
       appLinksService: widget.appLinksService ?? services.appLinks,
       mapSettingsRepository: services.createMapSettingsRepository(),
+      secureStorage: services.secureStorage,
       config: services.config,
       diagnostics: services.diagnostics,
     );

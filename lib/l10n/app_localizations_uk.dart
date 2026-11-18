@@ -94,6 +94,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Не вдалося зберегти активність локально';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Не вдалося завантажити підсумок активності';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Не вдалося завантажити постачальників входу';
 
@@ -791,6 +795,27 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get myLocation => 'Моє місцеположення';
+
+  @override
+  String get widgetStartRecording => 'Почати запис';
+
+  @override
+  String get widgetStop => 'Стоп';
+
+  @override
+  String get widgetResume => 'Продовжити';
+
+  @override
+  String get widgetFinish => 'Завершити';
+
+  @override
+  String get widgetWeeklyProgress => 'Тижневий прогрес';
+
+  @override
+  String get widgetTime => 'Час';
+
+  @override
+  String get widgetPaused => 'Пауза';
 
   @override
   String get settingsTab => 'Налаштування';

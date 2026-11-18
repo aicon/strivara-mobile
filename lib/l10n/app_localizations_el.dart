@@ -96,6 +96,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν ήταν δυνατή η τοπική αποθήκευση της δραστηριότητας';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Αδυναμία φόρτωσης σύνοψης δραστηριότητας';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Δεν ήταν δυνατή η φόρτωση των παρόχων σύνδεσης';
 
@@ -800,6 +804,27 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get myLocation => 'Η τοποθεσία μου';
+
+  @override
+  String get widgetStartRecording => 'Έναρξη εγγραφής';
+
+  @override
+  String get widgetStop => 'Διακοπή';
+
+  @override
+  String get widgetResume => 'Συνέχεια';
+
+  @override
+  String get widgetFinish => 'Τέλος';
+
+  @override
+  String get widgetWeeklyProgress => 'Εβδομαδιαία πρόοδος';
+
+  @override
+  String get widgetTime => 'Χρόνος';
+
+  @override
+  String get widgetPaused => 'Σε παύση';
 
   @override
   String get settingsTab => 'Ρυθμίσεις';

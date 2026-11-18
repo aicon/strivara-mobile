@@ -95,6 +95,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się zapisać aktywności lokalnie';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Nie udało się wczytać podsumowania aktywności';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Nie udało się wczytać dostawców logowania';
 
@@ -796,6 +800,27 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get myLocation => 'Moja lokalizacja';
+
+  @override
+  String get widgetStartRecording => 'Rozpocznij nagrywanie';
+
+  @override
+  String get widgetStop => 'Stop';
+
+  @override
+  String get widgetResume => 'Wznów';
+
+  @override
+  String get widgetFinish => 'Zakończ';
+
+  @override
+  String get widgetWeeklyProgress => 'Postęp tygodniowy';
+
+  @override
+  String get widgetTime => 'Czas';
+
+  @override
+  String get widgetPaused => 'Wstrzymano';
 
   @override
   String get settingsTab => 'Ustawienia';

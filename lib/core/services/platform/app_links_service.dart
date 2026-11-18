@@ -2,6 +2,8 @@ import 'package:app_links/app_links.dart';
 
 abstract class AppLinksService {
   Stream<Uri> get uriLinkStream;
+
+  Future<Uri?> getInitialLink();
 }
 
 class DefaultAppLinksService implements AppLinksService {
@@ -12,4 +14,7 @@ class DefaultAppLinksService implements AppLinksService {
 
   @override
   Stream<Uri> get uriLinkStream => _appLinks.uriLinkStream;
+
+  @override
+  Future<Uri?> getInitialLink() => _appLinks.getInitialLink();
 }

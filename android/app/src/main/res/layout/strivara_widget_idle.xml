@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/strivara_widget_card_bg"
+    android:orientation="vertical">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="6dp">
+
+        <LinearLayout
+            android:id="@+id/widget_header"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentTop="true"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_brand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="STRIVARA"
+                android:textColor="@color/strivara_widget_brand"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_activity_type"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:includeFontPadding="false"
+                android:text="Walk"
+                android:textAllCaps="true"
+                android:textColor="@color/strivara_widget_muted"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_distance_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="0dp"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/widget_weekly_distance_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="0.0"
+                android:textColor="@color/strivara_widget_text"
+                android:textSize="48sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_weekly_distance_unit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginBottom="6dp"
+                android:includeFontPadding="false"
+                android:text="km"
+                android:textColor="@color/strivara_widget_text"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_weekly_caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/widget_distance_row"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="0dp"
+            android:includeFontPadding="false"
+            android:text="Weekly progress"
+            android:textAllCaps="true"
+            android:textColor="@color/strivara_widget_muted"
+            android:textSize="10sp" />
+
+        <LinearLayout
+            android:id="@+id/widget_week_row"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_alignParentBottom="true"
+            android:layout_below="@id/widget_weekly_caption"
+            android:layout_marginTop="4dp"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="bottom|center_horizontal"
+                android:orientation="vertical">
+                <ImageView
+                    android:id="@+id/widget_day_bar_0"
+                    android:layout_width="7dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY" />
+                <TextView
+                    android:id="@+id/widget_day_label_0"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="M"
+                    android:textColor="@color/strivara_widget_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="bottom|center_horizontal"
+                android:orientation="vertical">
+                <ImageView
+                    android:id="@+id/widget_day_bar_1"
+                    android:layout_width="7dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY" />
+                <TextView
+                    android:id="@+id/widget_day_label_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="T"
+                    android:textColor="@color/strivara_widget_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="bottom|center_horizontal"
+                android:orientation="vertical">
+                <ImageView
+                    android:id="@+id/widget_day_bar_2"
+                    android:layout_width="7dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY" />
+                <TextView
+                    android:id="@+id/widget_day_label_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="W"
+                    android:textColor="@color/strivara_widget_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="bottom|center_horizontal"
+                android:orientation="vertical">
+                <ImageView
+                    android:id="@+id/widget_day_bar_3"
+                    android:layout_width="7dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY" />
+                <TextView
+                    android:id="@+id/widget_day_label_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="T"
+                    android:textColor="@color/strivara_widget_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="bottom|center_horizontal"
+                android:orientation="vertical">
+                <ImageView
+                    android:id="@+id/widget_day_bar_4"
+                    android:layout_width="7dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY" />
+                <TextView
+                    android:id="@+id/widget_day_label_4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="F"
+                    android:textColor="@color/strivara_widget_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="bottom|center_horizontal"
+                android:orientation="vertical">
+                <ImageView
+                    android:id="@+id/widget_day_bar_5"
+                    android:layout_width="7dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY" />
+                <TextView
+                    android:id="@+id/widget_day_label_5"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="S"
+                    android:textColor="@color/strivara_widget_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="bottom|center_horizontal"
+                android:orientation="vertical">
+                <ImageView
+                    android:id="@+id/widget_day_bar_6"
+                    android:layout_width="7dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY" />
+                <TextView
+                    android:id="@+id/widget_day_label_6"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="S"
+                    android:textColor="@color/strivara_widget_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </RelativeLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_start_button"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/strivara_widget_start_bg"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/widget_start_icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_widget_record" />
+
+        <TextView
+            android:id="@+id/widget_start_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="Start Recording"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

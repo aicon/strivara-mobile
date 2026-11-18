@@ -255,7 +255,7 @@ void main() {
         expect(await storage.getServerUrl(), 'https://mirror.test');
       });
 
-      test('prefers the secure value over the mirror', () async {
+      test('prefers the prefs mirror over the secure value', () async {
         FlutterSecureStorage.setMockInitialValues(<String, String>{
           'server_url': 'https://secure.test',
         });
@@ -266,7 +266,25 @@ void main() {
         );
         final storage = SecureStorageService(preferences: preferences);
 
-        expect(await storage.getServerUrl(), 'https://secure.test');
+        expect(await storage.getServerUrl(), 'https://mirror.test');
+      });
+
+      test('session presence hint is prefs-only and cleared with tokens', () async {
+        FlutterSecureStorage.setMockInitialValues(<String, String>{});
+        final backend = _MemoryBackend();
+        final storage = SecureStorageService(
+          preferences: AppPreferencesStore(backend: backend),
+        );
+
+        await storage.setAuthSessionPresenceHint(true);
+        expect(await storage.hasAuthSessionPresenceHint(), isTrue);
+        expect(await backend.read('auth_session_present'), '1');
+
+        await storage.setServerUrl('https://example.test');
+        await storage.clearAuthTokens();
+
+        expect(await storage.hasAuthSessionPresenceHint(), isFalse);
+        expect(await storage.getServerUrl(), 'https://example.test');
       });
 
       test('rethrows the read failure when the mirror is empty', () {

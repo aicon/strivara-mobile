@@ -95,6 +95,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült helyben menteni a tevékenységet';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Nem sikerült betölteni az aktivitás-összesítőt';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Nem sikerült betölteni a bejelentkezési szolgáltatókat';
 
@@ -797,6 +801,27 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get myLocation => 'Saját hely';
+
+  @override
+  String get widgetStartRecording => 'Felvétel indítása';
+
+  @override
+  String get widgetStop => 'Szünet';
+
+  @override
+  String get widgetResume => 'Folytatás';
+
+  @override
+  String get widgetFinish => 'Befejezés';
+
+  @override
+  String get widgetWeeklyProgress => 'Heti haladás';
+
+  @override
+  String get widgetTime => 'Idő';
+
+  @override
+  String get widgetPaused => 'Szüneteltetve';
 
   @override
   String get settingsTab => 'Beállítások';

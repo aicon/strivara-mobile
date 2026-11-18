@@ -35,6 +35,7 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
     AppErrorCode.activityLocalRecordInvalid =>
       l10n.errorActivityLocalRecordInvalid,
     AppErrorCode.activityLocalSaveFailed => l10n.errorActivityLocalSaveFailed,
+    AppErrorCode.activitySummaryFailed => l10n.errorActivitySummaryFailed,
     AppErrorCode.activityUploadFailed => switch (details) {
       null => l10n.errorActivityUploadFailed,
       // Ingestion job `error_code` values, reported by the server on a

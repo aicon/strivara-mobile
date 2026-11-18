@@ -95,6 +95,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'No s\'ha pogut desar l\'activitat localment';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'No s\'ha pogut carregar el resum d\'activitat';
+
+  @override
   String get errorFetchProvidersFailed =>
       'No s\'han pogut carregar els proveïdors d\'inici de sessió';
 
@@ -798,6 +802,27 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get myLocation => 'La meva ubicació';
+
+  @override
+  String get widgetStartRecording => 'Comença a gravar';
+
+  @override
+  String get widgetStop => 'Atura';
+
+  @override
+  String get widgetResume => 'Reprèn';
+
+  @override
+  String get widgetFinish => 'Finalitza';
+
+  @override
+  String get widgetWeeklyProgress => 'Progrés setmanal';
+
+  @override
+  String get widgetTime => 'Temps';
+
+  @override
+  String get widgetPaused => 'En pausa';
 
   @override
   String get settingsTab => 'Configuració';

@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "da",
   "activityStatMaxSpeed": "Maks. hastighed",
   "activityStatElevationGain": "Stigning",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Lokale aktiviteter kunne ikke indlæses",
   "errorActivityLocalRecordInvalid": "Denne aktivitet kunne ikke gemmes",
   "errorActivityLocalSaveFailed": "Aktiviteten kunne ikke gemmes lokalt",
+  "errorActivitySummaryFailed": "Kunne ikke indlæse aktivitetsoversigt",
   "errorFetchProvidersFailed": "Loginudbydere kunne ikke indlæses",
   "errorFetchProvidersFailedWithDetails": "Loginudbydere kunne ikke indlæses: {details}",
   "errorFetchServerSettingsFailed": "Serverindstillinger kunne ikke indlæses",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Gemt på denne enhed",
   "activityHistoryGpxMissing": "Ikke tilgængelig på denne enhed",
   "mapTab": "Kort",
+  "widgetStartRecording": "Start optagelse",
+  "widgetStop": "Stop",
+  "widgetResume": "Genoptag",
+  "widgetFinish": "Afslut",
+  "widgetWeeklyProgress": "Ugentlig fremgang",
+  "widgetTime": "Tid",
+  "widgetPaused": "På pause",
   "myLocation": "Min placering",
   "settingsTab": "Indstillinger",
   "buyMeACoffee": "Inviter mig på en kop kaffe",

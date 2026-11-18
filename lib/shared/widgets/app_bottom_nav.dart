@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:strivara/core/navigation/app_routes.dart';
+import 'package:strivara/core/navigation/app_tab_controller.dart';
+import 'package:strivara/core/services/app_scope.dart';
 import 'package:strivara/l10n/app_localizations.dart';
 import 'package:strivara/features/map/screens/map_screen.dart';
 import 'package:strivara/features/settings/screens/settings_screen.dart';
@@ -13,6 +15,7 @@ class AppBottomNav extends StatelessWidget {
     this.onLogout,
     this.isGuest = false,
     this.onSignIn,
+    this.tabController,
   });
 
   final VoidCallback? onLogout;
@@ -23,12 +26,18 @@ class AppBottomNav extends StatelessWidget {
   /// Invoked from Settings when a guest wants to connect a server / sign in.
   final VoidCallback? onSignIn;
 
+  /// Optional external tab driver (home widget → Map).
+  final AppTabController? tabController;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final tabs =
+        tabController ?? AppScope.servicesOf(context).appTabController;
 
     return AdaptiveBottomNavigation(
-      initialIndex: 0,
+      initialIndex: tabs.index,
+      tabController: tabs,
       tabs: [
         AdaptiveTab(
           routeName: AppRoutes.strivara,

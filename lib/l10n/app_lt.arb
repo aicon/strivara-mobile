@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "lt",
   "activityStatMaxSpeed": "Didž. greitis",
   "activityStatElevationGain": "Pakilimas",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Nepavyko įkelti vietinių veiklų",
   "errorActivityLocalRecordInvalid": "Nepavyko įrašyti šios veiklos",
   "errorActivityLocalSaveFailed": "Nepavyko įrašyti veiklos vietoje",
+  "errorActivitySummaryFailed": "Nepavyko įkelti veiklos santraukos",
   "errorFetchProvidersFailed": "Nepavyko įkelti prisijungimo tiekėjų",
   "errorFetchProvidersFailedWithDetails": "Nepavyko įkelti prisijungimo tiekėjų: {details}",
   "errorFetchServerSettingsFailed": "Nepavyko įkelti serverio nustatymų",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Įrašyta šiame įrenginyje",
   "activityHistoryGpxMissing": "Nepasiekiama šiame įrenginyje",
   "mapTab": "Žemėlapis",
+  "widgetStartRecording": "Pradėti įrašymą",
+  "widgetStop": "Stop",
+  "widgetResume": "Tęsti",
+  "widgetFinish": "Baigti",
+  "widgetWeeklyProgress": "Savaitės pažanga",
+  "widgetTime": "Laikas",
+  "widgetPaused": "Pristabdyta",
   "myLocation": "Mano vieta",
   "settingsTab": "Nustatymai",
   "buyMeACoffee": "Pakviesk mane kavos",

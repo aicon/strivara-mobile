@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "es",
   "activityStatMaxSpeed": "Velocidad máxima",
   "activityStatElevationGain": "Desnivel positivo",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "No se pudieron cargar las actividades locales",
   "errorActivityLocalRecordInvalid": "No se pudo guardar esta actividad",
   "errorActivityLocalSaveFailed": "No se pudo guardar la actividad localmente",
+  "errorActivitySummaryFailed": "No se pudo cargar el resumen de actividad",
   "errorFetchProvidersFailed": "No se pudieron cargar los proveedores de inicio de sesión",
   "errorFetchProvidersFailedWithDetails": "No se pudieron cargar los proveedores de inicio de sesión: {details}",
   "errorFetchServerSettingsFailed": "No se pudo cargar la configuración del servidor",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Guardado en este dispositivo",
   "activityHistoryGpxMissing": "No disponible en este dispositivo",
   "mapTab": "Mapa",
+  "widgetStartRecording": "Empezar a grabar",
+  "widgetStop": "Parar",
+  "widgetResume": "Reanudar",
+  "widgetFinish": "Finalizar",
+  "widgetWeeklyProgress": "Progreso semanal",
+  "widgetTime": "Tiempo",
+  "widgetPaused": "En pausa",
   "myLocation": "Mi ubicación",
   "settingsTab": "Configuración",
   "buyMeACoffee": "Invítame a un café",

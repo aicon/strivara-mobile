@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="strivara_widget_name">Strivara felvétel</string>
+    <string name="strivara_widget_description">Aktivitás rögzítése és vezérlése a kezdőképernyőről.</string>
+    <string name="strivara_widget_configure_title">Válassz aktivitást</string>
+    <string name="strivara_widget_configure_subtitle">Melyik aktivitást indítsa ez a widget.</string>
+    <string name="strivara_widget_configure_save">Widget hozzáadása</string>
+    <string name="strivara_widget_configure_empty">Nyisd meg egyszer a Strivarát, hogy betöltődjenek az aktivitástípusok.</string>
+    <string name="strivara_widget_configure_select">Válassz aktivitástípust</string>
+    <string name="strivara_widget_start_recording">Felvétel indítása</string>
+    <string name="strivara_widget_stop">Szünet</string>
+    <string name="strivara_widget_resume">Folytatás</string>
+    <string name="strivara_widget_finish">Befejezés</string>
+    <string name="strivara_widget_weekly_progress">Heti haladás</string>
+    <string name="strivara_widget_time">Idő</string>
+    <string name="strivara_widget_paused">Szüneteltetve</string>
+</resources>

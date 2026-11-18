@@ -12,9 +12,9 @@ class SecureStorageService {
 
   final FlutterSecureStorage _storage;
 
-  /// Non-secret mirror of the server URL. Secure storage can lose its contents
-  /// when the Android Keystore is unavailable or invalidated; the URL is not
-  /// sensitive, so it is kept here as well to survive that.
+  /// Non-secret durable prefs (server URL + session-presence hint only).
+  /// Never store tokens here. Keystore holds the real session blob; the
+  /// presence flag only means "worth re-reading Keystore", never "logged in".
   final AppPreferencesStore _preferences;
 
   /// Builds the production [FlutterSecureStorage] with hardened platform
@@ -48,6 +48,8 @@ class SecureStorageService {
 
   // Keys for stored values
   static const _serverUrlKey = 'server_url';
+  /// Prefs-only hint: Keystore may still hold `auth_session_v2`. Not auth proof.
+  static const _authSessionPresentKey = 'auth_session_present';
   static const _usernameKey = 'username';
   static const _accessTokenKey = 'access_token';
   static const _refreshTokenKey = 'refresh_token';
@@ -109,11 +111,18 @@ class SecureStorageService {
     }
   }
 
-  // Server-specific methods
-  //
-  // The URL is mirrored to [_preferences] so a secure-storage failure or reset
-  // does not lose the configured server. Mirror errors never fail the call.
+  // Server URL: durable SharedPreferences first (not a secret). Keystore is a
+  // secondary copy for older readers; cold start must not depend on Keystore.
   Future<String?> getServerUrl() async {
+    try {
+      final mirrored = await _preferences.read(key: _serverUrlKey);
+      if (mirrored != null && mirrored.isNotEmpty) {
+        return mirrored;
+      }
+    } catch (_) {
+      // Fall through to Keystore.
+    }
+
     String? secureValue;
     Object? secureError;
     try {
@@ -122,17 +131,11 @@ class SecureStorageService {
       secureError = e;
     }
     if (secureValue != null && secureValue.isNotEmpty) {
+      // Heal prefs so the next cold start does not need Keystore.
+      try {
+        await _preferences.write(key: _serverUrlKey, value: secureValue);
+      } catch (_) {}
       return secureValue;
-    }
-
-    String? mirrored;
-    try {
-      mirrored = await _preferences.read(key: _serverUrlKey);
-    } catch (_) {
-      mirrored = null;
-    }
-    if (mirrored != null && mirrored.isNotEmpty) {
-      return mirrored;
     }
     if (secureError != null) {
       throw secureError;
@@ -141,12 +144,46 @@ class SecureStorageService {
   }
 
   Future<void> setServerUrl(String url) async {
+    Object? prefsError;
     try {
       await _preferences.write(key: _serverUrlKey, value: url);
-    } catch (_) {
-      // The mirror is best-effort; secure storage remains authoritative.
+    } catch (e) {
+      prefsError = e;
     }
-    await write(key: _serverUrlKey, value: url);
+    try {
+      await write(key: _serverUrlKey, value: url);
+    } catch (e) {
+      if (prefsError != null) {
+        throw AppException(AppErrorCode.secureStorageWriteFailed, cause: e);
+      }
+      // Prefs already holds the durable copy; Keystore failure is non-fatal.
+    }
+    if (prefsError != null) {
+      // Secure write succeeded — still surfaced prefs failure only if secure
+      // also failed (handled above). Prefs heal on next successful set.
+    }
+  }
+
+  /// Non-secret hint that Keystore may hold a session. Never treat as logged-in.
+  Future<bool> hasAuthSessionPresenceHint() async {
+    try {
+      final value = await _preferences.read(key: _authSessionPresentKey);
+      return value == '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> setAuthSessionPresenceHint(bool present) async {
+    try {
+      if (present) {
+        await _preferences.write(key: _authSessionPresentKey, value: '1');
+      } else {
+        await _preferences.delete(key: _authSessionPresentKey);
+      }
+    } catch (_) {
+      // Hint is best-effort; Keystore session remains authoritative.
+    }
   }
 
   Future<String?> getUsername() => read(key: _usernameKey);
@@ -200,12 +237,11 @@ class SecureStorageService {
     await deleteAccessTokenExpiresAt();
   }
 
-  /// Deletes every value in secure storage.
+  /// Deletes every value in secure storage (Keystore/keychain only).
   ///
-  /// Recovery path for an unreadable store (e.g. an invalidated Android
-  /// Keystore key). Because `resetOnError` is disabled, such a store would
-  /// otherwise keep failing forever; call this only from an explicit user
-  /// action that replaces the stored session (sign-in).
+  /// Does **not** clear SharedPreferences server URL or the session-presence
+  /// hint — those survive Keystore recovery so the user is not sent back to a
+  /// blank server field. Call only from an explicit sign-in recovery path.
   Future<void> resetAll() async {
     try {
       await _storage.deleteAll();
@@ -214,9 +250,10 @@ class SecureStorageService {
     }
   }
 
-  // Clear all auth tokens
+  // Clear auth tokens from Keystore and drop the presence hint. Keeps server URL.
   Future<void> clearAuthTokens() async {
     await deleteAuthSession();
     await clearLegacyAuthTokens();
+    await setAuthSessionPresenceHint(false);
   }
 }

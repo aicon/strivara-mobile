@@ -4,4 +4,21 @@
     <string name="activity_recording_notification_text">Recording activity</string>
     <string name="activity_recording_channel_name">Activity recording</string>
     <string name="activity_recording_channel_description">Ongoing notification shown while recording an activity.</string>
+    <string name="strivara_widget_name">Strivara Recording</string>
+    <string name="strivara_widget_description">Start and control activity recording from your home screen.</string>
+    <string name="strivara_widget_configure_title">Choose activity</string>
+    <string name="strivara_widget_configure_subtitle">Select which activity this widget should start.</string>
+    <string name="strivara_widget_configure_save">Add widget</string>
+    <string name="strivara_widget_configure_empty">Open Strivara once so activity types can load.</string>
+    <string name="strivara_widget_configure_select">Select an activity type</string>
+    <string name="strivara_widget_start_recording">Start Recording</string>
+    <string name="strivara_widget_stop">Stop</string>
+    <string name="strivara_widget_resume">Resume</string>
+    <string name="strivara_widget_finish">Finish</string>
+    <string name="strivara_widget_weekly_progress">Weekly progress</string>
+    <string name="strivara_widget_time">Time</string>
+    <string name="strivara_widget_paused">Paused</string>
+    <string name="strivara_widget_brand">STRIVARA</string>
 </resources>
+
+

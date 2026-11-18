@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "ro",
   "activityStatMaxSpeed": "Viteză maximă",
   "activityStatElevationGain": "Urcare",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Activitățile locale nu au putut fi încărcate",
   "errorActivityLocalRecordInvalid": "Această activitate nu a putut fi salvată",
   "errorActivityLocalSaveFailed": "Activitatea nu a putut fi salvată local",
+  "errorActivitySummaryFailed": "Nu s-a putut încărca sumarul activității",
   "errorFetchProvidersFailed": "Furnizorii de autentificare nu au putut fi încărcați",
   "errorFetchProvidersFailedWithDetails": "Furnizorii de autentificare nu au putut fi încărcați: {details}",
   "errorFetchServerSettingsFailed": "Setările serverului nu au putut fi încărcate",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Salvat pe acest dispozitiv",
   "activityHistoryGpxMissing": "Indisponibil pe acest dispozitiv",
   "mapTab": "Hartă",
+  "widgetStartRecording": "Începe înregistrarea",
+  "widgetStop": "Stop",
+  "widgetResume": "Reia",
+  "widgetFinish": "Finalizează",
+  "widgetWeeklyProgress": "Progres săptămânal",
+  "widgetTime": "Timp",
+  "widgetPaused": "În pauză",
   "myLocation": "Locația mea",
   "settingsTab": "Setări",
   "buyMeACoffee": "Invită-mă la o cafea",

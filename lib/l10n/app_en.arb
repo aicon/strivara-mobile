@@ -98,6 +98,10 @@
     "description": "Local activity metadata validation error - Used in: error_localizations.dart"
   },
   "errorActivityLocalSaveFailed": "Could not save the activity locally",
+  "errorActivitySummaryFailed": "Could not load activity summary",
+  "@errorActivitySummaryFailed": {
+    "description": "Error when GET /activities/summaries fails - Used in: error_localizations.dart"
+  },
   "@errorActivityLocalSaveFailed": {
     "description": "Local activity save error without exposing file paths - Used in: error_localizations.dart"
   },
@@ -1042,6 +1046,35 @@
   "myLocation": "My Location",
   "@myLocation": {
     "description": "Tooltip for the map button that centers on the user's location - Used in: map_screen.dart"
+  },
+  "@sectionHomeWidget": "=== HOME WIDGET (features/home_widget/) ===",
+  "widgetStartRecording": "Start Recording",
+  "@widgetStartRecording": {
+    "description": "Idle home-widget primary CTA - Used in: home widget RemoteViews"
+  },
+  "widgetStop": "Stop",
+  "@widgetStop": {
+    "description": "Recording home-widget pause button (Strava-style Stop) - Used in: home widget RemoteViews"
+  },
+  "widgetResume": "Resume",
+  "@widgetResume": {
+    "description": "Paused home-widget resume button - Used in: home widget RemoteViews"
+  },
+  "widgetFinish": "Finish",
+  "@widgetFinish": {
+    "description": "Active home-widget finish/save button - Used in: home widget RemoteViews"
+  },
+  "widgetWeeklyProgress": "Weekly progress",
+  "@widgetWeeklyProgress": {
+    "description": "Idle home-widget caption under weekly distance - Used in: home widget RemoteViews"
+  },
+  "widgetTime": "Time",
+  "@widgetTime": {
+    "description": "Active home-widget caption under elapsed timer while recording - Used in: home widget RemoteViews"
+  },
+  "widgetPaused": "Paused",
+  "@widgetPaused": {
+    "description": "Active home-widget caption under elapsed timer while paused - Used in: home widget RemoteViews"
   },
   "@sectionSettings": "=== SETTINGS (features/settings/) ===",
   "settingsTab": "Settings",

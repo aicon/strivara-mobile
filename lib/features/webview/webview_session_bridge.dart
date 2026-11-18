@@ -165,8 +165,9 @@ class InAppWebViewCookieJar implements WebViewCookieJar {
 /// returns tokens for a document-start UserScript so restore works even when
 /// CookieManager races the first navigation.
 ///
-/// Session lifetime matches the server refresh cookie (default 7 days). Sliding
-/// renewal (OwnTracks-style) is a later server + client change.
+/// Session lifetime follows the server refresh JWT. Each successful web
+/// bootstrap refresh slides cookie `maxAge` / `expires` from
+/// `refresh_token_expires_in` (fallback: [refreshMaxAgeDays]).
 class WebViewSessionBridge {
   WebViewSessionBridge({
     required AuthSessionStore sessionStore,
@@ -183,7 +184,7 @@ class WebViewSessionBridge {
   static const String refreshCookieName = 'strivara_refresh_token';
 
   /// Mirrors backend `REFRESH_TOKEN_COOKIE_PATH` / `JWT_REFRESH_TOKEN_EXPIRE_DAYS`.
-  static const int refreshMaxAgeDays = 7;
+  static const int refreshMaxAgeDays = 30;
 
   final AuthSessionStore _sessionStore;
   final AppConfig _config;
@@ -213,6 +214,7 @@ class WebViewSessionBridge {
     await _setRefreshCookie(
       origin: session.origin,
       refreshToken: refreshForCookie,
+      maxAgeSeconds: boot?.$1.refreshTokenExpiresIn,
     );
 
     final verified = await _cookies.readRefreshCookie(
@@ -234,7 +236,10 @@ class WebViewSessionBridge {
   ///
   /// Prefer [bootstrapWebSession] before the first WebView load; this remains
   /// for login/refresh hooks that only need cookie sync.
-  Future<void> syncNativeSessionToWebView() async {
+  ///
+  /// [maxAgeSeconds] slides cookie lifetime (from `refresh_token_expires_in`
+  /// when known); otherwise falls back to [refreshMaxAgeDays].
+  Future<void> syncNativeSessionToWebView({int? maxAgeSeconds}) async {
     final session = await _sessionStore.readSession();
     if (session == null || session.refreshToken.isEmpty) {
       await clearWebViewSession(origin: session?.origin);
@@ -243,6 +248,7 @@ class WebViewSessionBridge {
     await _setRefreshCookie(
       origin: session.origin,
       refreshToken: session.refreshToken,
+      maxAgeSeconds: maxAgeSeconds,
     );
     _diagnostics.recordBreadcrumbSync(
       DiagnosticsEvents.webviewSessionCookieSynced,
@@ -365,6 +371,10 @@ class WebViewSessionBridge {
           _parseRefreshFromSetCookie(response.headers[HttpHeaders.setCookieHeader]) ??
           session.refreshToken;
 
+      // Same revision CAS as Bearer refresh: a concurrent AuthService refresh
+      // that already rotated must win. Never clear the store on failure here —
+      // a 401 on this path only means our snapshot is stale, not that the user
+      // signed out (AuthService used to wipe by profileId and drop the login).
       await _sessionStore.replaceSessionIfCurrent(
         expected: session,
         accessToken: access,
@@ -398,14 +408,18 @@ class WebViewSessionBridge {
   Future<void> _setRefreshCookie({
     required String origin,
     required String refreshToken,
+    int? maxAgeSeconds,
   }) async {
     final uri = Uri.parse(origin);
     final secure = uri.scheme == 'https';
+    final maxAge =
+        (maxAgeSeconds != null && maxAgeSeconds > 0)
+            ? maxAgeSeconds
+            : refreshMaxAgeDays * 24 * 60 * 60;
     final expires = DateTime.now()
         .toUtc()
-        .add(const Duration(days: refreshMaxAgeDays))
+        .add(Duration(seconds: maxAge))
         .millisecondsSinceEpoch;
-    const maxAge = refreshMaxAgeDays * 24 * 60 * 60;
     final domain = _cookieDomain(uri);
 
     // Canonical server path.

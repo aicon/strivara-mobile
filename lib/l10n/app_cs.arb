@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "cs",
   "activityStatMaxSpeed": "Nejvyšší rychlost",
   "activityStatElevationGain": "Převýšení",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Místní aktivity se nepodařilo načíst",
   "errorActivityLocalRecordInvalid": "Tuto aktivitu se nepodařilo uložit",
   "errorActivityLocalSaveFailed": "Aktivitu se nepodařilo uložit místně",
+  "errorActivitySummaryFailed": "Nepodařilo se načíst souhrn aktivit",
   "errorFetchProvidersFailed": "Poskytovatele přihlášení se nepodařilo načíst",
   "errorFetchProvidersFailedWithDetails": "Poskytovatele přihlášení se nepodařilo načíst: {details}",
   "errorFetchServerSettingsFailed": "Nastavení serveru se nepodařilo načíst",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Uloženo v tomto zařízení",
   "activityHistoryGpxMissing": "Není k dispozici v tomto zařízení",
   "mapTab": "Mapa",
+  "widgetStartRecording": "Spustit nahrávání",
+  "widgetStop": "Stop",
+  "widgetResume": "Pokračovat",
+  "widgetFinish": "Dokončit",
+  "widgetWeeklyProgress": "Týdenní pokrok",
+  "widgetTime": "Čas",
+  "widgetPaused": "Pozastaveno",
   "myLocation": "Moje poloha",
   "settingsTab": "Nastavení",
   "buyMeACoffee": "Pozvi mě na kávu",

@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "zh_Hant",
   "activityStatMaxSpeed": "最高速度",
   "activityStatElevationGain": "累計爬升",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "無法載入本機活動",
   "errorActivityLocalRecordInvalid": "無法儲存此活動",
   "errorActivityLocalSaveFailed": "無法在本機儲存活動",
+  "errorActivitySummaryFailed": "無法載入活動摘要",
   "errorFetchProvidersFailed": "無法載入登入提供者",
   "errorFetchProvidersFailedWithDetails": "無法載入登入提供者：{details}",
   "errorFetchServerSettingsFailed": "無法載入伺服器設定",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "已儲存在此裝置上",
   "activityHistoryGpxMissing": "此裝置上無法使用",
   "mapTab": "地圖",
+  "widgetStartRecording": "開始記錄",
+  "widgetStop": "停止",
+  "widgetResume": "繼續",
+  "widgetFinish": "完成",
+  "widgetWeeklyProgress": "本週進度",
+  "widgetTime": "時間",
+  "widgetPaused": "已暫停",
   "myLocation": "我的位置",
   "settingsTab": "設定",
   "buyMeACoffee": "請我喝杯咖啡",

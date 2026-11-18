@@ -95,6 +95,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kan de activiteit niet lokaal opslaan';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Activiteitssamenvatting kon niet worden geladen';
+
+  @override
   String get errorFetchProvidersFailed => 'Kan aanmeldproviders niet laden';
 
   @override
@@ -790,6 +794,27 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get myLocation => 'Mijn locatie';
+
+  @override
+  String get widgetStartRecording => 'Opname starten';
+
+  @override
+  String get widgetStop => 'Stop';
+
+  @override
+  String get widgetResume => 'Hervatten';
+
+  @override
+  String get widgetFinish => 'Voltooien';
+
+  @override
+  String get widgetWeeklyProgress => 'Wekelijkse voortgang';
+
+  @override
+  String get widgetTime => 'Tijd';
+
+  @override
+  String get widgetPaused => 'Gepauzeerd';
 
   @override
   String get settingsTab => 'Instellingen';

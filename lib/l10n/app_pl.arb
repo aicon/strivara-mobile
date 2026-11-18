@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "pl",
   "activityStatMaxSpeed": "Maks. prędkość",
   "activityStatElevationGain": "Przewyższenie",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Nie udało się wczytać lokalnych aktywności",
   "errorActivityLocalRecordInvalid": "Nie udało się zapisać tej aktywności",
   "errorActivityLocalSaveFailed": "Nie udało się zapisać aktywności lokalnie",
+  "errorActivitySummaryFailed": "Nie udało się wczytać podsumowania aktywności",
   "errorFetchProvidersFailed": "Nie udało się wczytać dostawców logowania",
   "errorFetchProvidersFailedWithDetails": "Nie udało się wczytać dostawców logowania: {details}",
   "errorFetchServerSettingsFailed": "Nie udało się wczytać ustawień serwera",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Zapisano na tym urządzeniu",
   "activityHistoryGpxMissing": "Niedostępne na tym urządzeniu",
   "mapTab": "Mapa",
+  "widgetStartRecording": "Rozpocznij nagrywanie",
+  "widgetStop": "Stop",
+  "widgetResume": "Wznów",
+  "widgetFinish": "Zakończ",
+  "widgetWeeklyProgress": "Postęp tygodniowy",
+  "widgetTime": "Czas",
+  "widgetPaused": "Wstrzymano",
   "myLocation": "Moja lokalizacja",
   "settingsTab": "Ustawienia",
   "buyMeACoffee": "Postaw mi kawę",

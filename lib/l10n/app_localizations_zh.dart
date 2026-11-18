@@ -81,6 +81,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorActivityLocalSaveFailed => '无法在本地保存活动';
 
   @override
+  String get errorActivitySummaryFailed => '无法加载活动汇总';
+
+  @override
   String get errorFetchProvidersFailed => '无法加载登录提供商';
 
   @override
@@ -744,6 +747,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get myLocation => '我的位置';
+
+  @override
+  String get widgetStartRecording => '开始记录';
+
+  @override
+  String get widgetStop => '停止';
+
+  @override
+  String get widgetResume => '继续';
+
+  @override
+  String get widgetFinish => '完成';
+
+  @override
+  String get widgetWeeklyProgress => '本周进度';
+
+  @override
+  String get widgetTime => '时间';
+
+  @override
+  String get widgetPaused => '已暂停';
 
   @override
   String get settingsTab => '设置';
@@ -1464,6 +1488,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorActivityLocalSaveFailed => '無法在本機儲存活動';
 
   @override
+  String get errorActivitySummaryFailed => '無法載入活動摘要';
+
+  @override
   String get errorFetchProvidersFailed => '無法載入登入提供者';
 
   @override
@@ -1965,6 +1992,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get myLocation => '我的位置';
+
+  @override
+  String get widgetStartRecording => '開始記錄';
+
+  @override
+  String get widgetStop => '停止';
+
+  @override
+  String get widgetResume => '繼續';
+
+  @override
+  String get widgetFinish => '完成';
+
+  @override
+  String get widgetWeeklyProgress => '本週進度';
+
+  @override
+  String get widgetTime => '時間';
+
+  @override
+  String get widgetPaused => '已暫停';
 
   @override
   String get settingsTab => '設定';

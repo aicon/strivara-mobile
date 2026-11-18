@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "de",
   "activityStatMaxSpeed": "Max. Geschwindigkeit",
   "activityStatElevationGain": "Höhenmeter",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Lokale Aktivitäten konnten nicht geladen werden",
   "errorActivityLocalRecordInvalid": "Diese Aktivität konnte nicht gespeichert werden",
   "errorActivityLocalSaveFailed": "Die Aktivität konnte nicht lokal gespeichert werden",
+  "errorActivitySummaryFailed": "Aktivitätsübersicht konnte nicht geladen werden",
   "errorFetchProvidersFailed": "Anmeldeanbieter konnten nicht geladen werden",
   "errorFetchProvidersFailedWithDetails": "Anmeldeanbieter konnten nicht geladen werden: {details}",
   "errorFetchServerSettingsFailed": "Servereinstellungen konnten nicht geladen werden",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Auf diesem Gerät gespeichert",
   "activityHistoryGpxMissing": "Auf diesem Gerät nicht verfügbar",
   "mapTab": "Karte",
+  "widgetStartRecording": "Aufnahme starten",
+  "widgetStop": "Stopp",
+  "widgetResume": "Fortsetzen",
+  "widgetFinish": "Beenden",
+  "widgetWeeklyProgress": "Wochenfortschritt",
+  "widgetTime": "Zeit",
+  "widgetPaused": "Pausiert",
   "myLocation": "Mein Standort",
   "settingsTab": "Einstellungen",
   "buyMeACoffee": "Lad mich auf einen Kaffee ein",

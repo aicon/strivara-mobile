@@ -94,6 +94,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Дейността не можа да бъде записана локално';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Неуспешно зареждане на обобщението на активностите';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Доставчиците за вход не можаха да бъдат заредени';
 
@@ -793,6 +797,27 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get myLocation => 'Моето местоположение';
+
+  @override
+  String get widgetStartRecording => 'Започни запис';
+
+  @override
+  String get widgetStop => 'Стоп';
+
+  @override
+  String get widgetResume => 'Продължи';
+
+  @override
+  String get widgetFinish => 'Край';
+
+  @override
+  String get widgetWeeklyProgress => 'Седмичен напредък';
+
+  @override
+  String get widgetTime => 'Време';
+
+  @override
+  String get widgetPaused => 'На пауза';
 
   @override
   String get settingsTab => 'Настройки';

@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "lv",
   "activityStatMaxSpeed": "Maks. ātrums",
   "activityStatElevationGain": "Kāpums",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Neizdevās ielādēt lokālās aktivitātes",
   "errorActivityLocalRecordInvalid": "Neizdevās saglabāt šo aktivitāti",
   "errorActivityLocalSaveFailed": "Neizdevās saglabāt aktivitāti lokāli",
+  "errorActivitySummaryFailed": "Neizdevās ielādēt aktivitāšu kopsavilkumu",
   "errorFetchProvidersFailed": "Neizdevās ielādēt pieteikšanās nodrošinātājus",
   "errorFetchProvidersFailedWithDetails": "Neizdevās ielādēt pieteikšanās nodrošinātājus: {details}",
   "errorFetchServerSettingsFailed": "Neizdevās ielādēt servera iestatījumus",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Saglabāts šajā ierīcē",
   "activityHistoryGpxMissing": "Nav pieejams šajā ierīcē",
   "mapTab": "Karte",
+  "widgetStartRecording": "Sākt ierakstu",
+  "widgetStop": "Stop",
+  "widgetResume": "Turpināt",
+  "widgetFinish": "Pabeigt",
+  "widgetWeeklyProgress": "Nedēļas progress",
+  "widgetTime": "Laiks",
+  "widgetPaused": "Pauzēts",
   "myLocation": "Mana atrašanās vieta",
   "settingsTab": "Iestatījumi",
   "buyMeACoffee": "Uzaicini mani uz kafiju",

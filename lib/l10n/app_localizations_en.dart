@@ -93,6 +93,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save the activity locally';
 
   @override
+  String get errorActivitySummaryFailed => 'Could not load activity summary';
+
+  @override
   String get errorFetchProvidersFailed => 'Could not load sign-in providers';
 
   @override
@@ -783,6 +786,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myLocation => 'My Location';
+
+  @override
+  String get widgetStartRecording => 'Start Recording';
+
+  @override
+  String get widgetStop => 'Stop';
+
+  @override
+  String get widgetResume => 'Resume';
+
+  @override
+  String get widgetFinish => 'Finish';
+
+  @override
+  String get widgetWeeklyProgress => 'Weekly progress';
+
+  @override
+  String get widgetTime => 'Time';
+
+  @override
+  String get widgetPaused => 'Paused';
 
   @override
   String get settingsTab => 'Settings';

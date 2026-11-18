@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "nb",
   "activityStatMaxSpeed": "Maks. fart",
   "activityStatElevationGain": "Stigning",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Kunne ikke laste inn lokale aktiviteter",
   "errorActivityLocalRecordInvalid": "Kunne ikke lagre denne aktiviteten",
   "errorActivityLocalSaveFailed": "Kunne ikke lagre aktiviteten lokalt",
+  "errorActivitySummaryFailed": "Kunne ikke laste aktivitetsammendrag",
   "errorFetchProvidersFailed": "Kunne ikke laste inn påloggingsleverandører",
   "errorFetchProvidersFailedWithDetails": "Kunne ikke laste inn påloggingsleverandører: {details}",
   "errorFetchServerSettingsFailed": "Kunne ikke laste inn serverinnstillinger",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Lagret på denne enheten",
   "activityHistoryGpxMissing": "Ikke tilgjengelig på denne enheten",
   "mapTab": "Kart",
+  "widgetStartRecording": "Start opptak",
+  "widgetStop": "Stopp",
+  "widgetResume": "Fortsett",
+  "widgetFinish": "Fullfør",
+  "widgetWeeklyProgress": "Ukentlig fremgang",
+  "widgetTime": "Tid",
+  "widgetPaused": "Pauset",
   "myLocation": "Min posisjon",
   "settingsTab": "Innstillinger",
   "buyMeACoffee": "Spander en kaffe på meg",

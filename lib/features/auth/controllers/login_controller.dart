@@ -6,6 +6,7 @@ import 'package:strivara/core/models/identity_provider.dart';
 import 'package:strivara/core/models/server_settings.dart';
 import 'package:strivara/core/services/platform/app_links_service.dart';
 import 'package:strivara/core/services/diagnostics_service.dart';
+import 'package:strivara/core/services/secure_storage_service.dart';
 import 'package:strivara/core/services/sso_service.dart';
 import 'package:strivara/core/utils/server_url_resolver.dart';
 import 'package:strivara/features/auth/services/auth_coordinator.dart';
@@ -18,15 +19,18 @@ class LoginController extends SafeNotifier {
     required this._authCoordinator,
     AppLinksService? appLinksService,
     this._mapSettingsRepository,
+    SecureStorageService? secureStorage,
     AppConfig? config,
     DiagnosticsRecorder? diagnostics,
   }) : _appLinksService = appLinksService ?? DefaultAppLinksService(),
+       _secureStorage = secureStorage,
        _config = config ?? AppConfig.defaults,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder();
 
   final AuthCoordinator _authCoordinator;
   final AppLinksService _appLinksService;
   final MapSettingsRepository? _mapSettingsRepository;
+  final SecureStorageService? _secureStorage;
   final AppConfig _config;
   final DiagnosticsRecorder _diagnostics;
 
@@ -88,8 +92,13 @@ class LoginController extends SafeNotifier {
     _setLoading(true);
 
     try {
-      final url = serverUrl.trim();
+      final url = ServerUrlResolver.normalize(
+        serverUrl.trim(),
+        config: _config,
+      );
       _serverUrl = url;
+      // Durable prefs write immediately — must survive process death before login.
+      await _secureStorage?.setServerUrl(url);
       final settings = await _authCoordinator.getServerSettings(url);
 
       List<IdentityProvider> providers = const [];

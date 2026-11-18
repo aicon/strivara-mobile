@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "tr",
   "activityStatMaxSpeed": "Maks. hız",
   "activityStatElevationGain": "Yükselti kazancı",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Yerel etkinlikler yüklenemedi",
   "errorActivityLocalRecordInvalid": "Bu etkinlik kaydedilemedi",
   "errorActivityLocalSaveFailed": "Etkinlik yerel olarak kaydedilemedi",
+  "errorActivitySummaryFailed": "Aktivite özeti yüklenemedi",
   "errorFetchProvidersFailed": "Oturum açma sağlayıcıları yüklenemedi",
   "errorFetchProvidersFailedWithDetails": "Oturum açma sağlayıcıları yüklenemedi: {details}",
   "errorFetchServerSettingsFailed": "Sunucu ayarları yüklenemedi",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Bu cihaza kaydedildi",
   "activityHistoryGpxMissing": "Bu cihazda kullanılamıyor",
   "mapTab": "Harita",
+  "widgetStartRecording": "Kaydı başlat",
+  "widgetStop": "Durdur",
+  "widgetResume": "Sürdür",
+  "widgetFinish": "Bitir",
+  "widgetWeeklyProgress": "Haftalık ilerleme",
+  "widgetTime": "Süre",
+  "widgetPaused": "Duraklatıldı",
   "myLocation": "Konumum",
   "settingsTab": "Ayarlar",
   "buyMeACoffee": "Bana bir kahve ısmarla",

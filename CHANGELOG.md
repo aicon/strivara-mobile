@@ -4,6 +4,37 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.11.0+34] - 2026-11-18
+
+First aicon/Strivara Mobile release line after the Endurain rebrand fork workstream (home widget, durable login/URL, CI cleanup).
+
+### Added
+
+- Android home-screen recording widget (Strava-style): idle weekly progress for **all** activity types, live elapsed/distance/speed while recording, Stop = pause and Finish = save, per-instance activity type for Start.
+- Weekly distance from JWT `GET /api/v1/activities/summaries?period=week` when signed in; offline/guest falls back to local all-types aggregation.
+- Widget refresh on app start, resume, recording changes, upload drain, and after login / session promotion.
+- Durable server URL in SharedPreferences (written as soon as the URL step succeeds; prefs-first read so Keystore glitches do not blank the field).
+- Non-secret `auth_session_present` prefs hint: means “re-read Keystore”, never “logged in by itself”.
+- Login screen prefills the remembered server host after process death.
+
+### Fixed
+
+- Session lost after swipe-kill: SPA/WebView refresh rotated the cookie while native storage lagged; cold-start Bearer refresh then cleared a still-valid peer-rotated session. Cookie is imported to native on pause/inactive and **before** resume revalidate; stale refresh 401 only clears when the presented token is still current.
+- Concurrent refresh race no longer wipes a newer session for the same account (revision / refresh-token aware clear).
+- Presence hint + unreadable Keystore no longer becomes a silent permanent guest; revalidate retries without deleting the remembered server URL.
+- Home widget: a slower outdated refresh cannot overwrite a newer snapshot (generation guard).
+
+### Changed
+
+- GitHub Actions: only the Android release APK workflow remains (32-bit + 64-bit `Strivara-…` artifacts on `v*` tags). Removed inherited GitLab mirror, CLA, conventional-commits, iOS, and full CI image rebuild workflows.
+- WebView session cookie max-age fallback aligned with a 30-day refresh lifetime (server `REFRESH_TOKEN_EXPIRE_DAYS` is authoritative).
+
+### Notes
+
+- Release tag must match pubspec: `v0.11.0+34`.
+- Signed APKs are produced by CI when secrets are configured (`ANDROID_KEYSTORE_*`).
+- Server follow-up (API-key `activities:read` on `/summaries`) is intentionally out of this mobile release.
+
 ## [v0.10.2+19] - 2026-10-21
 
 ### Fixed

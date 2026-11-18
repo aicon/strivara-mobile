@@ -28,20 +28,31 @@ class AuthSessionController extends SafeNotifier {
 
   final AuthService _authService;
 
-  /// Upper bound for the launch session read so a stalled secure-storage call
-  /// can never pin the app on the splash.
-  static const _initializeTimeout = Duration(seconds: 3);
+  /// Upper bound for one secure-storage read attempt on launch.
+  ///
+  /// After process death Android Keystore can be slow; we retry once before
+  /// falling back to guest + background revalidate.
+  static const _initializeTimeout = Duration(seconds: 5);
 
   SessionMode _mode = SessionMode.loading;
 
   /// Set when the stored session could not be read (secure storage
-  /// unavailable). The session may still exist, so [revalidate] retries.
+  /// unavailable / timed out / presence hint without readable Keystore).
+  /// The session may still exist, so [revalidate] retries. Never treat the
+  /// prefs presence hint alone as authenticated.
   bool _sessionUnreadable = false;
+
+  /// [revalidate] was requested while [SessionMode.loading] (common on cold
+  /// start when `resumed` fires during splash). Run after [initialize].
+  bool _pendingRevalidate = false;
 
   SessionMode get mode => _mode;
   bool get isLoading => _mode == SessionMode.loading;
   bool get isAuthenticated => _mode == SessionMode.authenticated;
   bool get isGuest => _mode == SessionMode.guest;
+
+  /// Whether launch could not confirm presence/absence of a stored session.
+  bool get sessionUnreadable => _sessionUnreadable;
 
   /// Resolves the initial session on launch. A valid server session restores
   /// the authenticated experience; otherwise the app starts local-first in
@@ -51,23 +62,60 @@ class AuthSessionController extends SafeNotifier {
     notify();
 
     try {
-      _mode = await _authService.hasStoredSession().timeout(_initializeTimeout)
-          ? SessionMode.authenticated
-          : SessionMode.guest;
-      _sessionUnreadable = false;
+      final result = await _readStoredSessionMode();
+      _mode = result.mode;
+      _sessionUnreadable = result.unreadable;
     } catch (_) {
-      // Secure storage unavailable, or the read stalled past
-      // [_initializeTimeout]: start usable in guest mode instead of hanging on
-      // the splash, and retry when the app resumes.
+      // Secure storage unavailable or stalled past both attempts: stay usable
+      // in guest UI, mark unreadable, retry via [revalidate]. Do not clear the
+      // remembered server URL.
       _mode = SessionMode.guest;
       _sessionUnreadable = true;
     }
     notify();
-    // Confirm a restored session with the server off the launch path. A
-    // definitive rejection drops to guest; a transient failure keeps the session.
-    if (_mode == SessionMode.authenticated) {
+
+    final shouldRevalidate =
+        _mode == SessionMode.authenticated ||
+        _sessionUnreadable ||
+        _pendingRevalidate;
+    _pendingRevalidate = false;
+    if (shouldRevalidate) {
       unawaited(revalidate());
     }
+  }
+
+  Future<({SessionMode mode, bool unreadable})> _readStoredSessionMode() async {
+    try {
+      return await _probeStoredSession().timeout(_initializeTimeout);
+    } on TimeoutException {
+      // Keystore often stalls once right after process death; one retry.
+      return await _probeStoredSession().timeout(_initializeTimeout);
+    }
+  }
+
+  Future<({SessionMode mode, bool unreadable})> _probeStoredSession() async {
+    final hasSession = await _authService.hasStoredSession();
+    if (hasSession) {
+      return (mode: SessionMode.authenticated, unreadable: false);
+    }
+
+    // Prefs hint says Keystore should have a session, but the read came back
+    // empty/failed soft — do not silently accept guest; retry via revalidate.
+    if (await _authService.hasSessionPresenceHint()) {
+      // One immediate re-read for a transient empty Keystore reply.
+      final again = await _authService.hasStoredSession();
+      if (again) {
+        return (mode: SessionMode.authenticated, unreadable: false);
+      }
+      return (mode: SessionMode.guest, unreadable: true);
+    }
+
+    // No hint and no session: genuine guest. Still double-check once.
+    final again = await _authService.hasStoredSession();
+    return (
+      mode: again ? SessionMode.authenticated : SessionMode.guest,
+      unreadable: false,
+    );
   }
 
   void markAuthenticated() {
@@ -79,20 +127,23 @@ class AuthSessionController extends SafeNotifier {
   /// when a server session expires). Activities keep recording locally and
   /// uploads resume once the user signs in again.
   void continueAsGuest() {
+    _sessionUnreadable = false;
     _setMode(SessionMode.guest);
   }
 
   /// Re-checks the active session when the app resumes from background.
   ///
   /// Only acts on an authenticated session, so it is safe to call on every
-  /// app-resumed lifecycle event (guest/loading are left untouched). When the
-  /// session has expired the mode drops back to [SessionMode.guest] so the app
-  /// stays usable locally until the user signs in again.
-  ///
-  /// If the stored session was unreadable at launch, the check is retried here
-  /// and the mode is promoted to [SessionMode.authenticated] once it succeeds.
-  /// A read failure while authenticated keeps the current mode.
+  /// app-resumed lifecycle event (guest/loading are left untouched) unless
+  /// [sessionUnreadable] — then we retry Keystore without treating the prefs
+  /// hint as proof of login. When the session has expired the mode drops back
+  /// to [SessionMode.guest]. A read failure while authenticated keeps the
+  /// current mode and leaves the remembered server URL alone.
   Future<void> revalidate() async {
+    if (_mode == SessionMode.loading) {
+      _pendingRevalidate = true;
+      return;
+    }
     final retryingUnreadable = _mode == SessionMode.guest && _sessionUnreadable;
     if (_mode != SessionMode.authenticated && !retryingUnreadable) {
       return;
@@ -101,14 +152,24 @@ class AuthSessionController extends SafeNotifier {
     try {
       stillAuthenticated = await _authService.isAuthenticated();
     } catch (_) {
+      // Keep unreadable so a later resume retries; do not clear URL/hint.
+      if (retryingUnreadable) {
+        _sessionUnreadable = true;
+      }
       return;
     }
-    _sessionUnreadable = false;
     if (retryingUnreadable) {
       if (stillAuthenticated) {
+        _sessionUnreadable = false;
         _setMode(SessionMode.authenticated);
+      } else if (await _authService.hasSessionPresenceHint()) {
+        // Hint still set but tokens not usable yet — keep retrying.
+        _sessionUnreadable = true;
+      } else {
+        _sessionUnreadable = false;
       }
     } else if (!stillAuthenticated) {
+      _sessionUnreadable = false;
       _setMode(SessionMode.guest);
     }
   }

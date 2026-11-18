@@ -90,6 +90,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Etkinlik yerel olarak kaydedilemedi';
 
   @override
+  String get errorActivitySummaryFailed => 'Aktivite özeti yüklenemedi';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Oturum açma sağlayıcıları yüklenemedi';
 
@@ -782,6 +785,27 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get myLocation => 'Konumum';
+
+  @override
+  String get widgetStartRecording => 'Kaydı başlat';
+
+  @override
+  String get widgetStop => 'Durdur';
+
+  @override
+  String get widgetResume => 'Sürdür';
+
+  @override
+  String get widgetFinish => 'Bitir';
+
+  @override
+  String get widgetWeeklyProgress => 'Haftalık ilerleme';
+
+  @override
+  String get widgetTime => 'Süre';
+
+  @override
+  String get widgetPaused => 'Duraklatıldı';
 
   @override
   String get settingsTab => 'Ayarlar';

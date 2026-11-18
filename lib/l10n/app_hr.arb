@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "hr",
   "activityStatMaxSpeed": "Maks. brzina",
   "activityStatElevationGain": "Uspon",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Lokalne aktivnosti nije moguće učitati",
   "errorActivityLocalRecordInvalid": "Ovu aktivnost nije moguće spremiti",
   "errorActivityLocalSaveFailed": "Aktivnost nije moguće spremiti lokalno",
+  "errorActivitySummaryFailed": "Nije moguće učitati sažetak aktivnosti",
   "errorFetchProvidersFailed": "Davatelje prijave nije moguće učitati",
   "errorFetchProvidersFailedWithDetails": "Davatelje prijave nije moguće učitati: {details}",
   "errorFetchServerSettingsFailed": "Postavke poslužitelja nije moguće učitati",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Spremljeno na ovom uređaju",
   "activityHistoryGpxMissing": "Nije dostupno na ovom uređaju",
   "mapTab": "Karta",
+  "widgetStartRecording": "Započni snimanje",
+  "widgetStop": "Stop",
+  "widgetResume": "Nastavi",
+  "widgetFinish": "Završi",
+  "widgetWeeklyProgress": "Tjedni napredak",
+  "widgetTime": "Vrijeme",
+  "widgetPaused": "Pauzirano",
   "myLocation": "Moja lokacija",
   "settingsTab": "Postavke",
   "buyMeACoffee": "Časti me kavom",

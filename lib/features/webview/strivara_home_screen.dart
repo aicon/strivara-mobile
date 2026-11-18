@@ -58,8 +58,24 @@ class _StrivaraHomeScreenState extends State<StrivaraHomeScreen> {
     final services = AppScope.servicesOf(context, listen: false);
     final stored = await services.secureStorage.getServerUrl();
 
+    // After process death Keystore can briefly look empty → UI says guest while
+    // auth_session_v2 still exists. Seed cookies whenever a refresh token is
+    // present so the SPA does not force a second login.
+    final session = await services.authSession.readSession();
+    final hasNativeRefresh = session?.refreshToken.isNotEmpty ?? false;
     NativeWebBootstrap? bootstrap;
-    if (!widget.isGuest) {
+    if (!widget.isGuest || hasNativeRefresh) {
+      // Prefer the mobile single-flight refresh first so bootstrap does not
+      // race a parallel `/auth/refresh` on the same rotated refresh token.
+      if (hasNativeRefresh) {
+        try {
+          await services.auth.isAuthenticated().timeout(
+            const Duration(seconds: 8),
+          );
+        } catch (_) {
+          // Transient; cookie/bootstrap may still restore the SPA.
+        }
+      }
       // Hard timeout: never leave the home tab on a spinner for network/cookie.
       bootstrap = await HomeWebSessionPrep.prepare(
         bootstrap: services.webViewSession.bootstrapWebSession,

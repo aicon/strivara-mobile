@@ -95,6 +95,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível guardar a atividade localmente';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Não foi possível carregar o resumo da atividade';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Não foi possível carregar os provedores de login';
 
@@ -794,6 +798,27 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get myLocation => 'A minha localização';
+
+  @override
+  String get widgetStartRecording => 'Iniciar gravação';
+
+  @override
+  String get widgetStop => 'Parar';
+
+  @override
+  String get widgetResume => 'Retomar';
+
+  @override
+  String get widgetFinish => 'Terminar';
+
+  @override
+  String get widgetWeeklyProgress => 'Progresso semanal';
+
+  @override
+  String get widgetTime => 'Tempo';
+
+  @override
+  String get widgetPaused => 'Em pausa';
 
   @override
   String get settingsTab => 'Configurações';

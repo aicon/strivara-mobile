@@ -94,6 +94,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Tegevust ei õnnestunud kohapeal salvestada';
 
   @override
+  String get errorActivitySummaryFailed =>
+      'Tegevuste kokkuvõtet ei õnnestunud laadida';
+
+  @override
   String get errorFetchProvidersFailed =>
       'Sisselogimispakkujaid ei õnnestunud laadida';
 
@@ -790,6 +794,27 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get myLocation => 'Minu asukoht';
+
+  @override
+  String get widgetStartRecording => 'Alusta salvestamist';
+
+  @override
+  String get widgetStop => 'Stopp';
+
+  @override
+  String get widgetResume => 'Jätka';
+
+  @override
+  String get widgetFinish => 'Lõpeta';
+
+  @override
+  String get widgetWeeklyProgress => 'Nädala edenemine';
+
+  @override
+  String get widgetTime => 'Aeg';
+
+  @override
+  String get widgetPaused => 'Pausil';
 
   @override
   String get settingsTab => 'Sätted';

@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "sl",
   "activityStatMaxSpeed": "Najv. hitrost",
   "activityStatElevationGain": "Vzpon",
@@ -25,6 +25,7 @@
   "errorActivityLocalLoadFailed": "Lokalnih aktivnosti ni bilo mogoče naložiti",
   "errorActivityLocalRecordInvalid": "Te aktivnosti ni bilo mogoče shraniti",
   "errorActivityLocalSaveFailed": "Aktivnosti ni bilo mogoče shraniti lokalno",
+  "errorActivitySummaryFailed": "Povzetka aktivnosti ni bilo mogoče naložiti",
   "errorFetchProvidersFailed": "Ponudnikov prijave ni bilo mogoče naložiti",
   "errorFetchProvidersFailedWithDetails": "Ponudnikov prijave ni bilo mogoče naložiti: {details}",
   "errorFetchServerSettingsFailed": "Nastavitev strežnika ni bilo mogoče naložiti",
@@ -166,6 +167,13 @@
   "activityHistoryGpxAvailable": "Shranjeno v tej napravi",
   "activityHistoryGpxMissing": "Ni na voljo v tej napravi",
   "mapTab": "Zemljevid",
+  "widgetStartRecording": "Začni snemanje",
+  "widgetStop": "Stop",
+  "widgetResume": "Nadaljuj",
+  "widgetFinish": "Končaj",
+  "widgetWeeklyProgress": "Tedenski napredek",
+  "widgetTime": "Čas",
+  "widgetPaused": "Zaustavljeno",
   "myLocation": "Moja lokacija",
   "settingsTab": "Nastavitve",
   "buyMeACoffee": "Povabi me na kavo",
