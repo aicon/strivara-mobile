@@ -201,7 +201,10 @@ class HealthSyncService {
   }
 
   Future<DateTime?> lastSyncAt() async {
-    final profile = await _requireActiveProfile();
+    // Guest / no server session: Health Connect status must still load. Import
+    // timestamps are per-connection; without a profile there is nothing to show.
+    final profile = await _activeConnectionProfile();
+    if (profile == null) return null;
     return _importRepo.lastSyncAt(profile.id);
   }
 

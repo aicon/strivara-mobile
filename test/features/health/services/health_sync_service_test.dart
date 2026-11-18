@@ -650,6 +650,31 @@ void main() {
     });
 
     test(
+      'guest mode can still load SDK status and lastSyncAt without throwing',
+      () async {
+        final guestService = HealthSyncService(
+          adapter: adapter,
+          importRepository: HealthImportRepository(store: importStore),
+          localActivities: localActivities,
+          uploadQueue: uploadQueue,
+          gpxBuilder: const HealthWorkoutGpxBuilder(),
+          syncSettings: makeSyncSettings(),
+          diagnostics: const NoopDiagnosticsRecorder(),
+          healthSyncEnabled: true,
+          activeConnectionProfile: () async => null,
+        );
+
+        expect(await guestService.status(), HealthSdkStatus.available);
+        expect(await guestService.isAutoSyncOnResumeEnabled(), isFalse);
+        expect(await guestService.lastSyncAt(), isNull);
+        expect(
+          await guestService.currentAuthorizationStatus(),
+          HealthAuthorizationStatus.notDetermined,
+        );
+      },
+    );
+
+    test(
       'the same source workout remains independent across login profiles',
       () async {
         var activeProfile = const ConnectionProfile(

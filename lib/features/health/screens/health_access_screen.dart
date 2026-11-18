@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:strivara/core/constants/ui_constants.dart';
 import 'package:strivara/core/services/app_scope.dart';
 import 'package:strivara/core/utils/dialog_utils.dart';
@@ -55,7 +57,9 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
                     state.sdkStatus == HealthSdkStatus.unsupported
               ? _StatusErrorBody(
                   error: state.error!,
-                  onRetry: _controller.loadStatus,
+                  onRetry: () {
+                    unawaited(_controller.loadStatus());
+                  },
                 )
               : switch (state.sdkStatus) {
                   HealthSdkStatus.unsupported => Center(
