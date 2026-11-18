@@ -82,14 +82,10 @@ class HealthModule {
         endedAt: endedAt,
       ),
     );
-    _activity.recordingController.configureHealthWorkoutWriter(
-      ({required state, required record, metrics}) =>
-          service.writeCompletedRecording(
-            state: state,
-            record: record,
-            metrics: metrics,
-          ),
-    );
+    // Do not mirror completed recordings into Health Connect / Google Health.
+    // Android always stamps the writing package as data origin, so Google Fit
+    // would show "Strivara" + the app icon the same way Fitbit appears as
+    // "Google Health (Fitbit)". Import-from-HC stays enabled; write-back does not.
     return service;
   }
 

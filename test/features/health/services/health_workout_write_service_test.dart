@@ -107,6 +107,8 @@ void main() {
     expect(adapter.lastWriteRequest?.clientRecordId, 'local-1');
     expect(adapter.lastWriteRequest?.distanceMeters, 5000);
     expect(adapter.lastWriteRequest?.route, hasLength(2));
+    expect(adapter.lastWriteRequest?.title, 'run');
+    expect(adapter.lastWriteRequest?.title, isNot(contains('Strivara')));
     expect(await provenance.platformUuidFor('local-1'), 'fake-hc-uuid');
   });
 

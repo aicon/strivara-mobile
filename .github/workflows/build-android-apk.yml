@@ -170,28 +170,54 @@ jobs:
         run: |
           set -euo pipefail
           sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/Sdk}}"
-          apksigner="$(find "$sdk_root/build-tools" -path '*/apksigner' -type f 2>/dev/null | sort -V | tail -n 1)"
+          # Prefer build-tools installed by the Flutter/AGP build. Never use the
+          # obsolete sdkmanager `tools` package (removed upstream).
+          apksigner="$(find "$sdk_root/build-tools" -path '*/apksigner' -type f 2>/dev/null | sort -V | tail -n 1 || true)"
           if [[ -z "$apksigner" ]]; then
-            echo "apksigner not found under $sdk_root" >&2
+            cmdline_tools="$(find "$sdk_root/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1 || true)"
+            if [[ -z "$cmdline_tools" ]]; then
+              echo "apksigner and sdkmanager not found under $sdk_root" >&2
+              exit 1
+            fi
+            yes | "$cmdline_tools" --install "build-tools;35.0.0" >/dev/null || true
+            apksigner="$(find "$sdk_root/build-tools" -path '*/apksigner' -type f 2>/dev/null | sort -V | tail -n 1 || true)"
+          fi
+          if [[ -z "$apksigner" ]]; then
+            echo "apksigner not found under $sdk_root after build-tools install" >&2
             exit 1
           fi
+          echo "Using apksigner: $apksigner"
           for apk in dist/"${ARTIFACT_STEM}"-*.apk; do
             test -s "$apk"
-            "$apksigner" verify --verbose --print-certs "$apk"
+            certs="$("$apksigner" verify --print-certs "$apk")"
+            printf '%s\n' "$certs"
+            # apksigner wording varies: "Signer #1 certificate SHA-256 digest:"
+            # or "V2 Signer: certificate SHA-256 digest:".
             actual_fingerprint="$(
-              "$apksigner" verify --print-certs "$apk" |
-                awk -F': ' '
-                  /certificate SHA-256 digest:/ {
-                    gsub(":", "", $NF);
-                    print toupper($NF);
-                    exit
-                  }
-                '
+              printf '%s\n' "$certs" |
+                python3 -c '
+import re, sys
+text = sys.stdin.read()
+m = re.search(r"certificate SHA-256 digest:\s*([0-9A-Fa-f:]+)", text, re.I)
+if not m:
+    sys.exit(0)
+print(m.group(1).replace(":", "").upper())
+'
             )"
-            [[ "$actual_fingerprint" == "$EXPECTED_CERT_SHA256" ]]
+            if [[ ! "$actual_fingerprint" =~ ^[0-9A-F]{64}$ ]]; then
+              echo "Could not parse APK signer SHA-256 from apksigner output" >&2
+              exit 1
+            fi
+            if [[ "$actual_fingerprint" != "$EXPECTED_CERT_SHA256" ]]; then
+              echo "APK signer SHA-256 mismatch for $apk" >&2
+              echo "expected=$EXPECTED_CERT_SHA256" >&2
+              echo "actual=$actual_fingerprint" >&2
+              exit 1
+            fi
             echo "Verified: $apk"
           done
 
+      # Artifacts only — release asset publish stays off until mobile is stable.
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -199,8 +225,9 @@ jobs:
           path: dist/${{ env.ARTIFACT_STEM }}-*.apk
           if-no-files-found: error
 
+      # Paused: do not attach APKs to GitHub Releases until explicitly re-enabled.
       - name: Create GitHub Release with APKs
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        if: false
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}

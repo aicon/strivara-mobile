@@ -465,7 +465,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         end: request.endedAt,
         totalDistance: distance != null && distance > 0 ? distance : null,
         totalEnergyBurned: energy != null && energy > 0 ? energy : null,
-        title: request.title ?? 'Strivara · ${request.activityType.apiValue}',
+        title: request.title ?? request.activityType.apiValue,
         recordingMethod: RecordingMethod.manual,
       );
       if (uuid == null || uuid.isEmpty || uuid == 'null') {
