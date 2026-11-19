@@ -962,18 +962,18 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Mostrar a frecuencia cardíaca no mapa durante a gravación';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Indicador flotante de frecuencia cardíaca sobre o mapa durante unha actividade';
 
   @override
   String get diagnostics => 'Diagnósticos';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Informe de emparellamento Bluetooth dos sensores próximos';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1361,7 +1361,7 @@ class AppLocalizationsGl extends AppLocalizations {
       'Envía informes de fallos e erros a un servidor de diagnóstico. Isto é independente dos diagnósticos locais: podes activar ambos, un ou ningún.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Envíanse informes de fallos.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1435,15 +1435,15 @@ class AppLocalizationsGl extends AppLocalizations {
   String get unitsMetric => 'Métrico (km)';
 
   @override
-  String get unitsImperial => 'Imperial (mi)';
+  String get unitsImperial => 'Millas (mi)';
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'O servidor intentou redirixir a unha conexión insegura. A solicitude bloqueouse para protexer as túas credenciais.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'O servidor redirixiu demasiadas veces. Comproba o enderezo do servidor.';
 
   @override
   String get audioAnnouncementsTitle => 'Anuncios de voz';

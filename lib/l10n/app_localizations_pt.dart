@@ -961,18 +961,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Mostrar a frequência cardíaca no mapa durante a gravação';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Indicador flutuante de frequência cardíaca sobre o mapa durante uma atividade';
 
   @override
   String get diagnostics => 'Diagnóstico';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Relatório de emparelhamento Bluetooth dos sensores próximos';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1358,7 +1358,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Enviar relatórios de falhas e de erros para um servidor de diagnóstico. É independente do diagnóstico local; pode ativar ambos, um ou nenhum.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive =>
+      'Os relatórios de falhas estão a ser enviados.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1432,7 +1433,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get unitsMetric => 'Métrico (km)';
 
   @override
-  String get unitsImperial => 'Imperial (mi)';
+  String get unitsImperial => 'Milhas (mi)';
 
   @override
   String get errorInsecureRedirectRejected =>

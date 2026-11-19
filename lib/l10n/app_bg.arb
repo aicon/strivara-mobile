@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "bg",
   "activityStatMaxSpeed": "Макс. скорост",
   "activityStatElevationGain": "Изкачване",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Различен хост на сървъра за плочки",
   "tileServerHostWarningMessage": "Хостът на сървъра за плочки се различава от хоста на вашия сървър Strivara. Плочките ще се зареждат от сървър на трета страна. Искате ли да продължите?",
   "savedSuccessfully": "Настройките са записани успешно",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Показвай пулса на картата по време на запис",
+  "mapShowHeartRateDuringRecordingSubtitle": "Плаващ индикатор за пулс над картата по време на активност",
   "diagnostics": "Диагностика",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Отчет за Bluetooth сдвояване на близки сензори",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Връзката не може да бъде отворена",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Дистанционно докладване за сривове",
   "diagnosticsRemoteEnable": "Изпращане на доклади за сривове",
   "diagnosticsRemoteEnableSubtitle": "Изпращайте доклади за сривове и грешки към диагностичен сървър. Това е независимо от локалната диагностика; можете да включите и двете, едното или нищо.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Изпращат се отчети за сривове.",
   "diagnosticsRemoteNeedsServer": "Дистанционното докладване за сривове не е налично в тази версия.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} м",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Сървърът се опита да пренасочи към несигурна връзка. Заявката е блокирана, за да защити данните ти за вход.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Сървърът пренасочи твърде много пъти. Провери адреса на сървъра.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

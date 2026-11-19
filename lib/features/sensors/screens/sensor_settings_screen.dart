@@ -3,7 +3,6 @@ import 'package:strivara/core/services/app_scope.dart';
 import 'package:strivara/core/utils/platform_utils.dart';
 import 'package:strivara/features/sensors/controllers/sensor_section_controller.dart';
 import 'package:strivara/features/sensors/controllers/sensor_section_view.dart';
-import 'package:strivara/features/sensors/diagnostics/ble_diagnostic_screen.dart';
 import 'package:strivara/features/sensors/models/ble_sensor_device.dart';
 import 'package:strivara/features/sensors/models/sensor_bluetooth_state.dart';
 import 'package:strivara/features/sensors/models/sensor_connection_status.dart';
@@ -110,21 +109,6 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
     final errorColor = Theme.of(context).colorScheme.error;
 
     return [
-      AdaptiveListTile(
-        leading: const AdaptiveIcon(
-          materialIcon: Icons.bug_report,
-          cupertinoIcon: CupertinoIcons.wrench,
-        ),
-        title: 'BLE diagnostic',
-        subtitle: 'Isolated universal_ble probe (Polar A370 / Wahoo)',
-        onTap: () {
-          adaptivePush<void>(
-            context,
-            (context) => const BleDiagnosticScreen(),
-          );
-        },
-      ),
-      const SizedBox(height: UIConstants.paddingLarge),
       ..._buildSection(
         context,
         l10n,

@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "et",
   "activityStatMaxSpeed": "Maks. kiirus",
   "activityStatElevationGain": "Tõus",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Erinev paaniserveri host",
   "tileServerHostWarningMessage": "Paaniserveri host erineb teie Strivarai serveri hostist. Paanid laaditakse kolmanda osapoole serverist. Kas soovite jätkata?",
   "savedSuccessfully": "Sätted edukalt salvestatud",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Näita pulssi kaardil salvestamise ajal",
+  "mapShowHeartRateDuringRecordingSubtitle": "Ujuv pulsinäidik kaardi kohal tegevuse ajal",
   "diagnostics": "Diagnostika",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Lähedaste andurite Bluetoothi sidumisraport",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Lingi avamine ebaõnnestus",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Kaug-krahhiraportid",
   "diagnosticsRemoteEnable": "Saada krahhiraporteid",
   "diagnosticsRemoteEnableSubtitle": "Saada krahhi- ja vearaporteid diagnostikaserverisse. See on eraldi kohalikust diagnostikast; võid lubada mõlemad, ühe või mitte kumbagi.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Krahhiaruandeid saadetakse.",
   "diagnosticsRemoteNeedsServer": "Kaug-krahhiraportid pole selles versioonis saadaval.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Server püüdis suunata ebaturvalisele ühendusele. Päring blokeeriti, et kaitsta sinu sisselogimisandmeid.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Server suunas liiga palju kordi ümber. Kontrolli serveri aadressi.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

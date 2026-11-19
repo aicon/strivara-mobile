@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "ca",
   "activityStatMaxSpeed": "Velocitat màxima",
   "activityStatElevationGain": "Desnivell positiu",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Servidor de tessel·les diferent",
   "tileServerHostWarningMessage": "L'amfitrió del servidor de tessel·les és diferent del del vostre servidor Strivara. Les tessel·les es carregaran des d'un servidor de tercers. Voleu continuar?",
   "savedSuccessfully": "La configuració s'ha desat correctament",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Mostra la freqüència cardíaca al mapa mentre graves",
+  "mapShowHeartRateDuringRecordingSubtitle": "Indicador flotant de freqüència cardíaca sobre el mapa durant una activitat",
   "diagnostics": "Diagnòstics",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Informe d'aparellament Bluetooth dels sensors propers",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "No s'ha pogut obrir l'enllaç",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Informes de fallada remots",
   "diagnosticsRemoteEnable": "Envia informes de fallada",
   "diagnosticsRemoteEnableSubtitle": "Envia informes de fallada i d'error a un servidor de diagnòstic. Això és independent dels diagnòstics locals: pots activar-ne tots dos, un o cap.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "S’estan enviant informes de fallades.",
   "diagnosticsRemoteNeedsServer": "Els informes de fallada remots no estan disponibles en aquesta versió.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -454,15 +454,15 @@
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperial (mi)",
+  "unitsImperial": "Milles (mi)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "El servidor ha intentat redirigir cap a una connexió insegura. La sol·licitud s’ha blocat per protegir les teves credencials.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "El servidor ha redirigit massa vegades. Comprova l’adreça del servidor.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

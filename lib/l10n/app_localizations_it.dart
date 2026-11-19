@@ -965,18 +965,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Mostra la frequenza cardiaca sulla mappa durante la registrazione';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Indicatore mobile della frequenza cardiaca sopra la mappa durante un\'attività';
 
   @override
   String get diagnostics => 'Diagnostica';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Rapporto di associazione Bluetooth dei sensori vicini';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1361,7 +1361,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Invia segnalazioni di arresti anomali ed errori a un server di diagnostica. È indipendente dalla diagnostica locale; puoi attivare entrambe, una o nessuna.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive =>
+      'Gli rapporti sugli arresti anomali sono in invio.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>

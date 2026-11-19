@@ -7,36 +7,22 @@ import 'package:strivara/core/services/location_service.dart';
 import 'package:strivara/features/map/repositories/map_settings_repository.dart';
 import 'package:strivara/shared/state/safe_notifier.dart';
 
-/// Coarse GPS indicator for the map HUD.
-enum MapGpsStatus {
-  /// No permission / services off / hard failure.
-  unavailable,
-
-  /// Permission OK (or loading) but no recent fix yet.
-  acquiring,
-
-  /// Recent position fix (map stream or last known).
-  active,
-}
-
 class MapStateController extends SafeNotifier {
   MapStateController({
     required this._locationService,
     required MapSettingsRepository mapSettingsRepository,
-    DateTime Function()? now,
-  }) : _mapSettingsRepository = mapSettingsRepository,
-       _now = now ?? DateTime.now;
-
-  static const Duration _freshFixWindow = Duration(seconds: 15);
+  }) : _mapSettingsRepository = mapSettingsRepository;
 
   final LocationService _locationService;
   final MapSettingsRepository _mapSettingsRepository;
-  final DateTime Function() _now;
 
   StreamSubscription<Position>? _positionSubscription;
+  Future<void>? _restartTail;
+  Future<void>? _ensureInFlight;
+  bool _ensureAgain = false;
+  int _streamGeneration = 0;
   bool _initialized = false;
   bool _recordingActive = false;
-  Future<void>? _refreshInFlight;
 
   LatLng _currentLocation = const LatLng(
     MapConstants.defaultLatitude,
@@ -48,7 +34,6 @@ class MapStateController extends SafeNotifier {
   bool _hasLocationError = false;
   bool _isLocationLocked = true;
   double _heading = 0.0;
-  DateTime? _lastFixAt;
 
   LatLng get currentLocation => _currentLocation;
   String get tileServerUrl => _tileServerUrl;
@@ -57,21 +42,6 @@ class MapStateController extends SafeNotifier {
   bool get hasLocationError => _hasLocationError;
   bool get isLocationLocked => _isLocationLocked;
   double get heading => _heading;
-  DateTime? get lastFixAt => _lastFixAt;
-
-  MapGpsStatus get gpsStatus {
-    if (_hasRecentFix) return MapGpsStatus.active;
-    if (_hasLocationPermission || _isLoadingLocation) {
-      return MapGpsStatus.acquiring;
-    }
-    return MapGpsStatus.unavailable;
-  }
-
-  bool get _hasRecentFix {
-    final at = _lastFixAt;
-    if (at == null) return false;
-    return _now().difference(at) <= _freshFixWindow;
-  }
 
   Future<void> initialize() async {
     if (_initialized) {
@@ -79,23 +49,56 @@ class MapStateController extends SafeNotifier {
     }
     _initialized = true;
 
-    await Future.wait([_loadSettings(), refreshLocation()]);
+    await Future.wait([_loadSettings(), ensureLocationUpdates()]);
   }
 
-  /// Re-attempts a fix after startup permission dialogs or app resume.
+  /// Starts one position stream when location is allowed.
   ///
-  /// Safe to call repeatedly; coalesces overlapping refreshes. No-op while a
-  /// recording owns the durable GPS stream.
-  Future<void> refreshLocation() {
-    final inFlight = _refreshInFlight;
-    if (inFlight != null) return inFlight;
-    final future = _refreshLocation();
-    _refreshInFlight = future.whenComplete(() {
-      if (identical(_refreshInFlight, future)) {
-        _refreshInFlight = null;
+  /// A one-shot fix is not required. Android's fused client stays silent for
+  /// the rest of the process if a timed one-shot cancels it, and the startup
+  /// permission dialog can outlive that one-shot. The first stream event is
+  /// the fix that clears the map spinner.
+  Future<void> ensureLocationUpdates() {
+    if (isDisposed || _recordingActive || _positionSubscription != null) {
+      return Future<void>.value();
+    }
+    final inFlight = _ensureInFlight;
+    if (inFlight != null) {
+      _ensureAgain = true;
+      return inFlight;
+    }
+    final future = _runEnsure();
+    _ensureInFlight = future;
+    future.whenComplete(() {
+      if (identical(_ensureInFlight, future)) {
+        _ensureInFlight = null;
       }
     });
-    return _refreshInFlight!;
+    return future;
+  }
+
+  /// Called when the activity reports the startup permission dialog result.
+  Future<void> onLocationPermissionResult(bool granted) {
+    if (isDisposed) {
+      return Future<void>.value();
+    }
+    if (!granted) {
+      _dropStream();
+      _showUnavailable(error: false);
+      return _restartTail ?? Future<void>.value();
+    }
+    if (_recordingActive) {
+      return Future<void>.value();
+    }
+    return ensureLocationUpdates();
+  }
+
+  /// Called when the app returns to the foreground, including from Settings.
+  Future<void> onAppResumed() {
+    if (isDisposed || _recordingActive || _positionSubscription != null) {
+      return Future<void>.value();
+    }
+    return ensureLocationUpdates();
   }
 
   Future<void> _loadSettings() async {
@@ -103,90 +106,118 @@ class MapStateController extends SafeNotifier {
     notify();
   }
 
-  Future<void> _refreshLocation() async {
-    if (_recordingActive) {
+  Future<void> _runEnsure() async {
+    do {
+      _ensureAgain = false;
+      await _ensureBody();
+    } while (_ensureAgain &&
+        _positionSubscription == null &&
+        !isDisposed &&
+        !_recordingActive);
+  }
+
+  Future<void> _ensureBody() async {
+    await _awaitStreamIdle();
+    if (!_canListen) {
       return;
     }
 
-    _isLoadingLocation = true;
-    _hasLocationError = false;
-    notify();
-
-    final serviceEnabled = await _locationService.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      _hasLocationPermission = false;
-      _isLoadingLocation = false;
-      _hasLocationError = true;
-      notify();
+    final enabled = await _locationService.isLocationServiceEnabled();
+    if (!_canListen) {
+      return;
+    }
+    if (!enabled) {
+      _showUnavailable(error: true);
       return;
     }
 
-    var permission = await _locationService.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await _locationService.requestPermission();
+    final permission = await _locationService.checkPermission();
+    if (!_canListen) {
+      return;
     }
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
-      _hasLocationPermission = false;
-      _isLoadingLocation = false;
-      notify();
+    final granted =
+        permission == LocationPermission.always ||
+        permission == LocationPermission.whileInUse;
+    if (!granted) {
+      // The activity owns the permission dialog. Asking again here races it
+      // and leaves the one-shot future pending for the process lifetime.
+      _showUnavailable(error: false);
       return;
     }
 
-    // OS grant is enough to show acquiring + start the stream even if the
-    // first getCurrentPosition times out (common right after the permission
-    // dialog closes).
+    if (_positionSubscription != null) {
+      return;
+    }
     _hasLocationPermission = true;
-
-    final position = await _locationService.getCurrentPosition();
-    if (isDisposed || _recordingActive) {
-      return;
-    }
-
-    if (position != null) {
-      _applyPosition(position);
-      _isLoadingLocation = false;
-      notify();
-      _startPositionUpdates();
-      return;
-    }
-
-    _isLoadingLocation = false;
+    _hasLocationError = false;
+    _isLoadingLocation = true;
     notify();
     _startPositionUpdates();
   }
 
+  bool get _canListen => !isDisposed && !_recordingActive;
+
+  Future<void> _awaitStreamIdle() async {
+    final pending = _restartTail;
+    if (pending != null) {
+      await pending;
+    }
+  }
+
   void _startPositionUpdates() {
-    if (_recordingActive) {
+    if (!_canListen || _positionSubscription != null) {
       return;
     }
-    _positionSubscription?.cancel();
+    final generation = _streamGeneration;
     _positionSubscription = _locationService.getPositionStream().listen(
-      _handlePositionUpdate,
-      onError: _handlePositionError,
+      (position) {
+        if (generation != _streamGeneration || isDisposed) {
+          return;
+        }
+        _handlePositionUpdate(position);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (generation != _streamGeneration || isDisposed) {
+          return;
+        }
+        _handlePositionError(error, stackTrace);
+      },
     );
   }
 
   void _handlePositionUpdate(Position position) {
-    _applyPosition(position);
+    _currentLocation = LatLng(position.latitude, position.longitude);
+    _updateHeading(position);
     _hasLocationPermission = true;
     _hasLocationError = false;
     _isLoadingLocation = false;
     notify();
   }
 
-  void _applyPosition(Position position) {
-    _currentLocation = LatLng(position.latitude, position.longitude);
-    _updateHeading(position);
-    _lastFixAt = _now();
-  }
-
   void _handlePositionError(Object error, StackTrace stackTrace) {
-    // Keep OS permission truth; a transient stream error must not look like
-    // "GPS never connected" forever.
+    _dropStream();
+    _hasLocationPermission = false;
     _hasLocationError = true;
     _isLoadingLocation = false;
     notify();
+  }
+
+  void _showUnavailable({required bool error}) {
+    _hasLocationPermission = false;
+    _hasLocationError = error;
+    _isLoadingLocation = false;
+    notify();
+  }
+
+  void _dropStream() {
+    _streamGeneration++;
+    final subscription = _positionSubscription;
+    _positionSubscription = null;
+    if (subscription == null) {
+      return;
+    }
+    final previous = _restartTail ?? Future<void>.value();
+    _restartTail = previous.then((_) => subscription.cancel());
   }
 
   void _updateHeading(Position position) {
@@ -215,33 +246,40 @@ class MapStateController extends SafeNotifier {
   /// Call with [isRecording] = true when recording starts so the map no longer
   /// maintains its own GPS subscription (the native recorder owns the durable
   /// stream). Call with [isRecording] = false when recording stops to resume
-  /// map position updates.
-  void setRecordingActive(bool isRecording) {
-    _recordingActive = isRecording;
+  /// map position updates. The previous subscription is cancelled before a new
+  /// one starts, because the Android plugin keeps a single position stream.
+  Future<void> setRecordingActive(bool isRecording) {
     if (isRecording) {
-      _positionSubscription?.cancel();
-      _positionSubscription = null;
-      return;
+      if (_recordingActive && _positionSubscription == null) {
+        return _restartTail ?? Future<void>.value();
+      }
+      _recordingActive = true;
+      _dropStream();
+      if (_isLoadingLocation) {
+        _isLoadingLocation = false;
+        notify();
+      }
+      return _restartTail ?? Future<void>.value();
     }
-    if (_positionSubscription == null && _hasLocationPermission) {
-      _startPositionUpdates();
-    } else if (!_hasLocationPermission) {
-      unawaited(refreshLocation());
+    final wasRecording = _recordingActive;
+    _recordingActive = false;
+    if (_positionSubscription != null) {
+      return Future<void>.value();
     }
-  }
-
-  /// Marks a recent fix from the activity recorder so the map GPS pill stays
-  /// active while recording owns the GPS stream.
-  void noteRecordingFix({DateTime? at}) {
-    _lastFixAt = at ?? _now();
-    _hasLocationPermission = true;
-    _hasLocationError = false;
-    notify();
+    // A denied or disabled fix notifies listeners, and the map echoes that
+    // back into this method. Only a recording hand-off or an already granted
+    // session may open the stream; otherwise the echo never ends.
+    if (!wasRecording && !_hasLocationPermission) {
+      return Future<void>.value();
+    }
+    return ensureLocationUpdates();
   }
 
   @override
   void dispose() {
+    _streamGeneration++;
     _positionSubscription?.cancel();
+    _positionSubscription = null;
     super.dispose();
   }
 }

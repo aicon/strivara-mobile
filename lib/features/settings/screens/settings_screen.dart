@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:strivara/l10n/app_localizations.dart';
 import 'package:strivara/core/services/app_scope.dart';
-import 'package:strivara/core/services/diagnostics_service.dart';
 import 'package:strivara/core/services/platform/url_launcher_service.dart';
 import 'package:strivara/core/utils/dialog_utils.dart';
 import 'package:strivara/features/activity/screens/activity_history_screen.dart';
@@ -39,7 +38,6 @@ class SettingsScreen extends StatefulWidget {
     this.isGuest = false,
     this.onSignIn,
     this.controller,
-    this.diagnostics,
     this.localeController,
     this.urlLauncherService,
   });
@@ -57,7 +55,6 @@ class SettingsScreen extends StatefulWidget {
   /// Optional route-owned controller override (tests).
   final SettingsController? controller;
 
-  final DiagnosticsStore? diagnostics;
   final LocaleController? localeController;
   final UrlLauncherService? urlLauncherService;
 
@@ -367,14 +364,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 onTap: () {
                   adaptivePush<void>(
                     context,
-                    (context) => DiagnosticsScreen(
-                      diagnostics:
-                          widget.diagnostics ??
-                          AppScope.servicesOf(
-                            context,
-                            listen: false,
-                          ).diagnostics,
-                    ),
+                    (context) => const DiagnosticsScreen(),
                   );
                 },
               ),

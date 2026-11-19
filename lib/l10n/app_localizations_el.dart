@@ -836,7 +836,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsTab => 'Ρυθμίσεις';
 
   @override
-  String get buyMeACoffee => 'Κέρασέ με έναν καφέ';
+  String get buyMeACoffee => 'Κάλεσέ με για έναν καφέ';
 
   @override
   String get settingsScreen => 'Ρυθμίσεις';
@@ -969,18 +969,18 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Εμφάνιση καρδιακών παλμών στον χάρτη κατά την εγγραφή';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Αιωρούμενη ένδειξη παλμών πάνω από τον χάρτη κατά τη δραστηριότητα';
 
   @override
   String get diagnostics => 'Διαγνωστικά';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Αναφορά σύζευξης Bluetooth για κοντινούς αισθητήρες';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1365,7 +1365,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'Στείλτε αναφορές κατάρρευσης και σφαλμάτων σε έναν διακομιστή διαγνωστικών. Είναι ανεξάρτητο από τα τοπικά διαγνωστικά; μπορείτε να ενεργοποιήσετε και τα δύο, ένα ή κανένα.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Αποστέλλονται αναφορές κατάρρευσης.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1443,11 +1443,11 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Ο διακομιστής προσπάθησε να ανακατευθύνει σε μη ασφαλή σύνδεση. Το αίτημα αποκλείστηκε για να προστατευτούν τα στοιχεία σύνδεσής σου.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Ο διακομιστής ανακατεύθυνε πάρα πολλές φορές. Έλεγξε τη διεύθυνση του διακομιστή.';
 
   @override
   String get audioAnnouncementsTitle => 'Φωνητικές ανακοινώσεις';

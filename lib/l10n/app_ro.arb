@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "ro",
   "activityStatMaxSpeed": "Viteză maximă",
   "activityStatElevationGain": "Urcare",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Gazdă diferită a serverului de dale",
   "tileServerHostWarningMessage": "Gazda serverului de dale este diferită de gazda serverului dvs. Strivara. Dalele vor fi încărcate de la un server terț. Doriți să continuați?",
   "savedSuccessfully": "Setările au fost salvate cu succes",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Afișează pulsul pe hartă în timpul înregistrării",
+  "mapShowHeartRateDuringRecordingSubtitle": "Indicator plutitor de puls deasupra hărții în timpul unei activități",
   "diagnostics": "Diagnosticare",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Raport de asociere Bluetooth pentru senzorii din apropiere",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Linkul nu a putut fi deschis",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Raportare de la distanță a blocărilor",
   "diagnosticsRemoteEnable": "Trimite rapoarte de blocare",
   "diagnosticsRemoteEnableSubtitle": "Trimite rapoarte de blocare și de eroare către un server de diagnosticare. Este independent de diagnosticarea locală; poți activa ambele, una sau niciuna.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Se trimit rapoarte de blocare.",
   "diagnosticsRemoteNeedsServer": "Raportarea de la distanță a blocărilor nu este disponibilă în această versiune.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -450,19 +450,19 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Metric (km)",
+  "unitsMetric": "Sistem metric (km)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperial (mi)",
+  "unitsImperial": "Mile (mi)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Serverul a încercat să redirecționeze către o conexiune nesigură. Cererea a fost blocată ca să-ți protejeze datele de autentificare.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Serverul a redirecționat de prea multe ori. Verifică adresa serverului.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

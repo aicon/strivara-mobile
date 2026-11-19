@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:strivara/core/services/platform/location_platform_adapter.dart';
 import 'package:strivara/core/services/location_settings_builder.dart';
@@ -20,19 +19,12 @@ class LocationService {
     return _platformAdapter.checkPermission();
   }
 
-  /// Request location permission.
+  /// Request while-in-use location permission.
   ///
-  /// On Android 10+, after while-in-use is granted a second prompt can offer
-  /// Always when `ACCESS_BACKGROUND_LOCATION` is declared (H02-style). The
-  /// native startup ladder in [MainActivity] usually runs first; this path
-  /// covers Settings → Device access and recording flows.
-  Future<LocationPermission> requestPermission() async {
-    var permission = await _platformAdapter.requestPermission();
-    if (defaultTargetPlatform == TargetPlatform.android &&
-        permission == LocationPermission.whileInUse) {
-      permission = await _platformAdapter.requestPermission();
-    }
-    return permission;
+  /// Android recording does not ask for "Always". The location foreground
+  /// service keeps tracking while the notification is visible.
+  Future<LocationPermission> requestPermission() {
+    return _platformAdapter.requestPermission();
   }
 
   /// Get current position
@@ -57,7 +49,8 @@ class LocationService {
       return null;
     }
 
-    // Get position
+    // Same one-shot as Endurain: no time limit. A timeout cancels the
+    // Android fused client and this process then gets no fix until it is killed.
     try {
       return await _platformAdapter.getCurrentPosition(
         locationSettings: const LocationSettings(

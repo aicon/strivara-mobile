@@ -832,7 +832,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsTab => 'Ustawienia';
 
   @override
-  String get buyMeACoffee => 'Postaw mi kawę';
+  String get buyMeACoffee => 'Zaproś mnie na kawę';
 
   @override
   String get settingsScreen => 'Ustawienia';
@@ -963,18 +963,18 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Pokazuj tętno na mapie podczas nagrywania';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Pływający wskaźnik tętna nad mapą podczas aktywności';
 
   @override
   String get diagnostics => 'Diagnostyka';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Raport parowania Bluetooth pobliskich czujników';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1361,7 +1361,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wysyłaj raporty o awariach i błędach na serwer diagnostyczny. Jest to niezależne od lokalnej diagnostyki; możesz włączyć oba, jedno lub żadne.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Raporty o awariach są wysyłane.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1439,11 +1439,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Serwer próbował przekierować na niezabezpieczone połączenie. Żądanie zostało zablokowane, aby chronić twoje dane logowania.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Serwer przekierował zbyt wiele razy. Sprawdź adres serwera.';
 
   @override
   String get audioAnnouncementsTitle => 'Komunikaty głosowe';

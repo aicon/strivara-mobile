@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "es",
   "activityStatMaxSpeed": "Velocidad máxima",
   "activityStatElevationGain": "Desnivel positivo",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Servidor de teselas diferente",
   "tileServerHostWarningMessage": "El host del servidor de teselas es diferente del host de tu servidor Strivara. Las teselas se cargarán desde un servidor de terceros. ¿Quieres continuar?",
   "savedSuccessfully": "Configuración guardada correctamente",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Mostrar la frecuencia cardíaca en el mapa durante la grabación",
+  "mapShowHeartRateDuringRecordingSubtitle": "Indicador flotante de frecuencia cardíaca sobre el mapa durante una actividad",
   "diagnostics": "Diagnósticos",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Informe de emparejamiento Bluetooth de los sensores cercanos",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "No se pudo abrir el enlace",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Informes de fallos remotos",
   "diagnosticsRemoteEnable": "Enviar informes de fallos",
   "diagnosticsRemoteEnableSubtitle": "Envía informes de fallos y errores a un servidor de diagnóstico. Esto es independiente de los diagnósticos locales: puedes activar ambos, uno o ninguno.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Se están enviando informes de fallos.",
   "diagnosticsRemoteNeedsServer": "Los informes de fallos remotos no están disponibles en esta versión.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -454,7 +454,7 @@
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperial (mi)",
+  "unitsImperial": "Millas (mi)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },

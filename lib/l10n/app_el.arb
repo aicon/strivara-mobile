@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "el",
   "activityStatMaxSpeed": "Μέγιστη ταχύτητα",
   "activityStatElevationGain": "Ανάβαση",
@@ -176,7 +176,7 @@
   "widgetPaused": "Σε παύση",
   "myLocation": "Η τοποθεσία μου",
   "settingsTab": "Ρυθμίσεις",
-  "buyMeACoffee": "Κέρασέ με έναν καφέ",
+  "buyMeACoffee": "Κάλεσέ με για έναν καφέ",
   "settingsScreen": "Ρυθμίσεις",
   "language": "Γλώσσα",
   "languageSystemDefault": "Προεπιλογή συστήματος",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Διαφορετικός κεντρικός υπολογιστής διακομιστή πλακιδίων",
   "tileServerHostWarningMessage": "Ο κεντρικός υπολογιστής του διακομιστή πλακιδίων διαφέρει από τον κεντρικό υπολογιστή του διακομιστή Strivara σας. Τα πλακίδια θα φορτωθούν από διακομιστή τρίτου μέρους. Θέλετε να συνεχίσετε;",
   "savedSuccessfully": "Οι ρυθμίσεις αποθηκεύτηκαν με επιτυχία",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Εμφάνιση καρδιακών παλμών στον χάρτη κατά την εγγραφή",
+  "mapShowHeartRateDuringRecordingSubtitle": "Αιωρούμενη ένδειξη παλμών πάνω από τον χάρτη κατά τη δραστηριότητα",
   "diagnostics": "Διαγνωστικά",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Αναφορά σύζευξης Bluetooth για κοντινούς αισθητήρες",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Δεν ήταν δυνατό το άνοιγμα του συνδέσμου",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Απομακρυσμένη αναφορά καταρρεύσεων",
   "diagnosticsRemoteEnable": "Αποστολή αναφορών κατάρρευσης",
   "diagnosticsRemoteEnableSubtitle": "Στείλτε αναφορές κατάρρευσης και σφαλμάτων σε έναν διακομιστή διαγνωστικών. Είναι ανεξάρτητο από τα τοπικά διαγνωστικά; μπορείτε να ενεργοποιήσετε και τα δύο, ένα ή κανένα.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Αποστέλλονται αναφορές κατάρρευσης.",
   "diagnosticsRemoteNeedsServer": "Η απομακρυσμένη αναφορά καταρρεύσεων δεν είναι διαθέσιμη σε αυτήν την έκδοση.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} μ",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Ο διακομιστής προσπάθησε να ανακατευθύνει σε μη ασφαλή σύνδεση. Το αίτημα αποκλείστηκε για να προστατευτούν τα στοιχεία σύνδεσής σου.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Ο διακομιστής ανακατεύθυνε πάρα πολλές φορές. Έλεγξε τη διεύθυνση του διακομιστή.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

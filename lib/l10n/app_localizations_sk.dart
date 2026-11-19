@@ -961,18 +961,18 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Zobrazovať tep na mape počas záznamu';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Plávajúci ukazovateľ tepu nad mapou počas aktivity';
 
   @override
   String get diagnostics => 'Diagnostika';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Správa o párovaní Bluetooth blízkych senzorov';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1359,7 +1359,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Odosielajte hlásenia o pádoch a chybách na diagnostický server. Je to nezávislé od miestnej diagnostiky; môžete zapnúť oboje, jedno alebo nič.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Odosielajú sa hlásenia o pádoch.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1437,11 +1437,11 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Server sa pokúsil presmerovať na nezabezpečené pripojenie. Požiadavku sme zablokovali, aby ostali prihlasovacie údaje v bezpečí.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Server presmeroval príliš veľakrát. Skontroluj adresu servera.';
 
   @override
   String get audioAnnouncementsTitle => 'Hlasové oznámenia';

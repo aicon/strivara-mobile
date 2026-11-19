@@ -28,7 +28,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get requiredField => 'Ez a mező kötelező';
 
   @override
-  String get invalidUrl => 'Adjon meg egy érvényes URL-t';
+  String get invalidUrl => 'Adj meg egy érvényes URL-t';
 
   @override
   String get errorActivityUploadFailed =>
@@ -178,11 +178,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem érkezett munkamenet-azonosító a kiszolgálótól';
 
   @override
-  String get errorNotAuthenticated => 'Nincs bejelentkezve';
+  String get errorNotAuthenticated => 'Nem vagy bejelentkezve';
 
   @override
   String get errorPkceVerifierMissingRestartLogin =>
-      'A bejelentkezési ellenőrző nem található. Kezdje újra a bejelentkezést.';
+      'A bejelentkezési ellenőrző nem található. Kezdd újra a bejelentkezést.';
 
   @override
   String get errorServerUrlNotConfigured =>
@@ -194,7 +194,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get errorSessionExpired =>
-      'A munkamenete lejárt. Jelentkezzen be újra.';
+      'A munkameneted lejárt. Jelentkezz be újra.';
 
   @override
   String get errorSsoTokenExchangeError =>
@@ -215,7 +215,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get errorRequestTimeout =>
-      'A kérés időtúllépést eredményezett. Ellenőrizze a kapcsolatot, és próbálja újra.';
+      'A kérés túllépte az időkorlátot. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
   String get errorSecureStorageDeleteFailed =>
@@ -254,7 +254,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get logoutConfirmTitle => 'Kijelentkezés';
 
   @override
-  String get logoutConfirmMessage => 'Biztosan ki szeretne jelentkezni?';
+  String get logoutConfirmMessage => 'Biztosan ki szeretnél jelentkezni?';
 
   @override
   String get logoutServerFailedWarning =>
@@ -279,13 +279,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get username => 'Felhasználónév';
 
   @override
-  String get usernameHint => 'Adja meg a felhasználónevét';
+  String get usernameHint => 'Add meg a felhasználóneved';
 
   @override
   String get password => 'Jelszó';
 
   @override
-  String get passwordHint => 'Adja meg a jelszavát';
+  String get passwordHint => 'Add meg a jelszavad';
 
   @override
   String get showPassword => 'Jelszó megjelenítése';
@@ -297,10 +297,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get mfaCode => 'MFA-kód';
 
   @override
-  String get mfaCodeHint => 'Adja meg a 6 jegyű kódot';
+  String get mfaCodeHint => 'Add meg a 6 jegyű kódot';
 
   @override
-  String get mfaCodeRequired => 'Adja meg az MFA-kódot';
+  String get mfaCodeRequired => 'Add meg az MFA-kódot';
 
   @override
   String get verify => 'Ellenőrzés';
@@ -313,7 +313,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez törli a tevékenység rögzített pontjait.';
 
   @override
-  String get activityDiscardConfirmTitle => 'Elveti a tevékenységet?';
+  String get activityDiscardConfirmTitle => 'Elveted a tevékenységet?';
 
   @override
   String get activityLocationPermissionDenied =>
@@ -321,7 +321,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get activityLocationPermissionDeniedForever =>
-      'A helymeghatározási engedély le van tiltva. Nyissa meg a beállításokat a helyhozzáférés engedélyezéséhez.';
+      'A helymeghatározási engedély le van tiltva. Nyisd meg a beállításokat, és engedélyezd a helyhozzáférést.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -373,7 +373,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityExportGpxSubject => 'Strivara tevékenység GPX';
 
   @override
-  String get activityDeleteLocalConfirmTitle => 'Törli a helyi tevékenységet?';
+  String get activityDeleteLocalConfirmTitle => 'Törlöd a helyi tevékenységet?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
@@ -384,11 +384,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get activityBackgroundPermissionTitle =>
-      'Engedélyezi a háttérben történő követést?';
+      'Engedélyezed a háttérben történő követést?';
 
   @override
   String get activityBackgroundPermissionMessage =>
-      'Az Strivaranek a háttérben lévő helymeghatározást Mindig értékre kell állítani, hogy a rögzítés folytatódjon, amikor az alkalmazás a háttérben van, a képernyő zárolva van, vagy alkalmazást vált.';
+      'A Strivarának a háttérben is Mindig helyhozzáférés kell, hogy a rögzítés folytatódjon, ha az alkalmazás a háttérben van, a képernyő zárolva van, vagy másik alkalmazásra váltasz.';
 
   @override
   String get activityBackgroundPermissionContinue => 'Folytatás';
@@ -403,14 +403,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get activityBackgroundPermissionSettingsMessage =>
-      'A háttérben vagy zárolt képernyővel történő megbízható rögzítéshez nyissa meg a Beállításokat, és állítsa a Helymeghatározást Mindig értékre az Strivara számára.';
+      'A háttérben vagy zárolt képernyővel történő megbízható rögzítéshez nyisd meg a Beállításokat, és állítsd a Helymeghatározást Mindig értékre a Strivara számára.';
 
   @override
   String get activityTrackingNotificationTitle => 'Tevékenység rögzítése';
 
   @override
   String get activityTrackingNotificationText =>
-      'Az Strivara követi a helyzetét a tevékenység rögzítéséhez.';
+      'A Strivara követi a helyzeted a tevékenység rögzítéséhez.';
 
   @override
   String get activityStatDistance => 'Távolság';
@@ -456,10 +456,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get activityStopConfirmMessage =>
-      'Válassza ki, hogy megtartja vagy elveti ezt a felvételt.';
+      'Válaszd ki, hogy megtartod vagy elveted ezt a felvételt.';
 
   @override
-  String get activityStopConfirmTitle => 'Befejezi a tevékenységet?';
+  String get activityStopConfirmTitle => 'Befejezed a tevékenységet?';
 
   @override
   String get activityStopping => 'Leállítás';
@@ -792,7 +792,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get webViewServerRequired =>
-      'Csatlakozz egy szerverhez az Strivara megnyitásához.';
+      'Csatlakozz egy kiszolgálóhoz a Strivara megnyitásához.';
 
   @override
   String webViewDownloadSaved(String name) {
@@ -907,7 +907,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get signInConnectServerSubtitle =>
-      'Rögzítsen offline most, és szinkronizálja a tevékenységeit később';
+      'Rögzíts offline most, és szinkronizáld a tevékenységeidet később';
 
   @override
   String get serverSettingsTitle => 'Kiszolgálóbeállítások';
@@ -924,7 +924,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get notConfigured => 'Nincs beállítva';
 
   @override
-  String get notLoggedIn => 'Nincs bejelentkezve';
+  String get notLoggedIn => 'Nem vagy bejelentkezve';
 
   @override
   String get serverUrl => 'Kiszolgáló URL-címe';
@@ -940,7 +940,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get warnHttpServerUrlMessage =>
-      'Ez a kiszolgáló URL-címe egyszerű HTTP-t használ. A bejelentkezési adatait és adatait titkosítás nélkül továbbítja. Csak akkor folytassa, ha megérti és elfogadja a kockázatot.';
+      'Ez a kiszolgáló címe sima HTTP-t használ. A bejelentkezési adataid titkosítás nélkül mennek át. Csak akkor folytasd, ha érted és elfogadod a kockázatot.';
 
   @override
   String get warnHttpServerUrlConfirm => 'Folytatás mindenképp';
@@ -956,7 +956,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tileServerHostWarningMessage =>
-      'A csempekiszolgáló gazdagépe eltér az Strivara-kiszolgáló gazdagépétől. A csempék egy harmadik féltől származó kiszolgálóról töltődnek be. Szeretné folytatni?';
+      'A csempekiszolgáló gazdagépe eltér a Strivara-kiszolgálóétól. A csempék egy harmadik féltől töltődnek. Folytatod?';
 
   @override
   String get savedSuccessfully => 'A beállítások sikeresen elmentve';
@@ -973,8 +973,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diagnostics => 'Diagnosztika';
 
   @override
-  String get diagnosticsSubtitle =>
-      'Helyi események és hibajelentések az eszközön';
+  String get diagnosticsSubtitle => 'Közeli érzékelők párosítási jelentése';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1000,7 +999,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diagnosticsDisabled =>
-      'A diagnosztika gyűjtése ki van kapcsolva. Kapcsolja be az alkalmazás eseményeinek és hibáinak rögzítéséhez ezen az eszközön.';
+      'A diagnosztika gyűjtése ki van kapcsolva. Kapcsold be, ha ezen az eszközön rögzíteni szeretnéd az alkalmazás eseményeit és hibáit.';
 
   @override
   String get diagnosticsEmpty => 'Még nem rögzült diagnosztikai adat.';
@@ -1063,7 +1062,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthSyncSettingsSubtitle =>
-      'Importáljon edzéseket egészségügyi platformjáról';
+      'Importálj edzéseket az egészségügyi platformodról';
 
   @override
   String get healthSyncScreenTitle => 'Egészségügyi szinkron';
@@ -1107,17 +1106,17 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthAccessSystemManagedNotice =>
-      'A HealthKit nem hozza nyilvánosságra, hogy az Strivara mely adatokat tud olvasni. Tekintse át a hozzáférést az Egészség alkalmazásban.';
+      'A HealthKit nem árulja el, hogy a Strivara mely adatokat tudja olvasni. Az Egészség alkalmazásban nézd át a hozzáférést.';
 
   @override
-  String get healthAccessReview => 'Tekintse át az egészségügyi hozzáférést';
+  String get healthAccessReview => 'Egészségügyi hozzáférés áttekintése';
 
   @override
   String get healthAccessOpenHealthConnect => 'Health Connect megnyitása';
 
   @override
   String get healthAccessOpenDescription =>
-      'Kapcsolja össze a Strivarát a Health Connecttel az edzések importálásához és a rögzített aktivitások visszaírásához. Az engedélyek ehhez az alkalmazáshoz tartoznak.';
+      'Kapcsold össze a Strivarát a Health Connecttel az edzések importálásához és a rögzített aktivitások visszaírásához. Az engedélyek ehhez az alkalmazáshoz tartoznak.';
 
   @override
   String get healthAccessDisconnectInProviderHint =>
@@ -1131,32 +1130,32 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthAccessDisconnectTitle =>
-      'Leválasztja az egészségügyi adatokat?';
+      'Leválasztod az egészségügyi adatokat?';
 
   @override
   String get healthAccessDisconnectMessage =>
-      'Az automatikus importálás és a helyi importálási előzmények ennél a szervernél alaphelyzetbe állnak. A meglévő tevékenységek megmaradnak az előzményekben.';
+      'Az automatikus importálás és a helyi importálási előzmények ennél a kiszolgálónál alaphelyzetbe állnak. A meglévő tevékenységek megmaradnak az előzményekben.';
 
   @override
   String get healthAccessReviewIosInstructions =>
-      'Nyissa meg az Egészség alkalmazást, koppintson a profilképére, majd az Alkalmazások és szolgáltatások elemre. Válassza az Strivarat, és frissítse az adatkategóriákat.';
+      'Nyisd meg az Egészség alkalmazást, koppints a profilképedre, majd az Alkalmazások és szolgáltatások elemre. Válaszd a Strivarát, és frissítsd az adatkategóriákat.';
 
   @override
   String get healthSyncAuthorize => 'Csatlakozás egészségügyi adatokhoz';
 
   @override
-  String get healthSyncInstallProvider => 'Telepítse a Health Connectet';
+  String get healthSyncInstallProvider => 'Health Connect telepítése';
 
   @override
   String get healthSyncInstallProviderDescription =>
-      'Az edzések szinkronizálásához a Health Connect szükséges. A folytatáshoz telepítse.';
+      'Az edzések szinkronizálásához a Health Connect szükséges. A folytatáshoz telepítsd.';
 
   @override
   String get healthSyncUnsupported =>
       'Az állapotszinkronizálás nem érhető el ezen az eszközön.';
 
   @override
-  String get healthSyncSelectAll => 'Válassza ki az összeset';
+  String get healthSyncSelectAll => 'Összes kijelölése';
 
   @override
   String get healthSyncClearSelection => 'Töröl';
@@ -1184,10 +1183,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
-      'Néhány edzéshez a Strivara nem tud GPS-útvonalat olvasni. Az Egészség alkalmazásban nyissa meg a profilját, majd Alkalmazások és szolgáltatások → Strivara, és engedélyezze az edzési útvonalakat. A távolsággal vagy kalóriával rendelkező edzések útvonal nélkül is importálhatók.';
+      'Néhány edzéshez a Strivara nem tud GPS-útvonalat olvasni. Az Egészség alkalmazásban nyisd meg a profilod, majd az Alkalmazások és szolgáltatások → Strivara menüt, és engedélyezd az edzési útvonalakat. A távolsággal vagy kalóriával rendelkező edzések útvonal nélkül is importálhatók.';
 
   @override
-  String get healthSyncReviewAccess => 'Tekintse át a hozzáférést';
+  String get healthSyncReviewAccess => 'Hozzáférés áttekintése';
 
   @override
   String get healthSyncAutoSyncTitle =>
@@ -1358,7 +1357,8 @@ class AppLocalizationsHu extends AppLocalizations {
       'Küldj összeomlás- és hibajelentéseket egy diagnosztikai kiszolgálóra. Ez független a helyi diagnosztikától; bekapcsolhatod mindkettőt, az egyiket vagy egyiket sem.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive =>
+      'Az összeomlásjelentések elküldése folyamatban van.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1436,11 +1436,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'A kiszolgáló nem biztonságos kapcsolatra akart átirányítani. A kérést blokkoltuk, hogy a bejelentkezési adataid védve maradjanak.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'A kiszolgáló túl sokszor irányított át. Ellenőrizd a kiszolgáló címét.';
 
   @override
   String get audioAnnouncementsTitle => 'Hangos bejelentések';

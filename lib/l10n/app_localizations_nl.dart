@@ -770,7 +770,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get activityHistoryPointCount => 'GPS-punten';
 
   @override
-  String get activityHistoryUploadStatusLabel => 'Upload';
+  String get activityHistoryUploadStatusLabel => 'Uploaden';
 
   @override
   String get activityHistoryGpxStatus => 'GPX-bestand';
@@ -826,7 +826,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsTab => 'Instellingen';
 
   @override
-  String get buyMeACoffee => 'Trakteer me op een koffie';
+  String get buyMeACoffee => 'Nodig me uit voor een koffie';
 
   @override
   String get settingsScreen => 'Instellingen';
@@ -957,18 +957,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Toon hartslag op de kaart tijdens het opnemen';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Zwevend hartslaglabel boven de kaart tijdens een activiteit';
 
   @override
   String get diagnostics => 'Diagnostiek';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Bluetooth-koppelingsrapport van sensoren in de buurt';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1353,7 +1353,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Verstuur crash- en foutrapporten naar een diagnoseserver. Dit staat los van lokale diagnostiek; je kunt beide, één of geen van beide inschakelen.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Crashrapporten worden verzonden.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>

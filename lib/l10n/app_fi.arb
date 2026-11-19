@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "fi",
   "activityStatMaxSpeed": "Huippunopeus",
   "activityStatElevationGain": "Nousu",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Eri laattapalvelimen isäntä",
   "tileServerHostWarningMessage": "Laattapalvelimen isäntä on eri kuin Strivara-palvelimesi isäntä. Laatat ladataan kolmannen osapuolen palvelimelta. Haluatko jatkaa?",
   "savedSuccessfully": "Asetukset tallennettu onnistuneesti",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Näytä syke kartalla tallennuksen aikana",
+  "mapShowHeartRateDuringRecordingSubtitle": "Kelluva sykeilmaisin kartan yläpuolella aktiviteetin aikana",
   "diagnostics": "Diagnostiikka",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Bluetooth-paritusraportti lähellä olevista antureista",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Linkkiä ei voitu avata",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Etäkaatumisraportointi",
   "diagnosticsRemoteEnable": "Lähetä kaatumisraportteja",
   "diagnosticsRemoteEnableSubtitle": "Lähetä kaatumis- ja virheraportteja diagnostiikkapalvelimelle. Tämä on erillään paikallisesta diagnostiikasta; voit ottaa käyttöön molemmat, toisen tai ei kumpaakaan.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Kaatumisraportteja lähetetään.",
   "diagnosticsRemoteNeedsServer": "Etäkaatumisraportointi ei ole käytettävissä tässä versiossa.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Palvelin yritti ohjata yhteyden turvattomaan osoitteeseen. Pyyntö estettiin, jotta kirjautumistietosi pysyvät suojassa.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Palvelin ohjasi pyyntöä liian monta kertaa. Tarkista palvelimen osoite.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

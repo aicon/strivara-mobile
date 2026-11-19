@@ -1866,7 +1866,7 @@ abstract class AppLocalizations {
   /// Diagnostics settings navigation subtitle - Used in: settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Local events and crash reports on this device'**
+  /// **'Bluetooth pairing report for nearby sensors'**
   String get diagnosticsSubtitle;
 
   /// Settings entry that opens this fork's public GitHub repository - Used in: settings_screen.dart
@@ -2538,7 +2538,7 @@ abstract class AppLocalizations {
   /// Status shown when remote crash reporting is active - Used in: diagnostics_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Crash reports are being sent'**
+  /// **'Crash reports are being sent.'**
   String get diagnosticsRemoteActive;
 
   /// Status shown when remote crash reporting is on but this build has no managed diagnostics endpoint - Used in: diagnostics_screen.dart

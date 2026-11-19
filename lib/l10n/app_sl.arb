@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "sl",
   "activityStatMaxSpeed": "Najv. hitrost",
   "activityStatElevationGain": "Vzpon",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Drug gostitelj strežnika ploščic",
   "tileServerHostWarningMessage": "Gostitelj strežnika ploščic se razlikuje od gostitelja vašega strežnika Strivara. Ploščice bodo naložene s strežnika tretje osebe. Želite nadaljevati?",
   "savedSuccessfully": "Nastavitve so uspešno shranjene",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Prikaži utrip na zemljevidu med snemanjem",
+  "mapShowHeartRateDuringRecordingSubtitle": "Plavajoči kazalnik utripa nad zemljevidom med aktivnostjo",
   "diagnostics": "Diagnostika",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Poročilo o seznanjanju Bluetooth bližnjih senzorjev",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Povezave ni mogoče odpreti",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Oddaljeno poročanje o zrušitvah",
   "diagnosticsRemoteEnable": "Pošiljaj poročila o zrušitvah",
   "diagnosticsRemoteEnableSubtitle": "Pošiljaj poročila o zrušitvah in napakah na diagnostični strežnik. To je ločeno od lokalne diagnostike; omogočiš lahko oboje, eno ali nič.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Poročila o sesutjih se pošiljajo.",
   "diagnosticsRemoteNeedsServer": "Oddaljeno poročanje o zrušitvah v tej različici ni na voljo.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Strežnik je poskusil preusmeriti na nezavarovano povezavo. Zahteva je bila blokirana, da ostanejo tvoji prijavni podatki zaščiteni.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Strežnik je preusmeril prevečkrat. Preveri naslov strežnika.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:strivara/l10n/app_localizations.dart';
 import 'package:strivara/core/constants/ui_constants.dart';
 import 'package:strivara/core/services/app_scope.dart';
 import 'package:strivara/features/sensors/diagnostics/ble_diagnostic_session.dart';
@@ -11,7 +12,7 @@ import 'package:universal_ble/universal_ble.dart';
 
 /// Isolated universal_ble probe UI. Does not use SensorService / adapters.
 ///
-/// Entry: Settings → Sensors → "BLE diagnostic".
+/// Entry: Settings → Diagnostics.
 class BleDiagnosticScreen extends StatefulWidget {
   const BleDiagnosticScreen({super.key});
 
@@ -24,7 +25,7 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
   final _logScroll = ScrollController();
   final List<BleDiagnosticLogEntry> _logs = <BleDiagnosticLogEntry>[];
   List<BleDevice> _devices = const [];
-  int? _bpm;
+  final Map<String, String> _readings = <String, String>{};
   DateTime? _connectedSince;
   Timer? _stabilityTicker;
   Duration _connectedFor = Duration.zero;
@@ -33,7 +34,7 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
   bool _busy = false;
   StreamSubscription<BleDiagnosticLogEntry>? _logSub;
   StreamSubscription<List<BleDevice>>? _devicesSub;
-  StreamSubscription<int>? _bpmSub;
+  StreamSubscription<BleDiagnosticReading>? _readingsSub;
 
   @override
   void initState() {
@@ -50,8 +51,8 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
     _devicesSub = _session.devicesStream.listen((devices) {
       setState(() => _devices = devices);
     });
-    _bpmSub = _session.bpmStream.listen((bpm) {
-      setState(() => _bpm = bpm);
+    _readingsSub = _session.readingsStream.listen((reading) {
+      setState(() => _readings[reading.label] = reading.value);
     });
     unawaited(_quiesceProductionSensors());
   }
@@ -59,7 +60,8 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
   /// Stops app-lifetime SensorService scans/links so they cannot race this probe.
   Future<void> _quiesceProductionSensors() async {
     try {
-      final services = AppScope.servicesOf(context, listen: false);
+      final services = AppScope.maybeServicesOf(context, listen: false);
+      if (services == null) return;
       for (final sensor in services.sensorServices.values) {
         await sensor.stopScan();
         final status = sensor.status;
@@ -92,7 +94,7 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
     _stabilityTicker?.cancel();
     _logSub?.cancel();
     _devicesSub?.cancel();
-    _bpmSub?.cancel();
+    _readingsSub?.cancel();
     _logScroll.dispose();
     unawaited(_session.dispose());
     super.dispose();
@@ -139,14 +141,6 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
     _connectedFor = Duration.zero;
   }
 
-  bool _isPriorityDevice(BleDevice device) {
-    final name = (device.name ?? '').toLowerCase();
-    return name.contains('a370') ||
-        name.contains('polar') ||
-        name.contains('wahoo') ||
-        name.contains('tickr');
-  }
-
   Future<void> _copyLogs() async {
     final text = _logs.map((e) => e.line).join('\n');
     await Clipboard.setData(ClipboardData(text: text));
@@ -161,17 +155,20 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final hungarian = Localizations.localeOf(context).languageCode == 'hu';
     final connectedId = _session.connectedDeviceId;
     final stableOk = _connectedFor >= const Duration(minutes: 5);
 
     return AdaptiveScaffold(
-      title: 'BLE diagnostic',
+      title: l10n.diagnosticsTitle,
       body: ListView(
         padding: const EdgeInsets.all(UIConstants.paddingStandard),
         children: [
           Text(
-            'Isolated universal_ble probe (same pinned package). '
-            'Primary targets: Polar A370, Wahoo chest strap.',
+            hungarian
+                ? 'Bármely Bluetooth-eszköz vizsgálata. A napló felsorolja a szolgáltatásokat és a jellemzőket, és kiolvassa a pulzust, a teljesítményt, a pedálütemet és az akkumulátort, ha az eszköz közli.'
+                : 'Inspect any Bluetooth device. The log lists services and characteristics, and reads heart rate, power, cadence, and battery when the device provides them.',
             style: theme.textTheme.bodyMedium,
           ),
           if (_statusMessage != null) ...[
@@ -195,7 +192,7 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
                     : () => _run(_session.checkPermissions),
               ),
               AdaptiveButton(
-                label: _filterHr ? '2. Scan 180D' : '2. Scan all',
+                label: _filterHr ? '2. Scan fitness' : '2. Scan all',
                 onPressed: _busy
                     ? null
                     : () => _run(
@@ -205,7 +202,7 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
                       ),
               ),
               AdaptiveButton(
-                label: 'Filter HR',
+                label: _filterHr ? 'Fitness only' : 'All devices',
                 variant: AdaptiveButtonVariant.secondary,
                 onPressed: _busy
                     ? null
@@ -224,7 +221,7 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
                     : () => _run(() async {
                         await _session.disconnect();
                         _stopStabilityClock();
-                        setState(() => _bpm = null);
+                        setState(_readings.clear);
                       }),
               ),
               AdaptiveButton(
@@ -241,12 +238,23 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Live HR', style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 4),
                   Text(
-                    _bpm == null ? '— bpm' : '$_bpm bpm',
-                    style: theme.textTheme.headlineMedium,
+                    hungarian ? 'Élő értékek' : 'Live values',
+                    style: theme.textTheme.titleMedium,
                   ),
+                  const SizedBox(height: 4),
+                  if (_readings.isEmpty)
+                    Text(
+                      hungarian ? 'Még nincs mérés.' : 'No measurement yet.',
+                      style: theme.textTheme.headlineSmall,
+                    )
+                  else
+                    ..._readings.entries.map(
+                      (entry) => Text(
+                        '${entry.key}: ${entry.value}',
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                    ),
                   Text(
                     connectedId == null
                         ? 'Not connected'
@@ -266,7 +274,9 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
           ),
           const SizedBox(height: UIConstants.paddingStandard),
           Text(
-            'Devices (${_devices.length}) — tap to connect + subscribe 2A37',
+            hungarian
+                ? 'Eszközök (${_devices.length}) — koppints a vizsgálathoz'
+                : 'Devices (${_devices.length}) — tap to inspect',
             style: theme.textTheme.titleSmall,
           ),
           const SizedBox(height: UIConstants.paddingSmall),
@@ -274,22 +284,16 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
             const Text('No devices yet. Start a scan.')
           else
             ..._devices.map((device) {
-              final priority = _isPriorityDevice(device);
               final name = (device.name == null || device.name!.trim().isEmpty)
                   ? '(no name)'
                   : device.name!;
               final isThis = connectedId == device.deviceId;
               return ListTile(
                 dense: true,
-                selected: priority,
-                title: Text(
-                  name,
-                  style: TextStyle(
-                    fontWeight: priority ? FontWeight.bold : FontWeight.normal,
-                  ),
-                ),
+                title: Text(name),
                 subtitle: Text(
-                  'id=${device.deviceId}\nrssi=${device.rssi ?? "?"}',
+                  'id=${device.deviceId}\nrssi=${device.rssi ?? "?"} '
+                  'services=${device.services.length}',
                 ),
                 isThreeLine: true,
                 trailing: isThis
@@ -304,7 +308,8 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
                 onTap: _busy
                     ? null
                     : () => _run(() async {
-                        await _session.connectAndSubscribeHr(device);
+                        setState(_readings.clear);
+                        await _session.connectAndInspect(device);
                         _startStabilityClock();
                         setState(() {});
                       }),

@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "it",
   "activityStatMaxSpeed": "Velocità massima",
   "activityStatElevationGain": "Dislivello positivo",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Host del server dei tasselli diverso",
   "tileServerHostWarningMessage": "L'host del server dei tasselli è diverso dall'host del tuo server Strivara. I tasselli saranno caricati da un server di terze parti. Vuoi continuare?",
   "savedSuccessfully": "Impostazioni salvate correttamente",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Mostra la frequenza cardiaca sulla mappa durante la registrazione",
+  "mapShowHeartRateDuringRecordingSubtitle": "Indicatore mobile della frequenza cardiaca sopra la mappa durante un'attività",
   "diagnostics": "Diagnostica",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Rapporto di associazione Bluetooth dei sensori vicini",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Impossibile aprire il collegamento",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Segnalazione arresti anomali da remoto",
   "diagnosticsRemoteEnable": "Invia segnalazioni di arresto anomalo",
   "diagnosticsRemoteEnableSubtitle": "Invia segnalazioni di arresti anomali ed errori a un server di diagnostica. È indipendente dalla diagnostica locale; puoi attivare entrambe, una o nessuna.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Gli rapporti sugli arresti anomali sono in invio.",
   "diagnosticsRemoteNeedsServer": "La segnalazione di arresti anomali da remoto non è disponibile in questa versione.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",

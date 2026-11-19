@@ -4,6 +4,48 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.11.6+40] - 2026-11-19
+
+### Fixed
+
+- Map GPS starts the position stream as soon as location is allowed. The first fix is no longer a gate, so a fresh install does not wait on a one-shot request until the process is killed.
+- Granting location after the map is open, or returning from the background, retries that single stream. A stream error clears the subscription first. GPS off or a denied permission stops the center spinner.
+- No location time limit. A timeout cancels the Android fused one-shot.
+
+### Changed
+
+- Android startup asks only for while-in-use location. The recording foreground service covers background tracking.
+- Release APKs are arm64-v8a only.
+- Settings → Diagnostics is the Bluetooth pairing report for nearby sensors.
+- The support line is “Hívj meg egy kávéra”. English stays “Buy me a coffee”.
+
+### Notes
+
+- Published release after 0.11.3+37. Install the arm64 APK on a clean install, grant while-in-use, wait for the first fix, then leave the app and return.
+
+## [v0.11.5+39] - 2026-11-19
+
+### Fixed
+
+- Map GPS no longer cancels the Android location request. The 8s `timeLimit` aborted a cold fix and the process then produced no positions until it was force-stopped. The pill stays on the first fix (standing still does not turn it back into a spinner), and resume only reattaches the position stream.
+
+### Notes
+
+- Local signed arm64 APK only. Replaces 0.11.4+38.
+
+## [v0.11.4+38] - 2026-11-19
+
+### Fixed
+
+- GPS fixes are processed off the main thread, and the map no longer rebuilds on every point or blocks the screen while waiting for a fix.
+- Android no longer asks for "Always" location at startup. While-in-use plus the recording foreground service is enough, matching the original permission model.
+- Release APKs are arm64-v8a only. armeabi-v7a is not built locally or published on GitHub.
+- Hungarian UI copy uses informal address throughout; leftover English strings in other locales are translated.
+
+### Notes
+
+- Local signed build only. Tag: not published.
+
 ## [v0.11.3+37] - 2026-11-18
 
 ### Fixed

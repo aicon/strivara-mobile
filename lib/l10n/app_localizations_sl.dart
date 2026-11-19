@@ -957,18 +957,18 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Prikaži utrip na zemljevidu med snemanjem';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Plavajoči kazalnik utripa nad zemljevidom med aktivnostjo';
 
   @override
   String get diagnostics => 'Diagnostika';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Poročilo o seznanjanju Bluetooth bližnjih senzorjev';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1354,7 +1354,7 @@ class AppLocalizationsSl extends AppLocalizations {
       'Pošiljaj poročila o zrušitvah in napakah na diagnostični strežnik. To je ločeno od lokalne diagnostike; omogočiš lahko oboje, eno ali nič.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Poročila o sesutjih se pošiljajo.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1432,11 +1432,11 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Strežnik je poskusil preusmeriti na nezavarovano povezavo. Zahteva je bila blokirana, da ostanejo tvoji prijavni podatki zaščiteni.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Strežnik je preusmeril prevečkrat. Preveri naslov strežnika.';
 
   @override
   String get audioAnnouncementsTitle => 'Zvočna obvestila';

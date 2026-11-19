@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "nb",
   "activityStatMaxSpeed": "Maks. fart",
   "activityStatElevationGain": "Stigning",
@@ -176,7 +176,7 @@
   "widgetPaused": "Pauset",
   "myLocation": "Min posisjon",
   "settingsTab": "Innstillinger",
-  "buyMeACoffee": "Spander en kaffe på meg",
+  "buyMeACoffee": "Inviter meg på en kaffe",
   "settingsScreen": "Innstillinger",
   "language": "Språk",
   "languageSystemDefault": "Systemstandard",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Annen flisserververt",
   "tileServerHostWarningMessage": "Verten til flisserveren er forskjellig fra verten til Strivara-serveren din. Fliser lastes fra en tredjepartsserver. Vil du fortsette?",
   "savedSuccessfully": "Innstillingene ble lagret",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Vis puls på kartet under opptak",
+  "mapShowHeartRateDuringRecordingSubtitle": "Svevende pulsmarkør over kartet under en aktivitet",
   "diagnostics": "Diagnostikk",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Bluetooth-paringsrapport for sensorer i nærheten",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Kunne ikke åpne lenken",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Ekstern krasjrapportering",
   "diagnosticsRemoteEnable": "Send krasjrapporter",
   "diagnosticsRemoteEnableSubtitle": "Send krasj- og feilrapporter til en diagnoseserver. Dette er atskilt fra lokal diagnostikk; du kan slå på begge, én eller ingen.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Krasjrapporter sendes.",
   "diagnosticsRemoteNeedsServer": "Ekstern krasjrapportering er ikke tilgjengelig i denne versjonen.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Serveren prøvde å omdirigere til en usikker tilkobling. Forespørselen ble blokkert for å beskytte påloggingsinformasjonen din.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Serveren omdirigerte for mange ganger. Sjekk serveradressen.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

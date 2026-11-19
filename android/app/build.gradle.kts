@@ -71,6 +71,10 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        ndk {
+            // Phone builds are arm64 only. Do not produce armeabi-v7a APKs.
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     signingConfigs {

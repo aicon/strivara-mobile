@@ -955,18 +955,18 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Rādīt pulsu kartē ieraksta laikā';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Peldošs pulsa rādītājs virs kartes aktivitātes laikā';
 
   @override
   String get diagnostics => 'Diagnostika';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Tuvumā esošo sensoru Bluetooth savienošanas pārskats';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1348,7 +1348,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'Sūtiet avāriju un kļūdu ziņojumus uz diagnostikas serveri. Tas ir neatkarīgs no vietējās diagnostikas; varat iespējot abus, vienu vai nevienu.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Tiek sūtītas avāriju atskaites.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1426,11 +1426,11 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Serveris mēģināja novirzīt uz nedrošu savienojumu. Pieprasījums tika bloķēts, lai aizsargātu tavus pieteikšanās datus.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Serveris novirzīja pārāk daudz reižu. Pārbaudi servera adresi.';
 
   @override
   String get audioAnnouncementsTitle => 'Balss paziņojumi';

@@ -830,7 +830,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsTab => 'Inställningar';
 
   @override
-  String get buyMeACoffee => 'Bjud mig på en kaffe';
+  String get buyMeACoffee => 'Bjud in mig på en kaffe';
 
   @override
   String get settingsScreen => 'Inställningar';
@@ -958,18 +958,18 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Visa puls på kartan under inspelning';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Flytande pulsmarkör ovanför kartan under en aktivitet';
 
   @override
   String get diagnostics => 'Diagnostik';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Bluetooth-parningsrapport för sensorer i närheten';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1349,7 +1349,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Skicka krasch- och felrapporter till en diagnostikserver. Detta är skilt från lokal diagnostik; du kan aktivera båda, en eller ingen.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Kraschrapporter skickas.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1427,11 +1427,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Servern försökte omdirigera till en osäker anslutning. Förfrågan blockerades för att skydda dina inloggningsuppgifter.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Servern omdirigerade för många gånger. Kontrollera serveradressen.';
 
   @override
   String get audioAnnouncementsTitle => 'Röstmeddelanden';

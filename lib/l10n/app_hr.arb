@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "hr",
   "activityStatMaxSpeed": "Maks. brzina",
   "activityStatElevationGain": "Uspon",
@@ -176,7 +176,7 @@
   "widgetPaused": "Pauzirano",
   "myLocation": "Moja lokacija",
   "settingsTab": "Postavke",
-  "buyMeACoffee": "Časti me kavom",
+  "buyMeACoffee": "Pozovi me na kavu",
   "settingsScreen": "Postavke",
   "language": "Jezik",
   "languageSystemDefault": "Zadano prema sustavu",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Drugačiji host poslužitelja pločica",
   "tileServerHostWarningMessage": "Host poslužitelja pločica razlikuje se od hosta vašeg Strivara poslužitelja. Pločice će se učitati s poslužitelja treće strane. Želite li nastaviti?",
   "savedSuccessfully": "Postavke su uspješno spremljene",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Prikaži puls na karti tijekom snimanja",
+  "mapShowHeartRateDuringRecordingSubtitle": "Plutajući pokazivač pulsa iznad karte tijekom aktivnosti",
   "diagnostics": "Dijagnostika",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Izvješće o Bluetooth uparivanju senzora u blizini",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Poveznicu nije moguće otvoriti",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Udaljeno prijavljivanje rušenja",
   "diagnosticsRemoteEnable": "Šalji izvješća o rušenju",
   "diagnosticsRemoteEnableSubtitle": "Šalji izvješća o rušenjima i pogreškama na dijagnostički poslužitelj. Neovisno je o lokalnoj dijagnostici; možeš uključiti oboje, jedno ili ništa.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Šalju se izvješća o rušenju.",
   "diagnosticsRemoteNeedsServer": "Udaljeno prijavljivanje rušenja nije dostupno u ovoj verziji.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Poslužitelj je pokušao preusmjeriti na nesigurnu vezu. Zahtjev je blokiran kako bi se zaštitili tvoji podaci za prijavu.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Poslužitelj je preusmjerio previše puta. Provjeri adresu poslužitelja.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

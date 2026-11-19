@@ -343,11 +343,11 @@ void main() {
         ),
       );
 
-      await tester.pump();
+      await _pumpMapFrame(tester);
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-      platform.completePosition();
+      platform.addPosition(testPosition(latitude: 41.1579, longitude: -8.6291));
       await _pumpMapFrame(tester);
 
       expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -376,6 +376,10 @@ void main() {
             activityController: activityController,
           ),
         ),
+      );
+      await _pumpMapFrame(tester);
+      platform.addPosition(
+        testPosition(latitude: 41.1579, longitude: -8.6291),
       );
       await _pumpMapFrame(tester);
 

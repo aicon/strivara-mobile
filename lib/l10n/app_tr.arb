@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "tr",
   "activityStatMaxSpeed": "Maks. hız",
   "activityStatElevationGain": "Yükselti kazancı",
@@ -176,7 +176,7 @@
   "widgetPaused": "Duraklatıldı",
   "myLocation": "Konumum",
   "settingsTab": "Ayarlar",
-  "buyMeACoffee": "Bana bir kahve ısmarla",
+  "buyMeACoffee": "Beni bir kahveye davet et",
   "settingsScreen": "Ayarlar",
   "language": "Dil",
   "languageSystemDefault": "Sistem varsayılanı",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Farklı döşeme sunucusu ana bilgisayarı",
   "tileServerHostWarningMessage": "Döşeme sunucusu ana bilgisayarı, Strivara sunucunuzun ana bilgisayarından farklı. Döşemeler üçüncü taraf bir sunucudan yüklenecek. Devam etmek istiyor musunuz?",
   "savedSuccessfully": "Ayarlar başarıyla kaydedildi",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Kayıt sırasında nabzı haritada göster",
+  "mapShowHeartRateDuringRecordingSubtitle": "Etkinlik sırasında haritanın üzerinde yüzen nabız göstergesi",
   "diagnostics": "Tanılama",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Yakındaki sensörler için Bluetooth eşleştirme raporu",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Bağlantı açılamadı",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Uzaktan çökme raporlama",
   "diagnosticsRemoteEnable": "Çökme raporları gönder",
   "diagnosticsRemoteEnableSubtitle": "Çökme ve hata raporlarını bir tanılama sunucusuna gönder. Bu, yerel tanılamadan bağımsızdır; ikisini de, birini ya da hiçbirini etkinleştirebilirsin.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Çökme raporları gönderiliyor.",
   "diagnosticsRemoteNeedsServer": "Uzaktan çökme raporlama bu sürümde kullanılamıyor.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Sunucu güvenli olmayan bir bağlantıya yönlendirmeye çalıştı. İsteğin, giriş bilgilerini korumak için engellendi.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Sunucu çok fazla yönlendirme yaptı. Sunucu adresini kontrol et.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

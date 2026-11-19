@@ -779,7 +779,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsTab => '设置';
 
   @override
-  String get buyMeACoffee => '请我喝杯咖啡';
+  String get buyMeACoffee => '邀请我喝杯咖啡';
 
   @override
   String get settingsScreen => '设置';
@@ -903,19 +903,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get savedSuccessfully => '设置已成功保存';
 
   @override
-  String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+  String get mapShowHeartRateDuringRecording => '记录时在地图上显示心率';
 
   @override
-  String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+  String get mapShowHeartRateDuringRecordingSubtitle => '活动期间地图上方的浮动心率标记';
 
   @override
   String get diagnostics => '诊断';
 
   @override
-  String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+  String get diagnosticsSubtitle => '附近传感器的蓝牙配对报告';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1282,7 +1279,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '将崩溃和错误报告发送到诊断服务器。这与本地诊断相互独立；您可以同时启用两者、其中之一或都不启用。';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => '正在发送崩溃报告。';
 
   @override
   String get diagnosticsRemoteNeedsServer => '此版本不支持远程崩溃报告。';
@@ -1359,11 +1356,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      '服务器试图重定向到不安全的连接。为保护你的登录信息，该请求已被阻止。';
 
   @override
-  String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+  String get errorTooManyRedirects => '服务器重定向次数过多。请检查服务器地址。';
 
   @override
   String get audioAnnouncementsTitle => '语音播报';
@@ -2035,7 +2031,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsTab => '設定';
 
   @override
-  String get buyMeACoffee => '請我喝杯咖啡';
+  String get buyMeACoffee => '邀請我喝杯咖啡';
 
   @override
   String get settingsScreen => '設定';
@@ -2159,19 +2155,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get savedSuccessfully => '設定已成功儲存';
 
   @override
-  String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+  String get mapShowHeartRateDuringRecording => '錄製時在地圖上顯示心率';
 
   @override
-  String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+  String get mapShowHeartRateDuringRecordingSubtitle => '活動期間地圖上方的浮動心率標記';
 
   @override
   String get diagnostics => '診斷';
 
   @override
-  String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+  String get diagnosticsSubtitle => '附近感測器的藍牙配對報告';
 
   @override
   String get sourceCode => 'GitHub';
@@ -2518,7 +2511,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '將當機和錯誤報告傳送到診斷伺服器。這與本機診斷相互獨立；您可以同時啟用兩者、其中之一或都不啟用。';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => '正在傳送當機報告。';
 
   @override
   String get diagnosticsRemoteNeedsServer => '此版本不支援遠端當機報告。';
@@ -2579,27 +2572,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get unitsTitle => 'Units';
+  String get unitsTitle => '單位';
 
   @override
-  String get unitsSubtitle => 'Distance, speed, and elevation units';
+  String get unitsSubtitle => '距離、速度和海拔單位';
 
   @override
-  String get unitsSystemDefault => 'Follow device region';
+  String get unitsSystemDefault => '依照裝置地區';
 
   @override
-  String get unitsMetric => 'Metric (km)';
+  String get unitsMetric => '公制（公里）';
 
   @override
-  String get unitsImperial => 'Imperial (mi)';
+  String get unitsImperial => '英制（英里）';
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      '伺服器試圖重新導向至不安全的連線。為保護你的登入資訊，此要求已遭封鎖。';
 
   @override
-  String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+  String get errorTooManyRedirects => '伺服器重新導向次數過多。請檢查伺服器位址。';
 
   @override
   String get audioAnnouncementsTitle => '語音播報';

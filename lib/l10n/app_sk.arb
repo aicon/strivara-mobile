@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "sk",
   "activityStatMaxSpeed": "Najvyššia rýchlosť",
   "activityStatElevationGain": "Prevýšenie",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Iný hostiteľ servera dlaždíc",
   "tileServerHostWarningMessage": "Hostiteľ servera dlaždíc sa líši od hostiteľa vášho servera Strivara. Dlaždice sa načítajú zo servera tretej strany. Chcete pokračovať?",
   "savedSuccessfully": "Nastavenia boli úspešne uložené",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Zobrazovať tep na mape počas záznamu",
+  "mapShowHeartRateDuringRecordingSubtitle": "Plávajúci ukazovateľ tepu nad mapou počas aktivity",
   "diagnostics": "Diagnostika",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Správa o párovaní Bluetooth blízkych senzorov",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Odkaz sa nepodarilo otvoriť",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Vzdialené hlásenie pádov",
   "diagnosticsRemoteEnable": "Odosielať hlásenia o pádoch",
   "diagnosticsRemoteEnableSubtitle": "Odosielajte hlásenia o pádoch a chybách na diagnostický server. Je to nezávislé od miestnej diagnostiky; môžete zapnúť oboje, jedno alebo nič.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Odosielajú sa hlásenia o pádoch.",
   "diagnosticsRemoteNeedsServer": "Vzdialené hlásenie pádov nie je v tejto verzii dostupné.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Server sa pokúsil presmerovať na nezabezpečené pripojenie. Požiadavku sme zablokovali, aby ostali prihlasovacie údaje v bezpečí.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Server presmeroval príliš veľakrát. Skontroluj adresu servera.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

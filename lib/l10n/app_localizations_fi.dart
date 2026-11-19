@@ -959,18 +959,18 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Näytä syke kartalla tallennuksen aikana';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Kelluva sykeilmaisin kartan yläpuolella aktiviteetin aikana';
 
   @override
   String get diagnostics => 'Diagnostiikka';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Bluetooth-paritusraportti lähellä olevista antureista';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1353,7 +1353,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'Lähetä kaatumis- ja virheraportteja diagnostiikkapalvelimelle. Tämä on erillään paikallisesta diagnostiikasta; voit ottaa käyttöön molemmat, toisen tai ei kumpaakaan.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Kaatumisraportteja lähetetään.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1431,11 +1431,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Palvelin yritti ohjata yhteyden turvattomaan osoitteeseen. Pyyntö estettiin, jotta kirjautumistietosi pysyvät suojassa.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Palvelin ohjasi pyyntöä liian monta kertaa. Tarkista palvelimen osoite.';
 
   @override
   String get audioAnnouncementsTitle => 'Ääni-ilmoitukset';

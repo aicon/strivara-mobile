@@ -955,18 +955,18 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Näita pulssi kaardil salvestamise ajal';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Ujuv pulsinäidik kaardi kohal tegevuse ajal';
 
   @override
   String get diagnostics => 'Diagnostika';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Lähedaste andurite Bluetoothi sidumisraport';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1349,7 +1349,7 @@ class AppLocalizationsEt extends AppLocalizations {
       'Saada krahhi- ja vearaporteid diagnostikaserverisse. See on eraldi kohalikust diagnostikast; võid lubada mõlemad, ühe või mitte kumbagi.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Krahhiaruandeid saadetakse.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1427,11 +1427,11 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Server püüdis suunata ebaturvalisele ühendusele. Päring blokeeriti, et kaitsta sinu sisselogimisandmeid.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Server suunas liiga palju kordi ümber. Kontrolli serveri aadressi.';
 
   @override
   String get audioAnnouncementsTitle => 'Häälteated';

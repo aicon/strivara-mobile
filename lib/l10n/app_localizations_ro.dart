@@ -962,18 +962,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Afișează pulsul pe hartă în timpul înregistrării';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Indicator plutitor de puls deasupra hărții în timpul unei activități';
 
   @override
   String get diagnostics => 'Diagnosticare';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Raport de asociere Bluetooth pentru senzorii din apropiere';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1357,7 +1357,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Trimite rapoarte de blocare și de eroare către un server de diagnosticare. Este independent de diagnosticarea locală; poți activa ambele, una sau niciuna.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Se trimit rapoarte de blocare.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1428,18 +1428,18 @@ class AppLocalizationsRo extends AppLocalizations {
   String get unitsSystemDefault => 'Urmează regiunea dispozitivului';
 
   @override
-  String get unitsMetric => 'Metric (km)';
+  String get unitsMetric => 'Sistem metric (km)';
 
   @override
-  String get unitsImperial => 'Imperial (mi)';
+  String get unitsImperial => 'Mile (mi)';
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Serverul a încercat să redirecționeze către o conexiune nesigură. Cererea a fost blocată ca să-ți protejeze datele de autentificare.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Serverul a redirecționat de prea multe ori. Verifică adresa serverului.';
 
   @override
   String get audioAnnouncementsTitle => 'Anunțuri vocale';

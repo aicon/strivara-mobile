@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -39,67 +38,52 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
-  String get errorActivityIngestionUnsupportedFormat =>
-      'Форматът на файла не се поддържа';
+  String get errorActivityIngestionUnsupportedFormat => 'Форматът на файла не се поддържа';
 
   @override
-  String get errorActivityIngestionInvalidFile =>
-      'Файлът е повреден или не може да бъде прочетен';
+  String get errorActivityIngestionInvalidFile => 'Файлът е повреден или не може да бъде прочетен';
 
   @override
-  String get errorActivityIngestionNoActivitiesFound =>
-      'Във файла не са намерени дейности';
+  String get errorActivityIngestionNoActivitiesFound => 'Във файла не са намерени дейности';
 
   @override
-  String get errorActivityIngestionProcessingFailed =>
-      'Нещо се обърка при импортирането на дейността. Опитайте отново.';
+  String get errorActivityIngestionProcessingFailed => 'Нещо се обърка при импортирането на дейността. Опитайте отново.';
 
   @override
-  String get errorActivityIngestionProviderUnavailable =>
-      'Доставчикът на дейности в момента не е достъпен. Опитайте отново по-късно.';
+  String get errorActivityIngestionProviderUnavailable => 'Доставчикът на дейности в момента не е достъпен. Опитайте отново по-късно.';
 
   @override
-  String get errorActivityUploadNotConfigured =>
-      'Качването на дейности още не е конфигурирано';
+  String get errorActivityUploadNotConfigured => 'Качването на дейности още не е конфигурирано';
 
   @override
-  String get errorActivityGpxCleanupFailed =>
-      'Временният файл на дейността не можа да бъде изтрит';
+  String get errorActivityGpxCleanupFailed => 'Временният файл на дейността не можа да бъде изтрит';
 
   @override
-  String get errorActivityGpxFileWriteFailed =>
-      'Файлът за качване на дейността не можа да бъде подготвен';
+  String get errorActivityGpxFileWriteFailed => 'Файлът за качване на дейността не можа да бъде подготвен';
 
   @override
-  String get errorActivityLocalActivityNotFound =>
-      'Тази локална дейност не можа да бъде намерена';
+  String get errorActivityLocalActivityNotFound => 'Тази локална дейност не можа да бъде намерена';
 
   @override
-  String get errorActivityLocalDeleteFailed =>
-      'Локалната дейност не можа да бъде изтрита';
+  String get errorActivityLocalDeleteFailed => 'Локалната дейност не можа да бъде изтрита';
 
   @override
   String get errorActivityLocalGpxMissing => 'Локалният GPX файл не е наличен';
 
   @override
-  String get errorActivityLocalLoadFailed =>
-      'Локалните дейности не можаха да бъдат заредени';
+  String get errorActivityLocalLoadFailed => 'Локалните дейности не можаха да бъдат заредени';
 
   @override
-  String get errorActivityLocalRecordInvalid =>
-      'Тази дейност не можа да бъде записана';
+  String get errorActivityLocalRecordInvalid => 'Тази дейност не можа да бъде записана';
 
   @override
-  String get errorActivityLocalSaveFailed =>
-      'Дейността не можа да бъде записана локално';
+  String get errorActivityLocalSaveFailed => 'Дейността не можа да бъде записана локално';
 
   @override
-  String get errorActivitySummaryFailed =>
-      'Неуспешно зареждане на обобщението на активностите';
+  String get errorActivitySummaryFailed => 'Неуспешно зареждане на обобщението на активностите';
 
   @override
-  String get errorFetchProvidersFailed =>
-      'Доставчиците за вход не можаха да бъдат заредени';
+  String get errorFetchProvidersFailed => 'Доставчиците за вход не можаха да бъдат заредени';
 
   @override
   String errorFetchProvidersFailedWithDetails(String details) {
@@ -107,8 +91,7 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
-  String get errorFetchServerSettingsFailed =>
-      'Настройките на сървъра не можаха да бъдат заредени';
+  String get errorFetchServerSettingsFailed => 'Настройките на сървъра не можаха да бъдат заредени';
 
   @override
   String errorFetchServerSettingsFailedWithDetails(String details) {
@@ -116,8 +99,7 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
-  String get errorHealthGpxBuildFailed =>
-      'Тренировката не можа да се преобразува в GPX';
+  String get errorHealthGpxBuildFailed => 'Тренировката не можа да се преобразува в GPX';
 
   @override
   String get errorHealthImportFailed => 'Тренировката не можа да се импортира';
@@ -128,15 +110,13 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
-  String get errorHealthPermissionDenied =>
-      'Достъпът до здравни данни беше отказан';
+  String get errorHealthPermissionDenied => 'Достъпът до здравни данни беше отказан';
 
   @override
   String get errorHealthReadFailed => 'Не може да се прочетат здравни данни';
 
   @override
-  String get errorHealthWriteFailed =>
-      'Could not write the activity to Health Connect';
+  String get errorHealthWriteFailed => 'Could not write the activity to Health Connect';
 
   @override
   String get errorLoginError => 'Входът не бе успешен';
@@ -171,30 +151,25 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
-  String get errorNoSessionIdReceived =>
-      'Не е получен идентификатор на сесия от сървъра';
+  String get errorNoSessionIdReceived => 'Не е получен идентификатор на сесия от сървъра';
 
   @override
   String get errorNotAuthenticated => 'Не сте влезли';
 
   @override
-  String get errorPkceVerifierMissingRestartLogin =>
-      'Верификаторът за вход не бе намерен. Започнете входа отначало.';
+  String get errorPkceVerifierMissingRestartLogin => 'Верификаторът за вход не бе намерен. Започнете входа отначало.';
 
   @override
-  String get errorServerUrlNotConfigured =>
-      'URL адресът на сървъра не е конфигуриран';
+  String get errorServerUrlNotConfigured => 'URL адресът на сървъра не е конфигуриран';
 
   @override
-  String get errorInsecureTransportNotAllowed =>
-      'Този сървър изисква защитена (HTTPS) връзка';
+  String get errorInsecureTransportNotAllowed => 'Този сървър изисква защитена (HTTPS) връзка';
 
   @override
   String get errorSessionExpired => 'Сесията ви изтече. Влезте отново.';
 
   @override
-  String get errorSsoTokenExchangeError =>
-      'Входът чрез SSO не можа да бъде завършен';
+  String get errorSsoTokenExchangeError => 'Входът чрез SSO не можа да бъде завършен';
 
   @override
   String errorSsoTokenExchangeErrorWithDetails(String details) {
@@ -210,24 +185,19 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
-  String get errorRequestTimeout =>
-      'Времето за заявката изтече. Проверете връзката си и опитайте отново.';
+  String get errorRequestTimeout => 'Времето за заявката изтече. Проверете връзката си и опитайте отново.';
 
   @override
-  String get errorSecureStorageDeleteFailed =>
-      'Не може да се изтрие от защитеното хранилище. Хранилището на устройството може да не е налично.';
+  String get errorSecureStorageDeleteFailed => 'Не може да се изтрие от защитеното хранилище. Хранилището на устройството може да не е налично.';
 
   @override
-  String get errorSecureStorageReadFailed =>
-      'Не може да се чете от защитеното хранилище. Хранилището на устройството може да не е налично.';
+  String get errorSecureStorageReadFailed => 'Не може да се чете от защитеното хранилище. Хранилището на устройството може да не е налично.';
 
   @override
-  String get errorSecureStorageWriteFailed =>
-      'Не може да се записва в защитеното хранилище. Хранилището на устройството може да не е налично.';
+  String get errorSecureStorageWriteFailed => 'Не може да се записва в защитеното хранилище. Хранилището на устройството може да не е налично.';
 
   @override
-  String get errorUnexpectedResponseFormat =>
-      'Сървърът върна неочакван отговор';
+  String get errorUnexpectedResponseFormat => 'Сървърът върна неочакван отговор';
 
   @override
   String get errorUnsupportedHttpMethod => 'Неподдържан HTTP метод';
@@ -253,12 +223,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get logoutConfirmMessage => 'Наистина ли искате да излезете?';
 
   @override
-  String get logoutServerFailedWarning =>
-      'Изходът от сървъра не бе успешен, но излязохте локално';
+  String get logoutServerFailedWarning => 'Изходът от сървъра не бе успешен, но излязохте локално';
 
   @override
-  String get ssoBrowserLaunchFailed =>
-      'Входът чрез SSO не можа да бъде отворен в системния браузър';
+  String get ssoBrowserLaunchFailed => 'Входът чрез SSO не можа да бъде отворен в системния браузър';
 
   @override
   String ssoSignInWith(String provider) {
@@ -305,35 +273,28 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityDiscard => 'Отхвърли';
 
   @override
-  String get activityDiscardConfirmMessage =>
-      'Това ще изтрие записаните точки на тази дейност.';
+  String get activityDiscardConfirmMessage => 'Това ще изтрие записаните точки на тази дейност.';
 
   @override
   String get activityDiscardConfirmTitle => 'Да се отхвърли ли дейността?';
 
   @override
-  String get activityLocationPermissionDenied =>
-      'За записване на дейност е необходимо разрешение за местоположение.';
+  String get activityLocationPermissionDenied => 'За записване на дейност е необходимо разрешение за местоположение.';
 
   @override
-  String get activityLocationPermissionDeniedForever =>
-      'Разрешението за местоположение е блокирано. Отворете настройките, за да разрешите достъп до местоположението.';
+  String get activityLocationPermissionDeniedForever => 'Разрешението за местоположение е блокирано. Отворете настройките, за да разрешите достъп до местоположението.';
 
   @override
-  String get activityLocationServiceDisabled =>
-      'Услугите за местоположение са изключени.';
+  String get activityLocationServiceDisabled => 'Услугите за местоположение са изключени.';
 
   @override
-  String get activityLocationStreamFailed =>
-      'Актуализациите на местоположението спряха неочаквано.';
+  String get activityLocationStreamFailed => 'Актуализациите на местоположението спряха неочаквано.';
 
   @override
-  String get activityGpxGenerationFailed =>
-      'GPX файлът на дейността не можа да бъде създаден.';
+  String get activityGpxGenerationFailed => 'GPX файлът на дейността не можа да бъде създаден.';
 
   @override
-  String get activityLocalSaveFailed =>
-      'Тази дейност не можа да бъде записана на това устройство.';
+  String get activityLocalSaveFailed => 'Тази дейност не можа да бъде записана на това устройство.';
 
   @override
   String get activityOpenSettings => 'Отвори настройките';
@@ -369,45 +330,37 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityExportGpxSubject => 'GPX на дейност от Strivara';
 
   @override
-  String get activityDeleteLocalConfirmTitle =>
-      'Да се изтрие ли локалната дейност?';
+  String get activityDeleteLocalConfirmTitle => 'Да се изтрие ли локалната дейност?';
 
   @override
-  String get activityDeleteLocalConfirmMessage =>
-      'Това премахва записа на локалната дейност и GPX файла от това устройство.';
+  String get activityDeleteLocalConfirmMessage => 'Това премахва записа на локалната дейност и GPX файла от това устройство.';
 
   @override
   String get activityStart => 'Старт';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Да се разреши ли проследяване във фонов режим?';
+  String get activityBackgroundPermissionTitle => 'Да се разреши ли проследяване във фонов режим?';
 
   @override
-  String get activityBackgroundPermissionMessage =>
-      'Strivara изисква местоположението във фонов режим да е зададено на Винаги, за да продължи записването, когато приложението е във фонов режим, екранът е заключен или превключвате приложения.';
+  String get activityBackgroundPermissionMessage => 'Strivara изисква местоположението във фонов режим да е зададено на Винаги, за да продължи записването, когато приложението е във фонов режим, екранът е заключен или превключвате приложения.';
 
   @override
   String get activityBackgroundPermissionContinue => 'Продължи';
 
   @override
-  String get activityBackgroundPermissionRequired =>
-      'Проследяването във фонов режим на iPhone и iPad изисква местоположението да е зададено на Винаги.';
+  String get activityBackgroundPermissionRequired => 'Проследяването във фонов режим на iPhone и iPad изисква местоположението да е зададено на Винаги.';
 
   @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Проследяването във фонов режим е изключено';
+  String get activityBackgroundPermissionSettingsTitle => 'Проследяването във фонов режим е изключено';
 
   @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'За да записвате надеждно във фонов режим или при заключен екран, отворете Настройки и задайте Местоположение на Винаги за Strivara.';
+  String get activityBackgroundPermissionSettingsMessage => 'За да записвате надеждно във фонов режим или при заключен екран, отворете Настройки и задайте Местоположение на Винаги за Strivara.';
 
   @override
   String get activityTrackingNotificationTitle => 'Записване на дейност';
 
   @override
-  String get activityTrackingNotificationText =>
-      'Strivara проследява местоположението ви, за да запише тази дейност.';
+  String get activityTrackingNotificationText => 'Strivara проследява местоположението ви, за да запише тази дейност.';
 
   @override
   String get activityStatDistance => 'Разстояние';
@@ -452,8 +405,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityStopAndSave => 'Спри и запиши';
 
   @override
-  String get activityStopConfirmMessage =>
-      'Изберете дали да запазите този запис, или да го отхвърлите.';
+  String get activityStopConfirmMessage => 'Изберете дали да запазите този запис, или да го отхвърлите.';
 
   @override
   String get activityStopConfirmTitle => 'Да се приключи ли дейността?';
@@ -591,8 +543,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get settingsActivityTypes => 'Activity types';
 
   @override
-  String get settingsActivityTypesHelp =>
-      'Choose which sports appear when starting a recording and their order.';
+  String get settingsActivityTypesHelp => 'Choose which sports appear when starting a recording and their order.';
 
   @override
   String get activityTypeHike => 'Планински преход';
@@ -634,8 +585,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityUploadFailed => 'Качването не бе успешно';
 
   @override
-  String get activityUploadCleanupFailed =>
-      'Качено, но почистването не бе успешно';
+  String get activityUploadCleanupFailed => 'Качено, но почистването не бе успешно';
 
   @override
   String get activityUploadReady => 'Готово за качване';
@@ -659,33 +609,28 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityHistoryTitle => 'История на дейностите';
 
   @override
-  String get activityHistorySettingsSubtitle =>
-      'Завършени дейности, записани на това устройство';
+  String get activityHistorySettingsSubtitle => 'Завършени дейности, записани на това устройство';
 
   @override
   String get activityRetainUploadedGpx => 'Запазвай качените GPX файлове';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Записва завършените файлове с маршрути в частното хранилище на приложението след качване.';
+  String get activityRetainUploadedGpxSubtitle => 'Записва завършените файлове с маршрути в частното хранилище на приложението след качване.';
 
   @override
   String get activityAutoPauseTitle => 'Автоматична пауза';
 
   @override
-  String get activityAutoPauseSubtitle =>
-      'Пауза автоматично, когато спрете да се движите';
+  String get activityAutoPauseSubtitle => 'Пауза автоматично, когато спрете да се движите';
 
   @override
   String get activityAutoPauseToggleLabel => 'Автоматична пауза';
 
   @override
-  String get activityAutoPauseToggleDescription =>
-      'Записът се поставя на пауза автоматично, когато спрете да се движите, и се възобновява, щом отново започнете да се движите.';
+  String get activityAutoPauseToggleDescription => 'Записът се поставя на пауза автоматично, когато спрете да се движите, и се възобновява, щом отново започнете да се движите.';
 
   @override
-  String get activityAutoPauseDelayHelperText =>
-      'Изберете колко дълго да чака без движение, преди да постави записа на пауза.';
+  String get activityAutoPauseDelayHelperText => 'Изберете колко дълго да чака без движение, преди да постави записа на пауза.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
@@ -702,12 +647,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get audioAnnouncementsAutoResumed => 'Записът е възобновен';
 
   @override
-  String get activityHistoryEmpty =>
-      'Няма завършени дейности, записани на това устройство.';
+  String get activityHistoryEmpty => 'Няма завършени дейности, записани на това устройство.';
 
   @override
-  String get activityHistoryLoadFailed =>
-      'Локалните дейности не можаха да бъдат заредени.';
+  String get activityHistoryLoadFailed => 'Локалните дейности не можаха да бъдат заредени.';
 
   @override
   String get activityHistoryRefresh => 'Опресни';
@@ -742,8 +685,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityHistoryDetailsTitle => 'Подробности за дейността';
 
   @override
-  String get activityHistoryDetailsMissing =>
-      'Тази локална дейност вече не е налична.';
+  String get activityHistoryDetailsMissing => 'Тази локална дейност вече не е налична.';
 
   @override
   String get activityHistorySummary => 'Обобщение';
@@ -838,8 +780,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get deviceAccessTitle => 'Достъп до устройството';
 
   @override
-  String get deviceAccessSubtitle =>
-      'Управлявайте местоположението и достъпа до здравни данни';
+  String get deviceAccessSubtitle => 'Управлявайте местоположението и достъпа до здравни данни';
 
   @override
   String get deviceAccessLocationSection => 'Местоположение';
@@ -857,15 +798,13 @@ class AppLocalizationsBg extends AppLocalizations {
   String get deviceAccessChecking => 'Достъпът се проверява...';
 
   @override
-  String get deviceAccessLocationServicesOff =>
-      'Услугите за местоположение са изключени';
+  String get deviceAccessLocationServicesOff => 'Услугите за местоположение са изключени';
 
   @override
   String get deviceAccessLocationAlways => 'Позволено през цялото време';
 
   @override
-  String get deviceAccessLocationWhileUsing =>
-      'Разрешено при използване на приложението';
+  String get deviceAccessLocationWhileUsing => 'Разрешено при използване на приложението';
 
   @override
   String get deviceAccessLocationBlocked => 'Блокиран в системните настройки';
@@ -874,8 +813,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get deviceAccessLocationNotAllowed => 'Не е позволено';
 
   @override
-  String get deviceAccessHealthUnavailable =>
-      'Не се предлага на това устройство';
+  String get deviceAccessHealthUnavailable => 'Не се предлага на това устройство';
 
   @override
   String get deviceAccessHealthRequired => 'Изисква се Health Connect';
@@ -902,8 +840,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get signInConnectServer => 'Вход';
 
   @override
-  String get signInConnectServerSubtitle =>
-      'Записвайте офлайн сега и синхронизирайте дейностите си по-късно';
+  String get signInConnectServerSubtitle => 'Записвайте офлайн сега и синхронизирайте дейностите си по-късно';
 
   @override
   String get serverSettingsTitle => 'Настройки на сървъра';
@@ -935,8 +872,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get warnHttpServerUrlTitle => 'Незащитена връзка';
 
   @override
-  String get warnHttpServerUrlMessage =>
-      'Този URL адрес на сървъра използва обикновен HTTP. Данните ви за вход и данните ви ще бъдат предадени без криптиране. Продължете само ако разбирате и приемате риска.';
+  String get warnHttpServerUrlMessage => 'Този URL адрес на сървъра използва обикновен HTTP. Данните ви за вход и данните ви ще бъдат предадени без криптиране. Продължете само ако разбирате и приемате риска.';
 
   @override
   String get warnHttpServerUrlConfirm => 'Продължи въпреки това';
@@ -951,26 +887,22 @@ class AppLocalizationsBg extends AppLocalizations {
   String get tileServerHostWarningTitle => 'Различен хост на сървъра за плочки';
 
   @override
-  String get tileServerHostWarningMessage =>
-      'Хостът на сървъра за плочки се различава от хоста на вашия сървър Strivara. Плочките ще се зареждат от сървър на трета страна. Искате ли да продължите?';
+  String get tileServerHostWarningMessage => 'Хостът на сървъра за плочки се различава от хоста на вашия сървър Strivara. Плочките ще се зареждат от сървър на трета страна. Искате ли да продължите?';
 
   @override
   String get savedSuccessfully => 'Настройките са записани успешно';
 
   @override
-  String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+  String get mapShowHeartRateDuringRecording => 'Показвай пулса на картата по време на запис';
 
   @override
-  String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+  String get mapShowHeartRateDuringRecordingSubtitle => 'Плаващ индикатор за пулс над картата по време на активност';
 
   @override
   String get diagnostics => 'Диагностика';
 
   @override
-  String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+  String get diagnosticsSubtitle => 'Отчет за Bluetooth сдвояване на близки сензори';
 
   @override
   String get sourceCode => 'GitHub';
@@ -991,12 +923,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get diagnosticsEnable => 'Събиране на диагностика';
 
   @override
-  String get diagnosticsEnableSubtitle =>
-      'Съхранявайте последните събития и грешки на приложението на това устройство';
+  String get diagnosticsEnableSubtitle => 'Съхранявайте последните събития и грешки на приложението на това устройство';
 
   @override
-  String get diagnosticsDisabled =>
-      'Събирането на диагностика е изключено. Включете го, за да започнете да записвате събития и грешки на приложението на това устройство.';
+  String get diagnosticsDisabled => 'Събирането на диагностика е изключено. Включете го, за да започнете да записвате събития и грешки на приложението на това устройство.';
 
   @override
   String get diagnosticsEmpty => 'Все още не са събрани диагностични данни.';
@@ -1058,8 +988,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthSyncSettingsTitle => 'Синхронизиране на здравето';
 
   @override
-  String get healthSyncSettingsSubtitle =>
-      'Импортирайте тренировки от вашата здравна платформа';
+  String get healthSyncSettingsSubtitle => 'Импортирайте тренировки от вашата здравна платформа';
 
   @override
   String get healthSyncScreenTitle => 'Синхронизиране на здравето';
@@ -1089,8 +1018,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthAccessSteps => 'Steps';
 
   @override
-  String get healthAccessWorkoutSummary =>
-      'Разстояние, калории и стъпки от тренировки';
+  String get healthAccessWorkoutSummary => 'Разстояние, калории и стъпки от тренировки';
 
   @override
   String get healthAccessAllowed => 'Разрешено';
@@ -1099,12 +1027,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthAccessNeedsAttention => 'Нуждае се от внимание';
 
   @override
-  String get healthAccessManagedBySystem =>
-      'Управлява се в системните настройки';
+  String get healthAccessManagedBySystem => 'Управлява се в системните настройки';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit не разкрива кои данни може да чете Strivara. Преглед на достъпа в приложението Health.';
+  String get healthAccessSystemManagedNotice => 'HealthKit не разкрива кои данни може да чете Strivara. Преглед на достъпа в приложението Health.';
 
   @override
   String get healthAccessReview => 'Прегледайте здравния достъп';
@@ -1113,12 +1039,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Open Health Connect';
 
   @override
-  String get healthAccessOpenDescription =>
-      'Connect Strivara to Health Connect to import workouts and write recorded activities. Permissions are managed for this app.';
+  String get healthAccessOpenDescription => 'Connect Strivara to Health Connect to import workouts and write recorded activities. Permissions are managed for this app.';
 
   @override
-  String get healthAccessDisconnectInProviderHint =>
-      'To disconnect, revoke Strivara in Health Connect (or Apple Health). This screen does not disconnect.';
+  String get healthAccessDisconnectInProviderHint => 'To disconnect, revoke Strivara in Health Connect (or Apple Health). This screen does not disconnect.';
 
   @override
   String get healthAccessReviewIos => 'Как да прегледаме достъпа';
@@ -1127,16 +1051,13 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthAccessDisconnect => 'Прекъсване на здравните данни';
 
   @override
-  String get healthAccessDisconnectTitle =>
-      'Да се прекъснат ли здравните данни?';
+  String get healthAccessDisconnectTitle => 'Да се прекъснат ли здравните данни?';
 
   @override
-  String get healthAccessDisconnectMessage =>
-      'Автоматичното импортиране и локалната история на импортиранията за този сървър ще бъдат нулирани. Съществуващите дейности остават в историята.';
+  String get healthAccessDisconnectMessage => 'Автоматичното импортиране и локалната история на импортиранията за този сървър ще бъдат нулирани. Съществуващите дейности остават в историята.';
 
   @override
-  String get healthAccessReviewIosInstructions =>
-      'Отворете приложението Health, докоснете профилната си снимка, след това Apps and Services. Изберете Strivara и актуализирайте категориите данни.';
+  String get healthAccessReviewIosInstructions => 'Отворете приложението Health, докоснете профилната си снимка, след това Apps and Services. Изберете Strivara и актуализирайте категориите данни.';
 
   @override
   String get healthSyncAuthorize => 'Свържете се със здравни данни';
@@ -1145,12 +1066,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthSyncInstallProvider => 'Инсталирайте Health Connect';
 
   @override
-  String get healthSyncInstallProviderDescription =>
-      'Health Connect е необходим за синхронизиране на тренировки. Инсталирайте го, за да продължите.';
+  String get healthSyncInstallProviderDescription => 'Health Connect е необходим за синхронизиране на тренировки. Инсталирайте го, за да продължите.';
 
   @override
-  String get healthSyncUnsupported =>
-      'Синхронизирането на здравето не е налично на това устройство.';
+  String get healthSyncUnsupported => 'Синхронизирането на здравето не е налично на това устройство.';
 
   @override
   String get healthSyncSelectAll => 'Изберете всички';
@@ -1172,31 +1091,25 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Няма GPS маршрут';
 
   @override
-  String get healthSyncEmptyState =>
-      'Няма намерени тренировки в избрания период.';
+  String get healthSyncEmptyState => 'Няма намерени тренировки в избрания период.';
 
   @override
-  String get healthSyncRouteConsentGuidance =>
-      'Някои тренировки бяха пропуснати, защото не беше предоставен достъп до маршрута за упражнения. Отворете Health Connect → Разрешения и разрешете маршрути за упражнения за Strivara.';
+  String get healthSyncRouteConsentGuidance => 'Някои тренировки бяха пропуснати, защото не беше предоставен достъп до маршрута за упражнения. Отворете Health Connect → Разрешения и разрешете маршрути за упражнения за Strivara.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Някои тренировки бяха пропуснати, защото Strivara не можеше да разчете техните GPS маршрути. В приложението Health отворете своя профил, след това Apps and Services, изберете Strivara и разрешете Workout Routes.';
+  String get healthSyncRouteConsentGuidanceIos => 'Някои тренировки бяха пропуснати, защото Strivara не можеше да разчете техните GPS маршрути. В приложението Health отворете своя профил, след това Apps and Services, изберете Strivara и разрешете Workout Routes.';
 
   @override
   String get healthSyncReviewAccess => 'Достъп за преглед';
 
   @override
-  String get healthSyncAutoSyncTitle =>
-      'Автоматично синхронизиране при възобновяване';
+  String get healthSyncAutoSyncTitle => 'Автоматично синхронизиране при възобновяване';
 
   @override
-  String get healthSyncAutoSyncSubtitle =>
-      'Импортирайте нови тренировки автоматично, когато приложението се отвори.';
+  String get healthSyncAutoSyncSubtitle => 'Импортирайте нови тренировки автоматично, когато приложението се отвори.';
 
   @override
-  String get healthSyncNoRoutesExplanation =>
-      'Тези тренировки не включват GPS маршрут, така че не могат да бъдат импортирани. Някои приложения (като Garmin Connect) записват дейности в Apple Health, без да споделят маршрута. Тренировките, записани с Apple Watch, включват маршрути и могат да бъдат импортирани.';
+  String get healthSyncNoRoutesExplanation => 'Тези тренировки не включват GPS маршрут, така че не могат да бъдат импортирани. Някои приложения (като Garmin Connect) записват дейности в Apple Health, без да споделят маршрута. Тренировките, записани с Apple Watch, включват маршрути и могат да бъдат импортирани.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Невносни';
@@ -1229,8 +1142,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthSyncRangeCustom => 'Персонализиран период';
 
   @override
-  String get healthSyncImportedEmpty =>
-      'Няма импортирани тренировки за тази връзка.';
+  String get healthSyncImportedEmpty => 'Няма импортирани тренировки за тази връзка.';
 
   @override
   String healthSyncImportedAt(String dateTime) {
@@ -1250,20 +1162,16 @@ class AppLocalizationsBg extends AppLocalizations {
   String get sensorsHeartRateSection => 'Пулс';
 
   @override
-  String get sensorsHeartRateHelp =>
-      'Сдвоете Bluetooth пулсомер, за да виждате пулса си на живо.';
+  String get sensorsHeartRateHelp => 'Сдвоете Bluetooth пулсомер, за да виждате пулса си на живо.';
 
   @override
-  String get sensorsBluetoothOff =>
-      'Bluetooth е изключен. Включете го, за да свържете сензор.';
+  String get sensorsBluetoothOff => 'Bluetooth е изключен. Включете го, за да свържете сензор.';
 
   @override
-  String get sensorsBluetoothUnauthorized =>
-      'Разрешете достъпа до Bluetooth, за да свържете сензор.';
+  String get sensorsBluetoothUnauthorized => 'Разрешете достъпа до Bluetooth, за да свържете сензор.';
 
   @override
-  String get sensorsBluetoothUnsupported =>
-      'Това устройство не поддържа Bluetooth Low Energy.';
+  String get sensorsBluetoothUnsupported => 'Това устройство не поддържа Bluetooth Low Energy.';
 
   @override
   String get sensorsScan => 'Търсене на сензори';
@@ -1299,12 +1207,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get sensorsForget => 'Забравяне';
 
   @override
-  String get sensorsConnectionFailed =>
-      'Свързването е неуспешно. Опитайте отново.';
+  String get sensorsConnectionFailed => 'Свързването е неуспешно. Опитайте отново.';
 
   @override
-  String get sensorsPermissionRequired =>
-      'За намиране на сензори е необходимо разрешение за Bluetooth.';
+  String get sensorsPermissionRequired => 'За намиране на сензори е необходимо разрешение за Bluetooth.';
 
   @override
   String get sensorsUnknownDevice => 'Неизвестен сензор';
@@ -1318,12 +1224,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get sensorsPowerSection => 'Мощност';
 
   @override
-  String get sensorsPowerHelp =>
-      'Сдвоете Bluetooth измервател на мощност, за да виждате мощността си на живо.';
+  String get sensorsPowerHelp => 'Сдвоете Bluetooth измервател на мощност, за да виждате мощността си на живо.';
 
   @override
-  String get sensorsNoPowerDevices =>
-      'Все още не са намерени измерватели на мощност.';
+  String get sensorsNoPowerDevices => 'Все още не са намерени измерватели на мощност.';
 
   @override
   String sensorsWatts(String watts) {
@@ -1334,12 +1238,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get sensorsCadenceSection => 'Каденс';
 
   @override
-  String get sensorsCadenceHelp =>
-      'Сдвоете Bluetooth сензор за каденс, за да виждате каденса си на живо.';
+  String get sensorsCadenceHelp => 'Сдвоете Bluetooth сензор за каденс, за да виждате каденса си на живо.';
 
   @override
-  String get sensorsNoCadenceDevices =>
-      'Все още не са намерени сензори за каденс.';
+  String get sensorsNoCadenceDevices => 'Все още не са намерени сензори за каденс.';
 
   @override
   String sensorsRpm(String rpm) {
@@ -1353,15 +1255,13 @@ class AppLocalizationsBg extends AppLocalizations {
   String get diagnosticsRemoteEnable => 'Изпращане на доклади за сривове';
 
   @override
-  String get diagnosticsRemoteEnableSubtitle =>
-      'Изпращайте доклади за сривове и грешки към диагностичен сървър. Това е независимо от локалната диагностика; можете да включите и двете, едното или нищо.';
+  String get diagnosticsRemoteEnableSubtitle => 'Изпращайте доклади за сривове и грешки към диагностичен сървър. Това е независимо от локалната диагностика; можете да включите и двете, едното или нищо.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Изпращат се отчети за сривове.';
 
   @override
-  String get diagnosticsRemoteNeedsServer =>
-      'Дистанционното докладване за сривове не е налично в тази версия.';
+  String get diagnosticsRemoteNeedsServer => 'Дистанционното докладване за сривове не е налично в тази версия.';
 
   @override
   String unitMeter(String value) {
@@ -1422,8 +1322,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get unitsTitle => 'Мерни единици';
 
   @override
-  String get unitsSubtitle =>
-      'Единици за разстояние, скорост и надморска височина';
+  String get unitsSubtitle => 'Единици за разстояние, скорост и надморска височина';
 
   @override
   String get unitsSystemDefault => 'Според региона на устройството';
@@ -1435,39 +1334,31 @@ class AppLocalizationsBg extends AppLocalizations {
   String get unitsImperial => 'Имперски (ми)';
 
   @override
-  String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+  String get errorInsecureRedirectRejected => 'Сървърът се опита да пренасочи към несигурна връзка. Заявката е блокирана, за да защити данните ти за вход.';
 
   @override
-  String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+  String get errorTooManyRedirects => 'Сървърът пренасочи твърде много пъти. Провери адреса на сървъра.';
 
   @override
   String get audioAnnouncementsTitle => 'Аудио известия';
 
   @override
-  String get audioAnnouncementsSubtitle =>
-      'Гласови известия за разстояние, време, темпо или скорост';
+  String get audioAnnouncementsSubtitle => 'Гласови известия за разстояние, време, темпо или скорост';
 
   @override
-  String get audioAnnouncementsMasterSwitch =>
-      'Обявявай напредъка на тренировката';
+  String get audioAnnouncementsMasterSwitch => 'Обявявай напредъка на тренировката';
 
   @override
-  String get audioAnnouncementsMasterSwitchSubtitle =>
-      'Изговаря разстоянието, времето, темпото или скоростта по време на запис';
+  String get audioAnnouncementsMasterSwitchSubtitle => 'Изговаря разстоянието, времето, темпото или скоростта по време на запис';
 
   @override
-  String get audioAnnouncementsDuckSwitch =>
-      'Намалявай друг звук по време на говорене';
+  String get audioAnnouncementsDuckSwitch => 'Намалявай друг звук по време на говорене';
 
   @override
-  String get audioAnnouncementsDuckSwitchSubtitle =>
-      'Временно намалява силата на друг звук по време на всяко известие';
+  String get audioAnnouncementsDuckSwitchSubtitle => 'Временно намалява силата на друг звук по време на всяко известие';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Интервал на известяване по вид дейност';
+  String get audioAnnouncementsIntervalsHeader => 'Интервал на известяване по вид дейност';
 
   @override
   String get audioAnnouncementsByDistance => 'Разстояние';
@@ -1495,20 +1386,13 @@ class AppLocalizationsBg extends AppLocalizations {
   String get audioAnnouncementsPreview => 'Прослушване';
 
   @override
-  String get audioAnnouncementsPreviewUnavailable =>
-      'Прослушването на съобщения не е налично на това устройство';
+  String get audioAnnouncementsPreviewUnavailable => 'Прослушването на съобщения не е налично на това устройство';
 
   @override
-  String get audioAnnouncementsAppliesNextRecording =>
-      'Промените важат за следващия ви запис.';
+  String get audioAnnouncementsAppliesNextRecording => 'Промените важат за следващия ви запис.';
 
   @override
-  String audioAnnouncementsSpokenMessage(
-    String distance,
-    String duration,
-    String lapMetric,
-    String overallMetric,
-  ) {
+  String audioAnnouncementsSpokenMessage(String distance, String duration, String lapMetric, String overallMetric) {
     return 'Разстояние $distance. Време $duration. Обиколка: $lapMetric. Общо: $overallMetric.';
   }
 }

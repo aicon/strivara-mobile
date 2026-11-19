@@ -408,7 +408,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Strivara sporer din placering for at registrere denne aktivitet.';
 
   @override
-  String get activityStatDistance => 'Distance';
+  String get activityStatDistance => 'Afstand';
 
   @override
   String get activityStatDuration => 'Tid';
@@ -762,7 +762,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get activityHistoryDurationLabel => 'Varighed';
 
   @override
-  String get activityHistoryDistanceLabel => 'Distance';
+  String get activityHistoryDistanceLabel => 'Afstand';
 
   @override
   String get activityHistoryAverageSpeed => 'Gennemsnitshastighed';
@@ -955,18 +955,18 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Vis puls på kortet under optagelse';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Flydende pulsmærke over kortet under en aktivitet';
 
   @override
   String get diagnostics => 'Diagnostik';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Bluetooth-parringsrapport for sensorer i nærheden';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1350,7 +1350,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Send nedbruds- og fejlrapporter til en diagnosticeringsserver. Dette er adskilt fra lokal diagnostik; du kan slå begge, én eller ingen til.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Fejlrapporter sendes.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1428,11 +1428,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Serveren forsøgte at omdirigere til en usikker forbindelse. Anmodningen blev blokeret for at beskytte dine loginoplysninger.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Serveren omdirigerede for mange gange. Tjek serveradressen.';
 
   @override
   String get audioAnnouncementsTitle => 'Lydmeddelelser';
@@ -1460,7 +1460,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Meddelelsesinterval efter aktivitet';
 
   @override
-  String get audioAnnouncementsByDistance => 'Distance';
+  String get audioAnnouncementsByDistance => 'Afstand';
 
   @override
   String get audioAnnouncementsByTime => 'Tid';

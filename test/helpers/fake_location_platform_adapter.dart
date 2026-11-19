@@ -33,10 +33,11 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
 
   final Position currentPosition;
   final bool completeCurrentPosition;
-  final bool serviceEnabled;
-  final LocationPermission permission;
+  bool serviceEnabled;
+  LocationPermission permission;
   final LocationPermission requestedPermission;
   int openAppSettingsCallCount = 0;
+  int streamListenCount = 0;
   final _positionController = StreamController<Position>.broadcast();
   final _currentPositionCompleter = Completer<Position>();
 
@@ -78,6 +79,7 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
   Stream<Position> getPositionStream({
     required LocationSettings locationSettings,
   }) {
+    streamListenCount++;
     return _positionController.stream;
   }
 

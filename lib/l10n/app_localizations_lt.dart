@@ -949,18 +949,18 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Rodyti pulsą žemėlapyje įrašymo metu';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Slankus pulso indikatorius virš žemėlapio veiklos metu';
 
   @override
   String get diagnostics => 'Diagnostika';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Netoliese esančių jutiklių Bluetooth susiejimo ataskaita';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1343,7 +1343,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Siųskite strigčių ir klaidų ataskaitas į diagnostikos serverį. Tai nepriklauso nuo vietinės diagnostikos; galite įjungti abu, vieną arba nė vieno.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Siunčiamos strigčių ataskaitos.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1421,11 +1421,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Serveris bandė nukreipti į nesaugų ryšį. Užklausa užblokuota, kad būtų apsaugoti tavo prisijungimo duomenys.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Serveris peradresavo per daug kartų. Patikrink serverio adresą.';
 
   @override
   String get audioAnnouncementsTitle => 'Balso pranešimai';

@@ -779,7 +779,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get activityHistoryPointCount => 'GPS-Punkte';
 
   @override
-  String get activityHistoryUploadStatusLabel => 'Upload';
+  String get activityHistoryUploadStatusLabel => 'Hochladen';
 
   @override
   String get activityHistoryGpxStatus => 'GPX-Datei';
@@ -835,7 +835,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsTab => 'Einstellungen';
 
   @override
-  String get buyMeACoffee => 'Lad mich auf einen Kaffee ein';
+  String get buyMeACoffee => 'Lade mich auf einen Kaffee ein';
 
   @override
   String get settingsScreen => 'Einstellungen';
@@ -967,18 +967,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Herzfrequenz auf der Karte während der Aufnahme anzeigen';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Schwebende Herzfrequenzanzeige über der Karte während einer Aktivität';
 
   @override
   String get diagnostics => 'Diagnose';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Bluetooth-Paarungsbericht für Sensoren in der Nähe';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1365,7 +1365,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Absturz- und Fehlerberichte an einen Diagnoseserver senden. Dies ist von der lokalen Diagnose getrennt – beides, eines oder keines kann aktiviert werden.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Absturzberichte werden gesendet.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1439,7 +1439,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get unitsMetric => 'Metrisch (km)';
 
   @override
-  String get unitsImperial => 'Imperial (mi)';
+  String get unitsImperial => 'Meilen (mi)';
 
   @override
   String get errorInsecureRedirectRejected =>

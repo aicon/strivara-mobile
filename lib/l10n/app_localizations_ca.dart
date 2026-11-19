@@ -965,18 +965,18 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Mostra la freqüència cardíaca al mapa mentre graves';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Indicador flotant de freqüència cardíaca sobre el mapa durant una activitat';
 
   @override
   String get diagnostics => 'Diagnòstics';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Informe d\'aparellament Bluetooth dels sensors propers';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1365,7 +1365,7 @@ class AppLocalizationsCa extends AppLocalizations {
       'Envia informes de fallada i d\'error a un servidor de diagnòstic. Això és independent dels diagnòstics locals: pots activar-ne tots dos, un o cap.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'S’estan enviant informes de fallades.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1439,15 +1439,15 @@ class AppLocalizationsCa extends AppLocalizations {
   String get unitsMetric => 'Mètric (km)';
 
   @override
-  String get unitsImperial => 'Imperial (mi)';
+  String get unitsImperial => 'Milles (mi)';
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'El servidor ha intentat redirigir cap a una connexió insegura. La sol·licitud s’ha blocat per protegir les teves credencials.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'El servidor ha redirigit massa vegades. Comprova l’adreça del servidor.';
 
   @override
   String get audioAnnouncementsTitle => 'Anuncis de veu';

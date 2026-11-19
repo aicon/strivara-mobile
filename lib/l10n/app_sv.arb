@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "sv",
   "activityStatMaxSpeed": "Maxhastighet",
   "activityStatElevationGain": "Stigning",
@@ -176,7 +176,7 @@
   "widgetPaused": "Pausad",
   "myLocation": "Min plats",
   "settingsTab": "Inställningar",
-  "buyMeACoffee": "Bjud mig på en kaffe",
+  "buyMeACoffee": "Bjud in mig på en kaffe",
   "settingsScreen": "Inställningar",
   "language": "Språk",
   "languageSystemDefault": "Systemstandard",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Annan värd för kartruteserver",
   "tileServerHostWarningMessage": "Värden för kartruteservern skiljer sig från din Strivara-servers värd. Rutorna läses in från en tredjepartsserver. Vill du fortsätta?",
   "savedSuccessfully": "Inställningarna har sparats",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Visa puls på kartan under inspelning",
+  "mapShowHeartRateDuringRecordingSubtitle": "Flytande pulsmarkör ovanför kartan under en aktivitet",
   "diagnostics": "Diagnostik",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Bluetooth-parningsrapport för sensorer i närheten",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Det gick inte att öppna länken",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Fjärrkraschrapportering",
   "diagnosticsRemoteEnable": "Skicka kraschrapporter",
   "diagnosticsRemoteEnableSubtitle": "Skicka krasch- och felrapporter till en diagnostikserver. Detta är skilt från lokal diagnostik; du kan aktivera båda, en eller ingen.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Kraschrapporter skickas.",
   "diagnosticsRemoteNeedsServer": "Fjärrkraschrapportering är inte tillgänglig i den här versionen.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Servern försökte omdirigera till en osäker anslutning. Förfrågan blockerades för att skydda dina inloggningsuppgifter.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Servern omdirigerade för många gånger. Kontrollera serveradressen.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

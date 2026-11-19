@@ -817,7 +817,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsTab => 'Ayarlar';
 
   @override
-  String get buyMeACoffee => 'Bana bir kahve ısmarla';
+  String get buyMeACoffee => 'Beni bir kahveye davet et';
 
   @override
   String get settingsScreen => 'Ayarlar';
@@ -947,18 +947,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Kayıt sırasında nabzı haritada göster';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Etkinlik sırasında haritanın üzerinde yüzen nabız göstergesi';
 
   @override
   String get diagnostics => 'Tanılama';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Yakındaki sensörler için Bluetooth eşleştirme raporu';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1340,7 +1340,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Çökme ve hata raporlarını bir tanılama sunucusuna gönder. Bu, yerel tanılamadan bağımsızdır; ikisini de, birini ya da hiçbirini etkinleştirebilirsin.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Çökme raporları gönderiliyor.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1418,11 +1418,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Sunucu güvenli olmayan bir bağlantıya yönlendirmeye çalıştı. İsteğin, giriş bilgilerini korumak için engellendi.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Sunucu çok fazla yönlendirme yaptı. Sunucu adresini kontrol et.';
 
   @override
   String get audioAnnouncementsTitle => 'Sesli Duyurular';

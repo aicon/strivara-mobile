@@ -956,18 +956,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Показувати пульс на карті під час запису';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Плаваючий індикатор пульсу над картою під час активності';
 
   @override
   String get diagnostics => 'Діагностика';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Звіт про сполучення Bluetooth для датчиків поблизу';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1351,7 +1351,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Надсилайте звіти про збої та помилки на діагностичний сервер. Це незалежно від локальної діагностики; можна ввімкнути обидва, одне або жодного.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Надсилаються звіти про збої.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1429,11 +1429,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Сервер спробував перенаправити на незахищене з’єднання. Запит заблоковано, щоб захистити твої дані для входу.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Сервер перенаправив забагато разів. Перевір адресу сервера.';
 
   @override
   String get audioAnnouncementsTitle => 'Голосові оголошення';

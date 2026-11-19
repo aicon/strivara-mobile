@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "de",
   "activityStatMaxSpeed": "Max. Geschwindigkeit",
   "activityStatElevationGain": "Höhenmeter",
@@ -162,7 +162,7 @@
   "activityHistoryDistanceLabel": "Distanz",
   "activityHistoryAverageSpeed": "Durchschnittsgeschwindigkeit",
   "activityHistoryPointCount": "GPS-Punkte",
-  "activityHistoryUploadStatusLabel": "Upload",
+  "activityHistoryUploadStatusLabel": "Hochladen",
   "activityHistoryGpxStatus": "GPX-Datei",
   "activityHistoryGpxAvailable": "Auf diesem Gerät gespeichert",
   "activityHistoryGpxMissing": "Auf diesem Gerät nicht verfügbar",
@@ -176,7 +176,7 @@
   "widgetPaused": "Pausiert",
   "myLocation": "Mein Standort",
   "settingsTab": "Einstellungen",
-  "buyMeACoffee": "Lad mich auf einen Kaffee ein",
+  "buyMeACoffee": "Lade mich auf einen Kaffee ein",
   "settingsScreen": "Einstellungen",
   "language": "Sprache",
   "languageSystemDefault": "Systemstandard",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Anderer Kachelserver-Host",
   "tileServerHostWarningMessage": "Der Host des Kachelservers unterscheidet sich von deinem Strivara-Server-Host. Die Kacheln werden von einem Drittanbieter-Server geladen. Möchtest du fortfahren?",
   "savedSuccessfully": "Einstellungen erfolgreich gespeichert",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Herzfrequenz auf der Karte während der Aufnahme anzeigen",
+  "mapShowHeartRateDuringRecordingSubtitle": "Schwebende Herzfrequenzanzeige über der Karte während einer Aktivität",
   "diagnostics": "Diagnose",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Bluetooth-Paarungsbericht für Sensoren in der Nähe",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Der Link konnte nicht geöffnet werden",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Remote-Absturzberichte",
   "diagnosticsRemoteEnable": "Absturzberichte senden",
   "diagnosticsRemoteEnableSubtitle": "Absturz- und Fehlerberichte an einen Diagnoseserver senden. Dies ist von der lokalen Diagnose getrennt – beides, eines oder keines kann aktiviert werden.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Absturzberichte werden gesendet.",
   "diagnosticsRemoteNeedsServer": "Remote-Absturzberichte sind in dieser Version nicht verfügbar.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -454,7 +454,7 @@
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperial (mi)",
+  "unitsImperial": "Meilen (mi)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },

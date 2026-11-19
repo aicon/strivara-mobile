@@ -829,7 +829,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get settingsTab => 'Подешавања';
 
   @override
-  String get buyMeACoffee => 'Почасти ме кафом';
+  String get buyMeACoffee => 'Позови ме на кафу';
 
   @override
   String get settingsScreen => 'Подешавања';
@@ -958,18 +958,18 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Прикажи пулс на мапи током снимања';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Плутајући показатељ пулса изнад мапе током активности';
 
   @override
   String get diagnostics => 'Дијагностика';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Извештај о Bluetooth упаривању сензора у близини';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1353,7 +1353,7 @@ class AppLocalizationsSr extends AppLocalizations {
       'Шаљи извештаје о падовима и грешкама на дијагностички сервер. Независно је од локалне дијагностике; можеш укључити обоје, једно или ништа.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Шаљу се извештаји о падовима.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1432,11 +1432,11 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Сервер је покушао да преусмери на небезбедну везу. Захтев је блокиран да би се заштитили подаци за пријаву.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Сервер је преусмерио превише пута. Провери адресу сервера.';
 
   @override
   String get audioAnnouncementsTitle => 'Гласовна обавештења';

@@ -831,7 +831,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsTab => 'Postavke';
 
   @override
-  String get buyMeACoffee => 'Časti me kavom';
+  String get buyMeACoffee => 'Pozovi me na kavu';
 
   @override
   String get settingsScreen => 'Postavke';
@@ -960,18 +960,18 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Prikaži puls na karti tijekom snimanja';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Plutajući pokazivač pulsa iznad karte tijekom aktivnosti';
 
   @override
   String get diagnostics => 'Dijagnostika';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Izvješće o Bluetooth uparivanju senzora u blizini';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1354,7 +1354,7 @@ class AppLocalizationsHr extends AppLocalizations {
       'Šalji izvješća o rušenjima i pogreškama na dijagnostički poslužitelj. Neovisno je o lokalnoj dijagnostici; možeš uključiti oboje, jedno ili ništa.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Šalju se izvješća o rušenju.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1432,11 +1432,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Poslužitelj je pokušao preusmjeriti na nesigurnu vezu. Zahtjev je blokiran kako bi se zaštitili tvoji podaci za prijavu.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Poslužitelj je preusmjerio previše puta. Provjeri adresu poslužitelja.';
 
   @override
   String get audioAnnouncementsTitle => 'Govorne najave';

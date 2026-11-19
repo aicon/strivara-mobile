@@ -7,6 +7,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:strivara/core/services/app_scope.dart';
+import 'package:strivara/core/services/location_permission_bridge.dart';
 import 'package:strivara/core/services/location_service.dart';
 import 'package:strivara/core/services/location_settings_builder.dart';
 import 'package:strivara/core/constants/map_constants.dart';
@@ -68,12 +69,11 @@ class _MapScreenState extends State<MapScreen>
   bool _centeredInitialLocation = false;
   bool _isStopConfirmationOpen = false;
   bool _isBackgroundPermissionFlowOpen = false;
-  int _lastNotedRecordingPointCount = 0;
+  StreamSubscription<bool>? _locationPermissionSub;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     final services = AppScope.servicesOf(context, listen: false);
     _mapDisplaySettings = observeController(
       widget.mapDisplaySettings ?? services.mapDisplaySettingsController,
@@ -104,26 +104,33 @@ class _MapScreenState extends State<MapScreen>
     for (final controller in _sensorControllers.values) {
       controller.initialize();
     }
+    _locationPermissionSub = LocationPermissionBridge.results.listen((granted) {
+      if (!mounted) {
+        return;
+      }
+      unawaited(_controller.onLocationPermissionResult(granted));
+    });
+    unawaited(LocationPermissionBridge.deliverPending());
+    WidgetsBinding.instance.addObserver(this);
     _controller.initialize();
     // Recovery runs at app root ([App] lifecycle), not on map open.
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_controller.onAppResumed());
+    }
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_locationPermissionSub?.cancel());
     // OwnedControllers.dispose() (via super) tears down the registered
     // controllers; the MapController is owned directly here, so dispose it too.
     _mapController.dispose();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      // Startup permission ladder / Settings may grant location after the
-      // first failed map init — refresh so the GPS pill and blue dot appear.
-      unawaited(_controller.refreshLocation());
-    }
   }
 
   MapStateController _createController() {
@@ -140,23 +147,11 @@ class _MapScreenState extends State<MapScreen>
       return;
     }
 
-    _controller.setRecordingActive(_activityController.state.isActive);
-    _noteRecordingGpsFixIfNeeded();
+    unawaited(
+      _controller.setRecordingActive(_activityController.state.isActive),
+    );
     setState(() {});
     _syncMapToLocationState();
-  }
-
-  void _noteRecordingGpsFixIfNeeded() {
-    final points = _activityController.state.points;
-    if (!_activityController.state.isActive || points.isEmpty) {
-      _lastNotedRecordingPointCount = 0;
-      return;
-    }
-    if (points.length == _lastNotedRecordingPointCount) {
-      return;
-    }
-    _lastNotedRecordingPointCount = points.length;
-    _controller.noteRecordingFix(at: points.last.timestamp);
   }
 
   void _syncMapToLocationState() {
@@ -433,15 +428,13 @@ class _MapScreenState extends State<MapScreen>
                       final recording = _activityController.state;
                       if (recording.isActive) {
                         return _RecordingMapSensorIndicators(
-                          gpsStatus: _controller.gpsStatus,
                           recording: recording,
                           controllers: _sensorControllers.values.toList(),
-                          showHeartRate: _mapDisplaySettings
-                              .showHeartRateDuringRecording,
+                          showHeartRate:
+                              _mapDisplaySettings.showHeartRateDuringRecording,
                         );
                       }
                       return _MapSensorIndicators(
-                        gpsStatus: _controller.gpsStatus,
                         controllers: _sensorControllers.values.toList(),
                       );
                     },
@@ -527,22 +520,16 @@ class _MapPill extends StatelessWidget {
 
 /// The top-of-map row of live sensor indicators.
 ///
-/// Always shows a GPS pill when location is available or acquiring, plus one
-/// pill per heart-rate / power / cadence sensor that is connected or searching.
+/// One pill per heart-rate / power / cadence sensor that is connected or
+/// searching. GPS state is the map marker and the center loader, as in Endurain.
 class _MapSensorIndicators extends StatelessWidget {
-  const _MapSensorIndicators({
-    required this.gpsStatus,
-    required this.controllers,
-  });
+  const _MapSensorIndicators({required this.controllers});
 
-  final MapGpsStatus gpsStatus;
   final List<MapSensorController> controllers;
 
   @override
   Widget build(BuildContext context) {
-    final chips = <Widget>[
-      if (gpsStatus != MapGpsStatus.unavailable) _MapGpsChip(status: gpsStatus),
-    ];
+    final chips = <Widget>[];
     for (final controller in controllers) {
       switch (controller.status) {
         case MapSensorStatus.connected:
@@ -577,13 +564,11 @@ class _MapSensorIndicators extends StatelessWidget {
 /// [MapSensorController], which is disconnected during native handoff.
 class _RecordingMapSensorIndicators extends StatelessWidget {
   const _RecordingMapSensorIndicators({
-    required this.gpsStatus,
     required this.recording,
     required this.controllers,
     required this.showHeartRate,
   });
 
-  final MapGpsStatus gpsStatus;
   final ActivityRecordingState recording;
   final List<MapSensorController> controllers;
   final bool showHeartRate;
@@ -598,9 +583,7 @@ class _RecordingMapSensorIndicators extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final chips = <Widget>[
-      if (gpsStatus != MapGpsStatus.unavailable) _MapGpsChip(status: gpsStatus),
-    ];
+    final chips = <Widget>[];
     for (final controller in controllers) {
       if (controller.kind == SensorMeasurementKind.heartRate &&
           !showHeartRate) {
@@ -660,41 +643,6 @@ String _mapSensorValueLabel(
     SensorMeasurementKind.power => l10n.sensorsWatts('$value'),
     SensorMeasurementKind.cadence => l10n.sensorsRpm('$value'),
   };
-}
-
-/// Compact GPS status pill (satellite icon when fixed, spinner while acquiring).
-class _MapGpsChip extends StatelessWidget {
-  const _MapGpsChip({required this.status});
-
-  final MapGpsStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final active = status == MapGpsStatus.active;
-    return _MapPill(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AdaptiveIcon(
-            materialIcon: active ? Icons.gps_fixed : Icons.gps_not_fixed,
-            cupertinoIcon: active
-                ? CupertinoIcons.location_solid
-                : CupertinoIcons.location,
-            color: active ? const Color(0xFF1E88E5) : null,
-            size: 16,
-          ),
-          if (!active) ...[
-            const SizedBox(width: 6),
-            const SizedBox(
-              width: 14,
-              height: 14,
-              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 }
 
 /// Compact pill showing a live sensor value on the map.

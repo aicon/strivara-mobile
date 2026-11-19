@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "pl",
   "activityStatMaxSpeed": "Maks. prędkość",
   "activityStatElevationGain": "Przewyższenie",
@@ -176,7 +176,7 @@
   "widgetPaused": "Wstrzymano",
   "myLocation": "Moja lokalizacja",
   "settingsTab": "Ustawienia",
-  "buyMeACoffee": "Postaw mi kawę",
+  "buyMeACoffee": "Zaproś mnie na kawę",
   "settingsScreen": "Ustawienia",
   "language": "Język",
   "languageSystemDefault": "Domyślny systemowy",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Inny host serwera kafelków",
   "tileServerHostWarningMessage": "Host serwera kafelków różni się od hosta Twojego serwera Strivara. Kafelki będą ładowane z serwera zewnętrznego. Czy chcesz kontynuować?",
   "savedSuccessfully": "Ustawienia zostały zapisane",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Pokazuj tętno na mapie podczas nagrywania",
+  "mapShowHeartRateDuringRecordingSubtitle": "Pływający wskaźnik tętna nad mapą podczas aktywności",
   "diagnostics": "Diagnostyka",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Raport parowania Bluetooth pobliskich czujników",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Nie można otworzyć linku",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Zdalne raportowanie awarii",
   "diagnosticsRemoteEnable": "Wysyłaj raporty o awariach",
   "diagnosticsRemoteEnableSubtitle": "Wysyłaj raporty o awariach i błędach na serwer diagnostyczny. Jest to niezależne od lokalnej diagnostyki; możesz włączyć oba, jedno lub żadne.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Raporty o awariach są wysyłane.",
   "diagnosticsRemoteNeedsServer": "Zdalne raportowanie awarii nie jest dostępne w tej wersji.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Serwer próbował przekierować na niezabezpieczone połączenie. Żądanie zostało zablokowane, aby chronić twoje dane logowania.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Serwer przekierował zbyt wiele razy. Sprawdź adres serwera.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

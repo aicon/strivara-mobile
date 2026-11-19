@@ -826,7 +826,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get settingsTab => 'Innstillinger';
 
   @override
-  String get buyMeACoffee => 'Spander en kaffe på meg';
+  String get buyMeACoffee => 'Inviter meg på en kaffe';
 
   @override
   String get settingsScreen => 'Innstillinger';
@@ -955,18 +955,18 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Vis puls på kartet under opptak';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Svevende pulsmarkør over kartet under en aktivitet';
 
   @override
   String get diagnostics => 'Diagnostikk';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Bluetooth-paringsrapport for sensorer i nærheten';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1348,7 +1348,7 @@ class AppLocalizationsNb extends AppLocalizations {
       'Send krasj- og feilrapporter til en diagnoseserver. Dette er atskilt fra lokal diagnostikk; du kan slå på begge, én eller ingen.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive => 'Krasjrapporter sendes.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>
@@ -1426,11 +1426,11 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      'The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.';
+      'Serveren prøvde å omdirigere til en usikker tilkobling. Forespørselen ble blokkert for å beskytte påloggingsinformasjonen din.';
 
   @override
   String get errorTooManyRedirects =>
-      'The server redirected too many times. Check the server address.';
+      'Serveren omdirigerte for mange ganger. Sjekk serveradressen.';
 
   @override
   String get audioAnnouncementsTitle => 'Lydmeldinger';

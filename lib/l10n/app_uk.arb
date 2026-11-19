@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "uk",
   "activityStatMaxSpeed": "Макс. швидкість",
   "activityStatElevationGain": "Набір висоти",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Інший хост сервера плиток",
   "tileServerHostWarningMessage": "Хост сервера плиток відрізняється від хоста вашого сервера Strivara. Плитки завантажуватимуться зі стороннього сервера. Продовжити?",
   "savedSuccessfully": "Налаштування успішно збережено",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Показувати пульс на карті під час запису",
+  "mapShowHeartRateDuringRecordingSubtitle": "Плаваючий індикатор пульсу над картою під час активності",
   "diagnostics": "Діагностика",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Звіт про сполучення Bluetooth для датчиків поблизу",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Не вдалося відкрити посилання",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Віддалене звітування про збої",
   "diagnosticsRemoteEnable": "Надсилати звіти про збої",
   "diagnosticsRemoteEnableSubtitle": "Надсилайте звіти про збої та помилки на діагностичний сервер. Це незалежно від локальної діагностики; можна ввімкнути обидва, одне або жодного.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Надсилаються звіти про збої.",
   "diagnosticsRemoteNeedsServer": "Віддалене звітування про збої недоступне в цій версії.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} м",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Сервер спробував перенаправити на незахищене з’єднання. Запит заблоковано, щоб захистити твої дані для входу.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Сервер перенаправив забагато разів. Перевір адресу сервера.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

@@ -956,7 +956,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Bluetooth pairing report for nearby sensors';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1338,7 +1338,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Send crash and error reports to a diagnostics server. This is separate from local diagnostics; you can enable either, both, or neither.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent';
+  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>

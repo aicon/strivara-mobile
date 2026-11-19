@@ -833,7 +833,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsTab => 'Réglages';
 
   @override
-  String get buyMeACoffee => 'Invitez-moi à un café';
+  String get buyMeACoffee => 'Invite-moi à un café';
 
   @override
   String get settingsScreen => 'Réglages';
@@ -965,18 +965,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mapShowHeartRateDuringRecording =>
-      'Show heart rate on map while recording';
+      'Afficher la fréquence cardiaque sur la carte pendant l\'enregistrement';
 
   @override
   String get mapShowHeartRateDuringRecordingSubtitle =>
-      'Floating heart-rate chip above the map during an activity';
+      'Pastille flottante de fréquence cardiaque au-dessus de la carte pendant une activité';
 
   @override
   String get diagnostics => 'Diagnostics';
 
   @override
   String get diagnosticsSubtitle =>
-      'Local events and crash reports on this device';
+      'Rapport d\'appairage Bluetooth des capteurs à proximité';
 
   @override
   String get sourceCode => 'GitHub';
@@ -1363,7 +1363,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Envoyer les rapports de plantage et d\'erreur à un serveur de diagnostic. C\'est indépendant des diagnostics locaux; vous pouvez activer les deux, l\'un ou aucun.';
 
   @override
-  String get diagnosticsRemoteActive => 'Crash reports are being sent.';
+  String get diagnosticsRemoteActive =>
+      'Les rapports de plantage sont en cours d’envoi.';
 
   @override
   String get diagnosticsRemoteNeedsServer =>

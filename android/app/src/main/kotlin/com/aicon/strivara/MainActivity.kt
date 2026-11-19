@@ -13,12 +13,12 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 
 /**
- * Hosts Flutter and runs the H02-style startup permission ladder:
- * 1) fine/coarse location + notifications (+ activity recognition on Q+)
- * 2) background location so the system can offer "Always"
+ * Hosts Flutter and asks only for while-in-use location, notifications, and
+ * activity recognition at startup.
  *
- * Health Connect permissions stay on the Settings → Health access screen
- * (user-initiated). Recording FGS still keeps GPS alive while tracking.
+ * Recording keeps GPS in the background through the location foreground
+ * service. ACCESS_BACKGROUND_LOCATION ("Always") is not requested.
+ * Health Connect permissions stay on the Settings → Health access screen.
  */
 class MainActivity : FlutterFragmentActivity() {
     private var recorderChannel: ActivityRecorderChannel? = null
@@ -26,15 +26,15 @@ class MainActivity : FlutterFragmentActivity() {
     private var webViewDownloadChannel: WebViewDownloadChannel? = null
     private var healthSettingsChannel: HealthSettingsChannel? = null
     private var healthConnectWriteChannel: HealthConnectWriteChannel? = null
-
-    private val backgroundLocationLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-            // End of startup ladder — nothing else to chain.
-        }
+    private val locationPermissionChannel = LocationPermissionChannel()
 
     private val basePermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            requestBackgroundLocationIfNeeded()
+            // While-in-use is the last location step. No "Always" prompt.
+            // The map is already mounted and must hear this result.
+            val granted = hasPermission(Manifest.permission.ACCESS_FINE_LOCATION) ||
+                hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+            locationPermissionChannel.notify(granted)
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,6 +59,7 @@ class MainActivity : FlutterFragmentActivity() {
         healthConnectWriteChannel = HealthConnectWriteChannel(applicationContext).also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
+        locationPermissionChannel.register(flutterEngine.dartExecutor.binaryMessenger)
         HomeWidgetChannel.register(
             applicationContext,
             flutterEngine.dartExecutor.binaryMessenger,
@@ -76,6 +77,7 @@ class MainActivity : FlutterFragmentActivity() {
         healthSettingsChannel = null
         healthConnectWriteChannel?.unregister()
         healthConnectWriteChannel = null
+        locationPermissionChannel.unregister()
         HomeWidgetChannel.unregister()
         super.cleanUpFlutterEngine(flutterEngine)
     }
@@ -90,7 +92,6 @@ class MainActivity : FlutterFragmentActivity() {
                 !hasPermission(Manifest.permission.ACTIVITY_RECOGNITION)
 
         if (!needsFine && !needsNotifications && !needsActivityRecognition) {
-            requestBackgroundLocationIfNeeded()
             return
         }
 
@@ -105,20 +106,6 @@ class MainActivity : FlutterFragmentActivity() {
             perms.add(Manifest.permission.ACTIVITY_RECOGNITION)
         }
         basePermissionLauncher.launch(perms.toTypedArray())
-    }
-
-    private fun requestBackgroundLocationIfNeeded() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            return
-        }
-        if (!hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)) {
-            // Android refuses the background prompt until while-in-use is granted.
-            return
-        }
-        if (hasPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
-            return
-        }
-        backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
     }
 
     private fun hasPermission(permission: String): Boolean {

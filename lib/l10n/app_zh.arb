@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "zh",
   "activityStatMaxSpeed": "最高速度",
   "activityStatElevationGain": "累计爬升",
@@ -176,7 +176,7 @@
   "widgetPaused": "已暂停",
   "myLocation": "我的位置",
   "settingsTab": "设置",
-  "buyMeACoffee": "请我喝杯咖啡",
+  "buyMeACoffee": "邀请我喝杯咖啡",
   "settingsScreen": "设置",
   "language": "语言",
   "languageSystemDefault": "系统默认",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "不同的瓦片服务器主机",
   "tileServerHostWarningMessage": "瓦片服务器主机与您的 Strivara 服务器主机不同。瓦片将从第三方服务器加载。是否要继续？",
   "savedSuccessfully": "设置已成功保存",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "记录时在地图上显示心率",
+  "mapShowHeartRateDuringRecordingSubtitle": "活动期间地图上方的浮动心率标记",
   "diagnostics": "诊断",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "附近传感器的蓝牙配对报告",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "无法打开链接",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "远程崩溃报告",
   "diagnosticsRemoteEnable": "发送崩溃报告",
   "diagnosticsRemoteEnableSubtitle": "将崩溃和错误报告发送到诊断服务器。这与本地诊断相互独立；您可以同时启用两者、其中之一或都不启用。",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "正在发送崩溃报告。",
   "diagnosticsRemoteNeedsServer": "此版本不支持远程崩溃报告。",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} 米",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "服务器试图重定向到不安全的连接。为保护你的登录信息，该请求已被阻止。",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "服务器重定向次数过多。请检查服务器地址。",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },

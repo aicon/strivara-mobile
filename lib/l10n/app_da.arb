@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "da",
   "activityStatMaxSpeed": "Maks. hastighed",
   "activityStatElevationGain": "Stigning",
@@ -106,7 +106,7 @@
   "activityBackgroundPermissionSettingsMessage": "For at registrere pålideligt i baggrunden eller med låst skærm skal du åbne Indstillinger og indstille Placering til Altid for Strivara.",
   "activityTrackingNotificationTitle": "Registrerer aktivitet",
   "activityTrackingNotificationText": "Strivara sporer din placering for at registrere denne aktivitet.",
-  "activityStatDistance": "Distance",
+  "activityStatDistance": "Afstand",
   "activityStatDuration": "Tid",
   "activityStatSpeed": "Hastighed",
   "activityStatPace": "Tempo",
@@ -159,7 +159,7 @@
   "activityHistoryStartedAt": "Startet",
   "activityHistoryEndedAt": "Afsluttet",
   "activityHistoryDurationLabel": "Varighed",
-  "activityHistoryDistanceLabel": "Distance",
+  "activityHistoryDistanceLabel": "Afstand",
   "activityHistoryAverageSpeed": "Gennemsnitshastighed",
   "activityHistoryPointCount": "GPS-punkter",
   "activityHistoryUploadStatusLabel": "Upload",
@@ -197,10 +197,10 @@
   "tileServerHostWarningTitle": "Anden fliseservervært",
   "tileServerHostWarningMessage": "Fliseserverens vært er forskellig fra din Strivara-servers vært. Fliser indlæses fra en tredjepartsserver. Vil du fortsætte?",
   "savedSuccessfully": "Indstillingerne blev gemt",
-  "mapShowHeartRateDuringRecording": "Show heart rate on map while recording",
-  "mapShowHeartRateDuringRecordingSubtitle": "Floating heart-rate chip above the map during an activity",
+  "mapShowHeartRateDuringRecording": "Vis puls på kortet under optagelse",
+  "mapShowHeartRateDuringRecordingSubtitle": "Flydende pulsmærke over kortet under en aktivitet",
   "diagnostics": "Diagnostik",
-  "diagnosticsSubtitle": "Local events and crash reports on this device",
+  "diagnosticsSubtitle": "Bluetooth-parringsrapport for sensorer i nærheden",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/aicon/strivara-mobile",
   "openLinkFailed": "Linket kunne ikke åbnes",
@@ -336,7 +336,7 @@
   "diagnosticsRemoteTitle": "Ekstern nedbrudsrapportering",
   "diagnosticsRemoteEnable": "Send nedbrudsrapporter",
   "diagnosticsRemoteEnableSubtitle": "Send nedbruds- og fejlrapporter til en diagnosticeringsserver. Dette er adskilt fra lokal diagnostik; du kan slå begge, én eller ingen til.",
-  "diagnosticsRemoteActive": "Crash reports are being sent.",
+  "diagnosticsRemoteActive": "Fejlrapporter sendes.",
   "diagnosticsRemoteNeedsServer": "Ekstern nedbrudsrapportering er ikke tilgængelig i denne version.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
   "unitMeter": "{value} m",
@@ -458,11 +458,11 @@
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
-  "errorInsecureRedirectRejected": "The server tried to redirect to an insecure connection. The request was blocked to protect your credentials.",
+  "errorInsecureRedirectRejected": "Serveren forsøgte at omdirigere til en usikker forbindelse. Anmodningen blev blokeret for at beskytte dine loginoplysninger.",
   "@errorInsecureRedirectRejected": {
     "description": "Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart"
   },
-  "errorTooManyRedirects": "The server redirected too many times. Check the server address.",
+  "errorTooManyRedirects": "Serveren omdirigerede for mange gange. Tjek serveradressen.",
   "@errorTooManyRedirects": {
     "description": "Shown when a request exceeds the redirect limit - Used in: error_localizations.dart"
   },
@@ -494,7 +494,7 @@
   "@audioAnnouncementsIntervalsHeader": {
     "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsByDistance": "Distance",
+  "audioAnnouncementsByDistance": "Afstand",
   "@audioAnnouncementsByDistance": {
     "description": "Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart"
   },
