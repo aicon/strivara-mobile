@@ -153,17 +153,18 @@ jobs:
           STRIVARA_CRASH_REPORTING_DSN: ${{ vars.STRIVARA_CRASH_REPORTING_DSN }}
         run: |
           set -euo pipefail
+          # abiFilters in android/app/build.gradle.kts already locks arm64-v8a.
+          # --split-per-abi sets a second ABI split and Gradle rejects that pair.
           flutter build apk --release \
             --build-name="$VERSION_NAME" \
             --build-number="$VERSION_CODE" \
-            --split-per-abi \
             --target-platform android-arm64 \
             --split-debug-info=build/debug-info \
             --dart-define=STRIVARA_CRASH_REPORTING_DSN="${STRIVARA_CRASH_REPORTING_DSN:-}"
 
           out_dir=build/app/outputs/flutter-apk
           mkdir -p dist
-          cp "$out_dir/app-arm64-v8a-release.apk" "dist/${ARTIFACT_STEM}-arm64-v8a.apk"
+          cp "$out_dir/app-release.apk" "dist/${ARTIFACT_STEM}-arm64-v8a.apk"
 
       - name: Verify signed APKs
         shell: bash
