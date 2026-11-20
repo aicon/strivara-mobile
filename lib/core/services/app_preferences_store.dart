@@ -10,10 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Values are persisted with the platform preference store. Existing values from
 /// the pre-0.3 JSON file are imported once on first access.
 ///
-/// Unlike `SecureStorageService`, this store does not use the platform keychain
-/// and is suitable for display settings (map tile URL, attribution, color) that
-/// do not require hardware-backed encryption. Secret credentials (tokens,
-/// passwords) must remain in `SecureStorageService`.
+/// Unlike Keystore-backed storage, this store does not use the platform
+/// keychain. It holds display settings and the durable session **backup** that
+/// `SecureStorageService` writes so login survives flaky Android Keystore
+/// reads after process death. Passwords never belong here.
 class AppPreferencesStore {
   AppPreferencesStore({
     AppPreferencesBackend? backend,

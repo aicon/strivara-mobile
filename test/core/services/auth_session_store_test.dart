@@ -121,6 +121,8 @@ void main() {
       final store = AuthSessionStore(
         storage: SecureStorageService(
           storage: fake,
+          // Noop prefs: Keystore write fails and backup cannot persist, so
+          // AuthSessionStore must resetAll + retry (legacy recovery path).
           preferences: AppPreferencesStore(backend: _NoopBackend()),
         ),
       );
@@ -135,6 +137,31 @@ void main() {
       );
 
       expect(fake.deleteAllCalls, 1);
+      expect((await store.readSession())?.accessToken, 'access-1');
+    });
+
+    test('saveSession keeps login via prefs backup when Keystore write fails', () async {
+      final fake = _BrokenStorage();
+      final backend = _RecordingBackend();
+      final store = AuthSessionStore(
+        storage: SecureStorageService(
+          storage: fake,
+          preferences: AppPreferencesStore(backend: backend),
+        ),
+      );
+
+      await store.saveSession(
+        origin: 'https://example.test',
+        accessToken: 'access-1',
+        refreshToken: 'refresh-1',
+        sessionId: 'session-1',
+        accountId: '42',
+        expiresInSeconds: 3600,
+      );
+
+      // Durable backup path: no Keystore wipe needed.
+      expect(fake.deleteAllCalls, 0);
+      expect(backend.values['auth_session_v2_backup'], isNotNull);
       expect((await store.readSession())?.accessToken, 'access-1');
     });
 
@@ -335,4 +362,21 @@ class _NoopBackend implements AppPreferencesBackend {
 
   @override
   Future<void> delete(String key) async {}
+}
+
+class _RecordingBackend implements AppPreferencesBackend {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    values[key] = value;
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    values.remove(key);
+  }
 }

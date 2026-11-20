@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.11.7+41] - 2026-11-20
+
+### Fixed
+
+- Login survives Xiaomi OneKeyClean / process death: the session blob is dual-written to a prefs backup and Keystore reads retry briefly before falling back. Manual upload no longer shows “not logged in” when the account is still stored on disk.
+- Cold-start Keystore empty replies no longer strand the app in guest mode while a valid session backup exists.
+
 ## [v0.11.6+40] - 2026-11-19
 
 ### Fixed

@@ -12,9 +12,13 @@ class SecureStorageService {
 
   final FlutterSecureStorage _storage;
 
-  /// Non-secret durable prefs (server URL + session-presence hint only).
-  /// Never store tokens here. Keystore holds the real session blob; the
-  /// presence flag only means "worth re-reading Keystore", never "logged in".
+  /// Durable prefs: server URL, session-presence hint, and a **session backup**.
+  ///
+  /// Tokens live primarily in Keystore. Xiaomi (and similar) process killers
+  /// leave app data intact but Keystore reads often return empty/throw right
+  /// after cold start — that looked like "logged out" and blocked uploads.
+  /// The prefs backup is the recovery copy; the presence flag still only means
+  /// "worth re-reading", never "logged in" by itself.
   final AppPreferencesStore _preferences;
 
   /// Builds the production [FlutterSecureStorage] with hardened platform
@@ -50,12 +54,18 @@ class SecureStorageService {
   static const _serverUrlKey = 'server_url';
   /// Prefs-only hint: Keystore may still hold `auth_session_v2`. Not auth proof.
   static const _authSessionPresentKey = 'auth_session_present';
+  /// Prefs backup of the session JSON — survives flaky Keystore after process death.
+  static const _authSessionBackupKey = 'auth_session_v2_backup';
   static const _usernameKey = 'username';
   static const _accessTokenKey = 'access_token';
   static const _refreshTokenKey = 'refresh_token';
   static const _sessionIdKey = 'session_id';
   static const _accessTokenExpiresAtKey = 'access_token_expires_at';
   static const _authSessionKey = 'auth_session_v2';
+
+  /// Keystore cold-start retries after MIUI OneKeyClean / process death.
+  static const _keystoreReadAttempts = 3;
+  static const _keystoreRetryBaseMs = 150;
 
   // Read a value. Returns null when the key is absent.
   // Throws [AppException] with [AppErrorCode.secureStorageReadFailed] when the
@@ -220,12 +230,111 @@ class SecureStorageService {
   Future<void> deleteAccessTokenExpiresAt() =>
       delete(key: _accessTokenExpiresAtKey);
 
-  Future<String?> getAuthSession() => read(key: _authSessionKey);
+  /// Reads the session blob: Keystore first (with short retries), then prefs backup.
+  Future<String?> getAuthSession() async {
+    Object? lastError;
+    for (var attempt = 0; attempt < _keystoreReadAttempts; attempt++) {
+      if (attempt > 0) {
+        await Future<void>.delayed(
+          Duration(milliseconds: _keystoreRetryBaseMs * attempt),
+        );
+      }
+      try {
+        final value = await read(key: _authSessionKey);
+        if (value != null && value.isNotEmpty) {
+          // Best-effort heal — prefs may be unavailable in tests/hosts.
+          try {
+            await _writeSessionBackup(value);
+          } catch (_) {}
+          return value;
+        }
+      } catch (e) {
+        lastError = e;
+      }
+      // Empty/failed read: only keep retrying when something says a session
+      // should exist (hint or backup). Otherwise a genuine guest stays fast.
+      final shouldRetry =
+          attempt < _keystoreReadAttempts - 1 &&
+          (await hasAuthSessionPresenceHint() || await _hasSessionBackup());
+      if (!shouldRetry) {
+        break;
+      }
+    }
 
-  Future<void> setAuthSession(String session) =>
-      write(key: _authSessionKey, value: session);
+    final backup = await _readSessionBackup();
+    if (backup != null && backup.isNotEmpty) {
+      // Heal Keystore so the next cold start prefers the primary store again.
+      try {
+        await write(key: _authSessionKey, value: backup);
+      } catch (_) {}
+      return backup;
+    }
+    if (lastError != null) {
+      throw lastError;
+    }
+    return null;
+  }
 
-  Future<void> deleteAuthSession() => delete(key: _authSessionKey);
+  Future<void> setAuthSession(String session) async {
+    Object? keystoreError;
+    try {
+      await write(key: _authSessionKey, value: session);
+    } catch (e) {
+      keystoreError = e;
+    }
+    var backupOk = false;
+    try {
+      await _preferences.write(key: _authSessionBackupKey, value: session);
+      // Verify round-trip — a no-op prefs backend must not count as durable.
+      backupOk =
+          await _preferences.read(key: _authSessionBackupKey) == session;
+    } catch (_) {
+      // Prefs channel missing (unit tests) or disk error.
+    }
+    if (keystoreError != null && !backupOk) {
+      // Neither store accepted the session — let AuthSessionStore reset Keystore.
+      throw AppException(
+        AppErrorCode.secureStorageWriteFailed,
+        cause: keystoreError,
+      );
+    }
+  }
+
+  Future<void> deleteAuthSession() async {
+    Object? keystoreError;
+    try {
+      await delete(key: _authSessionKey);
+    } catch (e) {
+      keystoreError = e;
+    }
+    try {
+      await _preferences.delete(key: _authSessionBackupKey);
+    } catch (_) {}
+    if (keystoreError != null) {
+      throw keystoreError;
+    }
+  }
+
+  Future<bool> _hasSessionBackup() async {
+    final backup = await _readSessionBackup();
+    return backup != null && backup.isNotEmpty;
+  }
+
+  Future<String?> _readSessionBackup() async {
+    try {
+      return await _preferences.read(key: _authSessionBackupKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _writeSessionBackup(String session) async {
+    try {
+      await _preferences.write(key: _authSessionBackupKey, value: session);
+    } catch (_) {
+      // Prefs unavailable (tests without a platform channel, or disk error).
+    }
+  }
 
   /// Purges the individual credential keys written by app versions before the
   /// single `auth_session_v2` blob. Called on every canonical session write so
@@ -239,9 +348,10 @@ class SecureStorageService {
 
   /// Deletes every value in secure storage (Keystore/keychain only).
   ///
-  /// Does **not** clear SharedPreferences server URL or the session-presence
-  /// hint — those survive Keystore recovery so the user is not sent back to a
-  /// blank server field. Call only from an explicit sign-in recovery path.
+  /// Does **not** clear SharedPreferences server URL, session-presence hint, or
+  /// the session backup — those survive Keystore recovery so a flaky Android
+  /// Keystore rewrite does not strand the user as logged out. Call only from
+  /// an explicit sign-in recovery path.
   Future<void> resetAll() async {
     try {
       await _storage.deleteAll();
@@ -250,7 +360,8 @@ class SecureStorageService {
     }
   }
 
-  // Clear auth tokens from Keystore and drop the presence hint. Keeps server URL.
+  // Clear auth tokens from Keystore + prefs backup and drop the presence hint.
+  // Keeps server URL.
   Future<void> clearAuthTokens() async {
     await deleteAuthSession();
     await clearLegacyAuthTokens();

@@ -287,6 +287,57 @@ void main() {
         expect(await storage.getServerUrl(), 'https://example.test');
       });
 
+      test('session backup restores when Keystore is empty after process death', () async {
+        FlutterSecureStorage.setMockInitialValues(<String, String>{});
+        final backend = _MemoryBackend();
+        final preferences = AppPreferencesStore(backend: backend);
+        final storage = SecureStorageService(preferences: preferences);
+
+        await storage.setAuthSession('{"accessToken":"a1"}');
+        expect(await backend.read('auth_session_v2_backup'), '{"accessToken":"a1"}');
+
+        // Simulate Xiaomi OneKeyClean: process dies, Keystore briefly empty,
+        // prefs backup remains.
+        FlutterSecureStorage.setMockInitialValues(<String, String>{});
+        final afterKill = SecureStorageService(preferences: preferences);
+        await afterKill.setAuthSessionPresenceHint(true);
+
+        expect(await afterKill.getAuthSession(), '{"accessToken":"a1"}');
+        // Heals Keystore for the next launch.
+        expect(await afterKill.read(key: 'auth_session_v2'), '{"accessToken":"a1"}');
+      });
+
+      test('session backup is used when Keystore read throws', () async {
+        final backend = _MemoryBackend();
+        final preferences = AppPreferencesStore(backend: backend);
+        await preferences.write(
+          key: 'auth_session_v2_backup',
+          value: '{"accessToken":"from-backup"}',
+        );
+        await preferences.write(key: 'auth_session_present', value: '1');
+        final storage = SecureStorageService(
+          storage: _ThrowingStorage(),
+          preferences: preferences,
+        );
+
+        expect(await storage.getAuthSession(), '{"accessToken":"from-backup"}');
+      });
+
+      test('clearAuthTokens removes the session backup', () async {
+        FlutterSecureStorage.setMockInitialValues(<String, String>{});
+        final backend = _MemoryBackend();
+        final storage = SecureStorageService(
+          preferences: AppPreferencesStore(backend: backend),
+        );
+
+        await storage.setAuthSession('{"accessToken":"a1"}');
+        await storage.setAuthSessionPresenceHint(true);
+        await storage.clearAuthTokens();
+
+        expect(await backend.read('auth_session_v2_backup'), isNull);
+        expect(await storage.getAuthSession(), isNull);
+      });
+
       test('rethrows the read failure when the mirror is empty', () {
         final storage = SecureStorageService(
           storage: _ThrowingStorage(),
