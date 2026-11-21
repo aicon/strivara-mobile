@@ -1545,6 +1545,24 @@ abstract class AppLocalizations {
   /// **'Download failed'**
   String get webViewDownloadFailed;
 
+  /// Native overlay when the WebView main frame fails offline - Used in: webview_load_error_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get webViewOfflineMessage;
+
+  /// Native overlay when the WebView main frame gets a server/proxy failure - Used in: webview_load_error_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The server is currently unreachable'**
+  String get webViewServerUnavailableMessage;
+
+  /// Retry button on the WebView load-error overlay - Used in: webview_load_error_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get webViewRetry;
+
   /// Map tab label - Used in: app_bottom_nav.dart
   ///
   /// In en, this message translates to:

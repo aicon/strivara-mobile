@@ -630,13 +630,56 @@ void main() {
           sessionId: 'session-peer',
           accountId: '42',
         );
-        response.complete(http.Response('{"detail":"Invalid refresh"}', 401));
+        response.complete(
+          http.Response(
+            '{"type":"urn:strivara:error:refresh-token-invalid",'
+            '"title":"Invalid refresh"}',
+            401,
+          ),
+        );
 
         expect(await refresh, isTrue);
         final current = await store.readSession();
         expect(current, isNotNull);
         expect(current?.refreshToken, 'refresh-peer');
         expect(current?.accessToken, 'access-peer');
+      },
+    );
+
+    test(
+      'refreshToken keeps the session on 401 without a session-invalid URN',
+      () async {
+        final storage = SecureStorageService();
+        await _seedSession(storage);
+        final service = AuthService(
+          storage: storage,
+          httpClient: MockClient((request) async {
+            return http.Response('{"detail":"Expired"}', 401);
+          }),
+        );
+
+        expect(await service.refreshToken(), isFalse);
+        expect(await _readSession(storage), isNotNull);
+      },
+    );
+
+    test(
+      'refreshToken clears the session on session-revoked URN',
+      () async {
+        final storage = SecureStorageService();
+        await _seedSession(storage);
+        final service = AuthService(
+          storage: storage,
+          httpClient: MockClient((request) async {
+            return http.Response(
+              '{"type":"urn:strivara:error:session-revoked","title":"Revoked"}',
+              401,
+            );
+          }),
+        );
+
+        expect(await service.refreshToken(), isFalse);
+        expect(await _readSession(storage), isNull);
       },
     );
 
@@ -816,17 +859,153 @@ void main() {
       expect((await _readSession(storage))?.accessToken, 'access-2');
     });
 
-    test('isAuthenticated clears the session when refresh fails', () async {
+    test(
+      'isAuthenticated keeps the session when refresh 401 lacks a wipe URN',
+      () async {
+        final storage = SecureStorageService();
+        await _seedSession(storage, expiresInSeconds: -60);
+        final service = AuthService(
+          storage: storage,
+          httpClient: MockClient((request) async {
+            return http.Response('{"detail":"Expired"}', 401);
+          }),
+        );
+
+        // Ambiguous 401 keeps tokens; isAuthenticated still reports present.
+        expect(await service.isAuthenticated(), isTrue);
+        expect(await _readSession(storage), isNotNull);
+      },
+    );
+
+    test(
+      'isAuthenticated clears the session when refresh returns session-revoked',
+      () async {
+        final storage = SecureStorageService();
+        await _seedSession(storage, expiresInSeconds: -60);
+        final service = AuthService(
+          storage: storage,
+          httpClient: MockClient((request) async {
+            return http.Response(
+              '{"type":"urn:strivara:error:session-revoked","title":"Revoked"}',
+              401,
+            );
+          }),
+        );
+
+        expect(await service.isAuthenticated(), isFalse);
+        expect(await _readSession(storage), isNull);
+      },
+    );
+
+    test('requestWebViewTicket returns the ticket string', () async {
       final storage = SecureStorageService();
-      await _seedSession(storage, expiresInSeconds: -60);
+      await _seedSession(storage);
       final service = AuthService(
         storage: storage,
         httpClient: MockClient((request) async {
-          return http.Response('{"detail":"Expired"}', 401);
+          expect(request.url.path, ApiEndpoints.defaults.webviewTicketEndpoint);
+          expect(request.headers['Authorization'], 'Bearer access-1');
+          return http.Response('{"ticket":"opaque-ticket","expires_in":60}', 200);
         }),
       );
 
-      expect(await service.isAuthenticated(), isFalse);
+      expect(await service.requestWebViewTicket(), 'opaque-ticket');
+    });
+
+    test(
+      'requestWebViewTicket refreshes once on access-token-expired then retries',
+      () async {
+        final storage = SecureStorageService();
+        // Fresh access so ensureValidNativeAccessToken does not refresh first;
+        // the ticket endpoint itself reports access-token-expired.
+        await _seedSession(storage);
+        var ticketCalls = 0;
+        var refreshCalls = 0;
+        final service = AuthService(
+          storage: storage,
+          httpClient: MockClient((request) async {
+            if (request.url.path == ApiEndpoints.defaults.refreshEndpoint) {
+              refreshCalls++;
+              return http.Response(
+                '{"access_token":"access-2","refresh_token":"refresh-2",'
+                '"session_id":"session-2","expires_in":3600}',
+                200,
+              );
+            }
+            if (request.url.path ==
+                ApiEndpoints.defaults.webviewTicketEndpoint) {
+              ticketCalls++;
+              if (ticketCalls == 1) {
+                expect(request.headers['Authorization'], 'Bearer access-1');
+                return http.Response(
+                  '{"type":"urn:strivara:error:access-token-expired",'
+                  '"title":"Expired"}',
+                  401,
+                );
+              }
+              expect(request.headers['Authorization'], 'Bearer access-2');
+              return http.Response(
+                '{"ticket":"after-refresh","expires_in":60}',
+                200,
+              );
+            }
+            fail('Unexpected ${request.url}');
+          }),
+        );
+
+        expect(await service.requestWebViewTicket(), 'after-refresh');
+        expect(ticketCalls, 2);
+        expect(refreshCalls, 1);
+        expect(await _readSession(storage), isNotNull);
+      },
+    );
+
+    test(
+      'requestWebViewTicket 404 keeps the native session',
+      () async {
+        final storage = SecureStorageService();
+        await _seedSession(storage);
+        final service = AuthService(
+          storage: storage,
+          httpClient: MockClient((request) async {
+            return http.Response('{"detail":"Not Found"}', 404);
+          }),
+        );
+
+        await expectLater(
+          service.requestWebViewTicket(),
+          throwsA(
+            isA<AppException>().having(
+              (e) => e.code,
+              'code',
+              AppErrorCode.webviewTicketUnavailable,
+            ),
+          ),
+        );
+        expect(await _readSession(storage), isNotNull);
+      },
+    );
+
+    test('logout sets isLoggingOut while clearing tokens', () async {
+      final storage = SecureStorageService();
+      await _seedSession(storage);
+      final logoutStarted = Completer<void>();
+      final allowLogoutResponse = Completer<void>();
+      final service = AuthService(
+        storage: storage,
+        httpClient: MockClient((request) async {
+          logoutStarted.complete();
+          await allowLogoutResponse.future;
+          return http.Response('{}', 200);
+        }),
+      );
+
+      final logout = service.logout();
+      await logoutStarted.future;
+      expect(service.isLoggingOut, isTrue);
+      allowLogoutResponse.complete();
+      await logout;
+      expect(service.isLoggingOut, isFalse);
       expect(await _readSession(storage), isNull);
     });
 

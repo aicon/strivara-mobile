@@ -52,6 +52,14 @@ enum AppErrorCode {
   transientAuthUnavailable,
   unexpectedResponseFormat,
   unsupportedHttpMethod,
+
+  /// `POST /auth/webview-ticket` returned 404 — older server without the
+  /// endpoint. Native session is kept; surface an error to the SPA bridge.
+  webviewTicketUnavailable,
+
+  /// WebView ticket request failed for a non-wipe reason (e.g. 5xx, 403
+  /// without a session-invalid URN).
+  webviewTicketFailed,
 }
 
 /// Single canonical lookup of [AppErrorCode] by its `name`, built once.

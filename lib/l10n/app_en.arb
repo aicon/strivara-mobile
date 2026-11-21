@@ -1046,6 +1046,18 @@
   "@webViewDownloadFailed": {
     "description": "Toast/snackbar when a WebView file download fails - Used in: webview download flow"
   },
+  "webViewOfflineMessage": "No internet connection",
+  "@webViewOfflineMessage": {
+    "description": "Native overlay when the WebView main frame fails offline - Used in: webview_load_error_overlay.dart"
+  },
+  "webViewServerUnavailableMessage": "The server is currently unreachable",
+  "@webViewServerUnavailableMessage": {
+    "description": "Native overlay when the WebView main frame gets a server/proxy failure - Used in: webview_load_error_overlay.dart"
+  },
+  "webViewRetry": "Try again",
+  "@webViewRetry": {
+    "description": "Retry button on the WebView load-error overlay - Used in: webview_load_error_overlay.dart"
+  },
   "@sectionMap": "=== MAP (features/map/screens/map_screen.dart) ===",
   "mapTab": "Map",
   "@mapTab": {

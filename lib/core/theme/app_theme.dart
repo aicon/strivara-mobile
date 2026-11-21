@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:strivara/core/constants/ui_constants.dart';
@@ -99,6 +100,9 @@ class AppTheme {
         scrolledUnderElevation: UIConstants.elevationNone,
         backgroundColor: colorScheme.surface,
         surfaceTintColor: Colors.transparent,
+        // AppBar's default overlay drops navigation-bar fields, which left
+        // Android's contrast scrim and white nav icons in place.
+        systemOverlayStyle: strivaraSystemUiOverlay(colorScheme.brightness),
       ),
       // Cards use a hairline border instead of elevation.
       cardTheme: CardThemeData(
@@ -281,4 +285,23 @@ class AppTheme {
       ),
     );
   }
+}
+
+/// Navigation-bar chrome that follows [brightness].
+///
+/// The bar color itself is painted by Flutter (Android 15+ ignores
+/// `navigationBarColor`). This only turns the contrast scrim off and sets
+/// the 3-button icon brightness. Status-bar icon brightness matches the
+/// previous AppBar default so the status bar is not restyled.
+SystemUiOverlayStyle strivaraSystemUiOverlay(Brightness brightness) {
+  final light = brightness == Brightness.light;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    systemNavigationBarColor: const Color(0x00000000),
+    systemNavigationBarDividerColor: const Color(0x00000000),
+    systemNavigationBarContrastEnforced: false,
+    systemNavigationBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }

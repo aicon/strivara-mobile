@@ -24,6 +24,7 @@ GoRouter buildAppRouter({
   required AuthSessionController session,
   required VoidCallback onLoginSuccess,
   required VoidCallback onLogout,
+  Future<void> Function()? onNativeWebViewLogout,
 }) {
   return GoRouter(
     initialLocation: AppRoutes.loading,
@@ -56,6 +57,7 @@ GoRouter buildAppRouter({
           listenable: session,
           builder: (context, _) => AppBottomNav(
             onLogout: onLogout,
+            onNativeWebViewLogout: onNativeWebViewLogout,
             isGuest: session.isGuest,
             // Push so the back button returns to the Settings tab underneath.
             onSignIn: () => context.push(AppRoutes.login),

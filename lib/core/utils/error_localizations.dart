@@ -114,5 +114,11 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
       details == null
           ? l10n.errorUnsupportedHttpMethod
           : l10n.errorUnsupportedHttpMethodWithDetails(details),
+    // Older server without /auth/webview-ticket — reuse generic request copy.
+    AppErrorCode.webviewTicketUnavailable => l10n.errorRequestTimeout,
+    AppErrorCode.webviewTicketFailed =>
+      details == null
+          ? l10n.errorUnexpectedResponseFormat
+          : l10n.errorLoginErrorWithDetails(details),
   };
 }

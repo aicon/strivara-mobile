@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:http/http.dart' as http;
 import 'package:strivara/core/config/api_endpoints.dart';
 import 'package:strivara/core/config/app_config.dart';
@@ -9,6 +11,7 @@ import 'package:strivara/core/services/secure_storage_service.dart';
 import 'package:strivara/core/constants/api_constants.dart';
 import 'package:strivara/core/models/auth_session.dart';
 import 'package:strivara/core/models/app_exception.dart';
+import 'package:strivara/core/utils/auth_problem_details.dart';
 import 'package:strivara/core/utils/pkce_utils.dart';
 import 'package:strivara/core/utils/run_with_cleanup.dart';
 import 'package:strivara/core/utils/server_url_resolver.dart';
@@ -55,6 +58,15 @@ class AuthService {
   // Refreshes are single-flight per session revision. A replacement login may
   // refresh independently without joining a stale request from the old session.
   final Map<String, Future<bool>> _inFlightRefreshes = {};
+
+  /// Single-flight lock for [ensureValidNativeAccessToken].
+  Completer<String?>? _ensureAccessInFlight;
+
+  /// Set for the duration of [logout] so the JS bridge rejects new tickets.
+  bool _isLoggingOut = false;
+
+  /// Whether a native logout is in progress (bridge should refuse tickets).
+  bool get isLoggingOut => _isLoggingOut;
 
   /// Runs [action], always clearing the in-flight PKCE verifier on failure.
   /// Re-throws [AppException]s unchanged; wraps any other error in an
@@ -184,6 +196,161 @@ class AuthService {
     );
   }
 
+  /// Returns a usable native access token, refreshing once if near expiry.
+  ///
+  /// Concurrent callers share one in-flight Completer. Does not clear the
+  /// session on transient refresh failure.
+  Future<String?> ensureValidNativeAccessToken() async {
+    final existing = _ensureAccessInFlight;
+    if (existing != null) return existing.future;
+
+    final completer = Completer<String?>();
+    _ensureAccessInFlight = completer;
+    try {
+      final token = await _ensureValidNativeAccessTokenUnlocked();
+      completer.complete(token);
+      return token;
+    } catch (error, stack) {
+      completer.completeError(error, stack);
+      rethrow;
+    } finally {
+      if (identical(_ensureAccessInFlight, completer)) {
+        _ensureAccessInFlight = null;
+      }
+    }
+  }
+
+  Future<String?> _ensureValidNativeAccessTokenUnlocked() async {
+    final session = await _sessionStore.readSession();
+    if (session == null) return null;
+
+    final stillFresh = !DateTime.now()
+        .toUtc()
+        .add(const Duration(minutes: 2))
+        .isAfter(session.accessTokenExpiresAt);
+    if (session.accessToken.isNotEmpty && stillFresh) {
+      return session.accessToken;
+    }
+
+    if (session.refreshToken.isEmpty) {
+      await _sessionStore.clearIfCurrent(session);
+      return null;
+    }
+
+    final refreshed = await refreshToken();
+    if (!refreshed) {
+      return (await _sessionStore.readSession())?.accessToken;
+    }
+    return (await _sessionStore.readSession())?.accessToken;
+  }
+
+  /// Issues a one-time WebView ticket for the SPA exchange handoff.
+  ///
+  /// On `401` + `access-token-expired`, runs a single-flight native refresh and
+  /// retries the ticket request once. A `404` (older server without the
+  /// endpoint) throws without clearing the native session.
+  Future<String> requestWebViewTicket() async {
+    if (_isLoggingOut) {
+      throw const AppException(AppErrorCode.notAuthenticated);
+    }
+
+    var access = await ensureValidNativeAccessToken();
+    if (access == null || access.isEmpty) {
+      throw const AppException(AppErrorCode.notAuthenticated);
+    }
+
+    final session = await _sessionStore.readSession();
+    if (session == null) {
+      throw const AppException(AppErrorCode.notAuthenticated);
+    }
+
+    final serverUrl = await _urlResolver.resolve(serverUrl: session.origin);
+    final url = Uri.parse('$serverUrl${_endpoints.webviewTicketEndpoint}');
+
+    http.Response response;
+    try {
+      response = await _http.post(
+        url,
+        extraHeaders: {
+          ApiConstants.authorizationHeader: 'Bearer $access',
+        },
+      );
+    } catch (error) {
+      throw AppException(
+        AppErrorCode.transientAuthUnavailable,
+        cause: error,
+      );
+    }
+
+    if (response.statusCode == 401 &&
+        AuthProblemDetails.isAccessTokenExpired(response.body)) {
+      final refreshed = await refreshToken();
+      if (!refreshed) {
+        throw AppException(
+          AppErrorCode.transientAuthUnavailable,
+          statusCode: response.statusCode,
+          details: ApiResponse.errorDetail(response),
+        );
+      }
+      access = (await _sessionStore.readSession())?.accessToken;
+      if (access == null || access.isEmpty) {
+        throw const AppException(AppErrorCode.notAuthenticated);
+      }
+      try {
+        response = await _http.post(
+          url,
+          extraHeaders: {
+            ApiConstants.authorizationHeader: 'Bearer $access',
+          },
+        );
+      } catch (error) {
+        throw AppException(
+          AppErrorCode.transientAuthUnavailable,
+          cause: error,
+        );
+      }
+    }
+
+    if (response.statusCode == 404) {
+      throw AppException(
+        AppErrorCode.webviewTicketUnavailable,
+        statusCode: 404,
+        details: ApiResponse.errorDetail(response),
+      );
+    }
+
+    if (response.statusCode == 200) {
+      try {
+        final data = ApiResponse.decodeJsonObject(response);
+        return ApiResponse.requiredString(data, 'ticket');
+      } catch (error) {
+        throw AppException(
+          AppErrorCode.unexpectedResponseFormat,
+          cause: error,
+          statusCode: response.statusCode,
+        );
+      }
+    }
+
+    if (AuthProblemDetails.shouldWipeNativeSession(
+      statusCode: response.statusCode,
+      body: response.body,
+    )) {
+      await _sessionStore.clearIfCurrent(session);
+      throw AppException(
+        AppErrorCode.sessionExpired,
+        statusCode: response.statusCode,
+        details: ApiResponse.errorDetail(response),
+      );
+    }
+
+    throw AppException(
+      AppErrorCode.webviewTicketFailed,
+      statusCode: response.statusCode,
+      details: ApiResponse.errorDetail(response),
+    );
+  }
+
   /// Refresh access token using refresh token.
   ///
   /// Refresh is single-flight: concurrent callers share the same in-progress
@@ -238,27 +405,20 @@ class AuthService {
           data,
           'refresh_token',
         );
+        // Both tokens required — never overwrite the store with a partial pair.
         final returnedSessionId = ApiResponse.requiredString(
           data,
           'session_id',
         );
         final expiresIn = ApiResponse.requiredPositiveInt(data, 'expires_in');
-        final refreshExpiresIn =
-            (data['refresh_token_expires_in'] as num?)?.toInt();
 
-        final replaced = await _sessionStore.replaceSessionIfCurrent(
+        return await _sessionStore.replaceSessionIfCurrent(
           expected: session,
           accessToken: newAccessToken,
           refreshToken: newRefreshToken,
           sessionId: returnedSessionId,
           expiresInSeconds: expiresIn,
         );
-        if (replaced) {
-          await _webViewSession?.syncNativeSessionToWebView(
-            maxAgeSeconds: refreshExpiresIn,
-          );
-        }
-        return replaced;
       } catch (_) {
         // 200 with a malformed body is a definitive contract failure, not a
         // transient blip: the stored tokens cannot be trusted. Clear them.
@@ -266,23 +426,14 @@ class AuthService {
       }
     }
 
-    // The server explicitly rejected the refresh token (e.g. revoked, expired,
-    // rotated away). Before wiping, check whether a peer refresh (WebView
-    // bootstrap, another ApiClient retry) already rotated the stored session —
-    // clearing by profileId would delete that newer login and look like a
-    // mysterious logout after process death.
-    if (response.statusCode == 401 || response.statusCode == 403) {
-      // One salvage pass: SPA may have rotated the refresh cookie already.
-      try {
-        await _webViewSession?.syncWebViewSessionToNative(
-          origin: session.origin,
-        );
-      } catch (_) {
-        // Best-effort; fall through to peer-revision check.
-      }
+    // Only wipe on 401/403 + parseable Problem Details slug in the session-
+    // invalid set. Bare 401 HTML or unknown types keep the native session.
+    if (AuthProblemDetails.shouldWipeNativeSession(
+      statusCode: response.statusCode,
+      body: response.body,
+    )) {
       final current = await _sessionStore.readSession();
-      // Peer rotate (WebView cookie import / bootstrap) already moved past
-      // this snapshot — keep the newer session.
+      // Peer rotate already moved past this snapshot — keep the newer session.
       if (current != null &&
           (current.revision != session.revision ||
               current.refreshToken != session.refreshToken)) {
@@ -291,60 +442,68 @@ class AuthService {
       return _clearSessionAfterRefreshFailure(session);
     }
 
-    // Other non-success statuses (5xx, 429, 408, ...) are transient: keep the
-    // session so a temporary server problem does not log the user out.
+    // Other non-success statuses (5xx, 429, plain 401 without URN, ...) are
+    // transient or ambiguous: keep the session.
     return false;
   }
 
   Future<bool> _clearSessionAfterRefreshFailure(AuthSession session) async {
     // Revision-scoped only. clearIfProfileCurrent would wipe a concurrent
-    // successful rotation for the same account (home WebView bootstrap vs
-    // Bearer refresh after swipe-kill).
+    // successful rotation for the same account.
     await _sessionStore.clearIfCurrent(session);
     return false;
   }
 
-  /// Logout and clear all tokens
-  /// Returns true if server logout succeeded, false if it failed
-  /// Local tokens are always cleared regardless of server response
+  /// Logout and clear all tokens.
+  ///
+  /// Order: [isLoggingOut]=true → best-effort server logout → clear tokens →
+  /// WebView cookie/storage wipe. Local tokens are always cleared.
   Future<bool> logout() async {
-    // An unreadable store must not block sign-out: treat it as no session so
-    // the local clear below still runs.
-    final session = await _sessionStore.readSession().then<AuthSession?>(
-      (value) => value,
-      onError: (Object _) => null,
-    );
+    _isLoggingOut = true;
+    try {
+      // An unreadable store must not block sign-out: treat it as no session so
+      // the local clear below still runs.
+      final session = await _sessionStore.readSession().then<AuthSession?>(
+        (value) => value,
+        onError: (Object _) => null,
+      );
 
-    bool serverLogoutSuccess = true;
+      bool serverLogoutSuccess = true;
 
-    // Call server-side logout if we have credentials
-    if (session != null && session.refreshToken.isNotEmpty) {
-      try {
-        final serverUrl = await _urlResolver.resolve(serverUrl: session.origin);
-        final url = Uri.parse('$serverUrl${_endpoints.logoutEndpoint}');
-        final response = await _http.post(
-          url,
-          extraHeaders: {
-            ApiConstants.authorizationHeader: 'Bearer ${session.refreshToken}',
-          },
-        );
-        serverLogoutSuccess = response.statusCode == 200;
-      } catch (e) {
-        // Server logout failed (network error, server down, token expired)
-        serverLogoutSuccess = false;
+      // Call server-side logout if we have credentials
+      if (session != null && session.refreshToken.isNotEmpty) {
+        try {
+          final serverUrl =
+              await _urlResolver.resolve(serverUrl: session.origin);
+          final url = Uri.parse('$serverUrl${_endpoints.logoutEndpoint}');
+          final response = await _http.post(
+            url,
+            extraHeaders: {
+              ApiConstants.authorizationHeader:
+                  'Bearer ${session.refreshToken}',
+            },
+          );
+          serverLogoutSuccess = response.statusCode == 200;
+        } catch (e) {
+          // Server logout failed (network error, server down, token expired)
+          serverLogoutSuccess = false;
+        }
       }
-    }
 
-    // Always clear local tokens + WebView refresh cookie (single-login bridge).
-    final origin = session?.origin;
-    if (session == null) {
-      await _sessionStore.clear();
-    } else {
-      await _sessionStore.clearIfProfileCurrent(session);
-    }
-    await _webViewSession?.clearWebViewSession(origin: origin);
+      // Always clear local tokens. Server URL may remain as a convenience
+      // prefill; tokens must not.
+      final origin = session?.origin;
+      if (session == null) {
+        await _sessionStore.clear();
+      } else {
+        await _sessionStore.clearIfProfileCurrent(session);
+      }
+      await _webViewSession?.clearWebViewSession(origin: origin);
 
-    return serverLogoutSuccess;
+      return serverLogoutSuccess;
+    } finally {
+      _isLoggingOut = false;
+    }
   }
 
   /// Whether a session is stored locally. Never touches the network, so it is

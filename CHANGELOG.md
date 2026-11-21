@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-11-21
+
+### Changed
+
+- Version name is `1.0.0`, aligned with the Strivara server. There is no `+BUILD` suffix in the version name, tag, or release title.
+- Android `versionCode` is derived from the version name (`major * 10000 + minor * 100 + patch`). `1.0.0` is version code `10000`, which still installs over the earlier sideload builds.
+- The native three-item bar uses its own fill (`#F2F2FB` light, `#18181A` dark) and its own dividers (`#C7E3EE` light, `#214E63` dark). The WebView menu is unchanged.
+- The Android 3-button bar is painted with that same fill. The system contrast scrim is off, and the button icons follow the theme (dark icons in light mode, light icons in dark mode).
+
+### Added
+
+- Native login opens the Strivara WebView with a one-time ticket instead of a shared refresh cookie.
+- A native overlay covers a failed WebView load when the device is offline or the server is unavailable, with a retry.
+
+### Fixed
+
+- Includes the unpublished 0.11.7 session backup: login survives Xiaomi process death, and a cold start no longer drops a stored session into guest mode.
+
 ## [v0.11.7+41] - 2026-11-20
 
 ### Fixed

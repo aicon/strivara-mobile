@@ -803,6 +803,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get webViewDownloadFailed => 'A letöltés nem sikerült';
 
   @override
+  String get webViewOfflineMessage => 'Nincs internetkapcsolat';
+
+  @override
+  String get webViewServerUnavailableMessage =>
+      'A szerver jelenleg nem érhető el';
+
+  @override
+  String get webViewRetry => 'Újrapróbálás';
+
+  @override
   String get mapTab => 'Térkép';
 
   @override

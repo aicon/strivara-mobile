@@ -799,6 +799,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get webViewDownloadFailed => 'Download failed';
 
   @override
+  String get webViewOfflineMessage => 'No internet connection';
+
+  @override
+  String get webViewServerUnavailableMessage =>
+      'The server is currently unreachable';
+
+  @override
+  String get webViewRetry => 'Try again';
+
+  @override
   String get mapTab => 'Mapa';
 
   @override

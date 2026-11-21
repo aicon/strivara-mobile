@@ -54,6 +54,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       session: _sessionController,
       onLoginSuccess: _onLoginSuccess,
       onLogout: _onLogout,
+      onNativeWebViewLogout: _onNativeWebViewLogout,
     );
     // Bootstrap the initial session only for controllers we own; an injected
     // controller (in tests) is set up by whoever supplied it.
@@ -79,16 +80,14 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     unawaited(_startHomeWidgetBridge());
   }
 
-  /// Heals prefs URL, imports any WebView-rotated refresh cookie, then
-  /// initializes session so the first revalidate does not clear a still-valid
-  /// peer-rotated login.
+  /// Heals prefs URL, then awaits AuthSessionStore hydrate before the router
+  /// leaves the splash (no login-form flash on kill/restart).
   Future<void> _bootstrapOwnedSession() async {
     try {
       await _services.secureStorage.getServerUrl();
     } catch (_) {
       // Prefs/Keystore heal is best-effort.
     }
-    await _importWebViewSessionToNative();
     await _sessionController.initialize();
   }
 
@@ -144,15 +143,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
-      // Pull SPA-rotated refresh cookie into Keystore before process death.
-      unawaited(_importWebViewSessionToNative());
       unawaited(_services.diagnostics.flush());
     }
   }
 
   Future<void> _onAppResumed() async {
-    // Cookie import must precede revalidate so Bearer refresh uses T_latest.
-    await _importWebViewSessionToNative();
     await _sessionController.revalidate();
     unawaited(_services.homeWidgetController.refresh());
     unawaited(_services.activityUploadQueue.drain());
@@ -163,20 +158,6 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     unawaited(
       _services.activityRecordingController.recoverActiveRecording(),
     );
-  }
-
-  Future<void> _importWebViewSessionToNative() async {
-    try {
-      final origin =
-          await _services.secureStorage.getServerUrl() ??
-          (await _services.authSession.readSession())?.origin;
-      if (origin == null || origin.isEmpty) return;
-      await _services.webViewSession
-          .syncWebViewSessionToNative(origin: origin)
-          .timeout(const Duration(seconds: 2));
-    } catch (_) {
-      // Best-effort; revalidate still runs with whatever Keystore holds.
-    }
   }
 
   Future<void> _autoSyncHealthOnResume() async {
@@ -192,8 +173,6 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   void _onLoginSuccess() {
     _sessionController.markAuthenticated();
-    // Seed WebView refresh cookie so the SPA restores without a second login.
-    unawaited(_services.webViewSession.syncNativeSessionToWebView());
     // Activities recorded in guest mode have no connection yet. Draining now
     // binds that offline backlog to the newly-connected account and uploads it.
     unawaited(_services.activityUploadQueue.drain());
@@ -203,10 +182,15 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   }
 
   void _onLogout() {
-    // Local-first: signing out drops back to the map in guest mode rather than
-    // gating the app behind the login screen.
-    unawaited(_services.webViewSession.clearWebViewSession());
+    // Local-first: signing out drops back to guest mode. Token/WebView wipe
+    // already ran in AuthService.logout (Settings or SPA bridge).
     _sessionController.continueAsGuest();
+  }
+
+  /// SPA `requestNativeLogout`: full native logout then guest UI.
+  Future<void> _onNativeWebViewLogout() async {
+    await _services.auth.logout();
+    _onLogout();
   }
 
   @override

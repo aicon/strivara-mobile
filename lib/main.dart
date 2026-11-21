@@ -5,6 +5,7 @@ import 'package:strivara/core/config/app_config.dart';
 import 'package:strivara/core/services/app_services.dart';
 import 'package:strivara/core/services/diagnostics_service.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
@@ -48,6 +49,7 @@ Future<void> main() async {
   final appRunner = runZonedGuarded<Future<void>>(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
       await diagnostics.initialize();
       diagnostics.recordBreadcrumbSync(DiagnosticsEvents.appStarted);

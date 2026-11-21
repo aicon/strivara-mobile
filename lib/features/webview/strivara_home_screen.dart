@@ -2,10 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:strivara/core/services/app_scope.dart';
-import 'package:strivara/features/webview/home_web_session_prep.dart';
 import 'package:strivara/features/webview/strivara_webview.dart';
 import 'package:strivara/features/webview/webview_origin_policy.dart';
-import 'package:strivara/features/webview/webview_session_bridge.dart';
 import 'package:strivara/l10n/app_localizations.dart';
 import 'package:strivara/shared/adaptive/adaptive.dart';
 
@@ -16,15 +14,20 @@ import 'package:strivara/shared/adaptive/adaptive.dart';
 /// start). Returning to this tab keeps SPA state; pull-to-refresh reloads.
 /// After first login the guest→authenticated transition remounts or re-resolves
 /// so the stored server URL loads without force-closing the app.
+///
+/// Auth handoff is ticket-based (`StrivaraNative` / `StrivaraAuth`); no shared
+/// refresh cookie is prepared before mount.
 class StrivaraHomeScreen extends StatefulWidget {
   const StrivaraHomeScreen({
     super.key,
     this.isGuest = false,
     this.onSignIn,
+    this.onLogout,
   });
 
   final bool isGuest;
   final VoidCallback? onSignIn;
+  final Future<void> Function()? onLogout;
 
   @override
   State<StrivaraHomeScreen> createState() => _StrivaraHomeScreenState();
@@ -34,9 +37,10 @@ class _StrivaraHomeScreenState extends State<StrivaraHomeScreen> {
   final GlobalKey<StrivaraWebViewState> _webViewKey =
       GlobalKey<StrivaraWebViewState>();
   Uri? _rootUrl;
-  NativeWebBootstrap? _sessionBootstrap;
   var _loadingUrl = true;
   var _webCanGoBack = false;
+  /// Bumped on login/logout so the WebView remounts cleanly (dynamic origin).
+  var _sessionEpoch = 0;
 
   @override
   void initState() {
@@ -48,8 +52,11 @@ class _StrivaraHomeScreenState extends State<StrivaraHomeScreen> {
   void didUpdateWidget(covariant StrivaraHomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Guest home is kept alive in IndexedStack; after login re-read storage.
-    if (oldWidget.isGuest && !widget.isGuest) {
-      setState(() => _loadingUrl = true);
+    if (oldWidget.isGuest != widget.isGuest) {
+      setState(() {
+        _loadingUrl = true;
+        _sessionEpoch++;
+      });
       unawaited(_resolveServerUrl());
     }
   }
@@ -58,35 +65,9 @@ class _StrivaraHomeScreenState extends State<StrivaraHomeScreen> {
     final services = AppScope.servicesOf(context, listen: false);
     final stored = await services.secureStorage.getServerUrl();
 
-    // After process death Keystore can briefly look empty → UI says guest while
-    // auth_session_v2 still exists. Seed cookies whenever a refresh token is
-    // present so the SPA does not force a second login.
-    final session = await services.authSession.readSession();
-    final hasNativeRefresh = session?.refreshToken.isNotEmpty ?? false;
-    NativeWebBootstrap? bootstrap;
-    if (!widget.isGuest || hasNativeRefresh) {
-      // Prefer the mobile single-flight refresh first so bootstrap does not
-      // race a parallel `/auth/refresh` on the same rotated refresh token.
-      if (hasNativeRefresh) {
-        try {
-          await services.auth.isAuthenticated().timeout(
-            const Duration(seconds: 8),
-          );
-        } catch (_) {
-          // Transient; cookie/bootstrap may still restore the SPA.
-        }
-      }
-      // Hard timeout: never leave the home tab on a spinner for network/cookie.
-      bootstrap = await HomeWebSessionPrep.prepare(
-        bootstrap: services.webViewSession.bootstrapWebSession,
-        syncCookies: services.webViewSession.syncNativeSessionToWebView,
-      );
-    }
-
     if (!mounted) return;
     setState(() {
       _loadingUrl = false;
-      _sessionBootstrap = bootstrap;
       if (stored == null || stored.isEmpty) {
         _rootUrl = null;
       } else {
@@ -151,14 +132,18 @@ class _StrivaraHomeScreenState extends State<StrivaraHomeScreen> {
         safeArea: false,
         body: SafeArea(
           bottom: false,
-          child: StrivaraWebView(
-            key: _webViewKey,
-            rootUrl: root,
-            sessionBootstrap: _sessionBootstrap,
-            onCanGoBackChanged: (canGoBack) {
-              if (!mounted) return;
-              setState(() => _webCanGoBack = canGoBack);
-            },
+          child: KeyedSubtree(
+            key: ValueKey('home-webview-$_sessionEpoch-${root.origin}'),
+            child: StrivaraWebView(
+              key: _webViewKey,
+              rootUrl: root,
+              onOpenNativeLogin: widget.onSignIn,
+              onNativeLogout: widget.onLogout,
+              onCanGoBackChanged: (canGoBack) {
+                if (!mounted) return;
+                setState(() => _webCanGoBack = canGoBack);
+              },
+            ),
           ),
         ),
       ),

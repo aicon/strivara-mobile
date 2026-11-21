@@ -22,9 +22,8 @@ class AuthModule {
     config: _infra.config,
   );
 
-  /// Copies the native refresh token into the WebView cookie jar (and back).
+  /// WebView cookie/storage wipe for logout (ticket dual-session; no cookie sync).
   late final WebViewSessionBridge webViewSession = WebViewSessionBridge(
-    sessionStore: session,
     config: _infra.config,
     diagnostics: _infra.diagnostics,
   );

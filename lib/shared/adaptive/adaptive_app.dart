@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:strivara/core/localization/app_locales.dart';
 import 'package:strivara/core/theme/app_theme.dart';
@@ -80,6 +81,9 @@ class AdaptiveApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: ThemeMode.system,
+        builder: (context, child) => _SystemNavigationStyle(
+          child: child ?? const SizedBox.shrink(),
+        ),
         locale: locale,
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: appSupportedLocales,
@@ -93,11 +97,68 @@ class AdaptiveApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
+      builder: (context, child) => _SystemNavigationStyle(
+        child: child ?? const SizedBox.shrink(),
+      ),
       locale: locale,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: appSupportedLocales,
       localeListResolutionCallback: appLocaleListResolution,
       home: home,
+    );
+  }
+}
+
+/// Applies the navigation-bar overlay from the active theme, including after
+/// a system light/dark change. [AnnotatedRegion] covers screens without an
+/// [AppBar]; [SystemChrome] reapplies it because an [AppBar] region at the
+/// top of the screen is the one Flutter sends, and that region now carries
+/// the same style via [AppBarTheme.systemOverlayStyle].
+class _SystemNavigationStyle extends StatefulWidget {
+  const _SystemNavigationStyle({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SystemNavigationStyle> createState() => _SystemNavigationStyleState();
+}
+
+class _SystemNavigationStyleState extends State<_SystemNavigationStyle>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _apply();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    _apply();
+  }
+
+  void _apply() {
+    SystemChrome.setSystemUIOverlayStyle(
+      strivaraSystemUiOverlay(Theme.of(context).brightness),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: strivaraSystemUiOverlay(Theme.of(context).brightness),
+      child: widget.child,
     );
   }
 }

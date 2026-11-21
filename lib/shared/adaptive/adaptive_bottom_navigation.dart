@@ -4,6 +4,16 @@ import 'package:strivara/core/constants/ui_constants.dart';
 import 'package:strivara/core/navigation/app_tab_controller.dart';
 import 'package:strivara/core/utils/platform_utils.dart';
 
+/// Fill of the native 3-item Strivara row only. Not a theme token, and not
+/// applied to the Android system navigation bar.
+const _strivaraTabBarLight = Color(0xFFF2F2FB);
+const _strivaraTabBarDark = Color(0xFF18181A);
+
+/// Hairlines that belong to that row: above it (under the WebView menu) and
+/// below it (above the Android system inset). Not [DividerTheme].
+const _strivaraTabDividerLight = Color(0xFFC7E3EE);
+const _strivaraTabDividerDark = Color(0xFF214E63);
+
 class AdaptiveTab {
   const AdaptiveTab({
     required this.routeName,
@@ -137,6 +147,25 @@ class _AdaptiveBottomNavigationState extends State<AdaptiveBottomNavigation> {
       );
     }
 
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    final barColor = isLight ? _strivaraTabBarLight : _strivaraTabBarDark;
+    final dividerColor = isLight
+        ? _strivaraTabDividerLight
+        : _strivaraTabDividerDark;
+    // Scaffold leaves viewPadding on the bottomNavigationBar slot. Count it
+    // once here, below the row. The inset is painted with the same fill as
+    // the row so the 3-button area is not the system contrast scrim.
+    final systemInset = MediaQuery.viewPaddingOf(context).bottom;
+    final barMediaQuery = MediaQuery.of(context)
+        .removeViewPadding(removeBottom: true)
+        .removePadding(removeBottom: true);
+
+    Widget divider(Key key) => ColoredBox(
+      key: key,
+      color: dividerColor,
+      child: const SizedBox(width: double.infinity, height: 1),
+    );
+
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
@@ -148,15 +177,32 @@ class _AdaptiveBottomNavigationState extends State<AdaptiveBottomNavigation> {
             ),
         ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: _selectMaterialIndex,
-        items: [
-          for (final tab in widget.tabs)
-            BottomNavigationBarItem(
-              icon: Icon(tab.materialIcon),
-              label: tab.label,
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          divider(const ValueKey('strivara-tab-divider-top')),
+          MediaQuery(
+            data: barMediaQuery,
+            child: BottomNavigationBar(
+              elevation: 0,
+              backgroundColor: barColor,
+              currentIndex: _currentIndex,
+              onTap: _selectMaterialIndex,
+              items: [
+                for (final tab in widget.tabs)
+                  BottomNavigationBarItem(
+                    icon: Icon(tab.materialIcon),
+                    label: tab.label,
+                  ),
+              ],
             ),
+          ),
+          divider(const ValueKey('strivara-tab-divider-bottom')),
+          ColoredBox(
+            key: const ValueKey('strivara-system-inset'),
+            color: barColor,
+            child: SizedBox(width: double.infinity, height: systemInset),
+          ),
         ],
       ),
     );

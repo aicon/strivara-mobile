@@ -24,6 +24,8 @@ class ApiEndpoints {
   String get mfaVerifyEndpoint => '$_base/auth/mfa/verify';
   String get refreshEndpoint => '$_base/auth/refresh';
   String get logoutEndpoint => '$_base/auth/logout';
+  /// Native → SPA handoff; Bearer access; returns `{ ticket, expires_in }`.
+  String get webviewTicketEndpoint => '$_base/auth/webview-ticket';
 
   // SSO/OAuth endpoints
   String get idpListEndpoint => '$_base/public/idp';

@@ -39,7 +39,20 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        disableNavigationBarContrastScrim()
         requestStartupPermissions()
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        // Flutter may re-apply the window after onCreate. Keep the scrim off.
+        disableNavigationBarContrastScrim()
+    }
+
+    private fun disableNavigationBarContrastScrim() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

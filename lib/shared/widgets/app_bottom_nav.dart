@@ -13,12 +13,16 @@ class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
     this.onLogout,
+    this.onNativeWebViewLogout,
     this.isGuest = false,
     this.onSignIn,
     this.tabController,
   });
 
   final VoidCallback? onLogout;
+
+  /// SPA bridge logout: AuthService.logout + guest transition.
+  final Future<void> Function()? onNativeWebViewLogout;
 
   /// Whether the app is running in local-only guest mode (no server session).
   final bool isGuest;
@@ -50,6 +54,7 @@ class AppBottomNav extends StatelessWidget {
             key: ValueKey<bool>(isGuest),
             isGuest: isGuest,
             onSignIn: onSignIn,
+            onLogout: onNativeWebViewLogout,
           ),
         ),
         AdaptiveTab(
