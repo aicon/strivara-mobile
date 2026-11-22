@@ -14,6 +14,7 @@ import 'package:strivara/features/activity/repositories/activity_retention_setti
 import 'package:strivara/features/activity/repositories/activity_type_settings_repository.dart';
 import 'package:strivara/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:strivara/features/activity/repositories/audio_announcement_settings_repository.dart';
+import 'package:strivara/features/activity/repositories/connection_cue_settings_repository.dart';
 import 'package:strivara/features/activity/repositories/file_active_activity_store.dart';
 import 'package:strivara/features/activity/repositories/local_activity_repository.dart';
 import 'package:strivara/features/activity/repositories/sqflite_activity_store.dart';
@@ -28,6 +29,7 @@ import 'package:strivara/features/activity/services/native_activity_recorder_cha
 import 'package:strivara/core/services/platform/share_service.dart';
 import 'package:strivara/features/sensors/models/sensor_measurement.dart';
 import 'package:strivara/features/settings/controllers/audio_announcement_settings_controller.dart';
+import 'package:strivara/features/settings/controllers/connection_cue_settings_controller.dart';
 import 'package:flutter/foundation.dart';
 
 /// Wires the activity recording + upload feature: local storage, the durable
@@ -80,6 +82,12 @@ class ActivityModule {
 
   late final AudioAnnouncementSettingsRepository audioAnnouncementSettings =
       AudioAnnouncementSettingsRepository(preferences: _infra.preferences);
+
+  late final ConnectionCueSettingsRepository connectionCueSettings =
+      ConnectionCueSettingsRepository(preferences: _infra.preferences);
+
+  late final ConnectionCueSettingsController connectionCueSettingsController =
+      ConnectionCueSettingsController(repository: connectionCueSettings);
 
   /// App-lifetime controller for the audio-announcement preferences. Owned
   /// here (not the settings screen) so the value configured for the next

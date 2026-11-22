@@ -51,6 +51,35 @@ class AudioAnnouncementSettingsController extends SafeNotifier {
     await _repository.setSettings(_settings);
   }
 
+  Future<void> setHeartRateAlertEnabled(bool enabled) async {
+    if (_settings.heartRateAlertEnabled == enabled) {
+      return;
+    }
+    _settings = _settings.copyWith(heartRateAlertEnabled: enabled);
+    notify();
+    await _repository.setSettings(_settings);
+  }
+
+  Future<void> setHeartRateAlertLimitBpm(int bpm) async {
+    final next = _settings.copyWith(heartRateAlertLimitBpm: bpm);
+    if (next.heartRateAlertLimitBpm == _settings.heartRateAlertLimitBpm) {
+      return;
+    }
+    _settings = next;
+    notify();
+    await _repository.setSettings(_settings);
+  }
+
+  Future<void> setHeartRateAlertHoldSeconds(int seconds) async {
+    final next = _settings.copyWith(heartRateAlertHoldSeconds: seconds);
+    if (next.heartRateAlertHoldSeconds == _settings.heartRateAlertHoldSeconds) {
+      return;
+    }
+    _settings = next;
+    notify();
+    await _repository.setSettings(_settings);
+  }
+
   Future<void> setDuckOtherAudio(bool duck) async {
     if (_settings.duckOtherAudio == duck) {
       return;

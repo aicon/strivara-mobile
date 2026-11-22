@@ -44,6 +44,15 @@
                 android:visibility="gone" />
 
             <ImageView
+                android:id="@+id/widget_heart_stale_icon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_widget_heart_stale"
+                android:visibility="gone" />
+
+            <ImageView
                 android:id="@+id/widget_gps_icon"
                 android:layout_width="16dp"
                 android:layout_height="16dp"
@@ -112,6 +121,36 @@
                     android:layout_marginBottom="3dp"
                     android:includeFontPadding="false"
                     android:text="km"
+                    android:textColor="@color/strivara_widget_text"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal|bottom"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/widget_heart_rate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="--"
+                    android:textColor="@color/strivara_widget_text"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_heart_rate_unit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginBottom="3dp"
+                    android:includeFontPadding="false"
+                    android:text="bpm"
                     android:textColor="@color/strivara_widget_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />

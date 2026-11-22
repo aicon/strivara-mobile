@@ -96,6 +96,8 @@ final class ActivityRecorderChannel:
             handleRecover(result: result)
         case ActivityRecorderChannel.methodSpeakPreview:
             handleSpeakPreview(call, result: result)
+        case ActivityRecorderChannel.methodSpeakCue:
+            handleSpeakCue(call, result: result)
         default:
             result(FlutterMethodNotImplemented)
         }
@@ -410,6 +412,34 @@ final class ActivityRecorderChannel:
         result(nil)
     }
 
+    /// Speaks one phrase the Dart layer already localized, through the shared
+    /// announcer. Never touches the durable session store.
+    private func handleSpeakCue(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+        let arguments = call.arguments as? [String: Any]
+        if !isSupportedVersion(arguments) {
+            result(FlutterError(
+                code: ActivityRecorderChannel.errorVersion,
+                message: "Unsupported payload version",
+                details: nil
+            ))
+            return
+        }
+        guard
+            let text = arguments?["text"] as? String, !text.isEmpty,
+            let languageTag = arguments?["languageTag"] as? String, !languageTag.isEmpty
+        else {
+            result(FlutterError(
+                code: ActivityRecorderChannel.errorArgs,
+                message: "Missing cue text",
+                details: nil
+            ))
+            return
+        }
+        let duck = arguments?["duck"] as? Bool ?? true
+        AudioAnnouncer.shared.speak(text, duck: duck, languageTag: languageTag)
+        result(nil)
+    }
+
     static let payloadVersion = 3
 
     static let methodChannelName = "strivara/activity_recorder/methods"
@@ -425,6 +455,7 @@ final class ActivityRecorderChannel:
     static let methodDrainSensorSamples = "drainSensorSamples"
     static let methodRecover = "recover"
     static let methodSpeakPreview = "speakAnnouncementPreview"
+    static let methodSpeakCue = "speakCue"
 
     static let errorArgs = "invalid_arguments"
     static let errorState = "invalid_state"

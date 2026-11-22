@@ -35,6 +35,9 @@ class NativeActivityRecorderChannelContract {
   /// the native handler never touches the durable session store.
   static const String speakAnnouncementPreview = 'speakAnnouncementPreview';
 
+  /// Speaks one already-localized cue through the shared announcer.
+  static const String speakCue = 'speakCue';
+
   // Event payload keys.
   static const String eventType = 'type';
   static const String eventSession = 'session';
@@ -59,6 +62,9 @@ class NativeActivityRecorderChannelContract {
 
   /// Live external-sensor sample from the native GATT client (Android).
   static const String eventSensorReading = 'sensorReading';
+
+  /// Valid location fix timestamp. No coordinates.
+  static const String eventLocationFix = 'locationFix';
 
   // PlatformException codes raised by the native handlers. Declared here (next
   // to the method names) so Dart callers can branch on a specific native
@@ -293,9 +299,24 @@ class NativeActivityRecorderChannel
         );
       case NativeActivityRecorderChannelContract.eventSensorReading:
         return _parseSensorReading(payload);
+      case NativeActivityRecorderChannelContract.eventLocationFix:
+        return _parseLocationFix(payload);
       default:
         return null;
     }
+  }
+
+  ActivityRecorderEvent? _parseLocationFix(Map<dynamic, dynamic> payload) {
+    final rawTimestamp =
+        payload[NativeActivityRecorderChannelContract.eventTimestamp];
+    if (rawTimestamp is! String) {
+      return null;
+    }
+    final timestamp = DateTime.tryParse(rawTimestamp)?.toUtc();
+    if (timestamp == null) {
+      return null;
+    }
+    return ActivityRecorderEvent.locationFix(timestamp);
   }
 
   ActivityRecorderEvent? _parseSensorReading(Map<dynamic, dynamic> payload) {

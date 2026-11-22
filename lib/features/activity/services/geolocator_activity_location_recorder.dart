@@ -407,6 +407,12 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       segmentIndex: session.currentSegmentIndex,
     );
     final transition = detector.onAutoPausedPoint(candidate);
+    final accuracy = trackPoint.horizontalAccuracyMeters;
+    final accurate =
+        accuracy == null || accuracy <= _segmentPolicy.maxAccuracyMeters;
+    if (accurate) {
+      _emit(ActivityRecorderEvent.locationFix(candidate.timestamp));
+    }
     if (transition != MovementAutoPauseTransition.autoResume) {
       return;
     }

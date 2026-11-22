@@ -15,6 +15,13 @@ abstract class AudioAnnouncementPreviewAdapter {
   ///
   /// Completes once the utterance is queued, not once it finishes.
   Future<void> speakPreview(AudioAnnouncementConfig config);
+
+  /// Speaks one already-localized cue through the same engine.
+  Future<void> speakCue({
+    required String text,
+    required bool duck,
+    required String languageTag,
+  });
 }
 
 /// A no-op [AudioAnnouncementPreviewAdapter] for platforms with no native
@@ -25,6 +32,13 @@ class UnsupportedAudioAnnouncementPreviewAdapter
 
   @override
   Future<void> speakPreview(AudioAnnouncementConfig config) async {}
+
+  @override
+  Future<void> speakCue({
+    required String text,
+    required bool duck,
+    required String languageTag,
+  }) async {}
 }
 
 /// [AudioAnnouncementPreviewAdapter] backed by the native recorder method
@@ -51,6 +65,23 @@ class MethodChannelAudioAnnouncementPreviewAdapter
       {
         'version': NativeActivityRecorderChannelContract.payloadVersion,
         'audioAnnouncements': config.toChannelMap(),
+      },
+    );
+  }
+
+  @override
+  Future<void> speakCue({
+    required String text,
+    required bool duck,
+    required String languageTag,
+  }) {
+    return _methodChannel.invokeMethod<void>(
+      NativeActivityRecorderChannelContract.speakCue,
+      {
+        'version': NativeActivityRecorderChannelContract.payloadVersion,
+        'text': text,
+        'duck': duck,
+        'languageTag': languageTag,
       },
     );
   }

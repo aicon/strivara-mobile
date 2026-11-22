@@ -40,6 +40,7 @@ class SensorsModule {
             ),
             rememberedKey: _rememberedKey(kind),
             canAutoReconnect: _canAutoReconnect,
+            diagnostics: _infra.diagnostics,
           ),
       };
 
@@ -112,7 +113,11 @@ class SensorsModule {
   ) {
     if (defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS) {
-      return UniversalBleSensorConnectionAdapter(profiles: profiles);
+      return UniversalBleSensorConnectionAdapter(
+        profiles: profiles,
+        diagnostics: _infra.diagnostics,
+        slot: kind.name,
+      );
     }
     return const UnsupportedSensorConnectionAdapter();
   }

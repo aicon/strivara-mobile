@@ -39,6 +39,7 @@ class ActivityRecordingState {
     this.currentPowerWatts,
     this.currentCadenceRpm,
     this.isAutoPaused = false,
+    this.lastLocationFixAt,
     List<ActivityTrackPoint> points = const [],
     List<ActivityTrackSegment> segments = const [],
   }) : _segments = List<ActivityTrackSegment>.unmodifiable(
@@ -82,6 +83,10 @@ class ActivityRecordingState {
   /// that this pause may resume on its own once movement is detected again.
   final bool isAutoPaused;
 
+  /// Timestamp of the latest valid location fix, including auto-pause fixes
+  /// that are not stored as track points. Distance and GPX ignore this field.
+  final DateTime? lastLocationFixAt;
+
   final List<ActivityTrackPoint> _points;
   final List<ActivityTrackSegment> _segments;
 
@@ -112,6 +117,7 @@ class ActivityRecordingState {
     Object? currentPowerWatts = kUnset,
     Object? currentCadenceRpm = kUnset,
     bool? isAutoPaused,
+    Object? lastLocationFixAt = kUnset,
     List<ActivityTrackPoint>? points,
     List<ActivityTrackSegment>? segments,
   }) {
@@ -142,6 +148,9 @@ class ActivityRecordingState {
           ? this.currentCadenceRpm
           : currentCadenceRpm as int?,
       isAutoPaused: isAutoPaused ?? this.isAutoPaused,
+      lastLocationFixAt: identical(lastLocationFixAt, kUnset)
+          ? this.lastLocationFixAt
+          : lastLocationFixAt as DateTime?,
       points: points ?? _points,
       segments: segments ?? (points == null ? _segments : const []),
     );

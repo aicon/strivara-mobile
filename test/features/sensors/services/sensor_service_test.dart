@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:strivara/core/services/diagnostics_service.dart';
 import 'package:strivara/features/sensors/models/ble_sensor_device.dart';
 import 'package:strivara/features/sensors/models/sensor_bluetooth_state.dart';
 import 'package:strivara/features/sensors/models/sensor_connection_status.dart';
@@ -316,5 +317,136 @@ void main() {
         expect(service.isConnected, isTrue);
       },
     );
+
+    test('hasFreshSample requires a connected sensor and a recent sample', () async {
+      final now = DateTime.utc(2026, 11, 21, 14);
+      expect(service.hasFreshSample(now), isFalse);
+
+      await service.connect(device);
+      expect(service.hasFreshSample(now), isFalse);
+
+      adapter.emitMeasurement(
+        SensorMeasurement(
+          kind: SensorMeasurementKind.power,
+          value: 200,
+          timestamp: now,
+        ),
+      );
+
+      expect(service.hasFreshSample(now), isTrue);
+      expect(
+        service.hasFreshSample(now.add(const Duration(seconds: 16))),
+        isFalse,
+      );
+    });
+
+    test(
+      'an unexpected disconnect reconnects and accepts the next sample',
+      () async {
+        final dropAdapter = FakeSensorConnectionAdapter()
+          ..bluetoothStateValue = SensorBluetoothState.ready;
+        final dropPreferences = SensorPreferencesRepository(
+          preferences: FakePreferencesStore(),
+        );
+        final diagnostics = _CapturingDiagnostics();
+        final dropService = SensorService(
+          adapter: dropAdapter,
+          preferences: dropPreferences,
+          rememberedKey: key,
+          autoReconnectRetryDelay: Duration.zero,
+          diagnostics: diagnostics,
+        );
+        addTearDown(dropService.dispose);
+
+        await dropService.connect(device);
+        dropAdapter.emitMeasurement(
+          SensorMeasurement(
+            kind: SensorMeasurementKind.heartRate,
+            value: 100,
+            timestamp: DateTime.utc(2026, 11, 21, 14),
+          ),
+        );
+        expect(dropAdapter.connectCalls, [device]);
+
+        dropAdapter.emitStatus(SensorConnectionStatus.disconnected);
+        for (var attempt = 0; attempt < 8 && !dropService.isConnected; attempt++) {
+          await pumpEventQueue();
+        }
+
+        expect(dropAdapter.disconnectCalls, 0);
+        expect(dropAdapter.connectCalls.length, greaterThanOrEqualTo(2));
+        expect(dropService.isConnected, isTrue);
+
+        final sampleAt = DateTime.utc(2026, 11, 21, 14, 1);
+        dropAdapter.emitMeasurement(
+          SensorMeasurement(
+            kind: SensorMeasurementKind.heartRate,
+            value: 108,
+            timestamp: sampleAt,
+          ),
+        );
+
+        expect(dropService.latestMeasurement?.timestamp, sampleAt);
+        expect(dropService.hasFreshSample(sampleAt), isTrue);
+        final sampleDetails = diagnostics.detailsForAction('sample');
+        expect(sampleDetails, isNotNull);
+        expect(sampleDetails!.containsKey('value'), isFalse);
+        expect(sampleDetails.containsKey('bpm'), isFalse);
+        expect(sampleDetails['firstSampleUptimeMs'], isA<int>());
+      },
+    );
+
+    test('an explicit disconnect does not reconnect', () async {
+      final dropAdapter = FakeSensorConnectionAdapter()
+        ..bluetoothStateValue = SensorBluetoothState.ready;
+      final dropPreferences = SensorPreferencesRepository(
+        preferences: FakePreferencesStore(),
+      );
+      final dropService = SensorService(
+        adapter: dropAdapter,
+        preferences: dropPreferences,
+        rememberedKey: key,
+        autoReconnectRetryDelay: Duration.zero,
+      );
+      addTearDown(dropService.dispose);
+
+      await dropService.connect(device);
+      await dropService.disconnect();
+      await pumpEventQueue();
+
+      expect(dropService.isConnected, isFalse);
+      expect(dropAdapter.connectCalls, [device]);
+    });
   });
+}
+
+class _CapturingDiagnostics implements DiagnosticsRecorder {
+  final List<String> events = [];
+  final List<Map<String, Object?>> details = [];
+
+  Map<String, Object?>? detailsForAction(String action) {
+    for (var index = events.length - 1; index >= 0; index -= 1) {
+      if (events[index] == DiagnosticsEvents.bleLink &&
+          details[index]['action'] == action) {
+        return details[index];
+      }
+    }
+    return null;
+  }
+
+  @override
+  void recordBreadcrumbSync(
+    String event, {
+    Map<String, Object?> details = const {},
+  }) {
+    events.add(event);
+    this.details.add(details);
+  }
+
+  @override
+  void recordErrorSync(
+    Object error,
+    StackTrace stackTrace, {
+    String source = DiagnosticsSources.uncaught,
+  }) {}
 }

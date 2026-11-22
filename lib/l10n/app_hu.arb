@@ -589,5 +589,19 @@
     }
   },
   "settingsActivityTypes": "Aktivitástípusok",
-  "settingsActivityTypesHelp": "Válaszd ki, mely sportok jelenjenek meg felvétel indításakor, és milyen sorrendben."
+  "settingsActivityTypesHelp": "Válaszd ki, mely sportok jelenjenek meg felvétel indításakor, és milyen sorrendben.",
+  "connectionCuesTitle": "Kapcsolati hangjelzések",
+  "connectionCuesSubtitle": "Hangjelzés a GPS és a pulzusmérő kapcsolatáról",
+  "connectionCuesOnlyWhileRecording": "Csak aktív rögzítés közben szólal meg",
+  "connectionCuesGpsLost": "A GPS-kapcsolat megszakadt",
+  "connectionCuesGpsFound": "A GPS-kapcsolat létrejött",
+  "connectionCuesBleLost": "A pulzusmérő kapcsolata megszakadt",
+  "connectionCuesBleFound": "A pulzusmérő csatlakozott",
+  "heartRateAlertTitle": "Pulzusriasztás",
+  "heartRateAlertSubtitle": "Egyszer szólal meg, ha a pulzus a határ fölött marad",
+  "heartRateAlertLimit": "Felső határ",
+  "heartRateAlertHold": "Ennyi ideig a határ fölött",
+  "heartRateAlertBpmValue": "{bpm} bpm",
+  "heartRateAlertHoldValue": "{seconds} mp",
+  "heartRateAlertSpoken": "A pulzusod {bpm}, {seconds} másodperce {limit} fölött van."
 }

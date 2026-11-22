@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:strivara/core/services/diagnostics_service.dart';
 import 'package:strivara/features/sensors/models/ble_sensor_device.dart';
 import 'package:strivara/features/sensors/models/sensor_bluetooth_state.dart';
 import 'package:strivara/features/sensors/models/sensor_connection_status.dart';
@@ -26,12 +27,14 @@ class SensorService {
     bool Function()? canAutoReconnect,
     int autoReconnectAttempts = 4,
     Duration autoReconnectRetryDelay = const Duration(seconds: 2),
+    DiagnosticsRecorder? diagnostics,
   }) : _adapter = adapter,
        _preferences = preferences,
        _rememberedKey = rememberedKey,
        _canAutoReconnect = canAutoReconnect ?? _alwaysAllowReconnect,
        _autoReconnectAttempts = autoReconnectAttempts,
-       _autoReconnectRetryDelay = autoReconnectRetryDelay {
+       _autoReconnectRetryDelay = autoReconnectRetryDelay,
+       _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder() {
     _statusSubscription = _adapter.connectionStatus.listen(_handleStatus);
     _measurementSubscription = _adapter.measurements.listen(_handleMeasurement);
     _bluetoothSubscription = _adapter.bluetoothState.listen(
@@ -57,6 +60,27 @@ class SensorService {
   /// reconnection reliable without user interaction.
   final int _autoReconnectAttempts;
   final Duration _autoReconnectRetryDelay;
+  final DiagnosticsRecorder _diagnostics;
+  final Stopwatch _uptime = Stopwatch()..start();
+  int _dropGeneration = 0;
+  bool _explicitDisconnect = false;
+  bool _dropReconnectActive = false;
+  int? _lastSampleUptimeMs;
+  bool _awaitingSampleAfterReconnect = false;
+
+  /// Connected, and a measurement arrived within [maxAge].
+  ///
+  /// Callers that draw a connection mark must not treat a false result as a
+  /// dropped GATT link. A missing or old sample is a freshness signal only.
+  bool hasFreshSample(
+    DateTime now, {
+    Duration maxAge = const Duration(seconds: 15),
+  }) {
+    final sample = _latestMeasurement;
+    if (!isConnected || sample == null) return false;
+    final age = now.difference(sample.timestamp);
+    return age >= Duration.zero && age <= maxAge;
+  }
 
   final StreamController<SensorConnectionStatus> _statusController =
       StreamController<SensorConnectionStatus>.broadcast();
@@ -190,8 +214,14 @@ class SensorService {
 
   /// Disconnects the active sensor without forgetting it.
   Future<void> disconnect() async {
-    await _adapter.disconnect();
-    _connectedDevice = null;
+    _dropGeneration += 1;
+    _explicitDisconnect = true;
+    try {
+      await _adapter.disconnect();
+    } finally {
+      _connectedDevice = null;
+      _explicitDisconnect = false;
+    }
   }
 
   /// Returns the remembered sensor, if any.
@@ -317,6 +347,7 @@ class SensorService {
   }
 
   Future<void> dispose() async {
+    _dropGeneration += 1;
     await _statusSubscription?.cancel();
     await _measurementSubscription?.cancel();
     await _bluetoothSubscription?.cancel();
@@ -327,17 +358,84 @@ class SensorService {
   }
 
   void _handleStatus(SensorConnectionStatus status) {
+    final previous = _status;
     _status = status;
     if (status == SensorConnectionStatus.disconnected ||
         status == SensorConnectionStatus.failed) {
       _latestMeasurement = null;
     }
+    _diagnostics.recordBreadcrumbSync(
+      DiagnosticsEvents.bleLink,
+      details: {
+        'slot': _rememberedKey,
+        'action': 'status',
+        'status': status.name,
+        'uptimeMs': _uptime.elapsedMilliseconds,
+        'lastSampleUptimeMs': _lastSampleUptimeMs,
+      },
+    );
     if (!_statusController.isClosed) {
       _statusController.add(status);
+    }
+    final dropped =
+        status == SensorConnectionStatus.disconnected &&
+        previous == SensorConnectionStatus.connected &&
+        !_explicitDisconnect &&
+        _canAutoReconnect();
+    if (dropped && !_dropReconnectActive) {
+      _awaitingSampleAfterReconnect = true;
+      _dropReconnectActive = true;
+      unawaited(
+        _reconnectAfterUnexpectedDrop().whenComplete(() {
+          _dropReconnectActive = false;
+        }),
+      );
+    }
+  }
+
+  /// Backoff reconnect after the OS reports the link gone. [connect] rediscovers
+  /// services and writes the measurement notification again. An explicit
+  /// [disconnect] bumps [_dropGeneration] so this loop stops.
+  Future<void> _reconnectAfterUnexpectedDrop() async {
+    final generation = _dropGeneration;
+    for (var attempt = 0; attempt < _autoReconnectAttempts; attempt += 1) {
+      if (generation != _dropGeneration || isConnected) return;
+      if (attempt > 0) {
+        await Future<void>.delayed(_autoReconnectRetryDelay * attempt);
+      }
+      if (generation != _dropGeneration || isConnected) return;
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.bleLink,
+        details: {
+          'slot': _rememberedKey,
+          'action': 'reconnect',
+          'attempt': attempt + 1,
+          'status': _status.name,
+          'uptimeMs': _uptime.elapsedMilliseconds,
+          'lastSampleUptimeMs': _lastSampleUptimeMs,
+        },
+      );
+      final attempted = await tryReconnectRemembered();
+      if (isConnected || !attempted) return;
     }
   }
 
   void _handleMeasurement(SensorMeasurement measurement) {
+    final sampleUptimeMs = _uptime.elapsedMilliseconds;
+    if (_awaitingSampleAfterReconnect) {
+      _awaitingSampleAfterReconnect = false;
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.bleLink,
+        details: {
+          'slot': _rememberedKey,
+          'action': 'sample',
+          'uptimeMs': sampleUptimeMs,
+          'lastSampleUptimeMs': _lastSampleUptimeMs,
+          'firstSampleUptimeMs': sampleUptimeMs,
+        },
+      );
+    }
+    _lastSampleUptimeMs = sampleUptimeMs;
     _latestMeasurement = measurement;
     if (!_measurementController.isClosed) {
       _measurementController.add(measurement);

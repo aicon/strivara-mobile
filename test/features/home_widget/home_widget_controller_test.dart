@@ -7,15 +7,23 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:strivara/core/navigation/app_tab_controller.dart';
 import 'package:strivara/core/services/location_service.dart';
 import 'package:strivara/features/activity/controllers/activity_recording_controller.dart';
+import 'package:strivara/features/activity/models/active_activity_session.dart';
 import 'package:strivara/features/activity/models/activity_recording_state.dart';
+import 'package:strivara/core/models/measurement_system.dart';
 import 'package:strivara/features/activity/models/activity_type.dart';
+import 'package:strivara/features/activity/models/activity_week_summary.dart';
+import 'package:strivara/features/activity/models/recorded_activity_point.dart';
 import 'package:strivara/features/activity/repositories/activity_type_settings_repository.dart';
 import 'package:strivara/features/activity/repositories/local_activity_repository.dart';
+import 'package:strivara/features/activity/services/activity_location_recorder.dart';
 import 'package:strivara/features/activity/services/activity_recording_service.dart';
 import 'package:strivara/features/activity/services/geolocator_activity_location_recorder.dart';
 import 'package:strivara/features/home_widget/home_widget_controller.dart';
 import 'package:strivara/features/home_widget/home_widget_platform.dart';
 import 'package:strivara/features/home_widget/home_widget_snapshot.dart';
+import 'package:strivara/features/sensors/models/ble_sensor_device.dart';
+import 'package:strivara/features/sensors/models/sensor_connection_status.dart';
+import 'package:strivara/features/sensors/models/sensor_measurement.dart';
 import 'package:strivara/features/sensors/repositories/sensor_preferences_repository.dart';
 import 'package:strivara/features/sensors/services/sensor_service.dart';
 import 'package:strivara/features/settings/controllers/measurement_system_controller.dart';
@@ -43,6 +51,7 @@ void main() {
     late AppTabController tabs;
     late HomeWidgetController widgetController;
     late SensorService heartRate;
+    late FakeSensorConnectionAdapter heartRateAdapter;
     late LocalActivityRepository localActivities;
 
     setUp(() async {
@@ -62,19 +71,18 @@ void main() {
         recordingService: service,
         localActivityRepository: localActivities,
       );
-      platform = NoopHomeWidgetPlatform()
-        ..configured[1] = ActivityType.ride.id;
+      platform = NoopHomeWidgetPlatform()..configured[1] = ActivityType.ride.id;
       tabs = AppTabController();
       final prefs = FakePreferencesStore();
       final types = ActivityTypeSettingsRepository(preferences: prefs);
       final measurement = MeasurementSystemController(
         repository: MeasurementSettingsRepository(preferences: prefs),
       );
+      heartRateAdapter = FakeSensorConnectionAdapter();
       heartRate = SensorService(
-        adapter: FakeSensorConnectionAdapter(),
+        adapter: heartRateAdapter,
         preferences: SensorPreferencesRepository(preferences: prefs),
-        rememberedKey:
-            SensorPreferencesRepository.rememberedHeartRateSensorKey,
+        rememberedKey: SensorPreferencesRepository.rememberedHeartRateSensorKey,
       );
 
       widgetController = HomeWidgetController(
@@ -106,6 +114,154 @@ void main() {
       expect(platform.lastSnapshot!.activityTypeId, ActivityType.ride.id);
       expect(platform.catalog, isNotEmpty);
     });
+
+    test(
+      'a connected strap with an old sample stays linked and shows stale',
+      () async {
+        await widgetController.start();
+        await recording.start(ActivityType.walk);
+        await pumpEventQueue();
+        await heartRate.connect(
+          const BleSensorDevice(id: 'strap', name: 'Strap'),
+        );
+
+        final now = DateTime(2026, 11, 18, 12);
+        heartRateAdapter.emitMeasurement(
+          SensorMeasurement(
+            kind: SensorMeasurementKind.heartRate,
+            value: 90,
+            timestamp: now.subtract(const Duration(seconds: 20)),
+          ),
+        );
+        await _settleWidget(widgetController);
+
+        expect(platform.lastSnapshot!.mode, HomeWidgetMode.recording);
+        expect(platform.lastSnapshot!.bluetoothActive, isTrue);
+        expect(platform.lastSnapshot!.heartRateStale, isTrue);
+        expect(platform.lastSnapshot!.heartRateLabel, '--');
+
+        heartRateAdapter.emitMeasurement(
+          SensorMeasurement(
+            kind: SensorMeasurementKind.heartRate,
+            value: 96,
+            timestamp: now,
+          ),
+        );
+        await _settleWidget(widgetController);
+
+        expect(platform.lastSnapshot!.bluetoothActive, isTrue);
+        expect(platform.lastSnapshot!.heartRateStale, isFalse);
+        expect(platform.lastSnapshot!.heartRateLabel, '96');
+
+        await heartRate.disconnect();
+        await _settleWidget(widgetController);
+
+        expect(platform.lastSnapshot!.bluetoothActive, isFalse);
+        expect(platform.lastSnapshot!.heartRateStale, isFalse);
+        expect(platform.lastSnapshot!.heartRateLabel, '--');
+      },
+    );
+
+    test(
+      'auto-pause keeps a live GATT heart rate, and a real drop clears it',
+      () async {
+        final recorder = _WidgetRecorder();
+        final location = LocationService(
+          platformAdapter: RecordingLocationPlatformAdapter(),
+        );
+        final service = ActivityRecordingService(
+          recorder: recorder,
+          locationService: location,
+        );
+        final localRecording = ActivityRecordingController(
+          recordingService: service,
+          localActivityRepository: localActivities,
+        );
+        final adapter = FakeSensorConnectionAdapter();
+        final prefs = FakePreferencesStore();
+        final sensor = SensorService(
+          adapter: adapter,
+          preferences: SensorPreferencesRepository(preferences: prefs),
+          rememberedKey:
+              SensorPreferencesRepository.rememberedHeartRateSensorKey,
+          autoReconnectAttempts: 0,
+        );
+        final localPlatform = NoopHomeWidgetPlatform()
+          ..configured[1] = ActivityType.walk.id;
+        final now = DateTime(2026, 11, 22, 15, 41);
+        final controller = HomeWidgetController(
+          recording: localRecording,
+          localActivities: localActivities,
+          activityTypes: ActivityTypeSettingsRepository(preferences: prefs),
+          measurement: MeasurementSystemController(
+            repository: MeasurementSettingsRepository(preferences: prefs),
+          ),
+          tabs: tabs,
+          heartRateSensor: sensor,
+          l10nProvider: () => lookupAppLocalizations(const Locale('en')),
+          localeTagProvider: () => 'en',
+          platform: localPlatform,
+          now: () => now,
+        );
+        addTearDown(() async {
+          controller.dispose();
+          localRecording.dispose();
+          await sensor.dispose();
+        });
+
+        await controller.start();
+        await localRecording.start(ActivityType.walk);
+        await pumpEventQueue();
+        await sensor.connect(const BleSensorDevice(id: 'strap', name: 'Strap'));
+        final connectsWhileLinked = adapter.connectCalls.length;
+        expect(connectsWhileLinked, greaterThan(0));
+
+        adapter.emitMeasurement(
+          SensorMeasurement(
+            kind: SensorMeasurementKind.heartRate,
+            value: 118,
+            timestamp: now,
+          ),
+        );
+        recorder.emitAutoPaused();
+        await _settleWidget(controller);
+
+        expect(localRecording.state.status, ActivityRecordingStatus.paused);
+        expect(localRecording.state.isAutoPaused, isTrue);
+        expect(adapter.connectCalls, hasLength(connectsWhileLinked));
+        expect(adapter.disconnectCalls, 0);
+        expect(localPlatform.lastSnapshot!.mode, HomeWidgetMode.paused);
+        expect(localPlatform.lastSnapshot!.bluetoothActive, isTrue);
+        expect(localPlatform.lastSnapshot!.heartRateStale, isFalse);
+        expect(localPlatform.lastSnapshot!.heartRateLabel, '118');
+
+        adapter.emitStatus(SensorConnectionStatus.disconnected);
+        adapter.emitMeasurement(
+          SensorMeasurement(
+            kind: SensorMeasurementKind.heartRate,
+            value: 121,
+            timestamp: now,
+          ),
+        );
+        await _settleWidget(controller);
+
+        expect(sensor.isConnected, isFalse);
+        expect(adapter.connectCalls, hasLength(connectsWhileLinked));
+        expect(adapter.disconnectCalls, 0);
+        expect(localPlatform.lastSnapshot!.mode, HomeWidgetMode.paused);
+        expect(localPlatform.lastSnapshot!.bluetoothActive, isTrue);
+        expect(localPlatform.lastSnapshot!.heartRateStale, isFalse);
+        expect(localPlatform.lastSnapshot!.heartRateLabel, '121');
+
+        await sensor.disconnect();
+        await _settleWidget(controller);
+
+        expect(localPlatform.lastSnapshot!.bluetoothActive, isFalse);
+        expect(localPlatform.lastSnapshot!.heartRateStale, isFalse);
+        expect(localPlatform.lastSnapshot!.heartRateLabel, '--');
+        expect(adapter.connectCalls, hasLength(connectsWhileLinked));
+      },
+    );
 
     test('start deep link begins recording and opens map tab', () async {
       await widgetController.start();
@@ -200,7 +356,111 @@ void main() {
       expect(gated.lastSnapshot?.weeklyDistanceLabel, newerLabel);
       gatedController.dispose();
     });
+
+    test('a failed server refresh keeps the account week', () async {
+      var calls = 0;
+      final weekPlatform = NoopHomeWidgetPlatform()
+        ..configured[1] = ActivityType.ride.id;
+      final prefs = FakePreferencesStore();
+      final measurement = MeasurementSystemController(
+        repository: MeasurementSettingsRepository(preferences: prefs),
+      );
+      await measurement.setPreference(MeasurementSystem.metric);
+      final controller = HomeWidgetController(
+        recording: recording,
+        localActivities: localActivities,
+        activityTypes: ActivityTypeSettingsRepository(preferences: prefs),
+        measurement: measurement,
+        tabs: tabs,
+        heartRateSensor: heartRate,
+        l10nProvider: () => lookupAppLocalizations(const Locale('en')),
+        localeTagProvider: () => 'en',
+        platform: weekPlatform,
+        now: () => DateTime(2026, 11, 18, 12),
+        serverWeek: (_) async {
+          calls++;
+          if (calls == 1) {
+            return const ActivityWeekSummary(
+              totalDistanceMeters: 4200,
+              breakdown: [
+                ActivityDaySummary(dayOfWeek: 0, distanceMeters: 4200),
+              ],
+            );
+          }
+          if (calls == 2) throw StateError('offline');
+          if (calls == 3) {
+            return const ActivityWeekSummary(
+              totalDistanceMeters: 2100,
+              breakdown: [
+                ActivityDaySummary(dayOfWeek: 0, distanceMeters: 2100),
+              ],
+            );
+          }
+          return null;
+        },
+      );
+      addTearDown(controller.dispose);
+
+      await controller.refresh();
+      expect(weekPlatform.lastSnapshot?.weeklyDistanceLabel, '4.2 km');
+
+      await controller.refresh();
+      expect(weekPlatform.lastSnapshot?.weeklyDistanceLabel, '4.2 km');
+
+      await controller.refresh();
+      expect(weekPlatform.lastSnapshot?.weeklyDistanceLabel, '2.1 km');
+
+      await controller.refresh();
+      expect(weekPlatform.lastSnapshot?.weeklyDistanceLabel, '0.0 km');
+    });
   });
+}
+
+Future<void> _settleWidget(HomeWidgetController controller) async {
+  await controller.refresh();
+  await pumpEventQueue();
+}
+
+class _WidgetRecorder implements ActivityLocationRecorder {
+  final StreamController<ActivityRecorderEvent> _events =
+      StreamController<ActivityRecorderEvent>.broadcast();
+
+  @override
+  Stream<ActivityRecorderEvent> get events => _events.stream;
+
+  @override
+  Future<void> start(ActivityRecorderStartRequest request) async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Future<void> discard() async {}
+
+  @override
+  Future<List<RecordedActivityPoint>> drain({int sinceOffset = 0}) async {
+    return const <RecordedActivityPoint>[];
+  }
+
+  @override
+  Future<ActiveActivitySession?> recoverActiveSession() async => null;
+
+  @override
+  Future<void> dispose() async {
+    if (!_events.isClosed) await _events.close();
+  }
+
+  void emitAutoPaused() {
+    _events.add(
+      const ActivityRecorderEvent(type: ActivityRecorderEventType.autoPaused),
+    );
+  }
 }
 
 class _GatedConfiguredTypesPlatform extends NoopHomeWidgetPlatform {

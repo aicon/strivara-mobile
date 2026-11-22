@@ -426,4 +426,11 @@ class _RecordingPreviewAdapter implements AudioAnnouncementPreviewAdapter {
     configs.add(config);
     await pendingPreview?.future;
   }
+
+  @override
+  Future<void> speakCue({
+    required String text,
+    required bool duck,
+    required String languageTag,
+  }) async {}
 }

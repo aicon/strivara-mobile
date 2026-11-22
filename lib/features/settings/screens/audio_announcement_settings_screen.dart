@@ -118,6 +118,62 @@ class AudioAnnouncementSettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: UIConstants.paddingMedium),
               ],
+              const SizedBox(height: UIConstants.paddingLarge),
+              Padding(
+                padding: const EdgeInsets.only(
+                  bottom: UIConstants.paddingCompact,
+                ),
+                child: Text(
+                  l10n.heartRateAlertTitle,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              AdaptiveListSection(
+                children: [
+                  AdaptiveSwitchListTile(
+                    title: l10n.heartRateAlertTitle,
+                    subtitle: l10n.heartRateAlertSubtitle,
+                    value: settings.heartRateAlertEnabled,
+                    onChanged: settingsController.setHeartRateAlertEnabled,
+                  ),
+                  AdaptiveListTile(
+                    title: l10n.heartRateAlertLimit,
+                    trailing: _Stepper(
+                      label: l10n.heartRateAlertBpmValue(
+                        settings.heartRateAlertLimitBpm,
+                      ),
+                      enabled: settings.heartRateAlertEnabled,
+                      onDecrease: () =>
+                          settingsController.setHeartRateAlertLimitBpm(
+                            settings.heartRateAlertLimitBpm - 1,
+                          ),
+                      onIncrease: () =>
+                          settingsController.setHeartRateAlertLimitBpm(
+                            settings.heartRateAlertLimitBpm + 1,
+                          ),
+                    ),
+                  ),
+                  AdaptiveListTile(
+                    title: l10n.heartRateAlertHold,
+                    trailing: _Stepper(
+                      label: l10n.heartRateAlertHoldValue(
+                        settings.heartRateAlertHoldSeconds,
+                      ),
+                      enabled: settings.heartRateAlertEnabled,
+                      onDecrease: () =>
+                          settingsController.setHeartRateAlertHoldSeconds(
+                            settings.heartRateAlertHoldSeconds - 5,
+                          ),
+                      onIncrease: () =>
+                          settingsController.setHeartRateAlertHoldSeconds(
+                            settings.heartRateAlertHoldSeconds + 5,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           );
         },
@@ -309,5 +365,39 @@ class _IntervalCard extends StatelessWidget {
     final formatted = NumberFormat('0.0', locale).format(displayValue);
     final unit = isImperial ? l10n.unitMile('') : l10n.unitKilometer('');
     return l10n.audioAnnouncementsIntervalDistance(formatted, unit.trim());
+  }
+}
+
+class _Stepper extends StatelessWidget {
+  const _Stepper({
+    required this.label,
+    required this.enabled,
+    required this.onDecrease,
+    required this.onIncrease,
+  });
+
+  final String label;
+  final bool enabled;
+  final VoidCallback onDecrease;
+  final VoidCallback onIncrease;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          onPressed: enabled ? onDecrease : null,
+          icon: const Icon(Icons.remove),
+        ),
+        Text(label),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          onPressed: enabled ? onIncrease : null,
+          icon: const Icon(Icons.add),
+        ),
+      ],
+    );
   }
 }

@@ -44,6 +44,10 @@ enum ActivityRecorderEventType {
   /// independent of GPS point batches. Used to refresh UI BPM without waiting
   /// for the next location fix.
   sensorReading,
+
+  /// A valid location fix arrived. Carries only the timestamp, including
+  /// fixes received during auto-pause that are not stored as track points.
+  locationFix,
 }
 
 /// An event emitted by an [ActivityLocationRecorder].
@@ -60,6 +64,7 @@ class ActivityRecorderEvent {
     this.localSessionId,
     this.pointOffset,
     this.sensorSample,
+    this.locationFixAt,
   });
 
   const ActivityRecorderEvent.started(ActiveActivitySession session)
@@ -107,6 +112,12 @@ class ActivityRecorderEvent {
         sensorSample: sample,
       );
 
+  const ActivityRecorderEvent.locationFix(DateTime timestamp)
+    : this(
+        type: ActivityRecorderEventType.locationFix,
+        locationFixAt: timestamp,
+      );
+
   final ActivityRecorderEventType type;
   final ActiveActivitySession? session;
   final List<RecordedActivityPoint> points;
@@ -116,6 +127,9 @@ class ActivityRecorderEvent {
 
   /// Present when [type] is [ActivityRecorderEventType.sensorReading].
   final RecordedSensorSample? sensorSample;
+
+  /// Present when [type] is [ActivityRecorderEventType.locationFix].
+  final DateTime? locationFixAt;
 }
 
 /// Request used to start a new recording through an [ActivityLocationRecorder].

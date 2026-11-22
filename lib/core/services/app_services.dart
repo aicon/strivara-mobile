@@ -34,6 +34,7 @@ import 'package:strivara/features/activity/services/activity_recording_service.d
 import 'package:strivara/features/activity/services/activity_summaries_service.dart';
 import 'package:strivara/features/activity/services/activity_upload_queue.dart';
 import 'package:strivara/features/activity/services/activity_upload_service.dart';
+import 'package:strivara/features/activity/services/recording_cue_monitor.dart';
 import 'package:strivara/features/activity/services/local_activity_gpx_storage.dart';
 import 'package:strivara/features/health/controllers/health_sync_controller.dart';
 import 'package:strivara/features/health/repositories/health_import_repository.dart';
@@ -41,6 +42,7 @@ import 'package:strivara/features/health/repositories/health_sync_settings_repos
 import 'package:strivara/features/health/services/health_platform_adapter.dart';
 import 'package:strivara/features/health/services/health_sync_service.dart';
 import 'package:strivara/features/home_widget/home_widget_controller.dart';
+import 'package:strivara/features/settings/controllers/connection_cue_settings_controller.dart';
 import 'package:strivara/features/map/controllers/map_display_settings_controller.dart';
 import 'package:strivara/features/map/repositories/map_settings_repository.dart';
 import 'package:strivara/features/webview/webview_session_bridge.dart';
@@ -148,6 +150,21 @@ class AppServices {
   /// settings screen and from the map screen when starting a recording.
   AudioAnnouncementSettingsController get audioAnnouncementSettingsController =>
       _activity.audioAnnouncementSettingsController;
+
+  ConnectionCueSettingsController get connectionCueSettingsController =>
+      _activity.connectionCueSettingsController;
+
+  /// Speaks GPS and heart-rate cues during a live recording. Started from
+  /// `main` after the persisted settings have been loaded.
+  late final RecordingCueMonitor recordingCueMonitor = RecordingCueMonitor(
+    recording: activityRecordingController,
+    heartRate: heartRateSensorService,
+    connectionCues: connectionCueSettingsController,
+    announcements: audioAnnouncementSettingsController,
+    speaker: _activity.createAudioAnnouncementPreviewAdapter(),
+    l10n: _resolveL10n,
+    languageTag: _resolveSpeechLanguageTag,
+  );
 
   /// Builds the active-recording recorder for the current platform.
   ActivityLocationRecorder createActivityLocationRecorder({
@@ -295,6 +312,12 @@ class AppServices {
     } catch (_) {
       return lookupAppLocalizations(const Locale('en'));
     }
+  }
+
+  String _resolveSpeechLanguageTag() {
+    final override = localeController.locale;
+    final locale = override ?? PlatformDispatcher.instance.locale;
+    return locale.toLanguageTag();
   }
 
   String _resolveLocaleTag() {

@@ -692,6 +692,10 @@ class ActivityRecorderService : Service() {
         val detector = autoPauseDetector ?: return
         val nowMillis = if (location.time > 0) location.time else System.currentTimeMillis()
         val transition = detector.onAutoPausedPoint(movementSample(location, nowMillis))
+        val accurate = !location.hasAccuracy() || location.accuracy <= MAX_ACCURACY_METERS
+        if (accurate) {
+            ActivityRecorderCoordinator.emitLocationFix(IsoTime.format(Date(nowMillis)))
+        }
         if (transition != MovementAutoPauseTransition.AUTO_RESUME) {
             return
         }

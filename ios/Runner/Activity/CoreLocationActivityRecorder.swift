@@ -455,6 +455,15 @@ final class CoreLocationActivityRecorder:
             ? rawMillis
             : Int64(Date().timeIntervalSince1970 * 1000)
         let transition = detector.onAutoPausedPoint(movementSample(location, millis: effectiveMillis))
+        let accurate = location.horizontalAccuracy < 0 ||
+            location.horizontalAccuracy <= CoreLocationActivityRecorder.maxAccuracyMeters
+        if accurate {
+            ActivityRecorderCoordinator.shared.emitLocationFix(
+                timestampIso: IsoTime.format(
+                    Date(timeIntervalSince1970: Double(effectiveMillis) / 1000)
+                )
+            )
+        }
         guard case .autoResume = transition else {
             return
         }

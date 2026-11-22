@@ -1520,4 +1520,55 @@ class AppLocalizationsHu extends AppLocalizations {
   ) {
     return 'Távolság $distance. Idő $duration. Kör: $lapMetric. Összesen: $overallMetric.';
   }
+
+  @override
+  String get connectionCuesTitle => 'Kapcsolati hangjelzések';
+
+  @override
+  String get connectionCuesSubtitle =>
+      'Hangjelzés a GPS és a pulzusmérő kapcsolatáról';
+
+  @override
+  String get connectionCuesOnlyWhileRecording =>
+      'Csak aktív rögzítés közben szólal meg';
+
+  @override
+  String get connectionCuesGpsLost => 'A GPS-kapcsolat megszakadt';
+
+  @override
+  String get connectionCuesGpsFound => 'A GPS-kapcsolat létrejött';
+
+  @override
+  String get connectionCuesBleLost => 'A pulzusmérő kapcsolata megszakadt';
+
+  @override
+  String get connectionCuesBleFound => 'A pulzusmérő csatlakozott';
+
+  @override
+  String get heartRateAlertTitle => 'Pulzusriasztás';
+
+  @override
+  String get heartRateAlertSubtitle =>
+      'Egyszer szólal meg, ha a pulzus a határ fölött marad';
+
+  @override
+  String get heartRateAlertLimit => 'Felső határ';
+
+  @override
+  String get heartRateAlertHold => 'Ennyi ideig a határ fölött';
+
+  @override
+  String heartRateAlertBpmValue(int bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String heartRateAlertHoldValue(int seconds) {
+    return '$seconds mp';
+  }
+
+  @override
+  String heartRateAlertSpoken(int bpm, int limit, int seconds) {
+    return 'A pulzusod $bpm, $seconds másodperce $limit fölött van.';
+  }
 }

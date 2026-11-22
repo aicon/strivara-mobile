@@ -52,6 +52,7 @@ class ActivityRecorderChannel(context: Context) :
             METHOD_DRAIN -> handleDrain(call, result)
             METHOD_RECOVER -> handleRecover(result)
             METHOD_SPEAK_PREVIEW -> handleSpeakPreview(call, result)
+            METHOD_SPEAK_CUE -> handleSpeakCue(call, result)
             else -> result.notImplemented()
         }
     }
@@ -258,6 +259,30 @@ class ActivityRecorderChannel(context: Context) :
         )
         result.success(null)
     }
+
+    /**
+     * Speaks one phrase the Dart layer already localized. Uses the same
+     * [AudioAnnouncer] as progress announcements and never touches the store.
+     */
+    private fun handleSpeakCue(call: MethodCall, result: MethodChannel.Result) {
+        if (!isSupportedVersion(call)) {
+            result.error(ERROR_VERSION, "Unsupported payload version", null)
+            return
+        }
+        val text = call.argument<String>("text")
+        val languageTag = call.argument<String>("languageTag")
+        if (text.isNullOrBlank() || languageTag.isNullOrBlank()) {
+            result.error(ERROR_ARGS, "Missing cue text", null)
+            return
+        }
+        AudioAnnouncer.speak(
+            appContext,
+            text,
+            call.argument<Boolean>("duck") != false,
+            languageTag,
+        )
+        result.success(null)
+    }
     companion object {
         const val PAYLOAD_VERSION = 3
 
@@ -272,6 +297,7 @@ class ActivityRecorderChannel(context: Context) :
         const val METHOD_DRAIN = "drain"
         const val METHOD_RECOVER = "recover"
         const val METHOD_SPEAK_PREVIEW = "speakAnnouncementPreview"
+        const val METHOD_SPEAK_CUE = "speakCue"
 
         private const val ERROR_ARGS = "invalid_arguments"
         private const val ERROR_STATE = "invalid_state"

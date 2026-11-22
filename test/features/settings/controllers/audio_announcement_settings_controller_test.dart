@@ -189,6 +189,13 @@ class _RecordingPreviewAdapter implements AudioAnnouncementPreviewAdapter {
   Future<void> speakPreview(AudioAnnouncementConfig config) async {
     configs.add(config);
   }
+
+  @override
+  Future<void> speakCue({
+    required String text,
+    required bool duck,
+    required String languageTag,
+  }) async {}
 }
 
 class _ThrowingPreviewAdapter implements AudioAnnouncementPreviewAdapter {
@@ -198,6 +205,13 @@ class _ThrowingPreviewAdapter implements AudioAnnouncementPreviewAdapter {
   Future<void> speakPreview(AudioAnnouncementConfig config) async {
     throw StateError('no speech engine');
   }
+
+  @override
+  Future<void> speakCue({
+    required String text,
+    required bool duck,
+    required String languageTag,
+  }) async {}
 }
 
 class _ThrowingRepository extends AudioAnnouncementSettingsRepository {

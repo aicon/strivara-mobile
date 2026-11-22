@@ -69,6 +69,13 @@ class ActivityRecordingService {
   Future<void> _sensorWrites = Future<void>.value();
   String? _sensorSessionId;
   bool _sensorWriteFailed = false;
+  final Stopwatch _uptime = Stopwatch()..start();
+  bool _loggedSampleDuringAutoPause = false;
+
+  /// Heart-rate (and other sensor) samples that arrived during an automatic
+  /// pause. They are not GPS fixes: each one is written into the GPX as its
+  /// own one-point segment so the pause does not add moving time or distance.
+  final List<ActivityTrackPoint> _heldSensorPoints = <ActivityTrackPoint>[];
 
   final StreamController<ActivityRecordingState> _stateController =
       StreamController<ActivityRecordingState>.broadcast();
@@ -225,6 +232,7 @@ class ActivityRecordingService {
     _lastRecordedSegmentIndex = null;
     _sensorSessionId = null;
     _sensorWriteFailed = false;
+    _heldSensorPoints.clear();
     for (final buffer in _sensorBuffers.values) {
       buffer.clear();
     }
@@ -525,6 +533,7 @@ class ActivityRecordingService {
     for (final buffer in _sensorBuffers.values) {
       buffer.clear();
     }
+    _heldSensorPoints.clear();
     _sensorWriteFailed = false;
     _emit(ActivityRecordingState());
     _recordBreadcrumb(DiagnosticsEvents.activityDiscarded);
@@ -645,6 +654,8 @@ class ActivityRecordingService {
         if (sample != null) {
           _recordSensorSample(sample);
         }
+      case ActivityRecorderEventType.locationFix:
+        _noteLocationFix(event.locationFixAt);
     }
   }
 
@@ -680,6 +691,8 @@ class ActivityRecordingService {
         'elapsedSeconds': elapsedDurationSeconds,
         'pointCount': _state.points.length,
         'segmentCount': _state.segments.length,
+        'uptimeMs': _uptime.elapsedMilliseconds,
+        'sensorCapture': 'continued',
       },
     );
   }
@@ -697,6 +710,7 @@ class ActivityRecordingService {
         !_state.isAutoPaused) {
       return;
     }
+    _loggedSampleDuringAutoPause = false;
     _recordingSegmentStartedAt = event.session?.resumedAt ?? _now();
     _emit(
       _state.startNewSegment().copyWith(
@@ -710,6 +724,8 @@ class ActivityRecordingService {
         'elapsedSeconds': _state.elapsedDurationSeconds,
         'pointCount': _state.points.length,
         'segmentCount': _state.segments.length,
+        'uptimeMs': _uptime.elapsedMilliseconds,
+        'sensorCapture': 'continued',
       },
     );
     _startElapsedTimer();
@@ -822,6 +838,24 @@ class ActivityRecordingService {
     }
   }
 
+  /// Remembers a valid fix without adding a track point.
+  ///
+  /// Auto-pause keeps the GPS stream open but does not store standing-still
+  /// points, so connection cues need this timestamp on its own.
+  void _noteLocationFix(DateTime? at) {
+    if (at == null || _isDisposed) {
+      return;
+    }
+    final live =
+        _state.status == ActivityRecordingStatus.recording ||
+        (_state.status == ActivityRecordingStatus.paused &&
+            _state.isAutoPaused);
+    if (!live) {
+      return;
+    }
+    _emit(_state.copyWith(lastLocationFixAt: at));
+  }
+
   void _recordRecordedPoints(
     List<RecordedActivityPoint> points, {
     required int pointOffset,
@@ -844,6 +878,7 @@ class ActivityRecordingService {
       segmentPoints.add(<ActivityTrackPoint>[]);
     }
 
+    DateTime? fixAt = _state.lastLocationFixAt;
     for (final recordedPoint in points.skip(skipCount)) {
       if (_lastRecordedSegmentIndex != recordedPoint.segmentIndex &&
           segmentPoints.last.isNotEmpty) {
@@ -851,13 +886,14 @@ class ActivityRecordingService {
       }
       segmentPoints.last.add(_toTrackPointWithSensors(recordedPoint));
       _lastRecordedSegmentIndex = recordedPoint.segmentIndex;
+      fixAt = recordedPoint.timestamp;
     }
     _nextPointOffset = pointOffset + points.length;
 
     final segments = [
       for (final pts in segmentPoints) ActivityTrackSegment(points: pts),
     ];
-    _emit(_state.copyWith(segments: segments));
+    _emit(_state.copyWith(segments: segments, lastLocationFixAt: fixAt));
     _recordPointMilestoneIfNeeded(pointCount: _state.points.length);
   }
 
@@ -1134,13 +1170,28 @@ class ActivityRecordingService {
     return trackPoint;
   }
 
+  /// Automatic pause stops moving time and distance only. The strap stays
+  /// subscribed, and samples that arrive while standing still are kept.
+  /// A manual pause clears [_sensorSessionId], so those samples still drop.
+  bool get _acceptsSensorSamples {
+    if (_sensorSessionId == null) return false;
+    if (_state.status == ActivityRecordingStatus.recording) return true;
+    return _state.isAutoPaused &&
+        _state.status == ActivityRecordingStatus.paused;
+  }
+
   void _onSensorReading(RecordedSensorSample sample) {
-    // Only buffer while actively recording; readings while idle or paused are
-    // not associated with any track point.
     final sessionId = _sensorSessionId;
-    if (_state.status != ActivityRecordingStatus.recording ||
-        sessionId == null) {
-      return;
+    if (sessionId == null || !_acceptsSensorSamples) return;
+    if (_state.isAutoPaused && !_loggedSampleDuringAutoPause) {
+      _loggedSampleDuringAutoPause = true;
+      _recordBreadcrumb(
+        DiagnosticsEvents.activitySensorSampleDuringAutoPause,
+        details: {
+          'kind': sample.kind.name,
+          'uptimeMs': _uptime.elapsedMilliseconds,
+        },
+      );
     }
     _sensorWrites = _sensorWrites.then((_) async {
       if (sessionId != _localSessionId || _sensorWriteFailed) {
@@ -1179,12 +1230,41 @@ class ActivityRecordingService {
     });
   }
 
+  /// Samples kept through an automatic pause, in arrival order.
+  ///
+  /// The live track stays limited to GPS fixes. These points are merged into
+  /// the finished GPX as one-point segments.
+  List<ActivityTrackPoint> get heldSensorPoints =>
+      List<ActivityTrackPoint>.unmodifiable(_heldSensorPoints);
+
+  void _holdAutoPausedSample(RecordedSensorSample sample) {
+    if (!_state.isAutoPaused || _state.points.isEmpty) return;
+    final anchor = _state.points.last;
+    _heldSensorPoints.add(
+      ActivityTrackPoint(
+        latitude: anchor.latitude,
+        longitude: anchor.longitude,
+        timestamp: sample.timestamp,
+        heartRateBpm: sample.kind == RecordedSensorKind.heartRate
+            ? sample.value
+            : null,
+        powerWatts: sample.kind == RecordedSensorKind.power
+            ? sample.value
+            : null,
+        cadenceRpm: sample.kind == RecordedSensorKind.cadence
+            ? sample.value
+            : null,
+      ),
+    );
+  }
+
   void _recordSensorSample(RecordedSensorSample sample) {
     _sensorBuffers[sample.kind]!.add(sample.timestamp, sample.value);
+    _holdAutoPausedSample(sample);
     // Surface the live reading immediately so the UI shows a current value even
     // before the next (distance-filtered) GPS point is recorded. The durable
     // per-point value is still stamped from the buffer when points land.
-    if (_state.status == ActivityRecordingStatus.recording &&
+    if (_acceptsSensorSamples &&
         sample.value != _state.currentSensorValue(sample.kind)) {
       _emit(_state.withCurrentSensorValue(sample.kind, sample.value));
     }

@@ -144,12 +144,33 @@ class AudioAnnouncementSettings {
   const AudioAnnouncementSettings({
     this.masterEnabled = false,
     this.duckOtherAudio = true,
+    this.heartRateAlertEnabled = false,
+    this.heartRateAlertLimitBpm = defaultHeartRateAlertLimitBpm,
+    this.heartRateAlertHoldSeconds = defaultHeartRateAlertHoldSeconds,
     Map<ActivityType, AudioAnnouncementInterval> intervalsByActivityType =
         const {},
   }) : _intervalsByActivityType = intervalsByActivityType;
 
+  /// Starting upper heart-rate limit. Not a device standard; the user can
+  /// change it.
+  static const int defaultHeartRateAlertLimitBpm = 120;
+
+  /// Starting time the heart rate must stay above the limit before speech.
+  static const int defaultHeartRateAlertHoldSeconds = 20;
+
+  static const int minHeartRateAlertLimitBpm = 40;
+  static const int maxHeartRateAlertLimitBpm = 220;
+  static const int minHeartRateAlertHoldSeconds = 5;
+  static const int maxHeartRateAlertHoldSeconds = 300;
+
   final bool masterEnabled;
   final bool duckOtherAudio;
+
+  /// Independent of [masterEnabled]. Progress announcements and this alert
+  /// share the speech engine and [duckOtherAudio].
+  final bool heartRateAlertEnabled;
+  final int heartRateAlertLimitBpm;
+  final int heartRateAlertHoldSeconds;
   final Map<ActivityType, AudioAnnouncementInterval> _intervalsByActivityType;
 
   /// Defaults: globally disabled, ducking enabled, and activity-specific
@@ -182,10 +203,21 @@ class AudioAnnouncementSettings {
   AudioAnnouncementSettings copyWith({
     bool? masterEnabled,
     bool? duckOtherAudio,
+    bool? heartRateAlertEnabled,
+    int? heartRateAlertLimitBpm,
+    int? heartRateAlertHoldSeconds,
   }) {
     return AudioAnnouncementSettings(
       masterEnabled: masterEnabled ?? this.masterEnabled,
       duckOtherAudio: duckOtherAudio ?? this.duckOtherAudio,
+      heartRateAlertEnabled:
+          heartRateAlertEnabled ?? this.heartRateAlertEnabled,
+      heartRateAlertLimitBpm: (heartRateAlertLimitBpm ??
+              this.heartRateAlertLimitBpm)
+          .clamp(minHeartRateAlertLimitBpm, maxHeartRateAlertLimitBpm),
+      heartRateAlertHoldSeconds: (heartRateAlertHoldSeconds ??
+              this.heartRateAlertHoldSeconds)
+          .clamp(minHeartRateAlertHoldSeconds, maxHeartRateAlertHoldSeconds),
       intervalsByActivityType: _intervalsByActivityType,
     );
   }
@@ -198,6 +230,9 @@ class AudioAnnouncementSettings {
     return AudioAnnouncementSettings(
       masterEnabled: masterEnabled,
       duckOtherAudio: duckOtherAudio,
+      heartRateAlertEnabled: heartRateAlertEnabled,
+      heartRateAlertLimitBpm: heartRateAlertLimitBpm,
+      heartRateAlertHoldSeconds: heartRateAlertHoldSeconds,
       intervalsByActivityType: {..._intervalsByActivityType, type: interval},
     );
   }
@@ -206,6 +241,9 @@ class AudioAnnouncementSettings {
     return jsonEncode({
       'masterEnabled': masterEnabled,
       'duckOtherAudio': duckOtherAudio,
+      'heartRateAlertEnabled': heartRateAlertEnabled,
+      'heartRateAlertLimitBpm': heartRateAlertLimitBpm,
+      'heartRateAlertHoldSeconds': heartRateAlertHoldSeconds,
       'intervals': {
         for (final entry in _intervalsByActivityType.entries)
           entry.key.apiValue: entry.value.toJson(),
@@ -233,9 +271,20 @@ class AudioAnnouncementSettings {
           intervals[type] = AudioAnnouncementInterval.fromJson(entry.value);
         }
       }
+      final limit = decoded['heartRateAlertLimitBpm'];
+      final hold = decoded['heartRateAlertHoldSeconds'];
       return AudioAnnouncementSettings(
         masterEnabled: decoded['masterEnabled'] == true,
         duckOtherAudio: decoded['duckOtherAudio'] != false,
+        heartRateAlertEnabled: decoded['heartRateAlertEnabled'] == true,
+        heartRateAlertLimitBpm: (limit is num
+                ? limit.toInt()
+                : defaultHeartRateAlertLimitBpm)
+            .clamp(minHeartRateAlertLimitBpm, maxHeartRateAlertLimitBpm),
+        heartRateAlertHoldSeconds: (hold is num
+                ? hold.toInt()
+                : defaultHeartRateAlertHoldSeconds)
+            .clamp(minHeartRateAlertHoldSeconds, maxHeartRateAlertHoldSeconds),
         intervalsByActivityType: intervals,
       );
     } on FormatException {

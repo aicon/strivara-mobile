@@ -69,6 +69,8 @@ Future<void> main() async {
       // Load the audio-announcement preference so a recording started before
       // the settings screen is ever opened still uses the user's saved choice.
       await services.audioAnnouncementSettingsController.load();
+      await services.connectionCueSettingsController.load();
+      services.recordingCueMonitor.start();
 
       // Start remote crash reporting only if the user previously opted in.
       // No-op (and no network) otherwise; the two diagnostics channels are

@@ -2779,6 +2779,90 @@ abstract class AppLocalizations {
     String lapMetric,
     String overallMetric,
   );
+
+  /// Settings entry and screen title for spoken GPS and heart-rate connection changes - Used in: settings_screen.dart, connection_cue_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Connection alerts'**
+  String get connectionCuesTitle;
+
+  /// Settings entry subtitle for connection alerts - Used in: settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken GPS and heart-rate connection changes'**
+  String get connectionCuesSubtitle;
+
+  /// Footer on the connection-alert settings screen - Used in: connection_cue_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken only during an active recording'**
+  String get connectionCuesOnlyWhileRecording;
+
+  /// Switch label and spoken phrase when GPS fixes stop during a recording - Used in: connection_cue_settings_screen.dart, recording_cue_monitor.dart
+  ///
+  /// In en, this message translates to:
+  /// **'GPS connection lost'**
+  String get connectionCuesGpsLost;
+
+  /// Switch label and spoken phrase when valid GPS fixes return during a recording - Used in: connection_cue_settings_screen.dart, recording_cue_monitor.dart
+  ///
+  /// In en, this message translates to:
+  /// **'GPS connection restored'**
+  String get connectionCuesGpsFound;
+
+  /// Switch label and spoken phrase when the heart-rate strap GATT link drops - Used in: connection_cue_settings_screen.dart, recording_cue_monitor.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate monitor disconnected'**
+  String get connectionCuesBleLost;
+
+  /// Switch label and spoken phrase when the heart-rate strap GATT link returns - Used in: connection_cue_settings_screen.dart, recording_cue_monitor.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate monitor connected'**
+  String get connectionCuesBleFound;
+
+  /// Section title and switch label for the heart-rate threshold announcement - Used in: audio_announcement_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate alert'**
+  String get heartRateAlertTitle;
+
+  /// Switch subtitle for the heart-rate threshold announcement - Used in: audio_announcement_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Speaks once when your heart rate stays above the limit'**
+  String get heartRateAlertSubtitle;
+
+  /// Label for the heart-rate alert threshold - Used in: audio_announcement_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Upper limit'**
+  String get heartRateAlertLimit;
+
+  /// Label for how long the heart rate must stay above the limit - Used in: audio_announcement_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Time above the limit'**
+  String get heartRateAlertHold;
+
+  /// Current heart-rate alert limit - Used in: audio_announcement_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{bpm} bpm'**
+  String heartRateAlertBpmValue(int bpm);
+
+  /// Current heart-rate alert hold - Used in: audio_announcement_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String heartRateAlertHoldValue(int seconds);
+
+  /// Spoken heart-rate threshold alert - Used in: recording_cue_monitor.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your heart rate is {bpm}, it has been above {limit} for {seconds} seconds.'**
+  String heartRateAlertSpoken(int bpm, int limit, int seconds);
 }
 
 class _AppLocalizationsDelegate

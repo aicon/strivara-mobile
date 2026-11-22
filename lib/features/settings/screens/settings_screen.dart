@@ -15,6 +15,7 @@ import 'package:strivara/features/settings/controllers/locale_controller.dart';
 import 'package:strivara/features/settings/controllers/settings_controller.dart';
 import 'package:strivara/features/settings/screens/activity_type_settings_screen.dart';
 import 'package:strivara/features/settings/screens/audio_announcement_settings_screen.dart';
+import 'package:strivara/features/settings/screens/connection_cue_settings_screen.dart';
 import 'package:strivara/features/settings/screens/device_access_screen.dart';
 import 'package:strivara/features/settings/screens/diagnostics_screen.dart';
 import 'package:strivara/features/settings/screens/language_settings_screen.dart';
@@ -306,6 +307,20 @@ class _SettingsScreenState extends State<SettingsScreen>
                   adaptivePush<void>(
                     context,
                     (context) => const AudioAnnouncementSettingsScreen(),
+                  );
+                },
+              ),
+              AdaptiveListTile(
+                leading: const AdaptiveIcon(
+                  materialIcon: Icons.podcasts,
+                  cupertinoIcon: CupertinoIcons.dot_radiowaves_left_right,
+                ),
+                title: l10n.connectionCuesTitle,
+                subtitle: l10n.connectionCuesSubtitle,
+                onTap: () {
+                  adaptivePush<void>(
+                    context,
+                    (context) => const ConnectionCueSettingsScreen(),
                   );
                 },
               ),

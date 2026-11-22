@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:strivara/core/services/diagnostics_service.dart';
 import 'package:strivara/features/sensors/models/ble_sensor_device.dart';
 import 'package:strivara/features/sensors/models/sensor_bluetooth_state.dart';
 import 'package:strivara/features/sensors/models/sensor_connection_status.dart';
@@ -20,11 +21,19 @@ import 'package:universal_ble/universal_ble.dart';
 /// `180D` from advertising), soft-filters named / matching advertisers, and on
 /// connect subscribes to whichever profile the device actually exposes.
 class UniversalBleSensorConnectionAdapter implements SensorConnectionAdapter {
-  UniversalBleSensorConnectionAdapter({required List<SensorProfile> profiles})
-    : assert(profiles.isNotEmpty),
-      _profiles = List<SensorProfile>.unmodifiable(profiles);
+  UniversalBleSensorConnectionAdapter({
+    required List<SensorProfile> profiles,
+    DiagnosticsRecorder? diagnostics,
+    String slot = 'sensor',
+  }) : assert(profiles.isNotEmpty),
+       _profiles = List<SensorProfile>.unmodifiable(profiles),
+       _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
+       _slot = slot;
 
   final List<SensorProfile> _profiles;
+  final DiagnosticsRecorder _diagnostics;
+  final String _slot;
+  final Stopwatch _uptime = Stopwatch()..start();
 
   static const Duration _connectTimeout = Duration(seconds: 20);
 
@@ -145,6 +154,7 @@ class UniversalBleSensorConnectionAdapter implements SensorConnectionAdapter {
 
   @override
   Future<void> connect(BleSensorDevice device) async {
+    _trace('connect');
     // Ensure no leftover scan holds the adapter (common hang before connectGatt).
     await stopScan();
     await _teardownConnection();
@@ -157,6 +167,8 @@ class UniversalBleSensorConnectionAdapter implements SensorConnectionAdapter {
     ) {
       if (!isConnected && _deviceId == deviceId && _valueSubscription != null) {
         // The link dropped after we had subscribed; surface the loss.
+        // universal_ble reports a boolean here, not a GATT status code.
+        _trace('link', status: 'disconnected', gattStatus: 'unavailable');
         _emitStatus(SensorConnectionStatus.disconnected);
       }
     });
@@ -177,6 +189,7 @@ class UniversalBleSensorConnectionAdapter implements SensorConnectionAdapter {
 
   @override
   Future<void> disconnect() async {
+    _trace('disconnect');
     await _teardownConnection();
     _emitStatus(SensorConnectionStatus.disconnected);
   }
@@ -193,6 +206,7 @@ class UniversalBleSensorConnectionAdapter implements SensorConnectionAdapter {
   /// On timeout the connect attempt still proceeds — bonded peripherals may
   /// connect without a fresh advertisement.
   Future<void> _ensureRecentlyDiscovered(String deviceId) async {
+    _trace('scan');
     final target = UniversalBle.canonicalDeviceId(deviceId);
     final seen = Completer<void>();
     StreamSubscription<BleDevice>? subscription;
@@ -249,9 +263,15 @@ class UniversalBleSensorConnectionAdapter implements SensorConnectionAdapter {
         service.uuid,
         characteristic.uuid,
       );
+      _trace(
+        'subscribe',
+        status: 'ok',
+        kind: profile.kind.name,
+      );
       return;
     }
 
+    _trace('subscribe', status: 'fail');
     throw StateError('No supported sensor profile found on device');
   }
 
@@ -278,6 +298,7 @@ class UniversalBleSensorConnectionAdapter implements SensorConnectionAdapter {
     _characteristicUuid = null;
 
     if (deviceId != null) {
+      _trace('gatt-disconnect');
       if (serviceUuid != null && characteristicUuid != null) {
         try {
           await UniversalBle.unsubscribe(
@@ -296,6 +317,25 @@ class UniversalBleSensorConnectionAdapter implements SensorConnectionAdapter {
         // Best-effort teardown.
       }
     }
+  }
+
+  void _trace(
+    String action, {
+    String? status,
+    String? gattStatus,
+    String? kind,
+  }) {
+    _diagnostics.recordBreadcrumbSync(
+      DiagnosticsEvents.bleLink,
+      details: {
+        'slot': _slot,
+        'action': action,
+        'uptimeMs': _uptime.elapsedMilliseconds,
+        'status': ?status,
+        'gattStatus': ?gattStatus,
+        'kind': ?kind,
+      },
+    );
   }
 
   void _emitStatus(SensorConnectionStatus status) {

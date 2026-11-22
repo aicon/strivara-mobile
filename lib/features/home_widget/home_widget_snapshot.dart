@@ -25,6 +25,8 @@ class HomeWidgetSnapshot {
     required this.distanceLabel,
     required this.speedLabel,
     required this.bluetoothActive,
+    required this.heartRateStale,
+    required this.heartRateLabel,
     required this.gpsActive,
   });
 
@@ -45,7 +47,19 @@ class HomeWidgetSnapshot {
   final String elapsedStatusLabel;
   final String distanceLabel;
   final String speedLabel;
+  /// Selected heart-rate strap GATT link is up.
+  ///
+  /// Independent of [mode]: auto-pause uses [HomeWidgetMode.paused] and must
+  /// not hide the icon while notifications are still arriving.
   final bool bluetoothActive;
+
+  /// Link is up and the latest heart-rate sample is older than the freshness
+  /// window, or none has arrived. This is not a disconnect.
+  final bool heartRateStale;
+
+  /// Live bpm while the GATT link is up, otherwise `--` during a session or
+  /// empty while idle.
+  final String heartRateLabel;
   final bool gpsActive;
 
   Map<String, Object?> toJson() => {
@@ -66,6 +80,8 @@ class HomeWidgetSnapshot {
     'distanceLabel': distanceLabel,
     'speedLabel': speedLabel,
     'bluetoothActive': bluetoothActive,
+    'heartRateStale': heartRateStale,
+    'heartRateLabel': heartRateLabel,
     'gpsActive': gpsActive,
   };
 

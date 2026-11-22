@@ -183,6 +183,8 @@ class DiagnosticsEvents {
   static const String activityResumed = 'activity.resumed';
   static const String activityAutoPaused = 'activity.auto_paused';
   static const String activityAutoResumed = 'activity.auto_resumed';
+  static const String activitySensorSampleDuringAutoPause =
+      'activity.sensor_sample_during_auto_pause';
   static const String activityStopped = 'activity.stopped';
   static const String activityStopFailed = 'activity.stop_failed';
   static const String activityDiscarded = 'activity.discarded';
@@ -253,6 +255,10 @@ class DiagnosticsEvents {
   static const String ssoProvidersFetchFailed = 'sso.providers_fetch_failed';
   /// Android BLE handoff to the native recorder (no device identifiers).
   static const String bleHandoff = 'ble.handoff';
+
+  /// Link lifecycle for an external sensor. Details carry status, attempt, and
+  /// monotonic times only — never a measurement, coordinate, or device id.
+  static const String bleLink = 'ble.link';
   static const String webviewSessionCookieSynced =
       'webview.session_cookie_synced';
   static const String webviewSessionCookieImported =

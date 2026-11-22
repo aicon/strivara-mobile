@@ -181,6 +181,9 @@ void main() {
 
       expect(decoded.masterEnabled, isTrue);
       expect(decoded.duckOtherAudio, isFalse);
+      expect(decoded.heartRateAlertEnabled, isFalse);
+      expect(decoded.heartRateAlertLimitBpm, 120);
+      expect(decoded.heartRateAlertHoldSeconds, 20);
       expect(decoded.intervalFor(ActivityType.hike).timeSeconds, 900);
       expect(decoded.intervalFor(ActivityType.hike).enabled, isTrue);
       expect(

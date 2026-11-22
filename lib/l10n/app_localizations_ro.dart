@@ -1519,4 +1519,55 @@ class AppLocalizationsRo extends AppLocalizations {
   ) {
     return 'Distanță $distance. Timp $duration. Tură: $lapMetric. Total: $overallMetric.';
   }
+
+  @override
+  String get connectionCuesTitle => 'Connection alerts';
+
+  @override
+  String get connectionCuesSubtitle =>
+      'Spoken GPS and heart-rate connection changes';
+
+  @override
+  String get connectionCuesOnlyWhileRecording =>
+      'Spoken only during an active recording';
+
+  @override
+  String get connectionCuesGpsLost => 'GPS connection lost';
+
+  @override
+  String get connectionCuesGpsFound => 'GPS connection restored';
+
+  @override
+  String get connectionCuesBleLost => 'Heart rate monitor disconnected';
+
+  @override
+  String get connectionCuesBleFound => 'Heart rate monitor connected';
+
+  @override
+  String get heartRateAlertTitle => 'Heart rate alert';
+
+  @override
+  String get heartRateAlertSubtitle =>
+      'Speaks once when your heart rate stays above the limit';
+
+  @override
+  String get heartRateAlertLimit => 'Upper limit';
+
+  @override
+  String get heartRateAlertHold => 'Time above the limit';
+
+  @override
+  String heartRateAlertBpmValue(int bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String heartRateAlertHoldValue(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String heartRateAlertSpoken(int bpm, int limit, int seconds) {
+    return 'Your heart rate is $bpm, it has been above $limit for $seconds seconds.';
+  }
 }

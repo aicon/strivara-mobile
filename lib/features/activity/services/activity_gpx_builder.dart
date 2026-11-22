@@ -22,24 +22,41 @@ class ActivityGpxBuilder {
     String? trackName,
     int? caloriesKcal,
     int? stepsCount,
+    List<ActivityTrackPoint> heldSensorPoints = const [],
   }) {
-    final segments = _segmentsForGpx(state);
+    final segments = _segmentsForExport(state, heldSensorPoints);
     return buildGpxDocument(
       name: trackName ?? _defaultTrackName(state.activityType),
       type: _trackType(state.activityType),
       metadataTime: _metadataTime(state),
-      bounds: GpxBounds.fromPoints(
-        segments.expand((segment) => segment.points).map(_toGpxPoint),
-      ),
+      bounds: GpxBounds.fromPoints(segments.expand((segment) => segment)),
       caloriesKcal: caloriesKcal,
       stepsCount: stepsCount,
-      segments: segments
-          .map(
-            (segment) =>
-                segment.points.map(_toGpxPoint).toList(growable: false),
-          )
-          .toList(growable: false),
+      segments: segments,
     );
+  }
+
+  /// GPS segments plus one single-point segment per sample held during an
+  /// automatic pause. A one-point segment carries the real sample time and
+  /// heart rate without a pair the distance and moving-time sums can cross.
+  List<List<GpxTrackPoint>> _segmentsForExport(
+    ActivityRecordingState state,
+    List<ActivityTrackPoint> heldSensorPoints,
+  ) {
+    final segments = <List<GpxTrackPoint>>[
+      for (final segment in _segmentsForGpx(state))
+        if (segment.points.isNotEmpty)
+          segment.points.map(_toGpxPoint).toList(growable: false),
+      for (final point in heldSensorPoints) [_toGpxPoint(point)],
+    ]..sort((left, right) {
+        final leftTime = left.first.time;
+        final rightTime = right.first.time;
+        return leftTime.compareTo(rightTime);
+      });
+    if (segments.isEmpty) {
+      return const <List<GpxTrackPoint>>[<GpxTrackPoint>[]];
+    }
+    return segments;
   }
 
   GpxTrackPoint _toGpxPoint(ActivityTrackPoint point) => GpxTrackPoint(

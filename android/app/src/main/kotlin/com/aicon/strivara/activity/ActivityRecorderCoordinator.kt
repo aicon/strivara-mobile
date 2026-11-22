@@ -78,6 +78,16 @@ object ActivityRecorderCoordinator {
      * Live external-sensor sample for the Flutter UI (BPM / watts / RPM).
      * Independent of GPS point stamping; throttled by the service.
      */
+    /** Valid fix time only. Coordinates stay in the track store. */
+    fun emitLocationFix(timestampIso: String) {
+        emit(
+            mapOf(
+                KEY_TYPE to TYPE_LOCATION_FIX,
+                KEY_TIMESTAMP to timestampIso,
+            ),
+        )
+    }
+
     fun emitSensorReading(kind: String, value: Int, timestampIso: String) {
         emit(
             mapOf(
@@ -124,6 +134,7 @@ object ActivityRecorderCoordinator {
     const val TYPE_FAILED = "failed"
     const val TYPE_RECOVERABLE_STATE_CHANGED = "recoverableStateChanged"
     const val TYPE_SENSOR_READING = "sensorReading"
+    const val TYPE_LOCATION_FIX = "locationFix"
 
     // Failure reasons (mirror Dart ActivityRecorderFailureReason names).
     const val REASON_LOCATION_STREAM_FAILED = "locationStreamFailed"

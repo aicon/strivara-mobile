@@ -116,6 +116,8 @@ object StrivaraWidgetUpdater {
         val distance = snapshot.optString("distanceLabel").ifBlank { "0.0 km" }
         val speed = snapshot.optString("speedLabel").ifBlank { "0.0 km/h" }
         val bluetooth = snapshot.optBoolean("bluetoothActive", false)
+        val heartRateStale = snapshot.optBoolean("heartRateStale", false)
+        val heartRateLabel = snapshot.optString("heartRateLabel")
         val gps = snapshot.optBoolean("gpsActive", false)
         val stopLabel = snapshot.optString("stopLabel")
             .ifBlank { context.getString(R.string.strivara_widget_stop) }
@@ -143,9 +145,18 @@ object StrivaraWidgetUpdater {
         views.setTextViewText(R.id.widget_distance_unit, distanceUnit)
         views.setTextViewText(R.id.widget_speed_value, speedValue)
         views.setTextViewText(R.id.widget_speed_unit, speedUnit)
+        views.setTextViewText(
+            R.id.widget_heart_rate,
+            heartRateLabel.ifBlank { "--" },
+        )
+        views.setTextViewText(R.id.widget_heart_rate_unit, "bpm")
         views.setViewVisibility(
             R.id.widget_bluetooth_icon,
             if (bluetooth) View.VISIBLE else View.GONE,
+        )
+        views.setViewVisibility(
+            R.id.widget_heart_stale_icon,
+            if (bluetooth && heartRateStale) View.VISIBLE else View.GONE,
         )
         views.setViewVisibility(
             R.id.widget_gps_icon,

@@ -521,6 +521,7 @@ class ActivityRecordingController extends SafeNotifier {
         trackName: trackName,
         caloriesKcal: caloriesKcal,
         stepsCount: stepsCount,
+        heldSensorPoints: _recordingService.heldSensorPoints,
       );
       _completedGpx = gpx;
       return gpx;

@@ -14,7 +14,14 @@ import 'package:strivara/features/activity/models/audio_announcement_settings.da
 import 'package:strivara/features/activity/models/recorded_activity_point.dart';
 import 'package:strivara/features/activity/models/recorded_sensor_sample.dart';
 import 'package:strivara/features/activity/services/activity_location_recorder.dart';
+import 'package:strivara/features/activity/services/activity_gpx_builder.dart';
 import 'package:strivara/features/activity/services/activity_recording_service.dart';
+import 'package:strivara/features/activity/services/activity_stats_calculator.dart';
+import 'package:strivara/features/sensors/models/ble_sensor_device.dart';
+import 'package:strivara/features/sensors/models/sensor_bluetooth_state.dart';
+import 'package:strivara/features/sensors/models/sensor_measurement.dart';
+import 'package:strivara/features/sensors/repositories/sensor_preferences_repository.dart';
+import 'package:strivara/features/sensors/services/sensor_service.dart';
 import 'package:strivara/features/activity/services/native_activity_recorder_channel.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
@@ -22,7 +29,9 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart' hide ActivityType;
 
+import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/recording_location_platform_adapter.dart';
+import '../../sensors/fakes/fake_sensor_connection_adapter.dart';
 
 void main() {
   group('ActivityRecordingService', () {
@@ -835,6 +844,224 @@ void main() {
           expect(service.state.elapsedDurationSeconds, 42);
           // No recorder command was invoked (this is not a manual pause).
           expect(recorder.pauseCount, 0);
+        },
+      );
+
+      test(
+        'auto-pause keeps heart-rate samples without pausing the recorder',
+        () async {
+          final startedAt = DateTime.utc(2026, 6, 3, 9);
+          final stored = <RecordedSensorSample>[];
+          final recorder = _ControllableRecorder();
+          final heartRate =
+              StreamController<({DateTime timestamp, int bpm})>.broadcast();
+          addTearDown(heartRate.close);
+          final diagnostics = _FakeDiagnosticsRecorder();
+          final service = _buildService(
+            recorder: recorder,
+            heartRateReadings: heartRate.stream,
+            sensorRecorder: _StoredSensorRecorder(stored),
+            diagnostics: diagnostics,
+            now: () => startedAt,
+          );
+          addTearDown(service.dispose);
+
+          await service.start(activityType: ActivityType.walk);
+          heartRate.add((timestamp: startedAt, bpm: 100));
+          await pumpEventQueue();
+          expect(service.state.currentHeartRateBpm, 100);
+
+          recorder.emitAutoPaused(
+            session(
+              status: ActiveActivityStatus.paused,
+              startedAt: startedAt,
+              pausedAutomatically: true,
+            ),
+          );
+          await pumpEventQueue();
+
+          final duringPause = startedAt.add(const Duration(seconds: 8));
+          heartRate.add((timestamp: duringPause, bpm: 110));
+          await pumpEventQueue();
+
+          expect(service.state.status, ActivityRecordingStatus.paused);
+          expect(service.state.isAutoPaused, isTrue);
+          expect(service.state.currentHeartRateBpm, 110);
+          expect(stored.map((sample) => sample.value), [100, 110]);
+          expect(recorder.pauseCount, 0);
+          expect(
+            diagnostics.detailsFor(DiagnosticsEvents.activityAutoPaused)?['sensorCapture'],
+            'continued',
+          );
+          final duringPauseDetails = diagnostics.detailsFor(
+            DiagnosticsEvents.activitySensorSampleDuringAutoPause,
+          );
+          expect(duringPauseDetails?['kind'], 'heartRate');
+          expect(duringPauseDetails?.containsKey('value'), isFalse);
+          expect(duringPauseDetails?.containsKey('bpm'), isFalse);
+
+          recorder.emitAutoResumed(
+            session(
+              status: ActiveActivityStatus.recording,
+              startedAt: startedAt,
+              resumedAt: duringPause.add(const Duration(seconds: 5)),
+            ),
+          );
+          await pumpEventQueue();
+          heartRate.add((
+            timestamp: duringPause.add(const Duration(seconds: 6)),
+            bpm: 120,
+          ));
+          await pumpEventQueue();
+
+          expect(service.state.status, ActivityRecordingStatus.recording);
+          expect(service.state.currentHeartRateBpm, 120);
+          expect(stored.map((sample) => sample.value), [100, 110, 120]);
+          expect(recorder.pauseCount, 0);
+          expect(recorder.resumeCount, 0);
+        },
+      );
+
+      test('a manual pause still drops heart-rate samples', () async {
+        final startedAt = DateTime.utc(2026, 6, 3, 9);
+        final stored = <RecordedSensorSample>[];
+        final recorder = _ControllableRecorder();
+        final heartRate =
+            StreamController<({DateTime timestamp, int bpm})>.broadcast();
+        addTearDown(heartRate.close);
+        final service = _buildService(
+          recorder: recorder,
+          heartRateReadings: heartRate.stream,
+          sensorRecorder: _StoredSensorRecorder(stored),
+          now: () => startedAt,
+        );
+        addTearDown(service.dispose);
+
+        await service.start(activityType: ActivityType.walk);
+        heartRate.add((timestamp: startedAt, bpm: 100));
+        await pumpEventQueue();
+        await service.pause();
+        heartRate.add((
+          timestamp: startedAt.add(const Duration(seconds: 3)),
+          bpm: 110,
+        ));
+        await pumpEventQueue();
+
+        expect(service.state.status, ActivityRecordingStatus.paused);
+        expect(service.state.isAutoPaused, isFalse);
+        expect(service.state.currentHeartRateBpm, 100);
+        expect(stored.map((sample) => sample.value), [100]);
+        expect(service.heldSensorPoints, isEmpty);
+      });
+
+      test(
+        'auto-pause location fix refreshes GPS time without a track point',
+        () async {
+          final recorder = _ControllableRecorder();
+          final service = _buildService(recorder: recorder);
+          addTearDown(service.dispose);
+          await service.start(activityType: ActivityType.walk);
+          recorder.emitAutoPaused(
+            ActiveActivitySession(
+              localSessionId: 'session',
+              activityType: ActivityType.walk,
+              status: ActiveActivityStatus.paused,
+              startedAt: DateTime.utc(2026, 6, 3, 9),
+              pausedAutomatically: true,
+            ),
+          );
+          await pumpEventQueue();
+          final fixAt = DateTime.utc(2026, 6, 3, 9, 2);
+          recorder.emitLocationFix(fixAt);
+          await pumpEventQueue();
+
+          expect(service.state.isAutoPaused, isTrue);
+          expect(service.state.points, isEmpty);
+          expect(service.state.lastLocationFixAt, fixAt);
+        },
+      );
+
+      test(
+        'auto-pause keeps the GATT link and writes the samples into the GPX',
+        () async {
+          final startedAt = DateTime.utc(2026, 6, 3, 9);
+          final ble = FakeSensorConnectionAdapter()
+            ..bluetoothStateValue = SensorBluetoothState.ready;
+          final sensors = SensorService(
+            adapter: ble,
+            preferences: SensorPreferencesRepository(
+              preferences: FakePreferencesStore(),
+            ),
+            rememberedKey: 'hr-test',
+            autoReconnectRetryDelay: Duration.zero,
+          );
+          addTearDown(sensors.dispose);
+          const device = BleSensorDevice(id: 'strap', name: 'Strap');
+          await sensors.connect(device);
+          final connectsAfterLink = ble.connectCalls.length;
+          final disconnectsAfterLink = ble.disconnectCalls;
+
+          final heartRate =
+              StreamController<({DateTime timestamp, int bpm})>.broadcast();
+          addTearDown(heartRate.close);
+          final subscription = sensors.measurements.listen((measurement) {
+            heartRate.add((
+              timestamp: measurement.timestamp,
+              bpm: measurement.value,
+            ));
+          });
+          addTearDown(subscription.cancel);
+
+          final recorder = _ControllableRecorder();
+          final service = _buildService(
+            recorder: recorder,
+            heartRateReadings: heartRate.stream,
+            now: () => startedAt,
+          );
+          addTearDown(service.dispose);
+          await service.start(activityType: ActivityType.walk);
+          recorder.emitPoints([
+            _point(latitude: 46.9, longitude: 17.8, timestamp: startedAt),
+          ]);
+          await pumpEventQueue();
+          recorder.emitAutoPaused(
+            session(
+              status: ActiveActivityStatus.paused,
+              startedAt: startedAt,
+              pausedAutomatically: true,
+            ),
+          );
+          await pumpEventQueue();
+
+          final duringPause = startedAt.add(const Duration(minutes: 2));
+          ble.emitMeasurement(
+            SensorMeasurement(
+              kind: SensorMeasurementKind.heartRate,
+              value: 118,
+              timestamp: duringPause,
+            ),
+          );
+          await pumpEventQueue();
+
+          expect(ble.connectCalls, hasLength(connectsAfterLink));
+          expect(ble.disconnectCalls, disconnectsAfterLink);
+          expect(service.state.points, hasLength(1));
+          expect(service.heldSensorPoints, hasLength(1));
+          expect(service.heldSensorPoints.single.heartRateBpm, 118);
+          expect(service.heldSensorPoints.single.timestamp, duringPause);
+
+          final gpx = const ActivityGpxBuilder().build(
+            service.state,
+            heldSensorPoints: service.heldSensorPoints,
+          );
+          expect(gpx, contains('<gpxtpx:hr>118</gpxtpx:hr>'));
+          expect('<trkseg>'.allMatches(gpx), hasLength(2));
+          final stats = ActivityStatsCalculator().calculate(
+            service.state.segments,
+            activityType: ActivityType.walk,
+          );
+          expect(stats.distanceMeters, 0);
+          expect(stats.durationSeconds, 0);
         },
       );
 
@@ -1872,6 +2099,10 @@ class _ControllableRecorder implements ActivityLocationRecorder {
 
   void emitAutoPaused(ActiveActivitySession session) {
     _controller.add(ActivityRecorderEvent.autoPaused(session));
+  }
+
+  void emitLocationFix(DateTime timestamp) {
+    _controller.add(ActivityRecorderEvent.locationFix(timestamp));
   }
 
   void emitAutoResumed(ActiveActivitySession session) {

@@ -68,6 +68,15 @@ final class ActivityRecorderCoordinator {
         emit(payload)
     }
 
+    /// Valid fix time only. Coordinates stay in the track store.
+    func emitLocationFix(timestampIso: String) {
+        emit([
+            "version": payloadVersion,
+            "type": ActivityRecorderCoordinator.eventLocationFix,
+            "timestamp": timestampIso,
+        ])
+    }
+
     func emitFailed(_ reason: String) {
         emit([
             "version": payloadVersion,
@@ -118,6 +127,7 @@ final class ActivityRecorderCoordinator {
     static let eventStopped = "stopped"
     static let eventFailed = "failed"
     static let eventRecoverableStateChanged = "recoverableStateChanged"
+    static let eventLocationFix = "locationFix"
 
     static let reasonLocationStreamFailed = "locationStreamFailed"
     static let reasonLocationUnavailable = "locationUnavailable"
