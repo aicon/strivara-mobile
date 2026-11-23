@@ -159,9 +159,15 @@ class _SettingsScreenState extends State<SettingsScreen>
         : languageDisplayName(currentLocale);
     final serverUrl = _controller.serverUrl;
     final appVersion = _controller.appVersion;
+    final gitHash = _controller.gitCommitHash.trim();
+    final versionSuffix = gitHash.isNotEmpty
+        ? ' ($gitHash)'
+        : (_controller.buildNumber?.isNotEmpty == true
+            ? ' (${_controller.buildNumber})'
+            : '');
     final versionText = appVersion == null
         ? ''
-        : 'Strivara • $appVersion';
+        : 'Strivara • $appVersion$versionSuffix';
     final footerTextStyle = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
 

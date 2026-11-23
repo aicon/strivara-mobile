@@ -52,14 +52,21 @@ class ActivityRecordingMetrics {
     String? gender,
   }) {
     final cadenceSteps = stepsFromCadence(state);
-    final steps =
-        cadenceSteps ??
-        _positiveInt(phone.stepsCount) ??
-        estimateSteps(
-          activityType: state.activityType,
-          distanceMeters: distanceMeters,
-          durationSeconds: durationSeconds,
-        );
+    final phoneSteps = _positiveInt(phone.stepsCount);
+    // Prioritize phone Health Connect aggregated steps when available and
+    // more complete/larger than local cadence calculation (e.g. 4 266 phone steps vs 3 404 cadence).
+    final int? steps;
+    if (phoneSteps != null && (cadenceSteps == null || phoneSteps >= cadenceSteps)) {
+      steps = phoneSteps;
+    } else {
+      steps = cadenceSteps ??
+          phoneSteps ??
+          estimateSteps(
+            activityType: state.activityType,
+            distanceMeters: distanceMeters,
+            durationSeconds: durationSeconds,
+          );
+    }
 
     final phoneEnergy = phone.energyKilocalories;
     final energy =

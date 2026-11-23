@@ -156,7 +156,7 @@ void main() {
       phone: const HealthSessionMetrics(
         energyKilocalories: 88,
         energyIsTotal: true,
-        stepsCount: 9999,
+        stepsCount: 500,
       ),
       distanceMeters: 1000,
       durationSeconds: 600,
@@ -164,7 +164,7 @@ void main() {
     );
 
     expect(resolved.energyKilocalories, 88);
-    expect(resolved.stepsCount, 1000); // cadence wins over phone steps
+    expect(resolved.stepsCount, 1000); // cadence (1000) wins over smaller phone steps (500)
   });
 
   test('does not estimate cycling calories without heart-rate input', () {
@@ -275,5 +275,71 @@ void main() {
     );
     // Mifflin BMR: 1592.5 kcal/day; add 30 minutes of rest (33.177 kcal) -> 500 kcal.
     expect(result.energyKilocalories, closeTo(500, 0.001));
+  });
+
+  test('prioritizes phone Health Connect steps when larger than cadence steps', () {
+    final state = ActivityRecordingState(
+      status: ActivityRecordingStatus.completed,
+      activityType: ActivityType.walk,
+      startedAt: start,
+      endedAt: start.add(const Duration(minutes: 45)),
+      segments: [
+        ActivityTrackSegment(
+          points: [
+            for (var s = 0; s <= 2042; s += 5)
+              ActivityTrackPoint(
+                latitude: 1.0,
+                longitude: 1.0,
+                timestamp: start.add(Duration(seconds: s)),
+                cadenceRpm: 100,
+              ),
+          ],
+        ),
+      ],
+    );
+    // Cadence gives ~3404 steps, phone Health Connect has 4266 steps
+    final cadence = metrics.stepsFromCadence(state);
+    expect(cadence, isNotNull);
+    expect(cadence, closeTo(3404, 50));
+
+    final result = metrics.resolve(
+      state: state,
+      phone: const HealthSessionMetrics(stepsCount: 4266),
+      distanceMeters: 2650,
+      durationSeconds: 2722,
+    );
+    expect(result.stepsCount, 4266);
+  });
+
+  test('keeps cadence steps when phone steps are smaller', () {
+    final state = ActivityRecordingState(
+      status: ActivityRecordingStatus.completed,
+      activityType: ActivityType.walk,
+      startedAt: start,
+      endedAt: start.add(const Duration(minutes: 45)),
+      segments: [
+        ActivityTrackSegment(
+          points: [
+            for (var s = 0; s <= 2042; s += 5)
+              ActivityTrackPoint(
+                latitude: 1.0,
+                longitude: 1.0,
+                timestamp: start.add(Duration(seconds: s)),
+                cadenceRpm: 100,
+              ),
+          ],
+        ),
+      ],
+    );
+    final cadence = metrics.stepsFromCadence(state);
+    expect(cadence, isNotNull);
+
+    final result = metrics.resolve(
+      state: state,
+      phone: const HealthSessionMetrics(stepsCount: 2000),
+      distanceMeters: 2650,
+      durationSeconds: 2722,
+    );
+    expect(result.stepsCount, cadence);
   });
 }

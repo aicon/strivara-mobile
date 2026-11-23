@@ -101,10 +101,10 @@ class HealthWorkoutWriteService {
         'calories_source': phone.hasEnergy
             ? (phone.energyIsTotal ? 'hc_total_net' : phone.energySource ?? 'hc_active')
             : 'local_fallback',
-        'steps_source': cadence != null
-            ? 'cadence'
-            : phone.hasSteps
+        'steps_source': phone.hasSteps && (cadence == null || (phone.stepsCount ?? 0) >= cadence)
             ? phone.stepsSource ?? 'hc_aggregate'
+            : cadence != null
+            ? 'cadence'
             : 'local_distance_fallback',
         'energy_is_active': true,
       },
