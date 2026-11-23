@@ -989,6 +989,25 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         stepsSource = aggregate.stepsSource ?? 'hc_aggregate';
       }
       origins = aggregate.dataOrigins;
+      if (origins.length > 1) {
+        // Multi-origin overlap detected: Health Connect aggregate blindly sums
+        // all origins (e.g. Google Fit + Samsung Health = 1028 kcal).
+        // Fall back to sample deduplication prioritizing dedicated fitness apps.
+        final deduplicatedEnergy = await _sumEnergyKilocalories(start: start, end: end);
+        if (deduplicatedEnergy != null && deduplicatedEnergy > 0) {
+          energy = deduplicatedEnergy;
+          energySource = 'hc_deduplicated_origin';
+        }
+        final deduplicatedSteps = await _sumNumericSamples(
+          type: HealthDataType.STEPS,
+          start: start,
+          end: end,
+        );
+        if (deduplicatedSteps != null && deduplicatedSteps > 0) {
+          steps = deduplicatedSteps.round();
+          stepsSource = 'hc_deduplicated_origin';
+        }
+      }
     } else {
       if (energy == null || energy <= 0) {
         energy = await _sumEnergyKilocalories(start: start, end: end);
@@ -1043,12 +1062,14 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       );
     }
 
-    if (energyIsTotal && energy != null && energy > 0) {
+    // TotalCaloriesBurned from Health Connect / watch is already gross calories;
+    // if only ActiveEnergyBurned is available, add moving-time BMR to obtain gross.
+    if (!energyIsTotal && energy != null && energy > 0) {
       final body =
           await _resolveBodyMetrics?.call() ?? const ActivityBodyMetrics();
       final routeMovingSeconds = _routeMovingSeconds(workout.route);
       final elapsedSeconds = end.difference(start).inSeconds;
-      energy = const ActivityRecordingMetrics().activeCaloriesFromTotal(
+      energy = const ActivityRecordingMetrics().grossEnergyFromActive(
         energy,
         routeMovingSeconds > 0 ? routeMovingSeconds : elapsedSeconds,
         weightKg: body.weightKg,
@@ -1117,8 +1138,8 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         endTime: end,
       );
       if (points.isEmpty) return null;
-      var sum = 0.0;
-      var any = false;
+
+      final samplesBySource = <String, double>{};
       for (final pt in points) {
         final value = pt.value;
         if (value is! NumericHealthValue) continue;
@@ -1129,13 +1150,59 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
           unit: pt.unit,
           raw: raw,
         );
-        sum += amount;
-        any = true;
+        if (amount <= 0) continue;
+        final source = (pt.sourceId.isNotEmpty ? pt.sourceId : pt.sourceName).toLowerCase().trim();
+        final key = source.isEmpty ? 'unknown' : source;
+        samplesBySource[key] = (samplesBySource[key] ?? 0.0) + amount;
       }
-      return any ? sum : null;
+      if (samplesBySource.isEmpty) return null;
+      if (samplesBySource.length == 1) return samplesBySource.values.first;
+
+      return _selectPrimarySourceValue(samplesBySource);
     } catch (_) {
       return null;
     }
+  }
+
+  double _selectPrimarySourceValue(Map<String, double> samplesBySource) {
+    const sportsKeywords = [
+      'garmin',
+      'polar',
+      'suunto',
+      'coros',
+      'wahoo',
+      'fitbit',
+      'strava',
+      'amazfit',
+      'zepp',
+      'hammerhead',
+      'bryton',
+      'sigma',
+    ];
+    for (final kw in sportsKeywords) {
+      for (final entry in samplesBySource.entries) {
+        if (entry.key.contains(kw)) {
+          return entry.value;
+        }
+      }
+    }
+
+    const fitnessKeywords = [
+      'fitness', // Google Fit
+      'fit',
+      'shealth', // Samsung Health
+      'samsung',
+      'health',
+    ];
+    for (final kw in fitnessKeywords) {
+      for (final entry in samplesBySource.entries) {
+        if (entry.key.contains(kw)) {
+          return entry.value;
+        }
+      }
+    }
+
+    return samplesBySource.values.reduce((a, b) => a > b ? a : b);
   }
 
   double _normalizeNumericSample({

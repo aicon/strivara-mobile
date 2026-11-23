@@ -65,15 +65,15 @@ class ActivityRecordingMetrics {
     final energy =
         (phoneEnergy != null && phoneEnergy > 0)
             ? (phone.energyIsTotal
-                  ? _netTotalEnergy(
+                  ? phoneEnergy
+                  : grossEnergyFromActive(
                       phoneEnergy,
                       durationSeconds,
                       weightKg: weightKg,
                       ageYears: ageYears,
                       heightCm: heightCm,
                       gender: gender,
-                    )
-                  : phoneEnergy)
+                    ))
             : estimateCalories(
               activityType: state.activityType,
               distanceMeters: distanceMeters,
@@ -90,6 +90,27 @@ class ActivityRecordingMetrics {
       energyKilocalories: energy,
       stepsCount: steps,
     );
+  }
+
+  /// Converts an active workout energy to gross kcal over moving time.
+  double grossEnergyFromActive(
+    double activeKcal,
+    int movingSeconds, {
+    double? weightKg,
+    int? ageYears,
+    double? heightCm,
+    String? gender,
+  }) {
+    if (activeKcal <= 0 || movingSeconds <= 0) return activeKcal;
+    final weight = _validWeight(weightKg);
+    final age = (ageYears ?? defaultAgeYears).clamp(15, 85).toInt();
+    final height = heightCm ?? defaultHeightCm;
+    final female = gender?.toLowerCase() == 'female';
+    final bmrPerDay = female
+        ? 10 * weight + 6.25 * height - 5 * age - 161
+        : 10 * weight + 6.25 * height - 5 * age + 5;
+    final restingDuring = bmrPerDay / 1440 * movingSeconds / 60;
+    return activeKcal + restingDuring;
   }
 
   double _netTotalEnergy(
@@ -207,28 +228,22 @@ class ActivityRecordingMetrics {
         .clamp(0.0, 0.30)
         .toDouble();
     if (_isFootActivity(type)) {
-      // ACSM net VO2 omits the 3.5 ml/kg/min resting term: result is active kcal.
+      // ACSM gross VO2 includes the 3.5 ml/kg/min resting term: result is gross kcal.
       final oxygenCost = _isRunning(type)
-          ? 0.2 * speedMPerMin + 0.9 * speedMPerMin * grade
-          : 0.1 * speedMPerMin + 1.8 * speedMPerMin * grade;
+          ? 0.2 * speedMPerMin + 0.9 * speedMPerMin * grade + 3.5
+          : 0.1 * speedMPerMin + 1.8 * speedMPerMin * grade + 3.5;
       return _atLeastOne(oxygenCost * weight / 200.0 * durationSeconds / 60.0);
     }
 
-    // Other cardio only: HR estimate less Mifflin resting expenditure, clamped
-    // at zero and to 30 kcal/min to prevent low/high outliers from exploding.
+    // Other cardio: Keytel HR gross energy equation, clamped between 0 and 30 kcal/min.
     final hr = averageHeartRateBpm;
     if (hr == null || hr < 60) return null;
     final age = (ageYears ?? defaultAgeYears).clamp(15, 85).toInt();
-    final height = heightCm ?? defaultHeightCm;
     final female = gender?.toLowerCase() == 'female';
     final grossPerMinute = (female
         ? -20.4022 + 0.4472 * hr - 0.1263 * weight + 0.074 * age
         : -55.0969 + 0.6309 * hr + 0.1988 * weight + 0.2017 * age) / 4.184;
-    final bmrPerDay = female
-        ? 10 * weight + 6.25 * height - 5 * age - 161
-        : 10 * weight + 6.25 * height - 5 * age + 5;
-    final netPerMinute = (grossPerMinute - bmrPerDay / 1440).clamp(0.0, 30.0).toDouble();
-    return _atLeastOne(netPerMinute * durationSeconds / 60.0);
+    return _atLeastOne(grossPerMinute.clamp(0.0, 30.0) * durationSeconds / 60.0);
   }
 
   bool _isFootActivity(ActivityType type) {

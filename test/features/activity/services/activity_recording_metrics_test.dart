@@ -155,6 +155,7 @@ void main() {
       state: state,
       phone: const HealthSessionMetrics(
         energyKilocalories: 88,
+        energyIsTotal: true,
         stepsCount: 9999,
       ),
       distanceMeters: 1000,
@@ -184,14 +185,14 @@ void main() {
     expect(resolved.energyKilocalories, isNull);
   });
 
-  test('walking calories use ACSM net VO2 and moving time', () {
+  test('walking calories use ACSM gross VO2 and moving time', () {
     const weight = 105.4;
     const distance = 2730.0;
     const movingSeconds = 50 * 60 + 15;
     const elevation = 50.0;
     const speed = distance / movingSeconds * 60;
     const grade = elevation / distance;
-    const expected = (0.1 * speed + 1.8 * speed * grade) * weight / 200 * movingSeconds / 60;
+    const expected = (0.1 * speed + 1.8 * speed * grade + 3.5) * weight / 200 * movingSeconds / 60;
     final value = metrics.estimateCalories(
       activityType: ActivityType.walk,
       distanceMeters: distance,
@@ -234,7 +235,7 @@ void main() {
     }
   });
 
-  test('total calories subtract resting energy using moving time', () {
+  test('total calories from phone preserved as gross workout calories directly', () {
     final state = ActivityRecordingState(
       status: ActivityRecordingStatus.completed,
       activityType: ActivityType.walk,
@@ -251,7 +252,28 @@ void main() {
       heightCm: 170,
       gender: 'male',
     );
-    // Mifflin BMR: 1592.5 kcal/day; subtract only 30 minutes of rest.
-    expect(result.energyKilocalories, closeTo(466.8229167, 0.001));
+    // Preserved directly as gross: 500 kcal
+    expect(result.energyKilocalories, 500);
+  });
+
+  test('active calories from phone converted to gross with moving-time BMR', () {
+    final state = ActivityRecordingState(
+      status: ActivityRecordingStatus.completed,
+      activityType: ActivityType.walk,
+      startedAt: start,
+      endedAt: start.add(const Duration(minutes: 60)),
+    );
+    final result = metrics.resolve(
+      state: state,
+      phone: const HealthSessionMetrics(energyKilocalories: 466.8229167, energyIsTotal: false),
+      distanceMeters: 1000,
+      durationSeconds: 1800,
+      weightKg: 70,
+      ageYears: 35,
+      heightCm: 170,
+      gender: 'male',
+    );
+    // Mifflin BMR: 1592.5 kcal/day; add 30 minutes of rest (33.177 kcal) -> 500 kcal.
+    expect(result.energyKilocalories, closeTo(500, 0.001));
   });
 }

@@ -593,6 +593,68 @@ void main() {
     expect(result.energySource, 'hc_active_aggregate');
     expect(result.dataOrigins, ['fit.app', 'watch.app']);
   });
+
+  test('deduplicates multi-origin health samples prioritizing dedicated fitness sources', () async {
+    final start = DateTime.utc(2025, 6, 1, 9);
+    final end = DateTime.utc(2025, 6, 1, 10);
+    final health = _FakeHealth(
+      hasPermissionsResult: true,
+      dataByType: {
+        HealthDataType.WORKOUT: [
+          _workoutPoint(start: start, end: end),
+        ],
+        HealthDataType.TOTAL_CALORIES_BURNED: [
+          HealthDataPoint(
+            uuid: 'cal-google-fit',
+            value: NumericHealthValue(numericValue: 560),
+            type: HealthDataType.TOTAL_CALORIES_BURNED,
+            unit: HealthDataUnit.KILOCALORIE,
+            dateFrom: start,
+            dateTo: end,
+            sourcePlatform: HealthPlatformType.googleHealthConnect,
+            sourceDeviceId: '',
+            sourceId: 'com.google.android.apps.fitness',
+            sourceName: 'Google Fit',
+          ),
+          HealthDataPoint(
+            uuid: 'cal-phone-pedometer',
+            value: NumericHealthValue(numericValue: 468),
+            type: HealthDataType.TOTAL_CALORIES_BURNED,
+            unit: HealthDataUnit.KILOCALORIE,
+            dateFrom: start,
+            dateTo: end,
+            sourcePlatform: HealthPlatformType.googleHealthConnect,
+            sourceDeviceId: '',
+            sourceId: 'com.phone.pedometer',
+            sourceName: 'Phone Pedometer',
+          ),
+        ],
+      },
+      aggregateDataByType: {
+        HealthDataType.TOTAL_CALORIES_BURNED: [
+          _aggregatePoint(
+            type: HealthDataType.TOTAL_CALORIES_BURNED,
+            value: 1028,
+            unit: HealthDataUnit.KILOCALORIE,
+            sourceName: 'Google Fit, Phone Pedometer',
+          ),
+        ],
+      },
+    );
+
+    final adapter = HealthPackagePlatformAdapter(
+      health: health,
+      targetPlatform: () => TargetPlatform.android,
+    );
+
+    final workouts = await adapter.readWorkouts(
+      start: start,
+      end: end,
+    );
+
+    expect(workouts.length, 1);
+    expect(workouts.first.energyKilocalories, 560);
+  });
 }
 
 class _FakeHealth extends Health {
