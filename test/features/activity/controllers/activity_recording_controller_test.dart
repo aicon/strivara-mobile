@@ -11,6 +11,7 @@ import 'package:strivara/core/services/location_service.dart';
 import 'package:strivara/features/activity/controllers/activity_recording_controller.dart';
 import 'package:strivara/features/activity/models/active_activity_session.dart';
 import 'package:strivara/features/activity/models/activity_recording_state.dart';
+import 'package:strivara/features/activity/models/activity_track_point.dart';
 import 'package:strivara/features/activity/models/activity_upload_state.dart';
 import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/activity/models/local_activity_record.dart';
@@ -1020,7 +1021,13 @@ class _ThrowingGpxBuilder extends ActivityGpxBuilder {
   const _ThrowingGpxBuilder();
 
   @override
-  String build(ActivityRecordingState state, {String? trackName}) {
+  String build(
+    ActivityRecordingState state, {
+    String? trackName,
+    int? caloriesKcal,
+    int? stepsCount,
+    List<ActivityTrackPoint> heldSensorPoints = const [],
+  }) {
     throw StateError('GPX generation failed');
   }
 }
@@ -1029,11 +1036,23 @@ class _RetryableGpxBuilder extends ActivityGpxBuilder {
   bool fail = true;
 
   @override
-  String build(ActivityRecordingState state, {String? trackName}) {
+  String build(
+    ActivityRecordingState state, {
+    String? trackName,
+    int? caloriesKcal,
+    int? stepsCount,
+    List<ActivityTrackPoint> heldSensorPoints = const [],
+  }) {
     if (fail) {
       throw StateError('GPX generation failed');
     }
-    return super.build(state, trackName: trackName);
+    return super.build(
+      state,
+      trackName: trackName,
+      caloriesKcal: caloriesKcal,
+      stepsCount: stepsCount,
+      heldSensorPoints: heldSensorPoints,
+    );
   }
 }
 

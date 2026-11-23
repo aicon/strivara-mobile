@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:strivara/features/activity/models/activity_recording_state.dart';
 import 'package:strivara/features/activity/models/activity_track_point.dart';
+import 'package:strivara/features/activity/models/activity_track_segment.dart';
 import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/activity/services/activity_recording_metrics.dart';
 import 'package:strivara/features/health/models/health_session_metrics.dart';
@@ -9,12 +10,12 @@ void main() {
   const metrics = ActivityRecordingMetrics();
   final start = DateTime.utc(2025, 6, 1, 9);
 
-  test('integrates running cadence into step count', () {
+  test('integrates cadence only across short sample intervals', () {
     final state = ActivityRecordingState(
       status: ActivityRecordingStatus.completed,
       activityType: ActivityType.run,
       startedAt: start,
-      endedAt: start.add(const Duration(minutes: 5)),
+      endedAt: start.add(const Duration(seconds: 10)),
       points: [
         ActivityTrackPoint(
           latitude: 1,
@@ -25,13 +26,66 @@ void main() {
         ActivityTrackPoint(
           latitude: 1.01,
           longitude: 1.01,
-          timestamp: start.add(const Duration(minutes: 5)),
+          timestamp: start.add(const Duration(seconds: 5)),
+          cadenceRpm: 180,
+        ),
+        ActivityTrackPoint(
+          latitude: 1.02,
+          longitude: 1.02,
+          timestamp: start.add(const Duration(seconds: 10)),
           cadenceRpm: 180,
         ),
       ],
     );
 
-    expect(metrics.stepsCount(state), 900);
+    expect(metrics.stepsCount(state), 30);
+  });
+
+  test('does not bridge long cadence gaps or pause segments', () {
+    final state = ActivityRecordingState(
+      status: ActivityRecordingStatus.completed,
+      activityType: ActivityType.walk,
+      startedAt: start,
+      endedAt: start.add(const Duration(minutes: 30)),
+      segments: [
+        ActivityTrackSegment(
+          points: [
+            ActivityTrackPoint(
+              latitude: 1,
+              longitude: 1,
+              timestamp: start,
+              cadenceRpm: 100,
+            ),
+            ActivityTrackPoint(
+              latitude: 1,
+              longitude: 1,
+              timestamp: start.add(const Duration(minutes: 15)),
+              cadenceRpm: 100,
+            ),
+          ],
+        ),
+        ActivityTrackSegment(
+          points: [
+            ActivityTrackPoint(
+              latitude: 1,
+              longitude: 1,
+              timestamp: start.add(const Duration(minutes: 20)),
+              cadenceRpm: 100,
+            ),
+            ActivityTrackPoint(
+              latitude: 1,
+              longitude: 1,
+              timestamp: start.add(
+                const Duration(minutes: 20, seconds: 5),
+              ),
+              cadenceRpm: 100,
+            ),
+          ],
+        ),
+      ],
+    );
+
+    expect(metrics.stepsCount(state), 8); // 100 steps/min × 5 sec, rounded
   });
 
   test('ignores cycling cadence', () {
@@ -77,7 +131,7 @@ void main() {
 
     expect(resolved.stepsCount, 51); // 40 / 0.78
     expect(resolved.energyKilocalories, isNotNull);
-    expect(resolved.energyKilocalories! >= 1, isTrue);
+    expect(resolved.energyKilocalories! >= 0, isTrue);
   });
 
   test('prefers phone HC calories and cadence steps over estimates', () {
@@ -87,18 +141,13 @@ void main() {
       startedAt: start,
       endedAt: start.add(const Duration(minutes: 10)),
       points: [
-        ActivityTrackPoint(
-          latitude: 1,
-          longitude: 1,
-          timestamp: start,
-          cadenceRpm: 100,
-        ),
-        ActivityTrackPoint(
-          latitude: 1.01,
-          longitude: 1.01,
-          timestamp: start.add(const Duration(minutes: 10)),
-          cadenceRpm: 100,
-        ),
+        for (var s = 0; s <= 600; s += 5)
+          ActivityTrackPoint(
+            latitude: 1.0,
+            longitude: 1.0,
+            timestamp: start.add(Duration(seconds: s)),
+            cadenceRpm: 100,
+          ),
       ],
     );
 
@@ -117,7 +166,7 @@ void main() {
     expect(resolved.stepsCount, 1000); // cadence wins over phone steps
   });
 
-  test('estimates ride calories from distance without inventing steps', () {
+  test('does not estimate cycling calories without heart-rate input', () {
     final state = ActivityRecordingState(
       status: ActivityRecordingStatus.completed,
       activityType: ActivityType.ride,
@@ -132,6 +181,77 @@ void main() {
     );
 
     expect(resolved.stepsCount, isNull);
-    expect(resolved.energyKilocalories, 250); // 10 km * 25
+    expect(resolved.energyKilocalories, isNull);
+  });
+
+  test('walking calories use ACSM net VO2 and moving time', () {
+    const weight = 105.4;
+    const distance = 2730.0;
+    const movingSeconds = 50 * 60 + 15;
+    const elevation = 50.0;
+    const speed = distance / movingSeconds * 60;
+    const grade = elevation / distance;
+    const expected = (0.1 * speed + 1.8 * speed * grade) * weight / 200 * movingSeconds / 60;
+    final value = metrics.estimateCalories(
+      activityType: ActivityType.walk,
+      distanceMeters: distance,
+      durationSeconds: movingSeconds,
+      weightKg: weight,
+      ageYears: 61,
+      heightCm: 174,
+      gender: 'male',
+      elevationGainMeters: elevation,
+    );
+    expect(value, closeTo(expected, 0.001));
+  });
+
+  test('walking ACSM stays profile-weight based from ages 15 through 85', () {
+    final values = [15, 61, 85].map((age) => metrics.estimateCalories(
+      activityType: ActivityType.walk,
+      distanceMeters: 3000,
+      durationSeconds: 3600,
+      weightKg: 70,
+      ageYears: age,
+    ));
+    expect(values.toSet().length, 1);
+  });
+
+  test('HR fallback remains finite across ages 15, 61, and 85', () {
+    final values = [15, 61, 85].map((age) => metrics.estimateCalories(
+      activityType: ActivityType.ride,
+      distanceMeters: 10000,
+      durationSeconds: 3600,
+      averageHeartRateBpm: 120,
+      weightKg: 70,
+      ageYears: age,
+      heightCm: 175,
+      gender: 'female',
+    ));
+    for (final value in values) {
+      expect(value, isNotNull);
+      expect(value!.isFinite, isTrue);
+      expect(value, lessThan(1800));
+    }
+  });
+
+  test('total calories subtract resting energy using moving time', () {
+    final state = ActivityRecordingState(
+      status: ActivityRecordingStatus.completed,
+      activityType: ActivityType.walk,
+      startedAt: start,
+      endedAt: start.add(const Duration(minutes: 60)),
+    );
+    final result = metrics.resolve(
+      state: state,
+      phone: const HealthSessionMetrics(energyKilocalories: 500, energyIsTotal: true),
+      distanceMeters: 1000,
+      durationSeconds: 1800,
+      weightKg: 70,
+      ageYears: 35,
+      heightCm: 170,
+      gender: 'male',
+    );
+    // Mifflin BMR: 1592.5 kcal/day; subtract only 30 minutes of rest.
+    expect(result.energyKilocalories, closeTo(466.8229167, 0.001));
   });
 }

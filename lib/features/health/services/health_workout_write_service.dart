@@ -26,6 +26,7 @@ class HealthWorkoutWriteService {
   HealthWorkoutWriteService({
     required HealthPlatformAdapter adapter,
     required HealthWriteProvenanceRepository provenance,
+    Future<ActivityBodyMetrics> Function()? resolveBodyMetrics,
     DiagnosticsRecorder? diagnostics,
     ActivityRecordingMetrics recordingMetrics =
         const ActivityRecordingMetrics(),
@@ -35,6 +36,7 @@ class HealthWorkoutWriteService {
     bool enabled = true,
   }) : _adapter = adapter,
        _provenance = provenance,
+       _resolveBodyMetrics = resolveBodyMetrics,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
        _recordingMetrics = recordingMetrics,
        _statsCalculator = statsCalculator ?? ActivityStatsCalculator(),
@@ -44,6 +46,7 @@ class HealthWorkoutWriteService {
 
   final HealthPlatformAdapter _adapter;
   final HealthWriteProvenanceRepository _provenance;
+  final Future<ActivityBodyMetrics> Function()? _resolveBodyMetrics;
   final DiagnosticsRecorder _diagnostics;
   final ActivityRecordingMetrics _recordingMetrics;
   final ActivityStatsCalculator _statsCalculator;
@@ -71,20 +74,42 @@ class HealthWorkoutWriteService {
       state.segments,
       activityType: state.activityType,
     );
-    final wallSeconds = endedAt.difference(startedAt).inSeconds;
     final durationSeconds = stats.durationSeconds > 0
         ? stats.durationSeconds
         : (state.elapsedDurationSeconds > 0
               ? state.elapsedDurationSeconds
-              : (wallSeconds > 0 ? wallSeconds : 0));
+              : 0);
+    final body = await _bodyMetrics();
 
-    return _recordingMetrics.resolve(
+    final resolved = _recordingMetrics.resolve(
       state: state,
       phone: phone,
       distanceMeters: stats.distanceMeters,
       durationSeconds: durationSeconds,
       averageHeartRateBpm: stats.averageHeartRateBpm,
+      elevationGainMeters: stats.elevationGainMeters,
+      weightKg: body.weightKg,
+      ageYears: body.ageYears,
+      heightCm: body.heightCm,
+      gender: body.gender,
     );
+    final cadence = _recordingMetrics.stepsFromCadence(state);
+    _diagnostics.recordBreadcrumbSync(
+      DiagnosticsEvents.healthMetricsResolved,
+      details: {
+        'metric': 'recording_metrics',
+        'calories_source': phone.hasEnergy
+            ? (phone.energyIsTotal ? 'hc_total_net' : phone.energySource ?? 'hc_active')
+            : 'local_fallback',
+        'steps_source': cadence != null
+            ? 'cadence'
+            : phone.hasSteps
+            ? phone.stepsSource ?? 'hc_aggregate'
+            : 'local_distance_fallback',
+        'energy_is_active': true,
+      },
+    );
+    return resolved;
   }
 
   /// Best-effort write after a recording is durably saved locally.
@@ -115,12 +140,12 @@ class HealthWorkoutWriteService {
         state.segments,
         activityType: state.activityType,
       );
-      final wallSeconds = record.endedAt.difference(record.startedAt).inSeconds;
       final durationSeconds = stats.durationSeconds > 0
           ? stats.durationSeconds
           : (state.elapsedDurationSeconds > 0
                 ? state.elapsedDurationSeconds
-                : (wallSeconds > 0 ? wallSeconds : 0));
+                : 0);
+      final body = await _bodyMetrics();
       final localOnly = _recordingMetrics.resolve(
         state: state,
         phone: HealthSessionMetrics.empty,
@@ -129,6 +154,11 @@ class HealthWorkoutWriteService {
             : record.distanceMeters,
         durationSeconds: durationSeconds,
         averageHeartRateBpm: stats.averageHeartRateBpm,
+        elevationGainMeters: stats.elevationGainMeters,
+        weightKg: body.weightKg,
+        ageYears: body.ageYears,
+        heightCm: body.heightCm,
+        gender: body.gender,
       );
       final distance = record.distanceMeters;
       final energy = localOnly.energyKilocalories?.round();
@@ -181,6 +211,14 @@ class HealthWorkoutWriteService {
         DiagnosticsEvents.healthWriteWorkoutFailed,
         details: {'type': error.runtimeType.toString()},
       );
+    }
+  }
+
+  Future<ActivityBodyMetrics> _bodyMetrics() async {
+    try {
+      return await _resolveBodyMetrics?.call() ?? const ActivityBodyMetrics();
+    } catch (_) {
+      return const ActivityBodyMetrics();
     }
   }
 

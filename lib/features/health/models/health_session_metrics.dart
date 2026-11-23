@@ -1,9 +1,12 @@
-/// Aggregated calories / steps for a time window from the health platform
-/// (phone pedometer + active/total energy — FitBridge-style sums).
+/// Health-platform calories / steps resolved for one workout time window.
 class HealthSessionMetrics {
   const HealthSessionMetrics({
     this.energyKilocalories,
     this.stepsCount,
+    this.energyIsTotal = false,
+    this.energySource,
+    this.stepsSource,
+    this.dataOrigins = const [],
   });
 
   static const empty = HealthSessionMetrics();
@@ -11,8 +14,14 @@ class HealthSessionMetrics {
   /// Active energy preferred, else total, in kilocalories.
   final double? energyKilocalories;
 
-  /// Sum of STEPS samples in the window (phone step counter via HC / HealthKit).
+  /// Aggregated step count in the window (native HC aggregate on Android).
   final int? stepsCount;
+
+  /// True when [energyKilocalories] includes resting energy and needs netting.
+  final bool energyIsTotal;
+  final String? energySource;
+  final String? stepsSource;
+  final List<String> dataOrigins;
 
   bool get hasEnergy =>
       energyKilocalories != null && energyKilocalories! > 0;

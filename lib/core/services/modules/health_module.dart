@@ -1,6 +1,11 @@
+import 'dart:convert';
+
+import 'package:strivara/core/models/app_exception.dart';
 import 'package:strivara/core/services/app_infrastructure.dart';
 import 'package:strivara/core/services/modules/activity_module.dart';
 import 'package:strivara/core/services/modules/auth_module.dart';
+import 'package:strivara/core/utils/scoped_storage_key.dart';
+import 'package:strivara/features/activity/services/activity_recording_metrics.dart';
 import 'package:strivara/features/health/controllers/health_sync_controller.dart';
 import 'package:strivara/features/health/repositories/health_import_repository.dart';
 import 'package:strivara/features/health/repositories/health_sync_settings_repository.dart';
@@ -68,6 +73,7 @@ class HealthModule {
     final service = HealthWorkoutWriteService(
       adapter: _sharedAdapter,
       provenance: writeProvenance,
+      resolveBodyMetrics: _resolveBodyMetrics,
       diagnostics: _infra.diagnostics,
       resolveLocalizations: _resolveLocalizations,
       enabled: _infra.config.healthSyncEnabled,
@@ -94,6 +100,68 @@ class HealthModule {
           ),
     );
     return service;
+  }
+
+  Future<ActivityBodyMetrics> _resolveBodyMetrics() async {
+    final connection = await _auth.session.getConnectionProfile();
+    if (connection == null) return const ActivityBodyMetrics();
+    final key = scopedStorageKey('activity_body_metrics', connection.id);
+    Map<String, dynamic> cached = {};
+    try {
+      final raw = await _infra.secureStorage.read(key: key);
+      if (raw != null) {
+        cached = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      }
+    } catch (_) {}
+    try {
+      final profile = await _auth.apiClient.getJsonObject(
+        _infra.endpoints.profileEndpoint,
+        failureCode: AppErrorCode.healthReadFailed,
+        expectedOrigin: connection.origin,
+        expectedProfileId: connection.id,
+      );
+      cached.addAll({
+        'birthdate': profile['birthdate'],
+        'gender': profile['gender'],
+        'height': profile['height'],
+      }..removeWhere((_, value) => value == null));
+    } catch (_) {}
+    try {
+      final query = Uri(
+        queryParameters: {'page_number': '1', 'num_records': '1'},
+      ).query;
+      final result = await _auth.apiClient.getJsonObject(
+        '${_infra.endpoints.healthWeightEndpoint}?$query',
+        failureCode: AppErrorCode.healthReadFailed,
+        expectedOrigin: connection.origin,
+        expectedProfileId: connection.id,
+      );
+      final records = result['records'];
+      if (records is List && records.isNotEmpty && records.first is Map) {
+        final value = (records.first as Map)['weight'];
+        if (value is num && value > 0) cached['weight'] = value;
+      }
+    } catch (_) {}
+    try {
+      await _infra.secureStorage.write(key: key, value: jsonEncode(cached));
+    } catch (_) {}
+    final birthdate = DateTime.tryParse(cached['birthdate']?.toString() ?? '');
+    final now = DateTime.now();
+    final age = birthdate == null
+        ? null
+        : now.year - birthdate.year -
+              ((now.month < birthdate.month ||
+                      (now.month == birthdate.month && now.day < birthdate.day))
+                  ? 1
+                  : 0);
+    final weight = cached['weight'];
+    final height = cached['height'];
+    return ActivityBodyMetrics(
+      weightKg: weight is num ? weight.toDouble() : null,
+      ageYears: age,
+      heightCm: height is num ? height.toDouble() : null,
+      gender: cached['gender']?.toString(),
+    );
   }
 
   AppLocalizations _resolveLocalizations() {
@@ -126,6 +194,7 @@ class HealthModule {
       return HealthPackagePlatformAdapter(
         health: Health(),
         diagnostics: _infra.diagnostics,
+        resolveBodyMetrics: _resolveBodyMetrics,
       );
     }
     return const UnsupportedHealthPlatformAdapter();

@@ -222,6 +222,7 @@ class DiagnosticsEvents {
   static const String healthAuthRequested = 'health.auth_requested';
   static const String healthListImportable = 'health.list_importable';
   static const String healthImportWorkouts = 'health.import_workouts';
+  static const String healthMetricsResolved = 'health.metrics_resolved';
   static const String healthImportWorkoutFailed =
       'health.import_workout_failed';
   static const String healthConnectSdkStatus = 'health.connect_sdk_status';

@@ -34,6 +34,7 @@ class ApiEndpoints {
 
   // Authenticated profile endpoint.
   String get profileEndpoint => '$_base/profile';
+  String get healthWeightEndpoint => '$_base/health/weight';
 
   // Server settings public endpoint
   String get serverSettingsEndpoint => '$_base/public/server_settings';

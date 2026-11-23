@@ -113,10 +113,11 @@ void main() {
           HealthDataType.ACTIVE_ENERGY_BURNED,
           HealthDataType.TOTAL_CALORIES_BURNED,
           HealthDataType.STEPS,
+          HealthDataType.SPEED,
         ]);
         expect(health.lastRequestAuthorizationAccess, [
           ...List.filled(7, HealthDataAccess.READ),
-          ...List.filled(7, HealthDataAccess.WRITE),
+          ...List.filled(8, HealthDataAccess.WRITE),
         ]);
       },
     );
@@ -147,6 +148,7 @@ void main() {
         HealthDataType.ACTIVE_ENERGY_BURNED,
         HealthDataType.TOTAL_CALORIES_BURNED,
         HealthDataType.STEPS,
+        HealthDataType.SPEED,
       ]);
     });
 
@@ -212,7 +214,7 @@ void main() {
     });
 
     test('unknown type maps to other -> ActivityType.other', () {
-      final type = HealthWorkoutType.fromPlatformValue('TENNIS');
+      final type = HealthWorkoutType.fromPlatformValue('UNKNOWN_SPORT');
       expect(type, HealthWorkoutType.other);
       expect(type.toActivityType(), ActivityType.other);
     });
@@ -552,6 +554,45 @@ void main() {
       );
     });
   });
+
+  test('Android session metrics use native aggregate values and origins', () async {
+    final health = _FakeHealth(
+      hasPermissionsResult: true,
+      aggregateDataByType: {
+        HealthDataType.ACTIVE_ENERGY_BURNED: [
+          _aggregatePoint(
+            type: HealthDataType.ACTIVE_ENERGY_BURNED,
+            value: 321,
+            unit: HealthDataUnit.KILOCALORIE,
+            sourceName: 'watch.app',
+          ),
+        ],
+        HealthDataType.STEPS: [
+          _aggregatePoint(
+            type: HealthDataType.STEPS,
+            value: 7130,
+            unit: HealthDataUnit.COUNT,
+            sourceName: 'fit.app',
+          ),
+        ],
+      },
+    );
+    final adapter = HealthPackagePlatformAdapter(
+      health: health,
+      targetPlatform: () => TargetPlatform.android,
+    );
+
+    final result = await adapter.readSessionMetrics(
+      start: DateTime.utc(2025, 6, 1, 9),
+      end: DateTime.utc(2025, 6, 1, 10),
+    );
+
+    expect(result.energyKilocalories, 321);
+    expect(result.energyIsTotal, isFalse);
+    expect(result.stepsCount, 7130);
+    expect(result.energySource, 'hc_active_aggregate');
+    expect(result.dataOrigins, ['fit.app', 'watch.app']);
+  });
 }
 
 class _FakeHealth extends Health {
@@ -559,6 +600,7 @@ class _FakeHealth extends Health {
     required this.hasPermissionsResult,
     this.requestAuthorizationResult = false,
     this.dataByType = const {},
+    this.aggregateDataByType = const {},
     this.historyAvailable = false,
     this.historyAuthorized = false,
     this.requestHistoryResult = false,
@@ -567,6 +609,7 @@ class _FakeHealth extends Health {
   final bool? hasPermissionsResult;
   final bool requestAuthorizationResult;
   final Map<HealthDataType, List<HealthDataPoint>> dataByType;
+  final Map<HealthDataType, List<HealthDataPoint>> aggregateDataByType;
   final bool historyAvailable;
   final bool historyAuthorized;
   final bool requestHistoryResult;
@@ -636,6 +679,36 @@ class _FakeHealth extends Health {
     }
     return [for (final type in types) ...?dataByType[type]];
   }
+
+  @override
+  Future<List<HealthDataPoint>> getHealthAggregateDataFromTypes({
+    required List<HealthDataType> types,
+    required DateTime startDate,
+    required DateTime endDate,
+    int activitySegmentDuration = 1,
+    bool includeManualEntry = true,
+  }) async => [for (final type in types) ...?aggregateDataByType[type]];
+}
+
+HealthDataPoint _aggregatePoint({
+  required HealthDataType type,
+  required num value,
+  required HealthDataUnit unit,
+  required String sourceName,
+}) {
+  final time = DateTime.utc(2025, 6, 1, 9);
+  return HealthDataPoint(
+    uuid: 'aggregate-${type.name}',
+    value: NumericHealthValue(numericValue: value),
+    type: type,
+    unit: unit,
+    dateFrom: time,
+    dateTo: time.add(const Duration(minutes: 30)),
+    sourcePlatform: HealthPlatformType.googleHealthConnect,
+    sourceDeviceId: '',
+    sourceId: '',
+    sourceName: sourceName,
+  );
 }
 
 HealthDataPoint _workoutPoint({

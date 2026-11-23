@@ -75,12 +75,14 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   HealthPackagePlatformAdapter({
     Health? health,
     DiagnosticsRecorder? diagnostics,
+    Future<ActivityBodyMetrics> Function()? resolveBodyMetrics,
     HealthSettingsClient? healthSettingsClient,
     HealthConnectWriteClient? healthConnectWriteClient,
     TargetPlatform Function()? targetPlatform,
     DateTime Function()? now,
   }) : _health = health ?? Health(),
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
+       _resolveBodyMetrics = resolveBodyMetrics,
        _healthSettings = healthSettingsClient ?? HealthSettingsClient(),
        _healthConnectWrite =
            healthConnectWriteClient ?? HealthConnectWriteClient(),
@@ -89,6 +91,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
 
   final Health _health;
   final DiagnosticsRecorder _diagnostics;
+  final Future<ActivityBodyMetrics> Function()? _resolveBodyMetrics;
   final HealthSettingsClient _healthSettings;
   final HealthConnectWriteClient _healthConnectWrite;
   final TargetPlatform Function() _targetPlatform;
@@ -854,6 +857,23 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     if (!end.isAfter(start)) return HealthSessionMetrics.empty;
     try {
       await _ensureConfigured();
+      if (_targetPlatform() == TargetPlatform.android) {
+        final metrics = await _readAggregatedSessionMetrics(
+          start: start,
+          end: end,
+        );
+        _diagnostics.recordBreadcrumbSync(
+          DiagnosticsEvents.healthMetricsResolved,
+          details: {
+            'metric': 'session_metrics',
+            'energy_source': metrics.energySource ?? 'none',
+            'energy_kind': metrics.energyIsTotal ? 'total' : 'active',
+            'steps_source': metrics.stepsSource ?? 'none',
+            'data_origins': metrics.dataOrigins.join(','),
+          },
+        );
+        return metrics;
+      }
       final energy = await _sumEnergyKilocalories(start: start, end: end);
       final stepsRaw = await _sumNumericSamples(
         type: HealthDataType.STEPS,
@@ -864,10 +884,71 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       return HealthSessionMetrics(
         energyKilocalories: energy,
         stepsCount: steps,
+        energySource: energy == null ? null : 'raw_platform_records',
+        stepsSource: steps == null ? null : 'raw_platform_records',
       );
     } catch (_) {
       return HealthSessionMetrics.empty;
     }
+  }
+
+  Future<HealthSessionMetrics> _readAggregatedSessionMetrics({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final seconds = end.difference(start).inSeconds.clamp(1, 86400 * 30).toInt();
+    Future<HealthDataPoint?> readOne(HealthDataType type) async {
+      try {
+        final points = await _health.getHealthAggregateDataFromTypes(
+          types: [type],
+          startDate: start,
+          endDate: end,
+          activitySegmentDuration: seconds,
+          includeManualEntry: false,
+        );
+        for (final point in points) {
+          if (point.type == type) return point;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    double? amount(HealthDataPoint? point, HealthDataType type) {
+      final value = point?.value;
+      if (value is! NumericHealthValue) return null;
+      final normalized = _normalizeNumericSample(
+        type: type,
+        unit: point!.unit,
+        raw: value.numericValue.toDouble(),
+      );
+      return normalized > 0 ? normalized : null;
+    }
+
+    final activePoint = await readOne(HealthDataType.ACTIVE_ENERGY_BURNED);
+    final active = amount(activePoint, HealthDataType.ACTIVE_ENERGY_BURNED);
+    final totalPoint = active == null
+        ? await readOne(HealthDataType.TOTAL_CALORIES_BURNED)
+        : null;
+    final total = amount(totalPoint, HealthDataType.TOTAL_CALORIES_BURNED);
+    final stepsPoint = await readOne(HealthDataType.STEPS);
+    final stepAmount = amount(stepsPoint, HealthDataType.STEPS);
+    final origins = <String>{
+      for (final point in [activePoint, totalPoint, stepsPoint])
+        if (point != null && point.sourceName.isNotEmpty)
+          ...point.sourceName.split(',').map((value) => value.trim()),
+    }.toList()..sort();
+    return HealthSessionMetrics(
+      energyKilocalories: active ?? total,
+      energyIsTotal: active == null && total != null,
+      energySource: active != null
+          ? 'hc_active_aggregate'
+          : total != null
+          ? 'hc_total_aggregate'
+          : null,
+      stepsCount: stepAmount?.round(),
+      stepsSource: stepAmount == null ? null : 'hc_aggregate',
+      dataOrigins: origins,
+    );
   }
 
   Future<HealthWorkout> _enrichWorkoutMetrics(
@@ -875,23 +956,66 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     required DateTime start,
     required DateTime end,
   }) async {
-    var energy = workout.energyKilocalories;
-    var steps = workout.stepsCount;
+    var energy = _targetPlatform() == TargetPlatform.android
+        ? null
+        : workout.energyKilocalories;
+    var steps = _targetPlatform() == TargetPlatform.android
+        ? null
+        : workout.stepsCount;
     var distance = workout.distanceMeters;
 
-    if (energy == null || energy <= 0) {
-      energy = await _sumEnergyKilocalories(start: start, end: end);
-    }
-    if (steps == null || steps <= 0) {
-      final summed = await _sumNumericSamples(
-        type: HealthDataType.STEPS,
+    var energyIsTotal = false;
+    var energySource = _targetPlatform() == TargetPlatform.android
+        ? 'none'
+        : 'workout_summary';
+    var stepsSource = _targetPlatform() == TargetPlatform.android
+        ? 'none'
+        : 'workout_summary';
+    var origins = const <String>[];
+    if (_targetPlatform() == TargetPlatform.android) {
+      // Android health plugin creates WorkoutSummary by summing raw records;
+      // always replace these totals with native aggregate query results.
+      final aggregate = await _readAggregatedSessionMetrics(
         start: start,
         end: end,
       );
-      if (summed != null && summed > 0) {
-        steps = summed.round();
+      if (aggregate.energyKilocalories != null) {
+        energy = aggregate.energyKilocalories;
+        energyIsTotal = aggregate.energyIsTotal;
+        energySource = aggregate.energySource ?? 'hc_aggregate';
+      }
+      if (aggregate.stepsCount != null) {
+        steps = aggregate.stepsCount;
+        stepsSource = aggregate.stepsSource ?? 'hc_aggregate';
+      }
+      origins = aggregate.dataOrigins;
+    } else {
+      if (energy == null || energy <= 0) {
+        energy = await _sumEnergyKilocalories(start: start, end: end);
+        energySource = 'raw_platform_records';
+      }
+      if (steps == null || steps <= 0) {
+        final summed = await _sumNumericSamples(
+          type: HealthDataType.STEPS,
+          start: start,
+          end: end,
+        );
+        if (summed != null && summed > 0) steps = summed.round();
+        stepsSource = 'raw_platform_records';
       }
     }
+    _diagnostics.recordBreadcrumbSync(
+      DiagnosticsEvents.healthMetricsResolved,
+      details: {
+        'metric': 'workout_import',
+        'energy_source': energySource,
+        'energy_kind': energyIsTotal ? 'total' : 'active_or_summary',
+        'steps_source': stepsSource,
+        'data_origins': origins.join(','),
+        'summary_energy_kcal': workout.energyKilocalories,
+        'summary_steps': workout.stepsCount,
+      },
+    );
     // Distance_DELTA fill is Android Health Connect oriented; skip inventing
     // on platforms where the workout summary already carries distance.
     if ((distance == null || distance <= 0) &&
@@ -919,6 +1043,21 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       );
     }
 
+    if (energyIsTotal && energy != null && energy > 0) {
+      final body =
+          await _resolveBodyMetrics?.call() ?? const ActivityBodyMetrics();
+      final routeMovingSeconds = _routeMovingSeconds(workout.route);
+      final elapsedSeconds = end.difference(start).inSeconds;
+      energy = const ActivityRecordingMetrics().activeCaloriesFromTotal(
+        energy,
+        routeMovingSeconds > 0 ? routeMovingSeconds : elapsedSeconds,
+        weightKg: body.weightKg,
+        ageYears: body.ageYears,
+        heightCm: body.heightCm,
+        gender: body.gender,
+      );
+    }
+
     if (energy == workout.energyKilocalories &&
         steps == workout.stepsCount &&
         distance == workout.distanceMeters) {
@@ -934,6 +1073,17 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       stepsCount: steps,
       route: workout.route,
     );
+  }
+
+  int _routeMovingSeconds(List<HealthRoutePoint> route) {
+    var seconds = 0;
+    for (var i = 1; i < route.length; i++) {
+      final delta = route[i].time
+          .difference(route[i - 1].time)
+          .inSeconds;
+      if (delta > 0 && delta <= 15) seconds += delta;
+    }
+    return seconds;
   }
 
   Future<double?> _sumEnergyKilocalories({

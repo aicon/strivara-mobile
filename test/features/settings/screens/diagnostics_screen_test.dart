@@ -1,7 +1,6 @@
 import 'package:strivara/features/settings/screens/diagnostics_screen.dart';
 import 'package:strivara/l10n/app_localizations_en.dart';
 import 'package:strivara/shared/adaptive/adaptive.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

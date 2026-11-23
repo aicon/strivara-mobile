@@ -3,10 +3,23 @@ import 'package:strivara/features/activity/models/activity_track_point.dart';
 import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/health/models/health_session_metrics.dart';
 
+class ActivityBodyMetrics {
+  const ActivityBodyMetrics({
+    this.weightKg,
+    this.ageYears,
+    this.heightCm,
+    this.gender,
+  });
+  final double? weightKg;
+  final int? ageYears;
+  final double? heightCm;
+  final String? gender;
+}
+
 /// Derives session totals for Health Connect write / GPX enrichment.
 ///
 /// Preference order:
-/// * calories — phone Health Connect energy, else a local estimate
+/// * active calories — phone active energy, else ACSM / bounded HR estimate
 /// * steps — foot-cadence integral, else phone steps, else distance estimate
 ///
 /// Estimates keep short walks/runs from uploading with blank Kalória / Lépések
@@ -15,13 +28,15 @@ class ActivityRecordingMetrics {
   const ActivityRecordingMetrics({
     this.defaultWeightKg = 70,
     this.defaultAgeYears = 35,
+    this.defaultHeightCm = 170,
   });
 
   /// Assumed body mass when the profile has no weight (kg).
   final double defaultWeightKg;
 
-  /// Assumed age for the Keytel HR calorie formula (years).
+  /// Documented fallback age when profile data is unavailable (years).
   final int defaultAgeYears;
+  final double defaultHeightCm;
 
   /// Merges phone aggregates with cadence / distance / HR fallbacks.
   HealthSessionMetrics resolve({
@@ -30,6 +45,11 @@ class ActivityRecordingMetrics {
     required double distanceMeters,
     required int durationSeconds,
     int? averageHeartRateBpm,
+    double? elevationGainMeters,
+    double? weightKg,
+    int? ageYears,
+    double? heightCm,
+    String? gender,
   }) {
     final cadenceSteps = stepsFromCadence(state);
     final steps =
@@ -44,12 +64,26 @@ class ActivityRecordingMetrics {
     final phoneEnergy = phone.energyKilocalories;
     final energy =
         (phoneEnergy != null && phoneEnergy > 0)
-            ? phoneEnergy
+            ? (phone.energyIsTotal
+                  ? _netTotalEnergy(
+                      phoneEnergy,
+                      durationSeconds,
+                      weightKg: weightKg,
+                      ageYears: ageYears,
+                      heightCm: heightCm,
+                      gender: gender,
+                    )
+                  : phoneEnergy)
             : estimateCalories(
               activityType: state.activityType,
               distanceMeters: distanceMeters,
               durationSeconds: durationSeconds,
               averageHeartRateBpm: averageHeartRateBpm,
+              weightKg: weightKg,
+              ageYears: ageYears,
+              heightCm: heightCm,
+              gender: gender,
+              elevationGainMeters: elevationGainMeters,
             );
 
     return HealthSessionMetrics(
@@ -57,6 +91,42 @@ class ActivityRecordingMetrics {
       stepsCount: steps,
     );
   }
+
+  double _netTotalEnergy(
+    double totalKcal,
+    int movingSeconds, {
+    double? weightKg,
+    int? ageYears,
+    double? heightCm,
+    String? gender,
+  }) {
+    final weight = _validWeight(weightKg);
+    final age = (ageYears ?? defaultAgeYears).clamp(15, 85).toInt();
+    final height = heightCm ?? defaultHeightCm;
+    final female = gender?.toLowerCase() == 'female';
+    final bmrPerDay = female
+        ? 10 * weight + 6.25 * height - 5 * age - 161
+        : 10 * weight + 6.25 * height - 5 * age + 5;
+    final restingDuring = bmrPerDay / 1440 * movingSeconds / 60;
+    return (totalKcal - restingDuring).clamp(0.0, totalKcal).toDouble();
+  }
+
+  /// Converts a gross workout total to active kcal over moving time only.
+  double activeCaloriesFromTotal(
+    double totalKcal,
+    int movingSeconds, {
+    double? weightKg,
+    int? ageYears,
+    double? heightCm,
+    String? gender,
+  }) => _netTotalEnergy(
+    totalKcal,
+    movingSeconds,
+    weightKg: weightKg,
+    ageYears: ageYears,
+    heightCm: heightCm,
+    gender: gender,
+  );
 
   /// Integrates foot-cadence samples (steps/min) into a total step count.
   ///
@@ -66,26 +136,27 @@ class ActivityRecordingMetrics {
     final type = state.activityType;
     if (type == null || !_isFootActivity(type)) return null;
 
-    final timed = <ActivityTrackPoint>[
-      for (final point in state.points)
-        if (point.cadenceRpm != null && point.cadenceRpm! > 0) point,
-    ];
-    if (timed.length < 2) return null;
-
     var steps = 0.0;
-    for (var i = 1; i < timed.length; i++) {
-      final previous = timed[i - 1];
-      final current = timed[i];
-      final minutes =
-          current.timestamp.difference(previous.timestamp).inMilliseconds /
-          60000.0;
-      // Ignore pauses / gaps longer than ~15 minutes so a disconnected
-      // sensor cannot invent thousands of steps across a long stop.
-      if (minutes <= 0 || minutes > 15) continue;
-      steps += previous.cadenceRpm! * minutes;
+    var integratedIntervals = 0;
+    // Each track segment starts after a pause/resume. Never bridge segments;
+    // within a segment only bridge short sampling jitter (at most 8 seconds).
+    for (final segment in state.segments) {
+      final timed = <ActivityTrackPoint>[
+        for (final point in segment.points)
+          if (point.cadenceRpm != null && point.cadenceRpm! > 0) point,
+      ];
+      for (var i = 1; i < timed.length; i++) {
+        final previous = timed[i - 1];
+        final milliseconds = timed[i].timestamp
+            .difference(previous.timestamp)
+            .inMilliseconds;
+        if (milliseconds <= 0 || milliseconds > 8000) continue;
+        steps += previous.cadenceRpm! * milliseconds / 60000.0;
+        integratedIntervals++;
+      }
     }
     final rounded = steps.round();
-    return rounded > 0 ? rounded : null;
+    return integratedIntervals > 0 && rounded > 0 ? rounded : null;
   }
 
   /// Legacy alias used by older call sites / tests.
@@ -114,39 +185,50 @@ class ActivityRecordingMetrics {
 
   /// Local calorie estimate when Health Connect has no energy sample yet.
   ///
-  /// Prefers Keytel (HR + duration) when average HR is available, otherwise
-  /// distance × sport factor, otherwise MET × weight × hours.
+  /// Walking/running uses net ACSM VO2 on moving time. Other cardio uses an
+  /// HR estimate with resting expenditure subtracted.
   double? estimateCalories({
     required ActivityType? activityType,
     required double distanceMeters,
     required int durationSeconds,
     int? averageHeartRateBpm,
+    double? weightKg,
+    int? ageYears,
+    double? heightCm,
+    String? gender,
+    double? elevationGainMeters,
   }) {
     if (durationSeconds <= 0 && distanceMeters <= 0) return null;
+    final type = activityType;
+    if (type == null || durationSeconds <= 0 || distanceMeters <= 0) return null;
+    final weight = _validWeight(weightKg);
+    final speedMPerMin = distanceMeters / durationSeconds * 60.0;
+    final grade = ((elevationGainMeters ?? 0) / distanceMeters)
+        .clamp(0.0, 0.30)
+        .toDouble();
+    if (_isFootActivity(type)) {
+      // ACSM net VO2 omits the 3.5 ml/kg/min resting term: result is active kcal.
+      final oxygenCost = _isRunning(type)
+          ? 0.2 * speedMPerMin + 0.9 * speedMPerMin * grade
+          : 0.1 * speedMPerMin + 1.8 * speedMPerMin * grade;
+      return _atLeastOne(oxygenCost * weight / 200.0 * durationSeconds / 60.0);
+    }
 
-    final hours = durationSeconds > 0 ? durationSeconds / 3600.0 : 0.0;
+    // Other cardio only: HR estimate less Mifflin resting expenditure, clamped
+    // at zero and to 30 kcal/min to prevent low/high outliers from exploding.
     final hr = averageHeartRateBpm;
-    if (hr != null && hr >= 60 && hours > 0) {
-      final keytel = _keytelKilocalories(
-        averageHeartRateBpm: hr,
-        hours: hours,
-        weightKg: defaultWeightKg,
-        ageYears: defaultAgeYears,
-      );
-      if (keytel != null && keytel > 0) {
-        return _atLeastOne(keytel);
-      }
-    }
-
-    if (distanceMeters > 0) {
-      final km = distanceMeters / 1000.0;
-      final perKm = _kcalPerKm(activityType);
-      return _atLeastOne(km * perKm);
-    }
-
-    if (hours <= 0) return null;
-    final met = _met(activityType);
-    return _atLeastOne(met * defaultWeightKg * hours);
+    if (hr == null || hr < 60) return null;
+    final age = (ageYears ?? defaultAgeYears).clamp(15, 85).toInt();
+    final height = heightCm ?? defaultHeightCm;
+    final female = gender?.toLowerCase() == 'female';
+    final grossPerMinute = (female
+        ? -20.4022 + 0.4472 * hr - 0.1263 * weight + 0.074 * age
+        : -55.0969 + 0.6309 * hr + 0.1988 * weight + 0.2017 * age) / 4.184;
+    final bmrPerDay = female
+        ? 10 * weight + 6.25 * height - 5 * age - 161
+        : 10 * weight + 6.25 * height - 5 * age + 5;
+    final netPerMinute = (grossPerMinute - bmrPerDay / 1440).clamp(0.0, 30.0).toDouble();
+    return _atLeastOne(netPerMinute * durationSeconds / 60.0);
   }
 
   bool _isFootActivity(ActivityType type) {
@@ -185,74 +267,11 @@ class ActivityRecordingMetrics {
     };
   }
 
-  double _kcalPerKm(ActivityType? type) {
-    if (type == null) return 55;
-    if (_isRunning(type)) return 70;
-    return switch (type) {
-      ActivityType.ride ||
-      ActivityType.gravelRide ||
-      ActivityType.mtbRide ||
-      ActivityType.virtualRide ||
-      ActivityType.commutingRide ||
-      ActivityType.indoorRide ||
-      ActivityType.mixedSurfaceRide ||
-      ActivityType.ebikeRide ||
-      ActivityType.ebikeMountainRide =>
-        25,
-      ActivityType.hike || ActivityType.snowShoeing => 65,
-      ActivityType.walk || ActivityType.indoorWalk => 55,
-      _ => 50,
-    };
-  }
-
-  double _met(ActivityType? type) {
-    if (type == null) return 4;
-    if (_isRunning(type)) return 9;
-    return switch (type) {
-      ActivityType.ride ||
-      ActivityType.gravelRide ||
-      ActivityType.mtbRide ||
-      ActivityType.virtualRide ||
-      ActivityType.commutingRide ||
-      ActivityType.indoorRide ||
-      ActivityType.mixedSurfaceRide ||
-      ActivityType.ebikeRide ||
-      ActivityType.ebikeMountainRide =>
-        6,
-      ActivityType.hike || ActivityType.snowShoeing => 6,
-      ActivityType.walk || ActivityType.indoorWalk => 3.5,
-      ActivityType.strengthTraining ||
-      ActivityType.crossfit ||
-      ActivityType.hiit ||
-      ActivityType.other ||
-      ActivityType.cardioTraining =>
-        5,
-      _ => 4,
-    };
-  }
-
-  /// Keytel et al. (2005) male resting-inclusive estimate, kcal for [hours].
-  double? _keytelKilocalories({
-    required int averageHeartRateBpm,
-    required double hours,
-    required double weightKg,
-    required int ageYears,
-  }) {
-    // ((-55.0969 + 0.6309*HR + 0.1988*W + 0.2017*A) / 4.184) * 60 * hours
-    final perMinute =
-        (-55.0969 +
-            (0.6309 * averageHeartRateBpm) +
-            (0.1988 * weightKg) +
-            (0.2017 * ageYears)) /
-        4.184;
-    if (perMinute <= 0) return null;
-    return perMinute * 60.0 * hours;
-  }
+  double _validWeight(double? value) =>
+      value != null && value >= 25 && value <= 300 ? value : defaultWeightKg;
 
   double _atLeastOne(double value) {
-    if (value <= 0) return 1;
-    // Sub-kcal efforts still surface as 1 so the UI tile is never blank.
-    return value < 1 ? 1 : value;
+    return value < 0 ? 0 : value;
   }
 
   int? _positiveInt(int? value) {
