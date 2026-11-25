@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-11-25
+
+### Changed
+
+- Version name is `1.0.1`. The Android version code is `10006` (`v1.0.1+10006`), so this signed APK installs over the `1.0.0.005` sideload, whose version code is `10005`.
+- Automatic pause keeps the selected heart-rate strap connected. Samples recorded during that pause stay in the GPX as their own span, and they do not add moving time or distance. A manual pause still drops samples taken while paused.
+- The home-screen widget shows the strap's real connection, places heart rate on the distance and speed row, and keeps the server weekly distance when a later refresh cannot reach the server.
+- Recorded steps prefer the Health Connect total when it is present and at least as large as the cadence integral. Workout energy is a gross total: phone active energy plus resting energy for the moving time, or the phone's own gross total when that is what Health Connect stored.
+- An imported Android workout reads native Health Connect aggregates. When several apps wrote the same window, those samples are not added together.
+- Settings shows the installed version. A build that was given a commit id shows that id as well; otherwise it shows the version code.
+
+### Added
+
+- Connection sounds, off by default: GPS lost, GPS restored, heart-rate strap lost, heart-rate strap connected. They play only during a live recording or an automatic pause, after the state has held for 3 seconds.
+- Heart-rate alert, off by default. It speaks once when heart rate stays strictly above the limit for the configured time, and it arms again only after heart rate stays at or below the limit for the same time.
+
 ## [1.0.0] - 2026-11-21
 
 ### Changed
