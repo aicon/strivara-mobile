@@ -830,9 +830,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get settingsTab => 'Nustatymai';
 
   @override
-  String get buyMeACoffee => 'Pakviesk mane kavos';
-
-  @override
   String get settingsScreen => 'Nustatymai';
 
   @override
@@ -1534,7 +1531,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get heartRateAlertSubtitle =>
-      'Speaks once when your heart rate stays above the limit';
+      'Speaks once when heart rate stays above the limit, and once when it stays back at or below it';
 
   @override
   String get heartRateAlertLimit => 'Upper limit';
@@ -1556,4 +1553,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String heartRateAlertSpoken(int bpm, int limit, int seconds) {
     return 'Your heart rate is $bpm, it has been above $limit for $seconds seconds.';
   }
+
+  @override
+  String heartRateAlertRecovered(int bpm, int limit) {
+    return 'Your heart rate is $bpm, it has dropped below $limit.';
+  }
+
+  @override
+  String get connectionCuesBleNoPulse =>
+      'The heart rate monitor is not detecting a pulse';
 }

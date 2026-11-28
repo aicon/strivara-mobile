@@ -789,9 +789,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsTab => '设置';
 
   @override
-  String get buyMeACoffee => '邀请我喝杯咖啡';
-
-  @override
   String get settingsScreen => '设置';
 
   @override
@@ -1462,7 +1459,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get heartRateAlertSubtitle =>
-      'Speaks once when your heart rate stays above the limit';
+      'Speaks once when heart rate stays above the limit, and once when it stays back at or below it';
 
   @override
   String get heartRateAlertLimit => 'Upper limit';
@@ -1484,6 +1481,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String heartRateAlertSpoken(int bpm, int limit, int seconds) {
     return 'Your heart rate is $bpm, it has been above $limit for $seconds seconds.';
   }
+
+  @override
+  String heartRateAlertRecovered(int bpm, int limit) {
+    return 'Your heart rate is $bpm, it has dropped below $limit.';
+  }
+
+  @override
+  String get connectionCuesBleNoPulse =>
+      'The heart rate monitor is not detecting a pulse';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2090,9 +2096,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsTab => '設定';
-
-  @override
-  String get buyMeACoffee => '邀請我喝杯咖啡';
 
   @override
   String get settingsScreen => '設定';

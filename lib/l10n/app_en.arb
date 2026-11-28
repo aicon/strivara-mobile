@@ -1101,10 +1101,6 @@
   "@settingsTab": {
     "description": "Settings tab label - Used in: app_bottom_nav.dart"
   },
-  "buyMeACoffee": "Buy me a coffee",
-  "@buyMeACoffee": {
-    "description": "Ko-fi support link label in the settings footer - Used in: settings_screen.dart"
-  },
   "settingsScreen": "Settings",
   "@settingsScreen": {
     "description": "Settings screen title - Used in: settings_screen.dart"
@@ -2053,7 +2049,7 @@
   "@heartRateAlertTitle": {
     "description": "Section title and switch label for the heart-rate threshold announcement - Used in: audio_announcement_settings_screen.dart"
   },
-  "heartRateAlertSubtitle": "Speaks once when your heart rate stays above the limit",
+  "heartRateAlertSubtitle": "Speaks once when heart rate stays above the limit, and once when it stays back at or below it",
   "@heartRateAlertSubtitle": {
     "description": "Switch subtitle for the heart-rate threshold announcement - Used in: audio_announcement_settings_screen.dart"
   },
@@ -2102,5 +2098,23 @@
         "example": "20"
       }
     }
+  },
+  "heartRateAlertRecovered": "Your heart rate is {bpm}, it has dropped below {limit}.",
+  "@heartRateAlertRecovered": {
+    "description": "Spoken when heart rate stays back at or below the alert limit - Used in: recording_cue_monitor.dart",
+    "placeholders": {
+      "bpm": {
+        "type": "int",
+        "example": "110"
+      },
+      "limit": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
+  "connectionCuesBleNoPulse": "The heart rate monitor is not detecting a pulse",
+  "@connectionCuesBleNoPulse": {
+    "description": "Spoken when the strap stays connected but the heart-rate reading is zero, missing, or stale - Used in: recording_cue_monitor.dart"
   }
 }

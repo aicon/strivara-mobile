@@ -843,9 +843,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settingsTab => 'Beállítások';
 
   @override
-  String get buyMeACoffee => 'Hívj meg egy kávéra';
-
-  @override
   String get settingsScreen => 'Beállítások';
 
   @override
@@ -1542,14 +1539,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connectionCuesBleLost => 'A pulzusmérő kapcsolata megszakadt';
 
   @override
-  String get connectionCuesBleFound => 'A pulzusmérő csatlakozott';
+  String get connectionCuesBleFound => 'A pulzusmérő kapcsolata létrejött';
 
   @override
   String get heartRateAlertTitle => 'Pulzusriasztás';
 
   @override
   String get heartRateAlertSubtitle =>
-      'Egyszer szólal meg, ha a pulzus a határ fölött marad';
+      'Szól, ha a pulzus a határ fölött marad, és akkor is, ha utána a határ alatt marad';
 
   @override
   String get heartRateAlertLimit => 'Felső határ';
@@ -1571,4 +1568,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String heartRateAlertSpoken(int bpm, int limit, int seconds) {
     return 'A pulzusod $bpm, $seconds másodperce $limit fölött van.';
   }
+
+  @override
+  String heartRateAlertRecovered(int bpm, int limit) {
+    return 'A pulzusod $bpm, a $limit alá került.';
+  }
+
+  @override
+  String get connectionCuesBleNoPulse => 'A pulzusmérő nem érzékel pulzust';
 }

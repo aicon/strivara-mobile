@@ -189,7 +189,6 @@
   "widgetPaused": "Szüneteltetve",
   "myLocation": "Saját hely",
   "settingsTab": "Beállítások",
-  "buyMeACoffee": "Hívj meg egy kávéra",
   "settingsScreen": "Beállítások",
   "language": "Nyelv",
   "languageSystemDefault": "Rendszer alapértelmezése",
@@ -596,12 +595,14 @@
   "connectionCuesGpsLost": "A GPS-kapcsolat megszakadt",
   "connectionCuesGpsFound": "A GPS-kapcsolat létrejött",
   "connectionCuesBleLost": "A pulzusmérő kapcsolata megszakadt",
-  "connectionCuesBleFound": "A pulzusmérő csatlakozott",
+  "connectionCuesBleFound": "A pulzusmérő kapcsolata létrejött",
+  "connectionCuesBleNoPulse": "A pulzusmérő nem érzékel pulzust",
   "heartRateAlertTitle": "Pulzusriasztás",
-  "heartRateAlertSubtitle": "Egyszer szólal meg, ha a pulzus a határ fölött marad",
+  "heartRateAlertSubtitle": "Szól, ha a pulzus a határ fölött marad, és akkor is, ha utána a határ alatt marad",
   "heartRateAlertLimit": "Felső határ",
   "heartRateAlertHold": "Ennyi ideig a határ fölött",
   "heartRateAlertBpmValue": "{bpm} bpm",
   "heartRateAlertHoldValue": "{seconds} mp",
-  "heartRateAlertSpoken": "A pulzusod {bpm}, {seconds} másodperce {limit} fölött van."
+  "heartRateAlertSpoken": "A pulzusod {bpm}, {seconds} másodperce {limit} fölött van.",
+  "heartRateAlertRecovered": "A pulzusod {bpm}, a {limit} alá került."
 }

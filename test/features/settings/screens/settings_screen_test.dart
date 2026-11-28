@@ -98,45 +98,14 @@ void main() {
     expect(find.text(l10n.diagnostics), findsOneWidget);
     expect(find.text(l10n.sourceCode), findsOneWidget);
     expect(find.text(l10n.sourceCodeSubtitle), findsOneWidget);
-    expect(find.text(l10n.buyMeACoffee), findsOneWidget);
-    expect(find.text('ko-fi.com/aiconwg'), findsOneWidget);
-    expect(find.byIcon(Icons.local_cafe), findsOneWidget);
+    expect(find.text('ko-fi.com/aiconwg'), findsNothing);
+    expect(find.byIcon(Icons.local_cafe), findsNothing);
     await tester.scrollUntilVisible(
       find.textContaining('Strivara • 1.2.3'),
       200,
     );
     expect(find.textContaining('Strivara • 1.2.3'), findsOneWidget);
     expect(find.textContaining('©'), findsNothing);
-  });
-
-  testWidgets('SettingsScreen opens the Buy me a coffee link', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(800, 800));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final localeController = buildLocaleController();
-    addTearDown(localeController.dispose);
-    final launcher = FakeUrlLauncherService(launched: true);
-
-    await tester.pumpWidget(
-      AdaptiveApp(
-        title: 'Test',
-        home: TestAppScope(
-          child: SettingsScreen(
-            controller: buildSettingsController(),
-            localeController: localeController,
-            urlLauncherService: launcher,
-          ),
-        ),
-      ),
-    );
-
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text(l10n.buyMeACoffee), 200);
-    await tester.ensureVisible(find.text(l10n.buyMeACoffee));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.buyMeACoffee));
-    await tester.pumpAndSettle();
-
-    expect(launcher.launchedUris, [Uri.parse('https://ko-fi.com/aiconwg')]);
   });
 
   testWidgets('SettingsScreen opens the source code repository', (

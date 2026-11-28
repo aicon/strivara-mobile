@@ -29,9 +29,6 @@ import 'package:strivara/shared/state/owned_controllers.dart';
 /// Public GitHub repository for this fork, opened from the settings screen.
 const String _sourceCodeUrl = 'https://github.com/aicon/strivara-mobile';
 
-/// Ko-fi support page linked from the settings footer.
-const String _buyMeACoffeeUrl = 'https://ko-fi.com/aiconwg';
-
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
@@ -131,16 +128,6 @@ class _SettingsScreenState extends State<SettingsScreen>
     final l10n = AppLocalizations.of(context)!;
     final launched = await _urlLauncherService.launchExternalApplication(
       Uri.parse(_sourceCodeUrl),
-    );
-    if (!launched && mounted) {
-      await DialogUtils.showErrorDialog(context, l10n.openLinkFailed);
-    }
-  }
-
-  Future<void> _openBuyMeACoffee() async {
-    final l10n = AppLocalizations.of(context)!;
-    final launched = await _urlLauncherService.launchExternalApplication(
-      Uri.parse(_buyMeACoffeeUrl),
     );
     if (!launched && mounted) {
       await DialogUtils.showErrorDialog(context, l10n.openLinkFailed);
@@ -399,12 +386,6 @@ class _SettingsScreenState extends State<SettingsScreen>
                 subtitle: l10n.sourceCodeSubtitle,
                 onTap: _openSourceCode,
               ),
-              AdaptiveListTile(
-                leading: const _BuyMeACoffeeIcon(),
-                title: l10n.buyMeACoffee,
-                subtitle: 'ko-fi.com/aiconwg',
-                onTap: _openBuyMeACoffee,
-              ),
             ],
           ),
           if (versionText.isNotEmpty) ...[
@@ -417,27 +398,6 @@ class _SettingsScreenState extends State<SettingsScreen>
           ],
         ],
       ),
-    );
-  }
-}
-
-/// Compact Ko-fi-style cup mark: yellow tile + dark cafe icon.
-class _BuyMeACoffeeIcon extends StatelessWidget {
-  const _BuyMeACoffeeIcon();
-
-  static const Color _yellow = Color(0xFFFFDD00);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 28,
-      height: 28,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: _yellow,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: const Icon(Icons.local_cafe, size: 18, color: Color(0xFF1A1A1A)),
     );
   }
 }

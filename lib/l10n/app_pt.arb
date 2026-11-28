@@ -780,10 +780,6 @@
   "@settingsTab": {
     "description": "Rótulo da aba de configurações - Usado em: app_bottom_nav.dart"
   },
-  "buyMeACoffee": "Convida-me para um café",
-  "@buyMeACoffee": {
-    "description": "Atribuição da marca registada apresentada no rodapé das configurações - Usado em: settings_screen.dart"
-  },
   "settingsScreen": "Configurações",
   "@settingsScreen": {
     "description": "Título do ecrã de configurações - Usado em: settings_screen.dart"

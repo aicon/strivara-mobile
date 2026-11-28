@@ -1623,12 +1623,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTab;
 
-  /// Ko-fi support link label in the settings footer - Used in: settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Buy me a coffee'**
-  String get buyMeACoffee;
-
   /// Settings screen title - Used in: settings_screen.dart
   ///
   /// In en, this message translates to:
@@ -2831,7 +2825,7 @@ abstract class AppLocalizations {
   /// Switch subtitle for the heart-rate threshold announcement - Used in: audio_announcement_settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Speaks once when your heart rate stays above the limit'**
+  /// **'Speaks once when heart rate stays above the limit, and once when it stays back at or below it'**
   String get heartRateAlertSubtitle;
 
   /// Label for the heart-rate alert threshold - Used in: audio_announcement_settings_screen.dart
@@ -2863,6 +2857,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your heart rate is {bpm}, it has been above {limit} for {seconds} seconds.'**
   String heartRateAlertSpoken(int bpm, int limit, int seconds);
+
+  /// Spoken when heart rate stays back at or below the alert limit - Used in: recording_cue_monitor.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your heart rate is {bpm}, it has dropped below {limit}.'**
+  String heartRateAlertRecovered(int bpm, int limit);
+
+  /// Spoken when the strap stays connected but the heart-rate reading is zero, missing, or stale - Used in: recording_cue_monitor.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The heart rate monitor is not detecting a pulse'**
+  String get connectionCuesBleNoPulse;
 }
 
 class _AppLocalizationsDelegate
