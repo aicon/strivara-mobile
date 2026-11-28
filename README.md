@@ -31,7 +31,7 @@
 
 ---
 
-**Strivara Mobile** is the Android companion app for your self-hosted **Strivara Server** (`com.aicon.strivara`). Built as a heavily rewritten and expanded fork of [Endurain Mobile](https://github.com/endurain-project/endurain-flutter), it records GPS and sensor workouts directly on your phone, integrates two-way with Health Connect, puts live progress on your home screen, and gives you seamless access to your Strivara Server dashboard inside the app.
+**Strivara Mobile** is the Android companion app for your self-hosted [**Strivara Server**](https://github.com/aicon/strivara) (`com.aicon.strivara`). Built as a heavily rewritten and expanded fork of [Endurain Mobile](https://github.com/endurain-project/endurain-flutter), it records GPS and sensor workouts directly on your phone, integrates two-way with Health Connect, puts live progress on your home screen, and gives you seamless access to your Strivara Server dashboard inside the app.
 
 > **Not an official Endurain product.** Endurain® is a trademark of João Vitória Silva; see [TRADEMARK.md](TRADEMARK.md).
 
@@ -96,6 +96,8 @@ The in-app Health Access screen lists the data categories Strivara asks for. And
 ---
 
 ## Installation
+
+Requires a running [Strivara Server](https://github.com/aicon/strivara) instance for sync and dashboard features.
 
 ### Prebuilt APK
 - Download the signed `.apk` from [GitHub Releases](https://github.com/aicon/strivara-mobile/releases).
