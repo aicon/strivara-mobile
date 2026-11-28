@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-11-28
+
+### Changed
+
+- Version name is `1.0.2`. The Android version code is `10009` (`v1.0.2+10009`), so this signed APK installs over the published `1.0.1` (`10006`) and the local `1.0.1.02` sideload (`10008`).
+- Settings no longer offers an in-app donation or Ko-fi link. Support stays in the README and in GitHub's funding file.
+- The Android Health Connect permission rationale opens `https://fitbridge.776515.xyz/strivara_privacy.html`.
+- The README now matches the app: weekly-distance widget, Health Connect permissions, local `.hgt` elevation, audio cues, and the January 2027 Play install note. Screenshots are `demo_img/01.jpg` through `demo_img/12.jpg`.
+
 ## [1.0.1] - 2026-11-25
 
 ### Changed
