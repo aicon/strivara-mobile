@@ -53,6 +53,7 @@ class ActivityRecorderChannel(context: Context) :
             METHOD_RECOVER -> handleRecover(result)
             METHOD_SPEAK_PREVIEW -> handleSpeakPreview(call, result)
             METHOD_SPEAK_CUE -> handleSpeakCue(call, result)
+            METHOD_DROP_QUEUED_CUE -> handleDropQueuedCue(call, result)
             else -> result.notImplemented()
         }
     }
@@ -275,12 +276,27 @@ class ActivityRecorderChannel(context: Context) :
             result.error(ERROR_ARGS, "Missing cue text", null)
             return
         }
-        AudioAnnouncer.speak(
+        AudioAnnouncer.speakCue(
             appContext,
             text,
             call.argument<Boolean>("duck") != false,
             languageTag,
         )
+        result.success(null)
+    }
+
+    /** Removes one not-yet-spoken cue. The phrase already playing continues. */
+    private fun handleDropQueuedCue(call: MethodCall, result: MethodChannel.Result) {
+        if (!isSupportedVersion(call)) {
+            result.error(ERROR_VERSION, "Unsupported payload version", null)
+            return
+        }
+        val text = call.argument<String>("text")
+        if (text.isNullOrBlank()) {
+            result.error(ERROR_ARGS, "Missing cue text", null)
+            return
+        }
+        AudioAnnouncer.dropQueuedCue(text)
         result.success(null)
     }
     companion object {
@@ -298,6 +314,7 @@ class ActivityRecorderChannel(context: Context) :
         const val METHOD_RECOVER = "recover"
         const val METHOD_SPEAK_PREVIEW = "speakAnnouncementPreview"
         const val METHOD_SPEAK_CUE = "speakCue"
+        const val METHOD_DROP_QUEUED_CUE = "dropQueuedCue"
 
         private const val ERROR_ARGS = "invalid_arguments"
         private const val ERROR_STATE = "invalid_state"

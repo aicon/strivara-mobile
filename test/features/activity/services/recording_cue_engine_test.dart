@@ -168,15 +168,16 @@ void main() {
       heartRateAlertEnabled: true,
       heartRateBpm: 110,
     );
-    expect(
-      observe(
-        subject,
-        at: const Duration(seconds: 61),
-        heartRateAlertEnabled: true,
-        heartRateBpm: 110,
-      ),
-      isEmpty,
+    final recovered = observe(
+      subject,
+      at: const Duration(seconds: 61),
+      heartRateAlertEnabled: true,
+      heartRateBpm: 110,
     );
+    expect(recovered, hasLength(1));
+    final recoveredCue = recovered.single as HeartRateRecoveredCue;
+    expect(recoveredCue.bpm, 110);
+    expect(recoveredCue.limitBpm, 120);
     observe(
       subject,
       at: const Duration(seconds: 62),
@@ -272,6 +273,158 @@ void main() {
         sessionLive: false,
         heartRateAlertEnabled: true,
         heartRateBpm: 180,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('a short dip below the limit does not announce recovery', () {
+    final subject = engine();
+    observe(
+      subject,
+      at: Duration.zero,
+      heartRateAlertEnabled: true,
+      heartRateBpm: 130,
+    );
+    observe(
+      subject,
+      at: const Duration(seconds: 20),
+      heartRateAlertEnabled: true,
+      heartRateBpm: 130,
+    );
+    observe(
+      subject,
+      at: const Duration(seconds: 21),
+      heartRateAlertEnabled: true,
+      heartRateBpm: 110,
+    );
+    expect(
+      observe(
+        subject,
+        at: const Duration(seconds: 25),
+        heartRateAlertEnabled: true,
+        heartRateBpm: 130,
+      ),
+      isEmpty,
+    );
+    expect(
+      observe(
+        subject,
+        at: const Duration(seconds: 45),
+        heartRateAlertEnabled: true,
+        heartRateBpm: 130,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('a connected strap with no positive reading speaks once', () {
+    final subject = engine();
+    observe(subject, at: Duration.zero, heartRateBpm: 0);
+    expect(
+      observe(subject, at: const Duration(seconds: 1), heartRateBpm: 0),
+      isEmpty,
+    );
+    expect(
+      observe(subject, at: const Duration(seconds: 4), heartRateBpm: 0),
+      isEmpty,
+    );
+    expect(
+      observe(subject, at: const Duration(seconds: 11), heartRateBpm: 0),
+      [isA<HeartRateNoPulseCue>()],
+    );
+    expect(
+      observe(subject, at: const Duration(seconds: 15), heartRateBpm: 0),
+      isEmpty,
+    );
+
+    observe(subject, at: const Duration(seconds: 16), heartRateBpm: 72);
+    expect(
+      observe(subject, at: const Duration(seconds: 19), heartRateBpm: 72),
+      isEmpty,
+    );
+    observe(subject, at: const Duration(seconds: 20), heartRateBpm: 0);
+    expect(
+      observe(subject, at: const Duration(seconds: 23), heartRateBpm: 0),
+      [isA<HeartRateNoPulseCue>()],
+    );
+  });
+
+  test('a zero reading does not speak the threshold alert', () {
+    final subject = engine();
+    observe(
+      subject,
+      at: Duration.zero,
+      heartRateAlertEnabled: true,
+      heartRateBpm: 0,
+    );
+    observe(
+      subject,
+      at: const Duration(seconds: 1),
+      heartRateAlertEnabled: true,
+      heartRateBpm: 0,
+    );
+    final spoken = observe(
+      subject,
+      at: const Duration(seconds: 4),
+      heartRateAlertEnabled: true,
+      heartRateBpm: 0,
+    );
+
+    expect(spoken.whereType<HeartRateThresholdCue>(), isEmpty);
+    expect(spoken.whereType<HeartRateRecoveredCue>(), isEmpty);
+    expect(spoken.whereType<HeartRateNoPulseCue>(), isEmpty);
+  });
+
+  test('a startup zero that becomes a real pulse is not a missing pulse', () {
+    final subject = engine();
+    observe(subject, at: Duration.zero, bleLinkUp: false, heartRateBpm: 0);
+    observe(
+      subject,
+      at: const Duration(seconds: 1),
+      bleLinkUp: true,
+      heartRateBpm: 0,
+    );
+    final connected = observe(
+      subject,
+      at: const Duration(seconds: 4),
+      bleLinkUp: true,
+      heartRateBpm: 0,
+    );
+    expect(connected, [isA<HeartRateFoundCue>()]);
+
+    observe(
+      subject,
+      at: const Duration(seconds: 6),
+      bleLinkUp: true,
+      heartRateBpm: 88,
+    );
+    expect(
+      observe(
+        subject,
+        at: const Duration(seconds: 20),
+        bleLinkUp: true,
+        heartRateBpm: 88,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('a disconnected strap does not speak the missing-pulse cue', () {
+    final subject = engine();
+    observe(subject, at: Duration.zero, bleLinkUp: false, heartRateBpm: 0);
+    observe(
+      subject,
+      at: const Duration(seconds: 1),
+      bleLinkUp: false,
+      heartRateBpm: 0,
+    );
+    expect(
+      observe(
+        subject,
+        at: const Duration(seconds: 4),
+        bleLinkUp: false,
+        heartRateBpm: 0,
       ),
       isEmpty,
     );

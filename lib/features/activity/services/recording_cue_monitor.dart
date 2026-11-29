@@ -85,6 +85,12 @@ class RecordingCueMonitor {
   void _evaluate() {
     final state = _recording.state;
     final wall = _now();
+    final positivePulse = _bleLinkUp(wall) &&
+        _heartRateFresh(wall) &&
+        (_heartRate.latestMeasurement?.value ?? 0) > 0;
+    if (positivePulse) {
+      unawaited(_speaker.dropQueuedCue(_l10n().connectionCuesBleNoPulse));
+    }
     final cues = _engine.observe(
       sessionLive: _sessionLive(state),
       gpsFresh: _gpsFresh(state, wall),
@@ -157,6 +163,9 @@ class RecordingCueMonitor {
         :final holdSeconds,
       ) =>
         l10n.heartRateAlertSpoken(bpm, limitBpm, holdSeconds),
+      HeartRateRecoveredCue(:final bpm, :final limitBpm) =>
+        l10n.heartRateAlertRecovered(bpm, limitBpm),
+      HeartRateNoPulseCue() => l10n.connectionCuesBleNoPulse,
     };
   }
 }

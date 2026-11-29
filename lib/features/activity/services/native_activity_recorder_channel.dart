@@ -38,6 +38,9 @@ class NativeActivityRecorderChannelContract {
   /// Speaks one already-localized cue through the shared announcer.
   static const String speakCue = 'speakCue';
 
+  /// Drops one cue that has not started speaking yet.
+  static const String dropQueuedCue = 'dropQueuedCue';
+
   // Event payload keys.
   static const String eventType = 'type';
   static const String eventSession = 'session';

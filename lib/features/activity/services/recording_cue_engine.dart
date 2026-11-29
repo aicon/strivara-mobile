@@ -33,6 +33,17 @@ class HeartRateThresholdCue extends RecordingCue {
   final int holdSeconds;
 }
 
+class HeartRateRecoveredCue extends RecordingCue {
+  const HeartRateRecoveredCue({required this.bpm, required this.limitBpm});
+
+  final int bpm;
+  final int limitBpm;
+}
+
+class HeartRateNoPulseCue extends RecordingCue {
+  const HeartRateNoPulseCue();
+}
+
 /// Decides connection and heart-rate cues from one observation.
 ///
 /// Connection edges wait [settle] on a monotonic clock before they are spoken,
@@ -42,12 +53,20 @@ class HeartRateThresholdCue extends RecordingCue {
 /// is not a GATT disconnect.
 ///
 /// The heart-rate alert measures its hold with the same monotonic clock. One
-/// continuous stretch above the limit speaks once. A new stretch starts only
-/// after the rate has stayed at or below the limit for the same hold. An
-/// unfinished hold is cleared when the sample goes stale, the strap link
-/// drops, or the session leaves the live window.
+/// continuous stretch above the limit speaks once. When the rate then stays
+/// at or below the limit for the same hold, the recovery is spoken once and
+/// a new stretch can start. An unfinished hold is cleared when the sample
+/// goes stale, the reading is zero, the strap link drops, or the session
+/// leaves the live window.
+///
+/// A connected strap with no positive reading (zero, missing, or stale) is
+/// not a disconnect. The countdown starts only after the link itself has
+/// settled, so it is not queued behind the connection phrase. Until the first
+/// reading above zero, the wait is [initialNoPulseGrace]. Any later dropout
+/// uses [settle], and a reading above zero clears that countdown immediately.
 class RecordingCueEngine {
   static const Duration settle = Duration(seconds: 3);
+  static const Duration initialNoPulseGrace = Duration(seconds: 10);
   static const Duration freshness = Duration(seconds: 15);
 
   bool _sessionLive = false;
@@ -58,6 +77,11 @@ class RecordingCueEngine {
   bool? _bleStable;
   bool? _blePending;
   Duration? _blePendingAt;
+  bool? _pulseStable;
+  bool? _pulsePending;
+  Duration? _pulsePendingAt;
+  bool _linkSettled = false;
+  bool _pulseSeen = false;
   _HeartRateAlertPhase _heartPhase = _HeartRateAlertPhase.armed;
   Duration? _heartSince;
 
@@ -81,6 +105,9 @@ class RecordingCueEngine {
     _sessionLive = true;
     if (baseline) {
       _baseline(gpsFresh: gpsFresh, bleLinkUp: bleLinkUp);
+      if (bleLinkUp && heartRateFresh && (heartRateBpm ?? 0) > 0) {
+        _pulseSeen = true;
+      }
     }
 
     final cuesOut = <RecordingCue>[];
@@ -139,6 +166,37 @@ class RecordingCueEngine {
       cuesOut.add(const HeartRateLostCue());
     }
 
+    final readable = bleLinkUp && heartRateFresh && (heartRateBpm ?? 0) > 0;
+    if (bleEdge == true) {
+      _linkSettled = true;
+      _pulseSeen = false;
+      _expectPulse();
+    } else if (!bleLinkUp) {
+      _linkSettled = false;
+      _pulseSeen = false;
+      _expectPulse();
+    } else if (_linkSettled && readable) {
+      _pulseSeen = true;
+      _expectPulse();
+    } else if (_linkSettled) {
+      final pulseEdge = _edge(
+        value: false,
+        stable: _pulseStable,
+        pending: _pulsePending,
+        pendingAt: _pulsePendingAt,
+        now: monotonicNow,
+        hold: _pulseSeen ? settle : initialNoPulseGrace,
+        assign: (stable, pending, pendingAt) {
+          _pulseStable = stable;
+          _pulsePending = pending;
+          _pulsePendingAt = pendingAt;
+        },
+      );
+      if (pulseEdge == false && (cues.heartRateLost || cues.heartRateFound)) {
+        cuesOut.add(const HeartRateNoPulseCue());
+      }
+    }
+
     final alert = _observeHeartRate(
       enabled: heartRateAlertEnabled,
       linkUp: bleLinkUp,
@@ -162,8 +220,17 @@ class RecordingCueEngine {
     _bleStable = bleLinkUp;
     _blePending = null;
     _blePendingAt = null;
+    _linkSettled = bleLinkUp;
+    _pulseSeen = false;
+    _expectPulse();
     _heartPhase = _HeartRateAlertPhase.armed;
     _heartSince = null;
+  }
+
+  void _expectPulse() {
+    _pulseStable = true;
+    _pulsePending = null;
+    _pulsePendingAt = null;
   }
 
   void _leaveSession() {
@@ -175,6 +242,11 @@ class RecordingCueEngine {
     _bleStable = null;
     _blePending = null;
     _blePendingAt = null;
+    _pulseStable = null;
+    _pulsePending = null;
+    _pulsePendingAt = null;
+    _linkSettled = false;
+    _pulseSeen = false;
     _heartPhase = _HeartRateAlertPhase.armed;
     _heartSince = null;
   }
@@ -187,6 +259,7 @@ class RecordingCueEngine {
     required bool? pending,
     required Duration? pendingAt,
     required Duration now,
+    Duration hold = settle,
     required void Function(bool? stable, bool? pending, Duration? pendingAt)
     assign,
   }) {
@@ -199,14 +272,14 @@ class RecordingCueEngine {
       return null;
     }
     final since = pendingAt;
-    if (since == null || now - since < settle) {
+    if (since == null || now - since < hold) {
       return null;
     }
     assign(value, null, null);
     return value;
   }
 
-  HeartRateThresholdCue? _observeHeartRate({
+  RecordingCue? _observeHeartRate({
     required bool enabled,
     required bool linkUp,
     required bool fresh,
@@ -220,7 +293,7 @@ class RecordingCueEngine {
       _heartSince = null;
       return null;
     }
-    final usable = linkUp && fresh && bpm != null;
+    final usable = linkUp && fresh && bpm != null && bpm > 0;
     if (!usable) {
       if (_heartPhase == _HeartRateAlertPhase.pendingAbove) {
         _heartPhase = _HeartRateAlertPhase.armed;
@@ -274,6 +347,7 @@ class RecordingCueEngine {
         if (since != null && now - since >= hold) {
           _heartPhase = _HeartRateAlertPhase.armed;
           _heartSince = null;
+          return HeartRateRecoveredCue(bpm: bpm, limitBpm: limitBpm);
         }
         return null;
     }

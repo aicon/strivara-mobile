@@ -22,6 +22,9 @@ abstract class AudioAnnouncementPreviewAdapter {
     required bool duck,
     required String languageTag,
   });
+
+  /// Drops a cue that is still waiting behind another phrase.
+  Future<void> dropQueuedCue(String text);
 }
 
 /// A no-op [AudioAnnouncementPreviewAdapter] for platforms with no native
@@ -39,6 +42,9 @@ class UnsupportedAudioAnnouncementPreviewAdapter
     required bool duck,
     required String languageTag,
   }) async {}
+
+  @override
+  Future<void> dropQueuedCue(String text) async {}
 }
 
 /// [AudioAnnouncementPreviewAdapter] backed by the native recorder method
@@ -82,6 +88,17 @@ class MethodChannelAudioAnnouncementPreviewAdapter
         'text': text,
         'duck': duck,
         'languageTag': languageTag,
+      },
+    );
+  }
+
+  @override
+  Future<void> dropQueuedCue(String text) {
+    return _methodChannel.invokeMethod<void>(
+      NativeActivityRecorderChannelContract.dropQueuedCue,
+      {
+        'version': NativeActivityRecorderChannelContract.payloadVersion,
+        'text': text,
       },
     );
   }

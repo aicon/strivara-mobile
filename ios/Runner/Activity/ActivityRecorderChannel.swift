@@ -98,6 +98,8 @@ final class ActivityRecorderChannel:
             handleSpeakPreview(call, result: result)
         case ActivityRecorderChannel.methodSpeakCue:
             handleSpeakCue(call, result: result)
+        case ActivityRecorderChannel.methodDropQueuedCue:
+            handleDropQueuedCue(call, result: result)
         default:
             result(FlutterMethodNotImplemented)
         }
@@ -436,7 +438,29 @@ final class ActivityRecorderChannel:
             return
         }
         let duck = arguments?["duck"] as? Bool ?? true
-        AudioAnnouncer.shared.speak(text, duck: duck, languageTag: languageTag)
+        AudioAnnouncer.shared.speakCue(text, duck: duck, languageTag: languageTag)
+        result(nil)
+    }
+
+    private func handleDropQueuedCue(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+        let arguments = call.arguments as? [String: Any]
+        if !isSupportedVersion(arguments) {
+            result(FlutterError(
+                code: ActivityRecorderChannel.errorVersion,
+                message: "Unsupported payload version",
+                details: nil
+            ))
+            return
+        }
+        guard let text = arguments?["text"] as? String, !text.isEmpty else {
+            result(FlutterError(
+                code: ActivityRecorderChannel.errorArgs,
+                message: "Missing cue text",
+                details: nil
+            ))
+            return
+        }
+        AudioAnnouncer.shared.dropQueuedCue(text)
         result(nil)
     }
 
@@ -456,6 +480,7 @@ final class ActivityRecorderChannel:
     static let methodRecover = "recover"
     static let methodSpeakPreview = "speakAnnouncementPreview"
     static let methodSpeakCue = "speakCue"
+    static let methodDropQueuedCue = "dropQueuedCue"
 
     static let errorArgs = "invalid_arguments"
     static let errorState = "invalid_state"

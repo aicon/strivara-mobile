@@ -433,4 +433,7 @@ class _RecordingPreviewAdapter implements AudioAnnouncementPreviewAdapter {
     required bool duck,
     required String languageTag,
   }) async {}
+
+  @override
+  Future<void> dropQueuedCue(String text) async {}
 }

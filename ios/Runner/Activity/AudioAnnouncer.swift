@@ -31,7 +31,15 @@ final class AudioAnnouncer: NSObject {
         case utteranceResume = "utterance_resume"
     }
 
+    private struct HeldCue {
+        let text: String
+        let duck: Bool
+        let languageTag: String
+    }
+
     private let synthesizer = AVSpeechSynthesizer()
+    private var cueQueue: [HeldCue] = []
+    private var activeCueText: String?
     private var sessionActive = false
     private var sessionDucks = false
     private var activeUtteranceIds = Set<ObjectIdentifier>()
@@ -68,8 +76,34 @@ final class AudioAnnouncer: NSObject {
         synthesizer.speak(utterance)
     }
 
+    /// Queues a cue behind any cue already being spoken.
+    func speakCue(_ text: String, duck: Bool, languageTag: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            return
+        }
+        cueQueue.append(HeldCue(text: trimmed, duck: duck, languageTag: languageTag))
+        pumpCues()
+    }
+
+    /// Drops a cue that has not started. The phrase already playing continues.
+    func dropQueuedCue(_ text: String) {
+        cueQueue.removeAll { $0.text == text }
+    }
+
+    private func pumpCues() {
+        guard activeCueText == nil, !cueQueue.isEmpty else {
+            return
+        }
+        let next = cueQueue.removeFirst()
+        activeCueText = next.text
+        speak(next.text, duck: next.duck, languageTag: next.languageTag)
+    }
+
     /// Stops any in-progress or queued utterance and releases audio focus.
     func stop() {
+        cueQueue.removeAll()
+        activeCueText = nil
         let hadActiveUtterances = !activeUtteranceIds.isEmpty
         activeUtteranceIds.removeAll()
         if hadActiveUtterances && !synthesizer.stopSpeaking(at: .immediate) {
@@ -182,10 +216,20 @@ final class AudioAnnouncer: NSObject {
 
 extension AudioAnnouncer: @preconcurrency AVSpeechSynthesizerDelegate {
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        let wasCue = utterance.speechString == activeCueText
         finish(utterance)
+        if wasCue {
+            activeCueText = nil
+            pumpCues()
+        }
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        let wasCue = utterance.speechString == activeCueText
         cancel(utterance)
+        if wasCue {
+            activeCueText = nil
+            pumpCues()
+        }
     }
 }

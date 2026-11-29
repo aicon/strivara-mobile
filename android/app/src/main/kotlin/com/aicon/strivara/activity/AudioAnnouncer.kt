@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import android.util.Log
 import java.util.Locale
 
@@ -31,11 +32,15 @@ object AudioAnnouncer {
     private var tts: TextToSpeech? = null
     private var ready = false
     private var appliedLanguageTag: String? = null
+    private var pinnedVoice: Voice? = null
 
     // Read from the focus path, which must not take engineLock.
     @Volatile
     private var audioManager: AudioManager? = null
     private val pending = ArrayDeque<PendingUtterance>()
+    private val cueQueue = ArrayDeque<PendingUtterance>()
+    private var cueActive = false
+    private var appContext: Context? = null
 
     private val focusLock = Any()
     private var focusRequest: AudioFocusRequest? = null
@@ -68,10 +73,42 @@ object AudioAnnouncer {
         }
     }
 
+    /**
+     * Queues a cue behind any cue already being spoken. A cue still waiting
+     * here has not been handed to the engine, so [dropQueuedCue] can remove it
+     * without cutting off the phrase that is already playing.
+     */
+    fun speakCue(context: Context, text: String, duck: Boolean, languageTag: String) {
+        if (text.isBlank()) {
+            return
+        }
+        try {
+            synchronized(engineLock) {
+                ensureInitialized(context.applicationContext)
+                cueQueue.addLast(PendingUtterance(text, duck, languageTag))
+                pumpCuesLocked()
+            }
+        } catch (error: RuntimeException) {
+            reportFailure(STAGE_SPEAK, error = error)
+        }
+    }
+
+    /** Drops a cue that is waiting to be spoken. The active phrase keeps playing. */
+    fun dropQueuedCue(text: String) {
+        if (text.isBlank()) {
+            return
+        }
+        synchronized(engineLock) {
+            cueQueue.removeAll { it.text == text }
+        }
+    }
+
     /** Stops any in-progress or queued utterance and releases audio focus. */
     fun stop() {
         synchronized(engineLock) {
             pending.clear()
+            cueQueue.clear()
+            cueActive = false
             try {
                 if (tts?.stop() == TextToSpeech.ERROR) {
                     reportFailure(STAGE_STOP)
@@ -95,6 +132,9 @@ object AudioAnnouncer {
                 tts = null
                 ready = false
                 appliedLanguageTag = null
+                pinnedVoice = null
+                cueActive = false
+                appContext = null
             }
         }
     }
@@ -104,6 +144,7 @@ object AudioAnnouncer {
             return
         }
         try {
+            appContext = context
             audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             tts = TextToSpeech(context) { status ->
                 synchronized(engineLock) {
@@ -117,6 +158,7 @@ object AudioAnnouncer {
                                 reportFailure(STAGE_LISTENER_REGISTRATION, code = result)
                             }
                             flushPending(context)
+                            pumpCuesLocked()
                         } else {
                             reportFailure(STAGE_INITIALIZATION, code = status)
                             pending.clear()
@@ -144,26 +186,52 @@ object AudioAnnouncer {
         }
     }
 
+    private fun pumpCuesLocked() {
+        if (cueActive) {
+            return
+        }
+        val context = appContext ?: return
+        val engine = tts
+        if (engine == null || !ready) {
+            return
+        }
+        val next = cueQueue.removeFirstOrNull() ?: return
+        cueActive = true
+        speakNow(context, engine, next.text, next.duck, next.languageTag, cue = true)
+    }
+
     private fun speakNow(
         context: Context,
         engine: TextToSpeech,
         text: String,
         duck: Boolean,
         languageTag: String,
+        cue: Boolean = false,
     ) {
-        val utteranceId = "announcement_${System.nanoTime()}"
+        val utteranceId = if (cue) {
+            "cue_${System.nanoTime()}"
+        } else {
+            "announcement_${System.nanoTime()}"
+        }
         try {
             applyLanguage(engine, languageTag)
+            pinVoice(engine)
             if (duck) {
                 registerDuckedUtterance(utteranceId)
             }
             val result = engine.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), utteranceId)
             if (result == TextToSpeech.ERROR) {
                 reportFailure(STAGE_ENQUEUE, code = result)
+                if (cue) {
+                    cueActive = false
+                }
                 releaseAudioFocus(utteranceId)
             }
         } catch (error: RuntimeException) {
             reportFailure(STAGE_ENQUEUE, error = error)
+            if (cue) {
+                cueActive = false
+            }
             releaseAudioFocus(utteranceId)
         }
     }
@@ -190,7 +258,27 @@ object AudioAnnouncer {
         } catch (error: RuntimeException) {
             reportFailure(STAGE_LANGUAGE, error = error)
         }
+        // Keep the voice setLanguage just chose. Some engines otherwise pick a
+        // different voice for a short utterance than for a longer one.
+        pinnedVoice = engine.voice?.takeIf { voice ->
+            voice.locale.language.equals(locale.language, ignoreCase = true)
+        }
         appliedLanguageTag = languageTag
+    }
+
+    private fun pinVoice(engine: TextToSpeech) {
+        val voice = pinnedVoice ?: return
+        if (engine.voice?.name == voice.name) {
+            return
+        }
+        try {
+            val result = engine.setVoice(voice)
+            if (result == TextToSpeech.ERROR) {
+                reportFailure(STAGE_VOICE, code = result)
+            }
+        } catch (error: RuntimeException) {
+            reportFailure(STAGE_VOICE, error = error)
+        }
     }
 
     private fun registerDuckedUtterance(utteranceId: String) {
@@ -280,22 +368,36 @@ object AudioAnnouncer {
         override fun onStart(utteranceId: String?) {}
 
         override fun onDone(utteranceId: String?) {
+            releaseCue(utteranceId)
             releaseAudioFocus(utteranceId)
         }
 
         @Deprecated("Deprecated in the platform API; onError(String, int) is preferred")
         override fun onError(utteranceId: String?) {
             reportFailure(STAGE_UTTERANCE)
+            releaseCue(utteranceId)
             releaseAudioFocus(utteranceId)
         }
 
         override fun onError(utteranceId: String?, errorCode: Int) {
             reportFailure(STAGE_UTTERANCE, code = errorCode)
+            releaseCue(utteranceId)
             releaseAudioFocus(utteranceId)
         }
 
         override fun onStop(utteranceId: String?, interrupted: Boolean) {
+            releaseCue(utteranceId)
             releaseAudioFocus(utteranceId)
+        }
+
+        private fun releaseCue(utteranceId: String?) {
+            if (utteranceId?.startsWith("cue_") != true) {
+                return
+            }
+            synchronized(engineLock) {
+                cueActive = false
+                pumpCuesLocked()
+            }
         }
     }
 
@@ -305,6 +407,7 @@ object AudioAnnouncer {
     private const val STAGE_SPEAK = "speak"
     private const val STAGE_ENQUEUE = "enqueue"
     private const val STAGE_LANGUAGE = "language"
+    private const val STAGE_VOICE = "voice"
     private const val STAGE_FALLBACK_LANGUAGE = "fallback_language"
     private const val STAGE_AUDIO_FOCUS_REQUEST = "audio_focus_request"
     private const val STAGE_AUDIO_FOCUS_RELEASE = "audio_focus_release"
