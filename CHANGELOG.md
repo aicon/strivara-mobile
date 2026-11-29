@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-11-29
+
+### Changed
+
+- Version name is `1.0.4`. The Android version code is `10012` (`v1.0.4+10012`), so this signed APK installs over the published `1.0.3` (`10011`).
+- A heart-rate alert speaks once when the rate stays back at or below the limit for the same hold, and it can then arm again.
+- A connected strap with no positive reading is not a disconnect. The first missing reading waits 10 seconds. A later dropout waits 3 seconds, then speaks once. A reading above zero drops that phrase if it has not started yet.
+- Android keeps the voice chosen for the first phrase, so a short cue and a longer one use the same voice.
+
 ## [1.0.3] - 2026-11-29
 
 ### Changed
