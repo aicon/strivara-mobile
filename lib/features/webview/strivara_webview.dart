@@ -72,6 +72,7 @@ class StrivaraWebViewState extends State<StrivaraWebView> {
   Uri? _lastGoodUrl;
   StreamSubscription<bool>? _onlineSub;
   var _autoRetryScheduled = false;
+  var _documentCommitted = false;
 
   UnmodifiableListView<UserScript> get _userScripts => UnmodifiableListView([
         UserScript(
@@ -276,30 +277,16 @@ class StrivaraWebViewState extends State<StrivaraWebView> {
     }
   }
 
-  /// Live WebView URL, or `null` when still unset / about:blank / data:.
-  Future<Uri?> _liveHttpUrl() async {
-    final current = await _controller?.getUrl();
-    if (current == null) return null;
-    final uri = Uri.tryParse(current.toString());
-    if (uri == null) return null;
-    final scheme = uri.scheme.toLowerCase();
-    if (scheme == 'about' || scheme == 'data' || scheme.isEmpty) {
-      return null;
-    }
-    return uri;
-  }
-
-  /// Origin check for bridge calls.
-  ///
-  /// During SPA boot `restoreSession` may call the bridge while Chromium still
-  /// reports `about:blank`. In that window we trust [widget.rootUrl] when it
-  /// matches [expected]; a later navigation to a foreign origin is rejected.
+  /// Origin check for bridge calls. See [WebViewOriginPolicy.trustedForBridge].
   Future<bool> _urlTrustedFor(Uri expected) async {
-    final live = await _liveHttpUrl();
-    if (live != null) {
-      return WebViewOriginPolicy.sameOrigin(live, expected);
-    }
-    return WebViewOriginPolicy.sameOrigin(widget.rootUrl, expected);
+    final current = await _controller?.getUrl();
+    final live = current == null ? null : Uri.tryParse(current.toString());
+    return WebViewOriginPolicy.trustedForBridge(
+      liveUrl: live,
+      expected: expected,
+      configuredRoot: widget.rootUrl,
+      documentCommitted: _documentCommitted,
+    );
   }
 
   Future<bool> _isTrustedSessionOrigin(
@@ -404,12 +391,14 @@ class StrivaraWebViewState extends State<StrivaraWebView> {
 
   Future<void> _onDownloadStart(DownloadStartRequest request) async {
     final url = request.url.toString();
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    final parsed = Uri.tryParse(url);
+    if (parsed == null || !_policy.allowsHttpDownload(parsed)) {
       return;
     }
     try {
       await _downloads.enqueueHttp(
         url: url,
+        allowedOrigin: widget.rootUrl,
         userAgent: request.userAgent,
         contentDisposition: request.contentDisposition,
         mimeType: request.mimeType,
@@ -469,6 +458,10 @@ class StrivaraWebViewState extends State<StrivaraWebView> {
     await controller.evaluateJavascript(source: webViewBlobDownloadScript);
 
     final parsed = url != null ? Uri.tryParse(url.toString()) : null;
+    if (parsed != null &&
+        (parsed.isScheme('http') || parsed.isScheme('https'))) {
+      _documentCommitted = true;
+    }
     final good = parsed != null &&
         (parsed.isScheme('http') || parsed.isScheme('https')) &&
         WebViewOriginPolicy.sameOrigin(parsed, widget.rootUrl);
@@ -531,6 +524,9 @@ class StrivaraWebViewState extends State<StrivaraWebView> {
                   useWideViewPort: true,
                   loadWithOverviewMode: true,
                   allowFileAccess: false,
+                  // File chooser results are content:// URIs. The WebView has
+                  // to read those for <input type="file">, so content access
+                  // stays on.
                   allowContentAccess: true,
                   thirdPartyCookiesEnabled: true,
                   useOnDownloadStart: true,

@@ -28,7 +28,7 @@ What did you expect to happen?
 
 ## Screenshots, logs or files
 
-If applicable, add screenshots, the local diagnostics report from **Settings > Diagnostics**, the device model, OS version, app version, and relevant Flutter, Xcode, or Android logs. Do not upload sensitive information; send it to [joao@strivara.com](mailto:joao@strivara.com) instead.
+If applicable, add screenshots, the local diagnostics report from **Settings > Diagnostics**, the device model, OS version, app version, and relevant Flutter, Xcode, or Android logs. Do not upload sensitive information; send it to [aicon@776515.xyz](mailto:aicon@776515.xyz) instead.
 
 ## Additional Context
 

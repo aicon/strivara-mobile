@@ -43,8 +43,17 @@ class WebViewDownloadChannel(
         when (call.method) {
             METHOD_ENQUEUE_HTTP -> {
                 val url = call.argument<String>("url")
+                val allowedOrigin = call.argument<String>("allowedOrigin")
                 if (url.isNullOrBlank()) {
                     result.error("invalid_args", "url required", null)
+                    return
+                }
+                if (!sameServerOrigin(url, allowedOrigin)) {
+                    result.error(
+                        "origin_rejected",
+                        "download url is outside the configured server",
+                        null,
+                    )
                     return
                 }
                 try {
@@ -155,6 +164,26 @@ class WebViewDownloadChannel(
         private const val CHANNEL_NAME = "strivara/webview_downloads"
         private const val METHOD_ENQUEUE_HTTP = "enqueueHttp"
         private const val METHOD_SAVE_BYTES = "saveBytes"
+
+        private fun sameServerOrigin(url: String, allowedOrigin: String?): Boolean {
+            if (allowedOrigin.isNullOrBlank()) return false
+            val request = Uri.parse(url)
+            val allowed = Uri.parse(allowedOrigin)
+            val requestScheme = request.scheme?.lowercase() ?: return false
+            val allowedScheme = allowed.scheme?.lowercase() ?: return false
+            if (requestScheme != "http" && requestScheme != "https") return false
+            if (requestScheme != allowedScheme) return false
+            val requestHost = request.host?.lowercase() ?: return false
+            val allowedHost = allowed.host?.lowercase() ?: return false
+            if (requestHost != allowedHost) return false
+            return effectivePort(request, requestScheme) ==
+                effectivePort(allowed, allowedScheme)
+        }
+
+        private fun effectivePort(uri: Uri, scheme: String): Int {
+            if (uri.port != -1) return uri.port
+            return if (scheme == "https") 443 else 80
+        }
 
         private fun safeDownloadName(raw: String?): String {
             val base = raw.orEmpty()

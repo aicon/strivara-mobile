@@ -1,3 +1,4 @@
+import 'package:strivara/features/webview/webview_download_service.dart';
 import 'package:strivara/features/webview/webview_origin_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,5 +42,82 @@ void main() {
         WebViewNavigationDecision.allowInWebView,
       );
     });
+
+    test('data URLs are blocked', () {
+      expect(
+        policy.decide(Uri.parse('data:text/html,hi')),
+        WebViewNavigationDecision.block,
+      );
+    });
+
+    test('downloads stay on the configured server', () {
+      expect(
+        policy.allowsHttpDownload(
+          Uri.parse('https://strivara.example/api/v1/activities/1/download'),
+        ),
+        isTrue,
+      );
+      expect(
+        policy.allowsHttpDownload(Uri.parse('https://files.example/a.gpx')),
+        isFalse,
+      );
+      expect(
+        policy.allowsHttpDownload(Uri.parse('data:text/plain,hi')),
+        isFalse,
+      );
+    });
+
+    test('bridge trust rejects data and late about:blank', () {
+      final root = WebViewOriginPolicy.rootUriFromServerUrl(
+        'https://strivara.example',
+      );
+      expect(
+        WebViewOriginPolicy.trustedForBridge(
+          liveUrl: Uri.parse('about:blank'),
+          expected: root,
+          configuredRoot: root,
+          documentCommitted: false,
+        ),
+        isTrue,
+      );
+      expect(
+        WebViewOriginPolicy.trustedForBridge(
+          liveUrl: Uri.parse('about:blank'),
+          expected: root,
+          configuredRoot: root,
+          documentCommitted: true,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewOriginPolicy.trustedForBridge(
+          liveUrl: Uri.parse('data:text/html,x'),
+          expected: root,
+          configuredRoot: root,
+          documentCommitted: false,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewOriginPolicy.trustedForBridge(
+          liveUrl: Uri.parse('https://strivara.example/app'),
+          expected: root,
+          configuredRoot: root,
+          documentCommitted: true,
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  test('enqueueHttp refuses a foreign origin before native download', () {
+    final service = WebViewDownloadService();
+    expect(
+      () => service.enqueueHttp(
+        url: 'https://files.example/a.gpx',
+        allowedOrigin: Uri.parse('https://strivara.example/'),
+      ),
+      throwsA(isA<StateError>()),
+    );
   });
 }

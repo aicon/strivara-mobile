@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import com.aicon.strivara.auth.SessionBackupCipherChannel
 import com.aicon.strivara.activity.ActivityRecorderChannel
 import com.aicon.strivara.webview.WebViewDownloadChannel
 import com.aicon.strivara.widget.HomeWidgetChannel
@@ -26,6 +27,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var webViewDownloadChannel: WebViewDownloadChannel? = null
     private var healthSettingsChannel: HealthSettingsChannel? = null
     private var healthConnectWriteChannel: HealthConnectWriteChannel? = null
+    private var sessionBackupCipherChannel: SessionBackupCipherChannel? = null
     private val locationPermissionChannel = LocationPermissionChannel()
 
     private val basePermissionLauncher =
@@ -72,6 +74,9 @@ class MainActivity : FlutterFragmentActivity() {
         healthConnectWriteChannel = HealthConnectWriteChannel(applicationContext).also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
+        sessionBackupCipherChannel = SessionBackupCipherChannel().also {
+            it.register(flutterEngine.dartExecutor.binaryMessenger)
+        }
         locationPermissionChannel.register(flutterEngine.dartExecutor.binaryMessenger)
         HomeWidgetChannel.register(
             applicationContext,
@@ -90,6 +95,8 @@ class MainActivity : FlutterFragmentActivity() {
         healthSettingsChannel = null
         healthConnectWriteChannel?.unregister()
         healthConnectWriteChannel = null
+        sessionBackupCipherChannel?.unregister()
+        sessionBackupCipherChannel = null
         locationPermissionChannel.unregister()
         HomeWidgetChannel.unregister()
         super.cleanUpFlutterEngine(flutterEngine)

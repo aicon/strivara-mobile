@@ -68,6 +68,8 @@ build/
 **/ios/Pods/
 *.mobileprovision
 *.p12
+*.pem
+*.key
 *.cer
 
 # Environment files with secrets

@@ -319,6 +319,32 @@ void main() {
       expect(tabs.index, 1);
     });
 
+    test('widget background open switches to the map tab', () async {
+      await widgetController.start();
+      expect(tabs.index, 0);
+
+      await widgetController.handleDeepLink(
+        Uri.parse('strivara-mobile://widget?action=open'),
+      );
+      await pumpEventQueue();
+
+      expect(tabs.index, 1);
+      expect(recording.state.status, isNot(ActivityRecordingStatus.recording));
+      expect(recording.state.status, isNot(ActivityRecordingStatus.paused));
+    });
+
+    test('unknown widget actions are ignored', () async {
+      await widgetController.start();
+      await widgetController.handleDeepLink(
+        Uri.parse('strivara-mobile://widget?action=stop'),
+      );
+      await pumpEventQueue();
+
+      expect(tabs.index, 0);
+      expect(recording.state.status, isNot(ActivityRecordingStatus.recording));
+      expect(recording.state.status, isNot(ActivityRecordingStatus.paused));
+    });
+
     test('stale refresh does not overwrite a newer snapshot', () async {
       final gated = _GatedConfiguredTypesPlatform()
         ..configured[1] = ActivityType.ride.id;

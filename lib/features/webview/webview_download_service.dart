@@ -1,3 +1,4 @@
+import 'package:strivara/features/webview/webview_origin_policy.dart';
 import 'package:flutter/services.dart';
 
 /// Native download helper for the Strivara WebView tab.
@@ -15,12 +16,19 @@ class WebViewDownloadService {
 
   Future<String> enqueueHttp({
     required String url,
+    required Uri allowedOrigin,
     String? userAgent,
     String? contentDisposition,
     String? mimeType,
   }) async {
+    final parsed = Uri.tryParse(url);
+    if (parsed == null ||
+        !WebViewOriginPolicy(allowedOrigin).allowsHttpDownload(parsed)) {
+      throw StateError('Download URL is outside the configured server origin');
+    }
     final name = await _channel.invokeMethod<String>('enqueueHttp', {
       'url': url,
+      'allowedOrigin': allowedOrigin.toString(),
       'userAgent': userAgent,
       'contentDisposition': contentDisposition,
       'mimeType': mimeType,

@@ -1,0 +1,12 @@
+title = "Strivara Mobile"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders and fixtures, not live credentials."
+paths = [
+  '''android/key.properties.example''',
+  '''test/''',
+  '''CHANGELOG.md''',
+]

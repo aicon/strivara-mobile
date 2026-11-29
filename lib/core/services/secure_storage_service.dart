@@ -1,5 +1,6 @@
 import 'package:strivara/core/models/app_exception.dart';
 import 'package:strivara/core/services/app_preferences_store.dart';
+import 'package:strivara/core/services/session_backup_cipher.dart';
 import 'package:strivara/core/utils/json_parsing.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -7,8 +8,11 @@ class SecureStorageService {
   SecureStorageService({
     FlutterSecureStorage? storage,
     AppPreferencesStore? preferences,
+    SessionBackupCipher? sessionBackupCipher,
   }) : _storage = storage ?? _defaultStorage(),
-       _preferences = preferences ?? AppPreferencesStore();
+       _preferences = preferences ?? AppPreferencesStore(),
+       _sessionBackupCipher =
+           sessionBackupCipher ?? AndroidKeystoreSessionBackupCipher();
 
   final FlutterSecureStorage _storage;
 
@@ -17,9 +21,14 @@ class SecureStorageService {
   /// Tokens live primarily in Keystore. Xiaomi (and similar) process killers
   /// leave app data intact but Keystore reads often return empty/throw right
   /// after cold start — that looked like "logged out" and blocked uploads.
-  /// The prefs backup is the recovery copy; the presence flag still only means
-  /// "worth re-reading", never "logged in" by itself.
+  /// The prefs backup is the recovery copy, sealed with a separate Android
+  /// Keystore AES-GCM key. A transient cipher failure is retried and does not
+  /// delete the ciphertext. A pre-seal JSON backup is still accepted and
+  /// rewritten once encryption succeeds. The presence flag still only means
+  /// "worth re-reading", never "logged in" by itself. `server_url` stays
+  /// readable.
   final AppPreferencesStore _preferences;
+  final SessionBackupCipher _sessionBackupCipher;
 
   /// Builds the production [FlutterSecureStorage] with hardened platform
   /// options rather than relying on package defaults (which can shift between
@@ -284,12 +293,13 @@ class SecureStorageService {
     }
     var backupOk = false;
     try {
-      await _preferences.write(key: _authSessionBackupKey, value: session);
+      final sealed = await _sessionBackupCipher.encrypt(session);
+      await _preferences.write(key: _authSessionBackupKey, value: sealed);
       // Verify round-trip — a no-op prefs backend must not count as durable.
-      backupOk =
-          await _preferences.read(key: _authSessionBackupKey) == session;
+      backupOk = await _preferences.read(key: _authSessionBackupKey) == sealed;
     } catch (_) {
-      // Prefs channel missing (unit tests) or disk error.
+      // Prefs channel missing, or the Keystore seal is briefly unavailable.
+      // Leave any previous backup in place.
     }
     if (keystoreError != null && !backupOk) {
       // Neither store accepted the session — let AuthSessionStore reset Keystore.
@@ -316,24 +326,55 @@ class SecureStorageService {
   }
 
   Future<bool> _hasSessionBackup() async {
-    final backup = await _readSessionBackup();
-    return backup != null && backup.isNotEmpty;
+    try {
+      final raw = await _preferences.read(key: _authSessionBackupKey);
+      return raw != null && raw.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
   }
 
+  /// Opens the prefs backup. A sealed value is decrypted with Keystore retries.
+  /// A legacy plaintext JSON value is returned as-is and resealed when the
+  /// cipher is available. Decrypt failure throws and leaves the stored value
+  /// untouched.
   Future<String?> _readSessionBackup() async {
+    final String? raw;
     try {
-      return await _preferences.read(key: _authSessionBackupKey);
+      raw = await _preferences.read(key: _authSessionBackupKey);
     } catch (_) {
       return null;
     }
+    if (raw == null || raw.isEmpty) return null;
+    if (isLegacyPlainSessionBackup(raw)) {
+      try {
+        await _writeSessionBackup(raw);
+      } catch (_) {
+        // Keep the plaintext copy until a later read can seal it.
+      }
+      return raw;
+    }
+
+    Object? lastError;
+    for (var attempt = 0; attempt < _keystoreReadAttempts; attempt++) {
+      if (attempt > 0) {
+        await Future<void>.delayed(
+          Duration(milliseconds: _keystoreRetryBaseMs * attempt),
+        );
+      }
+      try {
+        return await _sessionBackupCipher.decrypt(raw);
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError ??
+        SessionBackupCipherException('Session backup could not be opened');
   }
 
   Future<void> _writeSessionBackup(String session) async {
-    try {
-      await _preferences.write(key: _authSessionBackupKey, value: session);
-    } catch (_) {
-      // Prefs unavailable (tests without a platform channel, or disk error).
-    }
+    final sealed = await _sessionBackupCipher.encrypt(session);
+    await _preferences.write(key: _authSessionBackupKey, value: sealed);
   }
 
   /// Purges the individual credential keys written by app versions before the

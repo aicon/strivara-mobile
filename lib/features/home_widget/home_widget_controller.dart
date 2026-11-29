@@ -257,6 +257,10 @@ class HomeWidgetController {
       return;
     }
     final action = uri.queryParameters['action'] ?? '';
+    const allowed = {'start', 'pause', 'resume', 'finish', 'open'};
+    if (!allowed.contains(action)) {
+      return;
+    }
     final typeId =
         int.tryParse(uri.queryParameters['typeId'] ?? '') ??
         (await _platform.readConfiguredTypes()).values.firstOrNull ??
@@ -280,8 +284,6 @@ class HomeWidgetController {
         break;
       case 'open':
         _tabs.goToMap();
-        break;
-      default:
         break;
     }
     await refresh();

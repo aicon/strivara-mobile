@@ -1,6 +1,7 @@
 import 'package:strivara/core/models/app_exception.dart';
 import 'package:strivara/core/services/app_preferences_store.dart';
 import 'package:strivara/core/services/secure_storage_service.dart';
+import 'package:strivara/core/services/session_backup_cipher.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -323,6 +324,61 @@ void main() {
         expect(await storage.getAuthSession(), '{"accessToken":"from-backup"}');
       });
 
+      test('seals the session backup and still restores it', () async {
+        FlutterSecureStorage.setMockInitialValues(<String, String>{});
+        final backend = _MemoryBackend();
+        final cipher = _SealingCipher();
+        final storage = SecureStorageService(
+          preferences: AppPreferencesStore(backend: backend),
+          sessionBackupCipher: cipher,
+        );
+
+        await storage.setAuthSession('{"accessToken":"a1"}');
+        final stored = await backend.read('auth_session_v2_backup');
+        expect(stored, startsWith('enc1:'));
+        expect(stored, isNot('{"accessToken":"a1"}'));
+
+        FlutterSecureStorage.setMockInitialValues(<String, String>{});
+        final afterKill = SecureStorageService(
+          preferences: AppPreferencesStore(backend: backend),
+          sessionBackupCipher: cipher,
+        );
+        expect(await afterKill.getAuthSession(), '{"accessToken":"a1"}');
+      });
+
+      test('migrates a legacy plaintext session backup without dropping it', () async {
+        final backend = _MemoryBackend();
+        await backend.write('auth_session_v2_backup', '{"accessToken":"legacy"}');
+        final cipher = _SealingCipher();
+        final storage = SecureStorageService(
+          storage: _ThrowingStorage(),
+          preferences: AppPreferencesStore(backend: backend),
+          sessionBackupCipher: cipher,
+        );
+
+        expect(await storage.getAuthSession(), '{"accessToken":"legacy"}');
+        expect(
+          await backend.read('auth_session_v2_backup'),
+          'enc1:{"accessToken":"legacy"}',
+        );
+      });
+
+      test('keeps a sealed backup when the Keystore seal cannot be opened', () async {
+        final backend = _MemoryBackend();
+        await backend.write('auth_session_v2_backup', 'enc1:sealed-session');
+        final storage = SecureStorageService(
+          storage: _ThrowingStorage(),
+          preferences: AppPreferencesStore(backend: backend),
+          sessionBackupCipher: _SealingCipher()..decryptFailures = 5,
+        );
+
+        await expectLater(
+          storage.getAuthSession(),
+          throwsA(isA<SessionBackupCipherException>()),
+        );
+        expect(await backend.read('auth_session_v2_backup'), 'enc1:sealed-session');
+      });
+
       test('clearAuthTokens removes the session backup', () async {
         FlutterSecureStorage.setMockInitialValues(<String, String>{});
         final backend = _MemoryBackend();
@@ -424,6 +480,25 @@ void main() {
       );
     });
   });
+}
+
+class _SealingCipher implements SessionBackupCipher {
+  int decryptFailures = 0;
+
+  @override
+  Future<String> encrypt(String plaintext) async => 'enc1:$plaintext';
+
+  @override
+  Future<String> decrypt(String payload) async {
+    if (decryptFailures > 0) {
+      decryptFailures -= 1;
+      throw SessionBackupCipherException('keystore busy');
+    }
+    if (!payload.startsWith('enc1:')) {
+      throw SessionBackupCipherException('not sealed');
+    }
+    return payload.substring('enc1:'.length);
+  }
 }
 
 class _MemoryBackend implements AppPreferencesBackend {

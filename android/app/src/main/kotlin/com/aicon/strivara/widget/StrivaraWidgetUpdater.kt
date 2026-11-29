@@ -9,11 +9,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
-import com.aicon.strivara.MainActivity
 import com.aicon.strivara.R
 import org.json.JSONArray
 import org.json.JSONObject
@@ -95,7 +93,7 @@ object StrivaraWidgetUpdater {
 
         views.setOnClickPendingIntent(
             R.id.widget_root,
-            openAppIntent(context, appWidgetId, "open"),
+            actionIntent(context, appWidgetId, "open"),
         )
         views.setOnClickPendingIntent(
             R.id.widget_start_button,
@@ -198,7 +196,7 @@ object StrivaraWidgetUpdater {
         )
         views.setOnClickPendingIntent(
             R.id.widget_root,
-            openAppIntent(context, appWidgetId, "open"),
+            actionIntent(context, appWidgetId, "open"),
         )
         return views
     }
@@ -292,37 +290,18 @@ object StrivaraWidgetUpdater {
         action: String,
         typeId: String? = null,
     ): PendingIntent {
-        val intent = Intent(context, StrivaraRecordingWidgetProvider::class.java).apply {
-            this.action = StrivaraRecordingWidgetProvider.ACTION_WIDGET_COMMAND
+        val intent = Intent(context, StrivaraWidgetCommandReceiver::class.java).apply {
+            this.action = StrivaraWidgetCommandReceiver.ACTION_WIDGET_COMMAND
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-            putExtra(StrivaraRecordingWidgetProvider.EXTRA_WIDGET_ACTION, action)
+            putExtra(StrivaraWidgetCommandReceiver.EXTRA_WIDGET_ACTION, action)
             if (!typeId.isNullOrBlank()) {
-                putExtra(StrivaraRecordingWidgetProvider.EXTRA_ACTIVITY_TYPE_ID, typeId)
+                putExtra(StrivaraWidgetCommandReceiver.EXTRA_ACTIVITY_TYPE_ID, typeId)
             }
         }
         val requestCode = (appWidgetId * 31) + action.hashCode()
         return PendingIntent.getBroadcast(
             context,
             requestCode,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-    }
-
-    private fun openAppIntent(
-        context: Context,
-        appWidgetId: Int,
-        action: String,
-    ): PendingIntent {
-        val uri = Uri.parse("strivara-mobile://widget?action=$action&widgetId=$appWidgetId")
-        val intent = Intent(context, MainActivity::class.java).apply {
-            this.action = Intent.ACTION_VIEW
-            data = uri
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
-        return PendingIntent.getActivity(
-            context,
-            appWidgetId + 1000,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

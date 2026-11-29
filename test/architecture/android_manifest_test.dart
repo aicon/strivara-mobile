@@ -151,6 +151,7 @@ void main() {
       expect(rules, contains('path="strivara_private"'));
       expect(rules, contains('path="activity.db"'));
       expect(rules, contains('path="health_import.db"'));
+      expect(rules, contains('path="FlutterSharedPreferences.xml"'));
       expect(rules, contains('path="FlutterSecureStorage.xml"'));
       expect(rules, contains('path="FlutterSecureKeyStorage.xml"'));
       expect(rules, contains('path="FlutterSecureStorageConfiguration.xml"'));

@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-11-29
+
+### Changed
+
+- Version name is `1.0.3`. The Android version code is `10011` (`v1.0.3+10011`), so this signed APK installs over the published `1.0.2` (`10009`) and the local `1.0.2.01` sideload (`10010`).
+- The Android session recovery copy is sealed with a Keystore AES-GCM key. A plaintext copy from an older install is read once and then resealed. The server address stays readable. Cloud backup and device transfer exclude the preferences file that holds the copy.
+- The home WebView blocks `data:` pages. A webview ticket is not issued for a `data:` URL, and `about:blank` is trusted only before the first committed page.
+- File downloads from the WebView start only for the configured server origin.
+- Widget buttons and the widget background use an explicit pending intent to a component that other apps cannot start. Tapping the widget background still opens the Map tab. The browsable `strivara-mobile://widget` link is removed.
+- Vulnerability reports go through GitHub private vulnerability reporting. The code of conduct and the bug-report template use aicon@776515.xyz.
+- There is no separate contributor license agreement. Contributions stay under AGPL-3.0.
+
+### Added
+
+- Weekly Dependabot updates for Dart, Gradle, and GitHub Actions.
+- A gitleaks scan on pushes to `main` and `dev`, and on pull requests.
+
 ## [1.0.2] - 2026-11-28
 
 ### Changed

@@ -37,6 +37,37 @@ class WebViewOriginPolicy {
     return uri.port;
   }
 
+  /// HTTP(S) download that stays on the configured server.
+  ///
+  /// Activity-file downloads are served by that same origin. There is no
+  /// server path that hands the WebView a foreign file URL.
+  bool allowsHttpDownload(Uri request) {
+    final scheme = request.scheme.toLowerCase();
+    if (scheme != 'http' && scheme != 'https') return false;
+    return sameOrigin(request, allowedOrigin);
+  }
+
+  /// Whether a JavaScript bridge call may run for [liveUrl].
+  ///
+  /// `data:` is never trusted. `about:blank` (or a missing URL) is trusted
+  /// only before the first committed http(s) document, and only as the
+  /// configured root. After that document commits, a blank URL is rejected.
+  static bool trustedForBridge({
+    required Uri? liveUrl,
+    required Uri expected,
+    required Uri configuredRoot,
+    required bool documentCommitted,
+  }) {
+    final scheme = liveUrl?.scheme.toLowerCase();
+    if (scheme == 'data') return false;
+    if (liveUrl == null || scheme == null || scheme.isEmpty || scheme == 'about') {
+      if (documentCommitted) return false;
+      return sameOrigin(configuredRoot, expected);
+    }
+    if (scheme != 'http' && scheme != 'https') return false;
+    return sameOrigin(liveUrl, expected);
+  }
+
   WebViewNavigationDecision decide(Uri request) {
     final scheme = request.scheme.toLowerCase();
     if (scheme == 'http' || scheme == 'https') {
@@ -45,9 +76,13 @@ class WebViewOriginPolicy {
       }
       return WebViewNavigationDecision.openExternal;
     }
-    // about:blank and similar stay inside.
-    if (scheme == 'about' || scheme == 'data') {
+    // about:blank is the initial document. data: documents are never loaded:
+    // they would inherit the native ticket bridge.
+    if (scheme == 'about') {
       return WebViewNavigationDecision.allowInWebView;
+    }
+    if (scheme == 'data') {
+      return WebViewNavigationDecision.block;
     }
     // Custom schemes (mailto, tel, strivara-mobile, …): try external.
     if (scheme.isNotEmpty) {
