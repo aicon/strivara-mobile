@@ -60,10 +60,15 @@ object StrivaraWidgetUpdater {
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.strivara_widget_idle)
         val typeId = StrivaraWidgetStore.getConfiguredType(context, appWidgetId)
-        val typeName = snapshot?.optString("activityTypeLabel")
+        val ownName = catalogName(context, typeId)
+        val sessionLabel = snapshot?.optString("activityTypeLabel")
             ?.takeIf { it.isNotBlank() }
-            ?: typeId
-            ?: "Activity"
+        val showingSession = snapshot?.optBoolean("bindsSessionType", false) == true
+        val typeName = if (showingSession) {
+            sessionLabel ?: ownName ?: typeId ?: "Activity"
+        } else {
+            ownName ?: sessionLabel ?: typeId ?: "Activity"
+        }
         val totalLabel = snapshot?.optString("weeklyDistanceLabel")
             ?.takeIf { it.isNotBlank() }
             ?: "0.0 km"
@@ -246,6 +251,14 @@ object StrivaraWidgetUpdater {
             }
             views.setTextColor(labelId, color)
         }
+    }
+
+    private fun catalogName(context: Context, typeId: String?): String? {
+        if (typeId.isNullOrBlank()) return null
+        return StrivaraWidgetStore.readEnabledTypesCatalog(context)
+            .firstOrNull { it.id == typeId }
+            ?.name
+            ?.takeIf { it.isNotBlank() }
     }
 
     /** Splits `"12.3 km"` / `"2.8 km/h"` into value + unit for Strava-style typography. */

@@ -459,6 +459,7 @@ class _MapScreenState extends State<MapScreen>
             onDelete: _deleteCompletedActivity,
             onViewHistory: _openActivityHistory,
             onOpenLocationSettings: _activityController.openLocationSettings,
+            hideUploadProgress: _activityController.quietUploadUi,
           ),
         ],
       ),

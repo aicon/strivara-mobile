@@ -112,7 +112,20 @@ void main() {
       expect(platform.lastSnapshot, isNotNull);
       expect(platform.lastSnapshot!.mode, HomeWidgetMode.idle);
       expect(platform.lastSnapshot!.activityTypeId, ActivityType.ride.id);
+      expect(platform.lastSnapshot!.bindsSessionType, isFalse);
       expect(platform.catalog, isNotEmpty);
+    });
+
+    test('a live walk stays a walk even when the widget binding is ride', () async {
+      platform.configured[1] = ActivityType.ride.id;
+      await widgetController.start();
+      await recording.start(ActivityType.walk);
+      await _settleWidget(widgetController);
+
+      expect(recording.state.activityType, ActivityType.walk);
+      expect(platform.lastSnapshot!.activityTypeId, ActivityType.walk.id);
+      expect(platform.lastSnapshot!.bindsSessionType, isTrue);
+      expect(platform.lastSnapshot!.mode, HomeWidgetMode.recording);
     });
 
     test(

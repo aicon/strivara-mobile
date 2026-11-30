@@ -28,6 +28,23 @@ void main() {
       expect(find.text(AppLocalizationsEn().activityDeleteLocal), findsNothing);
     });
 
+    testWidgets('widget finish hides the uploading line', (tester) async {
+      await tester.pumpWidget(
+        const _TestApp(
+          child: ActivityUploadStatusPanel(
+            status: ActivityUploadStatus.uploading,
+            error: null,
+            onRetry: null,
+            onDone: null,
+            onDelete: null,
+            hideInProgress: true,
+          ),
+        ),
+      );
+
+      expect(find.text(AppLocalizationsEn().activityUploading), findsNothing);
+    });
+
     testWidgets('shows uploaded state with non-destructive done action', (
       tester,
     ) async {

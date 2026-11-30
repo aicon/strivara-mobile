@@ -28,6 +28,7 @@ class HomeWidgetSnapshot {
     required this.heartRateStale,
     required this.heartRateLabel,
     required this.gpsActive,
+    this.bindsSessionType = false,
   });
 
   final HomeWidgetMode mode;
@@ -62,6 +63,12 @@ class HomeWidgetSnapshot {
   final String heartRateLabel;
   final bool gpsActive;
 
+  /// The label is the live session type, not this widget's start binding.
+  ///
+  /// Set while a recording is active or still on the completed card, so the
+  /// idle layout does not fall back to the first configured type (ride).
+  final bool bindsSessionType;
+
   Map<String, Object?> toJson() => {
     'mode': mode.name,
     'activityTypeId': activityTypeId,
@@ -83,6 +90,7 @@ class HomeWidgetSnapshot {
     'heartRateStale': heartRateStale,
     'heartRateLabel': heartRateLabel,
     'gpsActive': gpsActive,
+    'bindsSessionType': bindsSessionType,
   };
 
   static HomeWidgetMode modeFor(ActivityRecordingState state) {

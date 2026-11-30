@@ -17,6 +17,7 @@ import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/activity/models/local_activity_record.dart';
 import 'package:strivara/features/activity/models/recorded_activity_point.dart';
 import 'package:strivara/features/activity/repositories/activity_retention_settings_repository.dart';
+import 'package:strivara/features/activity/repositories/activity_type_settings_repository.dart';
 import 'package:strivara/features/activity/repositories/active_activity_store.dart';
 import 'package:strivara/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:strivara/features/activity/repositories/file_active_activity_store.dart';
@@ -35,6 +36,40 @@ import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/in_memory_active_activity_store.dart';
 import '../../../helpers/recording_location_platform_adapter.dart';
 import '../../../helpers/sqlite_local_activity_repository.dart';
+
+class _StaleRidePreferences implements AppPreferencesBackend {
+  @override
+  Future<void> delete(String key) async {}
+
+  @override
+  Future<String?> read(String key) async {
+    if (key == 'strivara.preferences_json_migration_complete') return 'true';
+    if (key == ActivityTypeSettingsRepository.lastSelectedIdKey) {
+      return '${ActivityType.ride.id}';
+    }
+    return null;
+  }
+
+  @override
+  Future<void> write(String key, String value) async {}
+}
+
+class _HangingUploadService extends ActivityUploadService {
+  final Completer<void> gate = Completer<void>();
+  int started = 0;
+
+  @override
+  Future<LocalActivityRecord> performUploadAttempt({
+    required LocalActivityRecord record,
+    required LocalActivityRepository repository,
+    ActivityRetentionSettingsRepository? retentionRepository,
+    DateTime Function()? now,
+  }) async {
+    started++;
+    await gate.future;
+    return record;
+  }
+}
 
 class _ThrowingPreferencesBackend implements AppPreferencesBackend {
   @override
@@ -62,6 +97,27 @@ void main() {
       expect(controller.selectedActivityType, ActivityType.ride);
       expect(controller.state.status, ActivityRecordingStatus.recording);
       expect(controller.state.activityType, ActivityType.ride);
+    });
+
+    test('a stale ride preference cannot replace a chosen walk', () async {
+      final prefs = AppPreferencesStore(backend: _StaleRidePreferences());
+      final types = ActivityTypeSettingsRepository(preferences: prefs);
+      addTearDown(types.dispose);
+      final adapter = RecordingLocationPlatformAdapter();
+      final service = _recordingService(adapter: adapter);
+      final controller = ActivityRecordingController(
+        recordingService: service,
+        activityTypeSettingsRepository: types,
+      );
+      addTearDown(controller.dispose);
+
+      controller.selectActivityType(ActivityType.walk);
+      await controller.restoreSelectedActivityType();
+      await controller.start(ActivityType.walk);
+      await pumpEventQueue();
+
+      expect(controller.selectedActivityType, ActivityType.walk);
+      expect(controller.state.activityType, ActivityType.walk);
     });
 
     test('concurrent start calls share one in-flight start', () async {
@@ -399,6 +455,58 @@ void main() {
         expect(records, hasLength(1));
         expect(records.single.id, 'local_complete');
         expect(await repository.hasGpx(records.single), isTrue);
+      },
+    );
+
+    test(
+      'widget finish leaves the summary card and can start again while upload continues',
+      () async {
+        final adapter = RecordingLocationPlatformAdapter();
+        final tempDirectory = await Directory.systemTemp.createTemp(
+          'strivara_widget_finish_',
+        );
+        final store = createTestActivityStore(tempDirectory);
+        addTearDown(() async {
+          await store.close();
+          tempDirectory.deleteSync(recursive: true);
+        });
+        final repository = LocalActivityRepository(
+          supportDirectoryProvider: () async => tempDirectory,
+          store: store,
+        );
+        final upload = _HangingUploadService();
+        addTearDown(() {
+          if (!upload.gate.isCompleted) upload.gate.complete();
+        });
+        final service = _recordingService(adapter: adapter);
+        final controller = ActivityRecordingController(
+          recordingService: service,
+          localActivityRepository: repository,
+          uploadService: upload,
+          localActivityIdProvider: () => 'widget_finish',
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start(ActivityType.walk);
+        adapter.addPosition(recordingPosition(latitude: 41.1, longitude: -8.6));
+        await pumpEventQueue();
+        await controller.stop(quietUploadUi: true);
+
+        expect(controller.state.status, ActivityRecordingStatus.idle);
+        expect(controller.quietUploadUi, isFalse);
+        expect(upload.started, 1);
+        final records = await repository.list();
+        expect(records, hasLength(1));
+        expect(records.single.activityType, ActivityType.walk);
+
+        await controller.start(ActivityType.walk);
+        await pumpEventQueue();
+        expect(controller.state.status, ActivityRecordingStatus.recording);
+        expect(controller.state.activityType, ActivityType.walk);
+
+        upload.gate.complete();
+        await pumpEventQueue();
+        expect(controller.state.status, ActivityRecordingStatus.recording);
       },
     );
 

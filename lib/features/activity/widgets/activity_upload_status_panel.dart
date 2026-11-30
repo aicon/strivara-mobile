@@ -15,6 +15,7 @@ class ActivityUploadStatusPanel extends StatelessWidget {
     required this.onDone,
     required this.onDelete,
     this.onViewHistory,
+    this.hideInProgress = false,
   });
 
   final ActivityUploadStatus status;
@@ -24,9 +25,18 @@ class ActivityUploadStatusPanel extends StatelessWidget {
   final VoidCallback? onDelete;
   final VoidCallback? onViewHistory;
 
+  /// Widget finish skips the ready/uploading lines. Failure and the uploaded
+  /// state still show, and only after the upload has actually finished.
+  final bool hideInProgress;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    if (hideInProgress &&
+        (status == ActivityUploadStatus.idle ||
+            status == ActivityUploadStatus.uploading)) {
+      return const SizedBox.shrink();
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,

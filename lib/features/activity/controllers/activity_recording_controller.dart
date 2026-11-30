@@ -101,6 +101,20 @@ class ActivityRecordingController extends SafeNotifier {
 
   ActivityRecordingState _state = ActivityRecordingState();
   ActivityType _selectedActivityType = ActivityType.ride;
+
+  /// Bumps when the user or a start picks a type, so a late preference
+  /// restore cannot replace that choice with the first enabled type.
+  int _selectionEpoch = 0;
+
+  /// The picker or a start already chose a type in this process.
+  ///
+  /// A restore that began after that choice can still read the previous
+  /// saved id (ride) and must not write it back over the choice.
+  bool _typePinned = false;
+
+  /// Widget finish saves, then releases the summary card so another activity
+  /// can start. A map stop leaves that card up until the user dismisses it.
+  bool _quietUploadUi = false;
   String? _completedGpx;
   String? _completedLocalActivityId;
   LocalActivityRecord? _completedLocalActivityRecord;
@@ -121,6 +135,9 @@ class ActivityRecordingController extends SafeNotifier {
   String? get completedLocalActivityId => _completedLocalActivityId;
 
   ActivityUploadStatus get uploadStatus => _uploadStatus;
+
+  /// True while a widget finish is saving and has not yet released the card.
+  bool get quietUploadUi => _quietUploadUi;
 
   AppException? get uploadError => _uploadError;
 
@@ -176,9 +193,11 @@ class ActivityRecordingController extends SafeNotifier {
     if (_state.isActive || _state.status == ActivityRecordingStatus.stopping) {
       return;
     }
+    _typePinned = true;
     if (_selectedActivityType == type) {
       return;
     }
+    _selectionEpoch++;
     _selectedActivityType = type;
     unawaited(_persistSelectedActivityType(type));
     notify();
@@ -188,21 +207,29 @@ class ActivityRecordingController extends SafeNotifier {
   /// startup so a walk session does not silently snap back to ride.
   Future<void> restoreSelectedActivityType() async {
     final repo = _activityTypeSettingsRepository;
-    if (repo == null) return;
-    if (_state.isActive ||
-        _state.status == ActivityRecordingStatus.stopping ||
-        _state.status == ActivityRecordingStatus.completed) {
+    if (repo == null || _typePinned || _blocksTypeRestore) return;
+    final epoch = _selectionEpoch;
+    final enabled = await repo.enabledOrderedTypes();
+    if (enabled.isEmpty ||
+        _typePinned ||
+        _blocksTypeRestore ||
+        epoch != _selectionEpoch) {
       return;
     }
-    final enabled = await repo.enabledOrderedTypes();
-    if (enabled.isEmpty) return;
     final last = await repo.lastSelectedType();
+    if (_typePinned || _blocksTypeRestore || epoch != _selectionEpoch) return;
     final next = (last != null && enabled.contains(last))
         ? last
         : enabled.first;
     if (_selectedActivityType == next) return;
     _selectedActivityType = next;
     notify();
+  }
+
+  bool get _blocksTypeRestore {
+    return _state.isActive ||
+        _state.status == ActivityRecordingStatus.stopping ||
+        _state.status == ActivityRecordingStatus.completed;
   }
 
   Future<void> _persistSelectedActivityType(ActivityType type) async {
@@ -251,8 +278,12 @@ class ActivityRecordingController extends SafeNotifier {
     _completedGpx = null;
     _completedLocalActivityId = null;
     _completedLocalActivityRecord = null;
+    _quietUploadUi = false;
     _setUploadState(ActivityUploadStatus.idle);
-    selectActivityType(type);
+    _typePinned = true;
+    _selectionEpoch++;
+    _selectedActivityType = type;
+    unawaited(_persistSelectedActivityType(type));
     final localActivityId = _localActivityIdProvider();
     final profile = await _activeConnectionProfile();
     final autoPauseRepository = _autoPauseSettingsRepository;
@@ -273,7 +304,7 @@ class ActivityRecordingController extends SafeNotifier {
       }
     }
     await _recordingService.start(
-      activityType: _selectedActivityType,
+      activityType: type,
       backgroundConfig: _backgroundConfig,
       localSessionId: localActivityId,
       connectionOrigin: profile?.origin,
@@ -355,7 +386,10 @@ class ActivityRecordingController extends SafeNotifier {
     }
   }
 
-  Future<void> stop() async {
+  Future<void> stop({bool quietUploadUi = false}) async {
+    if (quietUploadUi) {
+      _quietUploadUi = true;
+    }
     await _recordingService.stop();
     final completedState = _recordingService.state;
     if (completedState.status == ActivityRecordingStatus.completed) {
@@ -398,6 +432,19 @@ class ActivityRecordingController extends SafeNotifier {
           metrics: metrics,
         ),
       );
+    }
+    if (_quietUploadUi) {
+      // The activity is already in local storage. Release the completed card
+      // now so the map and the widget can start another recording. The upload
+      // keeps the record it captured and does not need this card.
+      if (await _isUploadAuthorized()) {
+        final upload = uploadCompletedGpx();
+        await clearCompleted();
+        unawaited(upload);
+      } else {
+        await clearCompleted();
+      }
+      return;
     }
     if (await _isUploadAuthorized()) {
       unawaited(uploadCompletedGpx());
@@ -461,6 +508,7 @@ class ActivityRecordingController extends SafeNotifier {
     _completedGpx = null;
     _completedLocalActivityId = null;
     _completedLocalActivityRecord = null;
+    _quietUploadUi = false;
     _setUploadState(ActivityUploadStatus.idle);
     await _recordingService.discard();
     _setState(_recordingService.state);
@@ -470,6 +518,7 @@ class ActivityRecordingController extends SafeNotifier {
     _completedGpx = null;
     _completedLocalActivityId = null;
     _completedLocalActivityRecord = null;
+    _quietUploadUi = false;
     _setUploadState(ActivityUploadStatus.idle);
     await _recordingService.discard();
     _setState(_recordingService.state);
@@ -479,12 +528,17 @@ class ActivityRecordingController extends SafeNotifier {
     if (_uploadStatus == ActivityUploadStatus.uploading) {
       return _activeUpload ?? Future<void>.value();
     }
-    if ((_completedLocalActivityId ?? _state.localActivityId) == null ||
+    final localActivityId = _completedLocalActivityId ?? _state.localActivityId;
+    if (localActivityId == null ||
         _state.status != ActivityRecordingStatus.completed) {
       return Future<void>.value();
     }
+    final cached = _completedLocalActivityRecord;
+    final preset = cached != null && cached.id == localActivityId
+        ? cached
+        : null;
 
-    final upload = _uploadCompletedGpx();
+    final upload = _uploadCompletedGpx(presetRecord: preset);
     _activeUpload = upload.whenComplete(() => _activeUpload = null);
     return _activeUpload!;
   }
@@ -599,10 +653,10 @@ class ActivityRecordingController extends SafeNotifier {
     );
   }
 
-  Future<void> _uploadCompletedGpx() async {
+  Future<void> _uploadCompletedGpx({LocalActivityRecord? presetRecord}) async {
     _setUploadState(ActivityUploadStatus.uploading);
     try {
-      final record = await _completedRecordForUpload();
+      final record = presetRecord ?? await _completedRecordForUpload();
       final uploaded = await _uploadService.performUploadAttempt(
         record: record,
         repository: _localActivityRepository,

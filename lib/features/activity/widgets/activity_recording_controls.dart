@@ -12,6 +12,7 @@ import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/activity/repositories/activity_type_settings_repository.dart';
 import 'package:strivara/features/activity/widgets/activity_completion_summary.dart';
 import 'package:strivara/features/activity/widgets/activity_stats_display.dart';
+import 'package:strivara/features/activity/widgets/activity_type_label.dart';
 import 'package:strivara/features/activity/widgets/activity_type_picker.dart';
 import 'package:strivara/features/activity/widgets/activity_upload_status_panel.dart';
 import 'package:strivara/l10n/app_localizations.dart';
@@ -39,6 +40,7 @@ class ActivityRecordingControls extends StatelessWidget {
     this.onViewHistory,
     this.onOpenLocationSettings,
     this.trailingReservedWidth = 0,
+    this.hideUploadProgress = false,
   });
 
   final ActivityRecordingState state;
@@ -56,6 +58,7 @@ class ActivityRecordingControls extends StatelessWidget {
   final VoidCallback? onViewHistory;
   final VoidCallback? onOpenLocationSettings;
   final double trailingReservedWidth;
+  final bool hideUploadProgress;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +144,15 @@ class ActivityRecordingControls extends StatelessWidget {
                         ActivityCompletionSummary(state: state)
                       else
                         ActivityStatsDisplay(state: state),
+                      if (_showLiveActivityType) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          _liveActivityType.localizedLabel(l10n),
+                          key: const ValueKey('activityRecordingTypeLabel'),
+                          style: Theme.of(context).textTheme.titleSmall,
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                       if (state.status == ActivityRecordingStatus.paused &&
                           state.isAutoPaused) ...[
                         const SizedBox(height: 4),
@@ -166,6 +178,7 @@ class ActivityRecordingControls extends StatelessWidget {
                           onDone: onDone,
                           onDelete: onDelete,
                           onViewHistory: onViewHistory,
+                          hideInProgress: hideUploadProgress,
                         ),
                         const SizedBox(height: 8),
                       ],
@@ -201,6 +214,16 @@ class ActivityRecordingControls extends StatelessWidget {
         child: overlay,
       ),
     );
+  }
+
+  bool get _showLiveActivityType {
+    return state.status == ActivityRecordingStatus.recording ||
+        state.status == ActivityRecordingStatus.paused ||
+        state.status == ActivityRecordingStatus.stopping;
+  }
+
+  ActivityType get _liveActivityType {
+    return state.activityType ?? selectedActivityType;
   }
 
   List<Widget> _buildControls(AppLocalizations l10n) {
@@ -264,9 +287,7 @@ class ActivityRecordingControls extends StatelessWidget {
           _IdleStartControls(
             selectedActivityType: selectedActivityType,
             onActivityTypeChanged: onActivityTypeChanged,
-            onStart: onStart == null
-                ? null
-                : () => onStart!(selectedActivityType),
+            onStart: onStart,
             l10n: l10n,
           ),
         ];
@@ -319,7 +340,7 @@ class _IdleStartControls extends StatefulWidget {
 
   final ActivityType selectedActivityType;
   final ValueChanged<ActivityType>? onActivityTypeChanged;
-  final VoidCallback? onStart;
+  final ValueChanged<ActivityType>? onStart;
   final AppLocalizations l10n;
 
   @override
@@ -359,6 +380,17 @@ class _IdleStartControlsState extends State<_IdleStartControls> {
   }
 
   void _onSettingsChanged() => unawaited(_loadTypes());
+
+  /// Type the start button sends. Matches the dropdown, including the
+  /// fallback shown when the controller selection is not in the enabled list.
+  ActivityType get _startType {
+    final types = _types;
+    final selected = widget.selectedActivityType;
+    if (types == null || types.isEmpty || types.contains(selected)) {
+      return selected;
+    }
+    return types.first;
+  }
 
   Future<void> _loadTypes() async {
     final settings = _settings;
@@ -413,7 +445,9 @@ class _IdleStartControlsState extends State<_IdleStartControls> {
                 ),
                 const SizedBox(width: 8),
                 _StartActivityIconButton(
-                  onPressed: widget.onStart,
+                  onPressed: widget.onStart == null
+                      ? null
+                      : () => widget.onStart!(_startType),
                   label: widget.l10n.activityStart,
                 ),
               ],

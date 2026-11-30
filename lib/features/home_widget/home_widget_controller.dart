@@ -6,6 +6,7 @@ import 'package:strivara/core/models/measurement_system.dart';
 import 'package:strivara/core/navigation/app_tab_controller.dart';
 import 'package:strivara/core/services/auth_service.dart';
 import 'package:strivara/features/activity/controllers/activity_recording_controller.dart';
+import 'package:strivara/features/activity/models/activity_recording_state.dart';
 import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/activity/models/activity_week_summary.dart';
 import 'package:strivara/features/activity/repositories/activity_type_settings_repository.dart';
@@ -127,20 +128,30 @@ class HomeWidgetController {
     final generation = ++_refreshGeneration;
     final configured = await _platform.readConfiguredTypes();
     if (generation != _refreshGeneration) return;
-    final typeId = configured.values.isNotEmpty
-        ? configured.values.first
-        : (await _activityTypes.lastSelectedType())?.id ?? ActivityType.ride.id;
-    final type = ActivityType.fromId(typeId) ?? ActivityType.ride;
+    final state = _recording.state;
+    final configuredType = await _configuredType(configured);
+    final sessionType = state.activityType;
+    final bindsSessionType =
+        sessionType != null &&
+        state.status != ActivityRecordingStatus.idle &&
+        state.status != ActivityRecordingStatus.failed;
+    final type = bindsSessionType ? sessionType : configuredType;
     final l10n = _l10nProvider();
     final imperial = _measurement.resolve(null) == MeasurementSystem.imperial;
     final weekly = await _resolveWeeklyProgress(type);
     if (generation != _refreshGeneration) return;
-    final state = _recording.state;
-    final mode = HomeWidgetSnapshot.modeFor(state);
-    final stats = _stats.calculate(state.segments, activityType: type);
-    final lastPointAt = state.points.isEmpty
+    final live = _recording.state;
+    final liveSessionType = live.activityType;
+    final liveBindsSession =
+        liveSessionType != null &&
+        live.status != ActivityRecordingStatus.idle &&
+        live.status != ActivityRecordingStatus.failed;
+    final shownType = liveBindsSession ? liveSessionType : type;
+    final mode = HomeWidgetSnapshot.modeFor(live);
+    final stats = _stats.calculate(live.segments, activityType: shownType);
+    final lastPointAt = live.points.isEmpty
         ? null
-        : state.points.last.timestamp;
+        : live.points.last.timestamp;
     final gpsActive =
         mode != HomeWidgetMode.idle &&
         lastPointAt != null &&
@@ -160,8 +171,8 @@ class HomeWidgetController {
 
     final snapshot = HomeWidgetSnapshot(
       mode: mode,
-      activityTypeId: type.id,
-      activityTypeLabel: type.localizedLabel(l10n),
+      activityTypeId: shownType.id,
+      activityTypeLabel: shownType.localizedLabel(l10n),
       weeklyDistanceLabel: HomeWidgetSnapshot.formatDistanceMeters(
         weekly.totalDistanceMeters,
         imperial: imperial,
@@ -175,7 +186,7 @@ class HomeWidgetController {
       resumeLabel: l10n.widgetResume,
       finishLabel: l10n.widgetFinish,
       elapsedLabel: HomeWidgetSnapshot.formatElapsed(
-        state.elapsedDurationSeconds,
+        live.elapsedDurationSeconds,
       ),
       elapsedStatusLabel: mode == HomeWidgetMode.paused
           ? l10n.widgetPaused
@@ -192,6 +203,7 @@ class HomeWidgetController {
       heartRateStale: heartRateStale,
       heartRateLabel: heartRateLabel,
       gpsActive: gpsActive,
+      bindsSessionType: liveBindsSession,
     );
     if (generation != _refreshGeneration) return;
     await _platform.updateSnapshot(snapshot);
@@ -279,7 +291,7 @@ class HomeWidgetController {
         await _recording.resume();
         break;
       case 'finish':
-        await _recording.stop();
+        await _recording.stop(quietUploadUi: true);
         _tabs.goToMap();
         break;
       case 'open':
@@ -314,6 +326,13 @@ class HomeWidgetController {
     if (gattConnected && bpm != null) return '$bpm';
     if (mode == HomeWidgetMode.idle) return '';
     return '--';
+  }
+
+  Future<ActivityType> _configuredType(Map<int, int> configured) async {
+    final typeId = configured.values.isNotEmpty
+        ? configured.values.first
+        : (await _activityTypes.lastSelectedType())?.id ?? ActivityType.ride.id;
+    return ActivityType.fromId(typeId) ?? ActivityType.ride;
   }
 
   Future<void> _syncCatalog() async {

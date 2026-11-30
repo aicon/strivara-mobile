@@ -241,6 +241,14 @@ void main() {
 
       expect(find.text(AppLocalizationsEn().activityPause), findsOneWidget);
       expect(find.text(AppLocalizationsEn().activityStop), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().activityTypeRun), findsOneWidget);
+      final typeTop = tester.getTopLeft(
+        find.byKey(const ValueKey('activityRecordingTypeLabel')),
+      );
+      final pauseTop = tester.getTopLeft(
+        find.text(AppLocalizationsEn().activityPause),
+      );
+      expect(typeTop.dy, lessThan(pauseTop.dy));
     });
 
     testWidgets('shows resume and stop while paused', (tester) async {
