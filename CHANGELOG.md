@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.5] - 2026-12-01
+
+### Changed
+
+- Version name is `1.0.5`. The Android version code is `10015` (`v1.0.5+10015`), so this signed APK installs over the published `1.0.4` (`10012`) and the local `1.0.4.02` sideload (`10014`).
+- The activity type selected for a recording is the type that is saved. A stored preference no longer replaces a chosen walk with ride.
+- The map card shows the live activity type between heart rate and the pause button.
+- Finishing from the home-screen widget saves immediately and returns to the map, so the next activity can start while the upload continues. Stopping on the map still leaves the summary until it is dismissed.
+
 ## [1.0.4] - 2026-11-29
 
 ### Changed
