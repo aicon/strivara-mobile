@@ -125,7 +125,7 @@ dependencies {
     // Direct Health Connect writes (Metadata.activelyRecorded + TYPE_PHONE).
     // Same client version as the Flutter `health` 13.3.2 plugin.
     implementation("androidx.health.connect:connect-client:1.2.0-alpha02")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     // JVM unit tests for the native activity-recorder models. `org.json` is
     // pulled in as a real implementation because the android.jar on the
