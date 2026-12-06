@@ -49,7 +49,7 @@ dependencies:
   flutter_secure_storage: ^11.1.0
 
   # Map with OpenStreetMap
-  flutter_map: ^8.3.2
+  flutter_map: ^8.4.0
   latlong2: ^0.10.1
 
   # Location services
