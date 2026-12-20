@@ -120,7 +120,7 @@ dependencies {
     // Used by the native activity recorder service for notification/permission
     // helpers. Kept as an explicit dependency since plugin transitive deps are
     // not exposed to the app compile classpath.
-    implementation("androidx.core:core-ktx:1.19.0")
+    implementation("androidx.core:core-ktx:1.20.0")
 
     // Direct Health Connect writes (Metadata.activelyRecorded + TYPE_PHONE).
     // Same client version as the Flutter `health` 13.3.2 plugin.
