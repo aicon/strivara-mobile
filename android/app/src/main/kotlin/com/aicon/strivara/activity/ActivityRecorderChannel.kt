@@ -112,6 +112,7 @@ class ActivityRecorderChannel(context: Context) :
             autoPauseDelaySeconds = autoPauseDelaySeconds,
         )
         store.saveSession(session)
+        ActivityRecorderService.onSessionUpdated(session)
         AnnouncementStateData.fromStartArguments(audioAnnouncements)?.let {
             store.saveAnnouncementState(it)
         }
@@ -124,6 +125,7 @@ class ActivityRecorderChannel(context: Context) :
             // every later `start` is rejected with `invalid_state` and
             // recording stays broken until the process is restarted.
             store.clear()
+            ActivityRecorderService.onSessionUpdated(null)
             ActivityRecorderCoordinator.emitFailed(
                 ActivityRecorderCoordinator.REASON_LOCATION_STREAM_FAILED,
             )
@@ -151,6 +153,7 @@ class ActivityRecorderChannel(context: Context) :
             pausedAutomatically = false,
         )
         store.saveSession(updated)
+        ActivityRecorderService.onSessionUpdated(updated)
         ActivityRecorderService.pause(appContext)
         ActivityRecorderCoordinator.emitSession(
             ActivityRecorderCoordinator.TYPE_PAUSED,
@@ -173,6 +176,7 @@ class ActivityRecorderChannel(context: Context) :
             pausedAutomatically = false,
         )
         store.saveSession(updated)
+        ActivityRecorderService.onSessionUpdated(updated)
         ActivityRecorderService.resume(appContext)
         ActivityRecorderCoordinator.emitSession(
             ActivityRecorderCoordinator.TYPE_RESUMED,
@@ -199,6 +203,7 @@ class ActivityRecorderChannel(context: Context) :
         // status is no longer recording, so the recorder is quiesced before
         // Dart drains the store for completion.
         store.saveSession(updated)
+        ActivityRecorderService.onSessionUpdated(updated)
         ActivityRecorderService.stop(appContext)
         ActivityRecorderCoordinator.emitSession(
             ActivityRecorderCoordinator.TYPE_STOPPED,
@@ -210,6 +215,7 @@ class ActivityRecorderChannel(context: Context) :
     private fun handleDiscard(result: MethodChannel.Result) {
         ActivityRecorderService.stop(appContext)
         store.clear()
+        ActivityRecorderService.onSessionUpdated(null)
         ActivityRecorderCoordinator.emitRecoverableStateChanged(null)
         result.success(null)
     }

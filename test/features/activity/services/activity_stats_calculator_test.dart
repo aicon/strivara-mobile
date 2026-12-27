@@ -64,7 +64,7 @@ void main() {
       expect(stats.currentSpeedMetersPerSecond, 2.5);
     });
 
-    test('ignores non-monotonic timestamp pairs for duration', () {
+    test('drops non-monotonic timestamp points before computing stats', () {
       final stats = calculator.calculate(
         oneSegment([
           _point(latitude: 0, longitude: 0, seconds: 60),
@@ -73,11 +73,10 @@ void main() {
         ]),
       );
 
+      // The out-of-order point at 30s is dropped, leaving 60s -> 90s (~222.6m in 30s).
       expect(stats.distanceMeters, closeTo(222.6, 0.1));
-      expect(stats.durationSeconds, 60);
-      // The segment's first point and the backwards pair both contribute zero
-      // velocity samples, matching the uploaded GPX calculation.
-      expect(stats.averageSpeedMetersPerSecond, closeTo(0.62, 0.01));
+      expect(stats.durationSeconds, 30);
+      expect(stats.averageSpeedMetersPerSecond, closeTo(3.71, 0.05));
     });
 
     // -------------------------------------------------------------------------
@@ -518,13 +517,81 @@ void main() {
     test('uses backend ties-to-even rounding for average power', () {
       final stats = calculator.calculate(
         oneSegment([
-          _point(latitude: 0, longitude: 0, power: 200),
-          _point(latitude: 0, longitude: 0.001, power: 201),
+          _point(latitude: 0, longitude: 0, seconds: 0, power: 200),
+          _point(latitude: 0, longitude: 0.001, seconds: 60, power: 201),
         ]),
       );
 
       expect(stats.averagePowerWatts, 200);
     });
+
+    test(
+      'expires stale live speed to zero when asOf is at least 5 seconds past last point',
+      () {
+        final segments = [
+          ActivityTrackSegment(
+            points: [
+              _point(latitude: 0, longitude: 0, seconds: 0),
+              _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 2.5),
+            ],
+          ),
+        ];
+        final baseline = calculator.calculate(segments);
+        final lastTimestamp = segments.last.points.last.timestamp;
+
+        // Before the staleness threshold (and negative skew) keeps live speed.
+        expect(
+          calculator
+              .calculate(
+                segments,
+                asOf: lastTimestamp.subtract(const Duration(seconds: 2)),
+              )
+              .currentSpeedMetersPerSecond,
+          2.5,
+        );
+        expect(
+          calculator
+              .calculate(
+                segments,
+                asOf: lastTimestamp.add(const Duration(seconds: 4)),
+              )
+              .currentSpeedMetersPerSecond,
+          2.5,
+        );
+
+        // At exactly 5s and beyond, current speed expires to 0.0 without
+        // altering summary metrics.
+        for (final elapsed in [5, 40]) {
+          final stale = calculator.calculate(
+            segments,
+            asOf: lastTimestamp.add(Duration(seconds: elapsed)),
+          );
+          expect(stale.currentSpeedMetersPerSecond, 0.0);
+          expect(
+            stale.averageSpeedMetersPerSecond,
+            baseline.averageSpeedMetersPerSecond,
+          );
+          expect(
+            stale.maxSpeedMetersPerSecond,
+            baseline.maxSpeedMetersPerSecond,
+          );
+          expect(stale.distanceMeters, baseline.distanceMeters);
+          expect(stale.durationSeconds, baseline.durationSeconds);
+        }
+
+        // A trailing empty segment must not mask the previous segment's point.
+        final withEmptyTrailing = [...segments, ActivityTrackSegment()];
+        expect(
+          calculator
+              .calculate(
+                withEmptyTrailing,
+                asOf: lastTimestamp.add(const Duration(seconds: 5)),
+              )
+              .currentSpeedMetersPerSecond,
+          0.0,
+        );
+      },
+    );
   });
 }
 

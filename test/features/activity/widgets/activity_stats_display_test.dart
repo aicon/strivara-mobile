@@ -1,5 +1,6 @@
 import 'package:strivara/features/activity/models/activity_recording_state.dart';
 import 'package:strivara/features/activity/models/activity_track_point.dart';
+import 'package:strivara/features/activity/models/activity_track_segment.dart';
 import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/activity/widgets/activity_stats_display.dart';
 import 'package:strivara/core/localization/app_locales.dart';
@@ -287,6 +288,239 @@ void main() {
       expect(find.text(AppLocalizationsEn().activityStatPower), findsNothing);
       expect(find.text(AppLocalizationsEn().activityStatCadence), findsNothing);
     });
+
+    testWidgets('shows zero speed when live GPS heartbeat outlasts last point', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityStatsDisplay(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.recording,
+              lastLocationFixAt: DateTime.utc(2026).add(
+                const Duration(seconds: 70),
+              ),
+              points: [
+                _point(latitude: 0, longitude: 0, seconds: 0),
+                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 2),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('1:00'), findsOneWidget);
+      expect(find.text('111 m'), findsOneWidget);
+      expect(find.text('0.0 km/h'), findsOneWidget);
+      expect(find.text('7.2 km/h'), findsNothing);
+    });
+
+    testWidgets(
+      'shows placeholder pace when live GPS heartbeat outlasts last run point',
+      (tester) async {
+        await tester.pumpWidget(
+          _TestApp(
+            child: ActivityStatsDisplay(
+              state: ActivityRecordingState(
+                status: ActivityRecordingStatus.recording,
+                activityType: ActivityType.run,
+                lastLocationFixAt: DateTime.utc(2026).add(
+                  const Duration(seconds: 70),
+                ),
+                points: [
+                  _point(latitude: 0, longitude: 0, seconds: 0),
+                  _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 2),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text(AppLocalizationsEn().activityStatPace), findsOneWidget);
+        expect(find.text('8:20 min/km'), findsNothing);
+        // Pace and heart rate both show "-".
+        expect(find.text('-'), findsNWidgets(2));
+      },
+    );
+
+    testWidgets('keeps completed run pace unchanged despite late heartbeat', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityStatsDisplay(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.completed,
+              activityType: ActivityType.run,
+              lastLocationFixAt: DateTime.utc(2026).add(
+                const Duration(seconds: 70),
+              ),
+              points: [
+                _point(latitude: 0, longitude: 0, seconds: 0),
+                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 2),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text(AppLocalizationsEn().activityStatPace), findsOneWidget);
+      expect(find.text('8:20 min/km'), findsOneWidget);
+    });
+
+    testWidgets(
+      'shows zero speed during manual pause instead of jumping back to last speed',
+      (tester) async {
+        await tester.pumpWidget(
+          _TestApp(
+            child: ActivityStatsDisplay(
+              state: ActivityRecordingState(
+                status: ActivityRecordingStatus.paused,
+                isAutoPaused: false,
+                points: [
+                  _point(latitude: 0, longitude: 0, seconds: 0),
+                  _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 5),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text('0.0 km/h'), findsOneWidget);
+        expect(find.text('18.0 km/h'), findsNothing);
+      },
+    );
+
+    testWidgets('shows placeholder pace during manual pause for a run', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityStatsDisplay(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.paused,
+              isAutoPaused: false,
+              activityType: ActivityType.run,
+              points: [
+                _point(latitude: 0, longitude: 0, seconds: 0),
+                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 5),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text(AppLocalizationsEn().activityStatPace), findsOneWidget);
+      expect(find.text('-'), findsNWidgets(2));
+    });
+
+    testWidgets('shows zero speed during auto-pause', (tester) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityStatsDisplay(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.paused,
+              isAutoPaused: true,
+              points: [
+                _point(latitude: 0, longitude: 0, seconds: 0),
+                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 5),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('0.0 km/h'), findsOneWidget);
+      expect(find.text('18.0 km/h'), findsNothing);
+    });
+
+    testWidgets(
+      'shows zero speed right after resume before a new segment point arrives',
+      (tester) async {
+        await tester.pumpWidget(
+          _TestApp(
+            child: ActivityStatsDisplay(
+              state: ActivityRecordingState(
+                status: ActivityRecordingStatus.recording,
+                lastLocationFixAt: null,
+                segments: [
+                  ActivityTrackSegment(
+                    points: [
+                      _point(latitude: 0, longitude: 0, seconds: 0),
+                      _point(
+                        latitude: 0,
+                        longitude: 0.001,
+                        seconds: 60,
+                        speed: 5,
+                      ),
+                    ],
+                  ),
+                  ActivityTrackSegment(),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text('0.0 km/h'), findsOneWidget);
+        expect(find.text('18.0 km/h'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'zeros live speed after 15 seconds without GPS while ignoring minor clock skew',
+      (tester) async {
+        final fixAt = DateTime.utc(2026).add(const Duration(seconds: 60));
+        final state = ActivityRecordingState(
+          status: ActivityRecordingStatus.recording,
+          lastLocationFixAt: fixAt,
+          points: [
+            _point(latitude: 0, longitude: 0, seconds: 0),
+            _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 5),
+          ],
+        );
+
+        // Negative skew (-3s), fresh (+4s), and just under threshold (+14s) keep speed.
+        for (final offset in [-3, 4, 14]) {
+          await tester.pumpWidget(
+            _TestApp(
+              child: ActivityStatsDisplay(
+                state: state,
+                now: () => fixAt.add(Duration(seconds: offset)),
+              ),
+            ),
+          );
+          expect(
+            find.text('18.0 km/h'),
+            findsOneWidget,
+            reason: 'offset=${offset}s',
+          );
+        }
+
+        // At 15s without any GPS fix (tunnel), live speed drops to 0.0 km/h.
+        await tester.pumpWidget(
+          _TestApp(
+            child: ActivityStatsDisplay(
+              state: state,
+              now: () => fixAt.add(const Duration(seconds: 15)),
+            ),
+          ),
+        );
+        expect(find.text('0.0 km/h'), findsOneWidget);
+        expect(find.text('18.0 km/h'), findsNothing);
+
+        // For runs, pace shows "-".
+        await tester.pumpWidget(
+          _TestApp(
+            child: ActivityStatsDisplay(
+              state: state.copyWith(activityType: ActivityType.run),
+              now: () => fixAt.add(const Duration(seconds: 15)),
+            ),
+          ),
+        );
+        expect(find.text('-'), findsNWidgets(2));
+      },
+    );
   });
 }
 

@@ -216,12 +216,21 @@ void main() {
       expect(find.byType(PolylineLayer), findsNothing);
 
       await activityController.start(ActivityType.run);
-      platform.addPosition(testPosition(latitude: 41.1, longitude: -8.6));
+      final baseTime = DateTime.utc(2026, 6, 3, 9);
+      platform.addPosition(
+        testPosition(latitude: 41.1, longitude: -8.6, timestamp: baseTime),
+      );
       await tester.pump();
 
       expect(find.byType(PolylineLayer), findsNothing);
 
-      platform.addPosition(testPosition(latitude: 41.2, longitude: -8.7));
+      platform.addPosition(
+        testPosition(
+          latitude: 41.10005,
+          longitude: -8.6,
+          timestamp: baseTime.add(const Duration(seconds: 2)),
+        ),
+      );
       await tester.pump();
 
       expect(find.byType(PolylineLayer), findsOneWidget);
@@ -235,6 +244,62 @@ void main() {
       activityController.dispose();
       mapController.dispose();
       await platform.close();
+    });
+
+    testWidgets('filters impossible outlier spikes from live polyline', (
+      tester,
+    ) async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+      );
+      final mapController = await _mapController(platform);
+      final activityController = _activityController(platform);
+      addTearDown(() async {
+        activityController.dispose();
+        mapController.dispose();
+        await platform.close();
+      });
+
+      await tester.pumpWidget(
+        _MapTestApp(
+          child: MapScreen(
+            controller: mapController,
+            activityController: activityController,
+          ),
+        ),
+      );
+      await _pumpMapFrame(tester);
+
+      await activityController.start(ActivityType.run);
+      final baseTime = DateTime.utc(2026, 6, 3, 9);
+      for (final (lat, seconds) in [
+        (41.1000, 0),
+        (41.10005, 2),
+        // Run outlier spike (> 12.5 m/s for running, < 90 m/s segment break):
+        // ~40 m in 1 second stays inside the same segment and must be filtered
+        // out by ActivityTrackOutlierFilter on the live MapScreen polyline.
+        (41.10040, 3),
+        (41.10010, 4),
+      ]) {
+        platform.addPosition(
+          testPosition(
+            latitude: lat,
+            longitude: -8.6000,
+            timestamp: baseTime.add(Duration(seconds: seconds)),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      expect(activityController.state.points, hasLength(4));
+      final layer = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
+      expect(layer.polylines, hasLength(1));
+      expect(layer.polylines.single.points, hasLength(3));
+      expect(
+        layer.polylines.single.points.every((p) => p.latitude < 41.1002),
+        isTrue,
+      );
     });
 
     testWidgets('updates marker cone heading while recording', (tester) async {
@@ -259,15 +324,26 @@ void main() {
       await _pumpMapFrame(tester);
 
       await activityController.start(ActivityType.run);
+      final baseTime = DateTime.utc(2026, 6, 3, 9);
       platform.addPosition(
-        testPosition(latitude: 41.11, longitude: -8.61, heading: 25),
+        testPosition(
+          latitude: 41.11000,
+          longitude: -8.61000,
+          heading: 25,
+          timestamp: baseTime,
+        ),
       );
       await tester.pump();
 
       expect(_markerHeading(tester), closeTo(25, 0.0001));
 
       platform.addPosition(
-        testPosition(latitude: 41.12, longitude: -8.62, heading: 140),
+        testPosition(
+          latitude: 41.11005,
+          longitude: -8.61000,
+          heading: 140,
+          timestamp: baseTime.add(const Duration(seconds: 2)),
+        ),
       );
       await tester.pump();
 
@@ -298,18 +374,39 @@ void main() {
       await _pumpMapFrame(tester);
 
       await activityController.start(ActivityType.run);
-      platform.addPosition(testPosition(latitude: 41.10, longitude: -8.60));
+      final baseTime = DateTime.utc(2026, 6, 3, 9);
+      platform.addPosition(
+        testPosition(latitude: 41.1000, longitude: -8.6000, timestamp: baseTime),
+      );
       await tester.pump();
-      platform.addPosition(testPosition(latitude: 41.11, longitude: -8.61));
+      platform.addPosition(
+        testPosition(
+          latitude: 41.10005,
+          longitude: -8.6000,
+          timestamp: baseTime.add(const Duration(seconds: 2)),
+        ),
+      );
       await tester.pump();
 
       expect(activityController.state.points, hasLength(2));
       await _completeRecorderCommand(tester, activityController.pause);
       await _completeRecorderCommand(tester, activityController.resume);
 
-      platform.addPosition(testPosition(latitude: 41.30, longitude: -8.80));
+      platform.addPosition(
+        testPosition(
+          latitude: 41.3000,
+          longitude: -8.8000,
+          timestamp: baseTime.add(const Duration(seconds: 10)),
+        ),
+      );
       await tester.pump();
-      platform.addPosition(testPosition(latitude: 41.31, longitude: -8.81));
+      platform.addPosition(
+        testPosition(
+          latitude: 41.30005,
+          longitude: -8.8000,
+          timestamp: baseTime.add(const Duration(seconds: 12)),
+        ),
+      );
       await tester.pump();
 
       final layer = tester.widget<PolylineLayer>(find.byType(PolylineLayer));

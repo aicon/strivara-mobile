@@ -132,7 +132,8 @@ class RecordingCueMonitor {
       return false;
     }
     final age = wall.difference(at);
-    return age >= Duration.zero && age <= RecordingCueEngine.freshness;
+    return age >= const Duration(seconds: -5) &&
+        age <= RecordingCueEngine.freshness;
   }
 
   bool _bleLinkUp(DateTime wall) {

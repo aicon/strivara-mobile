@@ -88,6 +88,27 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
     }
   }
 
+  func testUnreliableAndNegativeAccuracyNeverTriggerFalseAutoPauseOrResume() {
+    let detector = MovementAutoPauseDetector(
+      config: MovementAutoPauseConfig(
+        enabled: true,
+        pauseDelayMillis: 5_000,
+        maxAccuracyMeters: 30.0,
+        consecutiveMovingSamplesToResume: 1
+      ))
+    detector.reset(movementAtMillis: baseMillis)
+
+    guard case .none = detector.onActivePoint(sample(6, speed: 0.0, accuracy: 45.0)) else {
+      return XCTFail("expected .none for 45m accuracy")
+    }
+    guard case .none = detector.onActivePoint(sample(7, speed: 0.0, accuracy: -1.0)) else {
+      return XCTFail("expected .none for negative accuracy")
+    }
+    guard case .none = detector.onAutoPausedPoint(sample(8, speed: 5.0, accuracy: -1.0)) else {
+      return XCTFail("expected .none for negative accuracy auto-resume")
+    }
+  }
+
   func testDisplacementDerivedSpeedIsUsedWhenReportedSpeedIsAbsent() {
     let detector = MovementAutoPauseDetector(
       config: MovementAutoPauseConfig(
@@ -95,19 +116,44 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
         movingSpeedThresholdMetersPerSecond: 0.6))
     detector.reset(movementAtMillis: baseMillis)
 
-    // ~0.0009 degrees of latitude is roughly 100 meters; moving that far in
-    // one second is far above the 0.6 m/s threshold, so the timer resets.
+    // ~0.0002 degrees of latitude is roughly 22 meters; moving that far in
+    // one second is above the 0.6 m/s threshold and combined 10 m uncertainty
+    // while staying under the 50 m/s cap, so the timer resets.
     _ = detector.onActivePoint(sample(0, lat: 38.7, speed: nil))
     guard
-      case .none = detector.onActivePoint(sample(1, lat: 38.7009, speed: nil))
+      case .none = detector.onActivePoint(sample(1, lat: 38.7002, speed: nil))
     else {
       return XCTFail("expected .none")
     }
-    // Two stationary (displacement ~0) fixes after that should reach the
-    // configured delay and auto-pause.
-    _ = detector.onActivePoint(sample(2, lat: 38.7009, speed: nil))
+    // Stationary (displacement ~0) fixes after that must wait until t=6 to
+    // reach the configured 5-second delay.
+    _ = detector.onActivePoint(sample(2, lat: 38.7002, speed: nil))
     guard
-      case .autoPause = detector.onActivePoint(sample(6, lat: 38.7009, speed: nil))
+      case .none = detector.onActivePoint(sample(5, lat: 38.7002, speed: nil))
+    else {
+      return XCTFail("expected .none at t=5")
+    }
+    guard
+      case .autoPause = detector.onActivePoint(sample(6, lat: 38.7002, speed: nil))
+    else {
+      return XCTFail("expected .autoPause")
+    }
+  }
+
+  func testSpeedlessJumpsAbove50MpsDoNotResetStillnessTimer() {
+    let detector = MovementAutoPauseDetector(
+      config: MovementAutoPauseConfig(enabled: true, pauseDelayMillis: 5_000))
+    detector.reset(movementAtMillis: baseMillis)
+
+    // ~0.001 degrees of latitude is ~111 m in 1 s (~111 m/s > 50 m/s).
+    _ = detector.onActivePoint(sample(0, lat: 38.7, speed: nil))
+    guard
+      case .none = detector.onActivePoint(sample(1, lat: 38.701, speed: nil))
+    else {
+      return XCTFail("expected .none")
+    }
+    guard
+      case .autoPause = detector.onActivePoint(sample(5, lat: 38.701, speed: nil))
     else {
       return XCTFail("expected .autoPause")
     }
@@ -170,6 +216,23 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
     else {
       return XCTFail("expected .autoResume")
     }
+  }
+
+  func testConsecutiveSpeedlessMultipathJumpsAbove50MpsNeverAutoResume() {
+    let detector = MovementAutoPauseDetector(
+      config: MovementAutoPauseConfig(
+        enabled: true, consecutiveMovingSamplesToResume: 3))
+    detector.reset(movementAtMillis: baseMillis)
+
+    for step in 0...3 {
+      guard
+        case .none = detector.onAutoPausedPoint(
+          sample(step, lat: 38.7 + Double(step) * 0.01, speed: nil))
+      else {
+        return XCTFail("expected .none at step \(step)")
+      }
+    }
+    XCTAssertEqual(detector.consecutiveMovingSamples, 0)
   }
 
   func testResetClearsStillnessAndConsecutiveMovementHistory() {

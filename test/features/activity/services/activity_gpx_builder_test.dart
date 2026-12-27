@@ -15,8 +15,8 @@ void main() {
           status: ActivityRecordingStatus.completed,
           activityType: ActivityType.run,
           points: [
-            _point(latitude: 41.1, longitude: -8.6, elevationMeters: 20),
-            _point(latitude: 41.2, longitude: -8.7, elevationMeters: 25),
+            _point(latitude: 41.1, longitude: -8.6, elevationMeters: 20, seconds: 0),
+            _point(latitude: 41.2, longitude: -8.7, elevationMeters: 25, seconds: 1800),
           ],
         ),
       );
@@ -166,6 +166,46 @@ void main() {
       expect(gpx, contains('<gpxtpx:cad>82</gpxtpx:cad>'));
       expect(gpx, contains('<ns3:power>250</ns3:power>'));
     });
+
+    test('filters held sensor points overlapping GPS segments', () {
+      final gpx = builder.build(
+        ActivityRecordingState(
+          status: ActivityRecordingStatus.completed,
+          activityType: ActivityType.run,
+          segments: [
+            ActivityTrackSegment(
+              points: [
+                _point(latitude: 41.1, longitude: -8.6, seconds: 0),
+                _point(latitude: 41.1001, longitude: -8.6, seconds: 10),
+              ],
+            ),
+            ActivityTrackSegment(
+              points: [
+                _point(latitude: 41.1002, longitude: -8.6, seconds: 20),
+                _point(latitude: 41.1003, longitude: -8.6, seconds: 30),
+              ],
+            ),
+          ],
+        ),
+        heldSensorPoints: [
+          // Truly paused sample between segment 0 and segment 1 -> kept.
+          _point(latitude: 41.1001, longitude: -8.6, seconds: 15, heartRateBpm: 120),
+          // Overlapping segment 1 [20s, 30s] -> dropped.
+          _point(latitude: 41.1001, longitude: -8.6, seconds: 20, heartRateBpm: 140),
+          _point(latitude: 41.1001, longitude: -8.6, seconds: 25, heartRateBpm: 145),
+        ],
+      );
+
+      expect(RegExp('<trkseg>').allMatches(gpx), hasLength(3));
+      expect(gpx, contains('<gpxtpx:hr>120</gpxtpx:hr>'));
+      expect(gpx, isNot(contains('<gpxtpx:hr>140</gpxtpx:hr>')));
+      expect(gpx, isNot(contains('<gpxtpx:hr>145</gpxtpx:hr>')));
+      final seg0End = gpx.indexOf('10:00:10.000Z');
+      final heldTime = gpx.indexOf('10:00:15.000Z');
+      final seg1Start = gpx.indexOf('10:00:20.000Z');
+      expect(seg0End, lessThan(heldTime));
+      expect(heldTime, lessThan(seg1Start));
+    });
   });
 }
 
@@ -173,6 +213,7 @@ ActivityTrackPoint _point({
   double latitude = 41,
   double longitude = -8,
   double? elevationMeters = 20,
+  int seconds = 0,
   int? heartRateBpm,
   int? powerWatts,
   int? cadenceRpm,
@@ -181,7 +222,7 @@ ActivityTrackPoint _point({
     latitude: latitude,
     longitude: longitude,
     elevationMeters: elevationMeters,
-    timestamp: DateTime.utc(2026, 5, 30, 10),
+    timestamp: DateTime.utc(2026, 5, 30, 10).add(Duration(seconds: seconds)),
     heartRateBpm: heartRateBpm,
     powerWatts: powerWatts,
     cadenceRpm: cadenceRpm,

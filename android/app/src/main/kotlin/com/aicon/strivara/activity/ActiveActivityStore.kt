@@ -68,13 +68,20 @@ class ActiveActivityStore private constructor(appContext: Context) {
         }
     }
 
-    fun appendPoints(points: List<RecordedActivityPointData>) {
+    fun appendPoints(points: List<RecordedActivityPointData>, sync: Boolean = false) {
         if (points.isEmpty()) {
             return
         }
         synchronized(lock) {
             ensureDir()
-            pointsLog.append(points)
+            pointsLog.append(points, sync = sync)
+        }
+    }
+
+    /** Flushes OS file buffers for the points log to stable storage. */
+    fun syncPoints() {
+        synchronized(lock) {
+            pointsLog.sync()
         }
     }
 
@@ -110,6 +117,7 @@ class ActiveActivityStore private constructor(appContext: Context) {
             if (activeDir.exists()) {
                 activeDir.deleteRecursively()
             }
+            pointsLog.resetState()
         }
     }
 

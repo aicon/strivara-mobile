@@ -74,7 +74,8 @@ class MovementAutoPauseDetector(private val config: MovementAutoPauseConfig) {
      */
     var lastMovementAtMillis: Long? = null
         private set
-    private var consecutiveMovingSamples = 0
+    var consecutiveMovingSamples: Int = 0
+        private set
 
     /**
      * Resets all tracked history. Call this whenever the recording (re)starts
@@ -96,6 +97,9 @@ class MovementAutoPauseDetector(private val config: MovementAutoPauseConfig) {
      */
     fun onActivePoint(sample: MovementSample): MovementAutoPauseTransition {
         if (!config.enabled) {
+            return MovementAutoPauseTransition.NONE
+        }
+        if (!hasReliableAccuracy(sample)) {
             return MovementAutoPauseTransition.NONE
         }
         val isMoving = isReliableMovement(sample)
@@ -143,7 +147,7 @@ class MovementAutoPauseDetector(private val config: MovementAutoPauseConfig) {
 
     private fun hasReliableAccuracy(sample: MovementSample): Boolean {
         val accuracy = sample.horizontalAccuracyMeters ?: return true
-        return accuracy <= config.maxAccuracyMeters
+        return accuracy.isFinite() && accuracy >= 0.0 && accuracy <= config.maxAccuracyMeters
     }
 
     private fun isReliableMovement(sample: MovementSample): Boolean {
@@ -172,10 +176,13 @@ class MovementAutoPauseDetector(private val config: MovementAutoPauseConfig) {
         if (meters <= uncertainty) {
             return false
         }
-        return (meters / seconds) >= config.movingSpeedThresholdMetersPerSecond
+        val derivedSpeed = meters / seconds
+        return derivedSpeed >= config.movingSpeedThresholdMetersPerSecond &&
+            derivedSpeed <= MAX_DISPLACEMENT_SPEED_METERS_PER_SECOND
     }
 
     companion object {
+        const val MAX_DISPLACEMENT_SPEED_METERS_PER_SECOND = 50.0
         private const val EARTH_RADIUS_METERS = 6_371_000.0
 
         /**

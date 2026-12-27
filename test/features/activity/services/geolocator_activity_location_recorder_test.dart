@@ -143,14 +143,88 @@ void main() {
     });
 
     test(
-      'keeps distance-filtered updates when auto-pause is disabled',
+      'uses 3m distance filter when auto-pause is disabled',
       () async {
         await recorder.start(request());
 
         expect(
           adapter.lastPositionStreamSettings?.distanceFilter,
+          3,
+        );
+        expect(
+          adapter.lastPositionStreamSettings?.distanceFilter,
           LocationDistanceFilters.recordingMeters,
         );
+      },
+    );
+
+    test(
+      'emits heartbeat for 45m accuracy without saving trackpoint and drops 120m',
+      () async {
+        final fixes = <DateTime?>[];
+        final subscription = recorder.events
+            .where((event) => event.type == ActivityRecorderEventType.locationFix)
+            .listen((event) => fixes.add(event.locationFixAt));
+        addTearDown(subscription.cancel);
+
+        final startedAt = DateTime.utc(2026, 6, 3, 9);
+        final t1 = startedAt.add(const Duration(seconds: 1));
+        final t2 = startedAt.add(const Duration(seconds: 2));
+        await recorder.start(request());
+        adapter.addPosition(
+          recordingPosition(
+            latitude: 41.1,
+            longitude: -8.6,
+            accuracy: 45,
+            timestamp: t1,
+          ),
+        );
+        adapter.addPosition(
+          recordingPosition(
+            latitude: 41.2,
+            longitude: -8.7,
+            accuracy: 120,
+            timestamp: t2,
+          ),
+        );
+        await pumpEventQueue();
+
+        expect(store.points, isEmpty);
+        expect(fixes, [t1]);
+      },
+    );
+
+    test(
+      'emits locationFix heartbeat for valid fixes including auto-pause transition',
+      () async {
+        final fixes = <DateTime?>[];
+        final subscription = recorder.events
+            .where((event) => event.type == ActivityRecorderEventType.locationFix)
+            .listen((event) => fixes.add(event.locationFixAt));
+        addTearDown(subscription.cancel);
+
+        final startedAt = DateTime.utc(2026, 6, 3, 9);
+        await recorder.start(
+          request(
+            autoPauseConfig: const MovementAutoPauseConfig(
+              enabled: true,
+              pauseDelay: Duration(seconds: 5),
+            ),
+          ),
+        );
+        final t1 = startedAt.add(const Duration(seconds: 1));
+        final t2 = startedAt.add(const Duration(seconds: 6));
+        adapter.addPosition(
+          recordingPosition(latitude: 41.1, longitude: -8.6, timestamp: t1, speed: 0),
+        );
+        await pumpEventQueue();
+        adapter.addPosition(
+          recordingPosition(latitude: 41.1, longitude: -8.6, timestamp: t2, speed: 0),
+        );
+        await pumpEventQueue();
+
+        expect(store.session?.status, ActiveActivityStatus.paused);
+        expect(fixes, [t1, t2]);
       },
     );
 

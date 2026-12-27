@@ -15,12 +15,15 @@ import 'package:strivara/core/utils/dialog_utils.dart';
 import 'package:strivara/core/utils/platform_utils.dart';
 import 'package:strivara/features/activity/controllers/activity_recording_controller.dart';
 import 'package:strivara/features/activity/models/activity_recording_state.dart';
+import 'package:strivara/features/activity/models/activity_track_point.dart';
+import 'package:strivara/features/activity/models/activity_track_segment.dart';
 import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/activity/models/audio_announcement_config.dart';
 import 'package:strivara/features/activity/models/recorded_sensor_sample.dart';
 import 'package:strivara/features/activity/screens/activity_history_screen.dart';
 import 'package:strivara/features/activity/services/activity_stats_formatter_scope.dart';
 import 'package:strivara/features/activity/services/activity_title_formatter.dart';
+import 'package:strivara/features/activity/services/activity_track_outlier_filter.dart';
 import 'package:strivara/features/activity/widgets/activity_recording_controls.dart';
 import 'package:strivara/features/activity/widgets/activity_stop_confirmation_dialog.dart';
 import 'package:strivara/features/map/controllers/map_display_settings_controller.dart';
@@ -59,12 +62,21 @@ class _MapScreenState extends State<MapScreen>
   static const double _activityOverlayTrailingReservedWidth =
       LocationMarkerConstants.buttonSize +
       LocationMarkerConstants.buttonOuterPadding * 2;
+  static const ActivityTrackOutlierFilter _outlierFilter =
+      ActivityTrackOutlierFilter();
 
   final MapController _mapController = MapController();
   late final MapStateController _controller;
   late final ActivityRecordingController _activityController;
   late final MapDisplaySettingsController _mapDisplaySettings;
   late final Map<SensorMeasurementKind, MapSensorController> _sensorControllers;
+  List<ActivityTrackSegment>? _cachedRawSegments;
+  int _cachedSegmentCount = -1;
+  int _cachedTotalPoints = -1;
+  DateTime? _cachedLastTimestamp;
+  ActivityType? _cachedFilteredActivityType;
+  List<ActivityTrackSegment> _cachedFilteredSegments = const [];
+  List<Polyline> _cachedRoutePolylines = const [];
   LatLng? _lastFollowedLocation;
   bool _centeredInitialLocation = false;
   bool _isStopConfirmationOpen = false;
@@ -320,9 +332,27 @@ class _MapScreenState extends State<MapScreen>
     );
   }
 
-  /// Build map layers (tile + marker)
-  List<Widget> _buildMapLayers(BuildContext context) {
-    final routePolylines = _activityController.state.segments
+  List<ActivityTrackSegment> _filteredLiveSegments() {
+    final state = _activityController.state;
+    final raw = state.segments;
+    final type = state.activityType;
+    final segmentCount = raw.length;
+    final totalPoints = state.points.length;
+    final lastTimestamp = totalPoints > 0 ? state.points.last.timestamp : null;
+    if (identical(raw, _cachedRawSegments) &&
+        segmentCount == _cachedSegmentCount &&
+        totalPoints == _cachedTotalPoints &&
+        lastTimestamp == _cachedLastTimestamp &&
+        type == _cachedFilteredActivityType) {
+      return _cachedFilteredSegments;
+    }
+    _cachedRawSegments = raw;
+    _cachedSegmentCount = segmentCount;
+    _cachedTotalPoints = totalPoints;
+    _cachedLastTimestamp = lastTimestamp;
+    _cachedFilteredActivityType = type;
+    _cachedFilteredSegments = _outlierFilter.filter(raw, type);
+    _cachedRoutePolylines = _cachedFilteredSegments
         .where((segment) => segment.points.length > 1)
         .map(
           (segment) => Polyline(
@@ -335,6 +365,25 @@ class _MapScreenState extends State<MapScreen>
           ),
         )
         .toList(growable: false);
+    return _cachedFilteredSegments;
+  }
+
+  ActivityTrackPoint? _lastTrackPoint(List<ActivityTrackSegment> segments) {
+    for (var i = segments.length - 1; i >= 0; i -= 1) {
+      if (segments[i].points.isNotEmpty) {
+        return segments[i].points.last;
+      }
+    }
+    return null;
+  }
+
+  /// Build map layers (tile + marker)
+  List<Widget> _buildMapLayers(
+    BuildContext context,
+    List<ActivityTrackSegment> filteredSegments,
+  ) {
+    final lastFiltered = _lastTrackPoint(filteredSegments);
+    final routePolylines = _cachedRoutePolylines;
 
     return [
       TileLayer(
@@ -346,11 +395,11 @@ class _MapScreenState extends State<MapScreen>
         MarkerLayer(
           markers: [
             Marker(
-              point: _displayLocation,
+              point: _displayLocationFor(lastFiltered),
               width: LocationMarkerConstants.markerSize,
               height: LocationMarkerConstants.markerSize,
               alignment: Alignment.center,
-              child: _LocationMarker(heading: _displayHeading),
+              child: _LocationMarker(heading: _displayHeadingFor(lastFiltered)),
             ),
           ],
         ),
@@ -362,7 +411,10 @@ class _MapScreenState extends State<MapScreen>
         _activityController.state.points.isNotEmpty;
   }
 
-  LatLng get _displayLocation {
+  LatLng _displayLocationFor(ActivityTrackPoint? lastFiltered) {
+    if (lastFiltered != null) {
+      return LatLng(lastFiltered.latitude, lastFiltered.longitude);
+    }
     final points = _activityController.state.points;
     if (points.isEmpty) {
       return _controller.currentLocation;
@@ -371,13 +423,19 @@ class _MapScreenState extends State<MapScreen>
     return LatLng(lastPoint.latitude, lastPoint.longitude);
   }
 
-  double get _displayHeading {
+  double _displayHeadingFor(ActivityTrackPoint? lastFiltered) {
+    if (lastFiltered != null) {
+      return lastFiltered.headingDegrees ?? _controller.heading;
+    }
     final points = _activityController.state.points;
     if (points.isEmpty) {
       return _controller.heading;
     }
     return points.last.headingDegrees ?? _controller.heading;
   }
+
+  LatLng get _displayLocation =>
+      _displayLocationFor(_lastTrackPoint(_filteredLiveSegments()));
 
   @override
   Widget build(BuildContext context) {
@@ -395,6 +453,7 @@ class _MapScreenState extends State<MapScreen>
         startedAt: startedAt,
       ),
     );
+    final filteredSegments = _filteredLiveSegments();
 
     return AdaptiveScaffold(
       safeArea: false,
@@ -403,7 +462,7 @@ class _MapScreenState extends State<MapScreen>
           FlutterMap(
             mapController: _mapController,
             options: _buildMapOptions(),
-            children: _buildMapLayers(context),
+            children: _buildMapLayers(context, filteredSegments),
           ),
           if (_controller.isLoadingLocation)
             const Center(child: AdaptiveLoadingIndicator()),

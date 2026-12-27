@@ -417,5 +417,15 @@ class ActiveRecordingModelsTest {
         assertNull(IsoTime.toEpochMillis(null))
         assertNull(IsoTime.toEpochMillis(""))
         assertNull(IsoTime.toEpochMillis("not-a-timestamp"))
+        assertNull(IsoTime.toEpochMillis("2026-07-15T10:00:00.abcZ"))
+        assertNull(IsoTime.toEpochMillis("2026-07-15T10:00:00.Z"))
+    }
+
+    @Test
+    fun isoTimePreservesMilliseconds() {
+        assertEquals(1_784_109_600_456L, IsoTime.toEpochMillis("2026-07-15T10:00:00.456Z"))
+        assertEquals(1_784_109_600_456L, IsoTime.toEpochMillis("2026-07-15T10:00:00.456789Z"))
+        assertEquals(1_784_109_600_500L, IsoTime.toEpochMillis("2026-07-15T10:00:00.5Z"))
+        assertEquals(1_784_109_600_000L, IsoTime.toEpochMillis("2026-07-15T10:00:00Z"))
     }
 }

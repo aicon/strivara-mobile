@@ -148,14 +148,36 @@ class HomeWidgetController {
         live.status != ActivityRecordingStatus.failed;
     final shownType = liveBindsSession ? liveSessionType : type;
     final mode = HomeWidgetSnapshot.modeFor(live);
-    final stats = _stats.calculate(live.segments, activityType: shownType);
-    final lastPointAt = live.points.isEmpty
-        ? null
-        : live.points.last.timestamp;
+    final stats = _stats.calculate(
+      live.segments,
+      activityType: shownType,
+      asOf: live.status == ActivityRecordingStatus.recording
+          ? live.lastLocationFixAt
+          : null,
+    );
+    final lastFixAt =
+        live.lastLocationFixAt ??
+        (live.points.isEmpty ? null : live.points.last.timestamp);
+    final fixAge = lastFixAt == null ? null : _now().difference(lastFixAt);
     final gpsActive =
         mode != HomeWidgetMode.idle &&
-        lastPointAt != null &&
-        _now().difference(lastPointAt) <= const Duration(seconds: 15);
+        fixAge != null &&
+        fixAge >= const Duration(seconds: -5) &&
+        fixAge <= const Duration(seconds: 15);
+    final awaitingFirstSegmentPoint =
+        live.status == ActivityRecordingStatus.recording &&
+        live.segments.isNotEmpty &&
+        live.segments.last.points.isEmpty;
+    final double? displayedSpeedMps;
+    if (mode == HomeWidgetMode.paused ||
+        (mode == HomeWidgetMode.recording &&
+            (!gpsActive || awaitingFirstSegmentPoint))) {
+      displayedSpeedMps = 0.0;
+    } else {
+      displayedSpeedMps =
+          stats.currentSpeedMetersPerSecond ??
+          stats.averageSpeedMetersPerSecond;
+    }
     final sample = _heartRateSensor.latestMeasurement;
     // A status blip can mark the service disconnected while 0x2A37
     // notifications are still arriving. Those samples are the live GATT link.
@@ -196,7 +218,7 @@ class HomeWidgetController {
         imperial: imperial,
       ),
       speedLabel: HomeWidgetSnapshot.formatSpeedMps(
-        stats.currentSpeedMetersPerSecond ?? stats.averageSpeedMetersPerSecond,
+        displayedSpeedMps,
         imperial: imperial,
       ),
       bluetoothActive: gattConnected,

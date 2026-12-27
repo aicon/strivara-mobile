@@ -21,6 +21,8 @@ import 'package:geolocator/geolocator.dart';
 /// implementation; the production mobile recorder is native and background
 /// capable.
 class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
+  static const double _maxHeartbeatAccuracyMeters = 80;
+
   GeolocatorActivityLocationRecorder({
     required this._store,
     LocationService? locationService,
@@ -325,10 +327,20 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
     // stillness timing advances from wall-clock progress on every fix
     // (including noisy ones the detector itself discounts as movement
     // evidence), matching the native recorders.
+    final accuracy = trackPoint.horizontalAccuracyMeters;
+    final accurate =
+        accuracy == null ||
+        (accuracy >= 0 && accuracy <= _segmentPolicy.maxAccuracyMeters);
+    final heartbeatEligible =
+        accuracy == null ||
+        (accuracy >= 0 && accuracy <= _maxHeartbeatAccuracyMeters);
     final autoPauseTransition =
         _autoPauseDetector?.onActivePoint(candidate) ??
         MovementAutoPauseTransition.none;
     if (autoPauseTransition == MovementAutoPauseTransition.autoPause) {
+      if (heartbeatEligible) {
+        _emit(ActivityRecorderEvent.locationFix(candidate.timestamp));
+      }
       await _transitionToAutoPaused(session, at: candidate.timestamp);
       return;
     }
@@ -336,10 +348,13 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
     // Drop low-accuracy fixes before they enter the track, matching the native
     // recorder. This removes "ghost" points from coarse providers rather than
     // merely splitting them into a new segment.
-    final accuracy = trackPoint.horizontalAccuracyMeters;
-    if (accuracy != null && accuracy > _segmentPolicy.maxAccuracyMeters) {
+    if (!accurate) {
+      if (heartbeatEligible) {
+        _emit(ActivityRecorderEvent.locationFix(candidate.timestamp));
+      }
       return;
     }
+    _emit(ActivityRecorderEvent.locationFix(candidate.timestamp));
     final decision = _segmentPolicy.evaluate(
       previous: _lastPoint,
       next: candidate,
@@ -408,9 +423,10 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
     );
     final transition = detector.onAutoPausedPoint(candidate);
     final accuracy = trackPoint.horizontalAccuracyMeters;
-    final accurate =
-        accuracy == null || accuracy <= _segmentPolicy.maxAccuracyMeters;
-    if (accurate) {
+    final heartbeatEligible =
+        accuracy == null ||
+        (accuracy >= 0 && accuracy <= _maxHeartbeatAccuracyMeters);
+    if (heartbeatEligible) {
       _emit(ActivityRecorderEvent.locationFix(candidate.timestamp));
     }
     if (transition != MovementAutoPauseTransition.autoResume) {

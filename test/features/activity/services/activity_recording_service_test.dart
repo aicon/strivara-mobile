@@ -1065,6 +1065,137 @@ void main() {
         },
       );
 
+      test(
+        'prunes held sensor points covered by buffered auto-resume fixes',
+        () async {
+          final startedAt = DateTime.utc(2026, 6, 3, 9);
+          final heartRate =
+              StreamController<({DateTime timestamp, int bpm})>.broadcast();
+          addTearDown(heartRate.close);
+          final recorder = _ControllableRecorder();
+          final service = _buildService(
+            recorder: recorder,
+            heartRateReadings: heartRate.stream,
+            now: () => startedAt,
+          );
+          addTearDown(service.dispose);
+
+          await service.start(activityType: ActivityType.run);
+          recorder.emitPoints([
+            _point(latitude: 46.9, longitude: 17.8, timestamp: startedAt),
+          ]);
+          await pumpEventQueue();
+          recorder.emitAutoPaused(
+            session(
+              status: ActiveActivityStatus.paused,
+              startedAt: startedAt,
+              pausedAutomatically: true,
+            ),
+          );
+          await pumpEventQueue();
+
+          final t12 = startedAt.add(const Duration(seconds: 12));
+          final t17 = startedAt.add(const Duration(seconds: 17));
+          final t18 = startedAt.add(const Duration(seconds: 18));
+          final t19 = startedAt.add(const Duration(seconds: 19));
+          heartRate.add((timestamp: t12, bpm: 115));
+          heartRate.add((timestamp: t17, bpm: 132));
+          heartRate.add((timestamp: t18, bpm: 135));
+          await pumpEventQueue();
+          expect(service.heldSensorPoints, hasLength(3));
+
+          recorder.emitAutoResumed(
+            session(
+              status: ActiveActivityStatus.recording,
+              startedAt: startedAt,
+              resumedAt: t17,
+              pausedAutomatically: false,
+            ),
+          );
+          recorder.emitPoints([
+            _point(
+              latitude: 46.9001,
+              longitude: 17.8,
+              segmentIndex: 1,
+              timestamp: t17,
+            ),
+            _point(
+              latitude: 46.9002,
+              longitude: 17.8,
+              segmentIndex: 1,
+              timestamp: t18,
+            ),
+            _point(
+              latitude: 46.9003,
+              longitude: 17.8,
+              segmentIndex: 1,
+              timestamp: t19,
+            ),
+          ]);
+          await pumpEventQueue();
+
+          expect(service.heldSensorPoints.map((p) => p.timestamp), [t12]);
+          expect(service.heldSensorPoints.single.heartRateBpm, 115);
+        },
+      );
+
+      test(
+        'lastLocationFixAt only moves forward when recording point batches',
+        () async {
+          final startedAt = DateTime.utc(2026, 6, 3, 9);
+          final recorder = _ControllableRecorder();
+          final service = _buildService(
+            recorder: recorder,
+            now: () => startedAt,
+          );
+          addTearDown(service.dispose);
+
+          await service.start(activityType: ActivityType.run);
+          final t17 = startedAt.add(const Duration(seconds: 17));
+          final t18 = startedAt.add(const Duration(seconds: 18));
+          final t20 = startedAt.add(const Duration(seconds: 20));
+          recorder.emitLocationFix(t20);
+          await pumpEventQueue();
+          expect(service.state.lastLocationFixAt, t20);
+
+          recorder.emitPoints([
+            _point(latitude: 46.9, longitude: 17.8, timestamp: t17),
+            _point(latitude: 46.9001, longitude: 17.8, timestamp: t18),
+          ]);
+          await pumpEventQueue();
+          expect(service.state.lastLocationFixAt, t20);
+        },
+      );
+
+      test(
+        'manual resume clears stale pre-pause lastLocationFixAt and opens a new segment',
+        () async {
+          final startedAt = DateTime.utc(2026, 6, 3, 9);
+          final recorder = _ControllableRecorder();
+          final service = _buildService(
+            recorder: recorder,
+            now: () => startedAt,
+          );
+          addTearDown(service.dispose);
+
+          await service.start(activityType: ActivityType.ride);
+          recorder.emitPoints([
+            _point(latitude: 46.9, longitude: 17.8, timestamp: startedAt),
+          ]);
+          await pumpEventQueue();
+          expect(service.state.lastLocationFixAt, startedAt);
+
+          await service.pause();
+          expect(service.state.status, ActivityRecordingStatus.paused);
+
+          await service.resume();
+          expect(service.state.status, ActivityRecordingStatus.recording);
+          expect(service.state.segments, hasLength(2));
+          expect(service.state.segments.last.points, isEmpty);
+          expect(service.state.lastLocationFixAt, isNull);
+        },
+      );
+
       test('an auto-resume event resumes recording, clears the indicator, and '
           'starts a new segment', () async {
         final startedAt = DateTime.utc(2026, 6, 3, 9);

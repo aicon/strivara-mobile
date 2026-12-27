@@ -76,6 +76,10 @@ class MovementAutoPauseDetector {
 
   final MovementAutoPauseConfig config;
 
+  /// Maximum physically plausible displacement-derived speed (m/s) when a fix
+  /// omits reported speed (or when a Doppler spike was nulled out).
+  static const double maxDisplacementSpeedMetersPerSecond = 50.0;
+
   RecordedActivityPoint? _lastReliablePoint;
   DateTime? _lastMovementAt;
   int _consecutiveMovingSamples = 0;
@@ -84,6 +88,9 @@ class MovementAutoPauseDetector {
   /// it to back-date an auto-pause so the stillness delay is not counted as
   /// recorded time.
   DateTime? get lastMovementAt => _lastMovementAt;
+
+  /// Number of consecutive reliable moving samples observed while auto-paused.
+  int get consecutiveMovingSamples => _consecutiveMovingSamples;
 
   /// Resets all tracked history.
   ///
@@ -104,6 +111,9 @@ class MovementAutoPauseDetector {
   /// auto-pause is disabled.
   MovementAutoPauseTransition onActivePoint(RecordedActivityPoint point) {
     if (!config.enabled) {
+      return MovementAutoPauseTransition.none;
+    }
+    if (!_hasReliableAccuracy(point)) {
       return MovementAutoPauseTransition.none;
     }
     final isMoving = _isReliableMovement(point);
@@ -149,7 +159,10 @@ class MovementAutoPauseDetector {
 
   bool _hasReliableAccuracy(RecordedActivityPoint point) {
     final accuracy = point.horizontalAccuracyMeters;
-    return accuracy == null || accuracy <= config.maxAccuracyMeters;
+    return accuracy == null ||
+        (accuracy.isFinite &&
+            accuracy >= 0 &&
+            accuracy <= config.maxAccuracyMeters);
   }
 
   bool _isReliableMovement(RecordedActivityPoint point) {
@@ -184,6 +197,8 @@ class MovementAutoPauseDetector {
     if (meters <= uncertainty) {
       return false;
     }
-    return (meters / seconds) >= config.movingSpeedThresholdMetersPerSecond;
+    final derivedSpeed = meters / seconds;
+    return derivedSpeed >= config.movingSpeedThresholdMetersPerSecond &&
+        derivedSpeed <= maxDisplacementSpeedMetersPerSecond;
   }
 }

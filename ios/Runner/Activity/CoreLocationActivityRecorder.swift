@@ -26,13 +26,28 @@ import Dispatch
 final class CoreLocationActivityRecorder:
     NSObject,
     @preconcurrency CLLocationManagerDelegate {
-    /// Minimum movement (meters) between delivered fixes.
-    private static let distanceFilterMeters: CLLocationDistance = 3
+    private struct BufferedResumeFix {
+        let timestampMillis: Int64
+        let point: RecordedActivityPointData
+    }
 
-    /// Time gap (ms) beyond which a new track segment is started.
+    /// Always receive unfiltered updates while actively recording; stationary
+    /// jitter is gated in software so GPS heartbeats stay alive.
+    private static let distanceFilterMeters: CLLocationDistance = kCLDistanceFilterNone
+
+    /// Time gap (ms) without any valid fix beyond which a new track segment is started.
     private static let maxTimeGapMillis: Int64 = 30_000
-    private static let maxAccuracyMeters: CLLocationAccuracy = 100
-    private static let maxSpeedMetersPerSecond: CLLocationSpeed = 90
+    private static let maxAccuracyMeters: CLLocationAccuracy = 30
+    private static let maxHeartbeatAccuracyMeters: CLLocationAccuracy = 80
+    private static let maxFixAgeSeconds: TimeInterval = 15.0
+    private static let maxJumpSpeedMetersPerSecond: Double = 50.0
+    private static let minSpeedIntervalSeconds: Double = 1.0
+    private static let maxConsecutiveJumpDrops = 3
+    private static let stationaryMinRadiusMeters: Double = 2.5
+    private static let stationaryMaxRadiusMeters: Double = 5.0
+    private static let stationaryAccuracyFactor: Double = 0.25
+    private static let stationaryMaxSpeedMps: CLLocationSpeed = 0.45
+    private static let autoResumeBufferCapacity = 2
     private static let minTimeAnnouncementIntervalSeconds = 60
     private static let maxTimeAnnouncementIntervalSeconds = 3600
 
@@ -41,6 +56,14 @@ final class CoreLocationActivityRecorder:
     private let announcementStateCache = AnnouncementStateCache()
 
     private var lastPointEpochMillis: Int64?
+    private var lastPointLatitude: Double?
+    private var lastPointLongitude: Double?
+    private var lastValidGpsReceivedAtMillis: Int64?
+    private var consecutiveJumpDrops = 0
+    private var lastRejectedJumpLat: Double?
+    private var lastRejectedJumpLon: Double?
+    private var lastRejectedJumpMillis: Int64?
+    private var autoResumeCandidateBuffer: [BufferedResumeFix] = []
     private var resumedFromPause = false
     private var isCollecting = false
     private var autoPauseDetector: MovementAutoPauseDetector?
@@ -99,11 +122,19 @@ final class CoreLocationActivityRecorder:
         }
 
         restoreAnnouncementState()
-        lastPointEpochMillis = IsoTime.toEpochMillis(store.lastPoint()?.timestamp)
+        let lastStored = store.lastPoint()
+        let lastStoredMillis = IsoTime.toEpochMillis(lastStored?.timestamp)
+        lastPointEpochMillis = lastStoredMillis
+        lastPointLatitude = lastStored?.latitude
+        lastPointLongitude = lastStored?.longitude
+        lastValidGpsReceivedAtMillis = lastStoredMillis
+        consecutiveJumpDrops = 0
+        lastRejectedJumpLat = nil
+        lastRejectedJumpLon = nil
+        lastRejectedJumpMillis = nil
+        autoResumeCandidateBuffer.removeAll()
         let session = store.loadSession()
-        manager.distanceFilter = session?.autoPauseEnabled == true
-            ? kCLDistanceFilterNone
-            : CoreLocationActivityRecorder.distanceFilterMeters
+        manager.distanceFilter = kCLDistanceFilterNone
         let nowMillis = Int64(Date().timeIntervalSince1970 * 1000)
         autoPauseDetector = MovementAutoPauseDetector(config: MovementAutoPauseConfig(
             enabled: session?.autoPauseEnabled ?? false,
@@ -210,6 +241,12 @@ final class CoreLocationActivityRecorder:
         manager.allowsBackgroundLocationUpdates = false
         AudioAnnouncer.shared.stop()
         isCollecting = false
+        autoResumeCandidateBuffer.removeAll()
+        consecutiveJumpDrops = 0
+        lastRejectedJumpLat = nil
+        lastRejectedJumpLon = nil
+        lastRejectedJumpMillis = nil
+        lastValidGpsReceivedAtMillis = nil
         // A manual pause reaches here and must stop monitoring movement
         // entirely, so a manually paused recording can never auto-resume;
         // `startCollection` always rebuilds a fresh detector for the next
@@ -342,7 +379,24 @@ final class CoreLocationActivityRecorder:
         }
     }
 
+    private func isStaleFix(_ location: CLLocation) -> Bool {
+        return Date().timeIntervalSince(location.timestamp) > Self.maxFixAgeSeconds
+    }
+
+    private func isTrackpointAccurate(_ location: CLLocation) -> Bool {
+        return location.horizontalAccuracy >= 0 &&
+            location.horizontalAccuracy <= Self.maxAccuracyMeters
+    }
+
+    private func isHeartbeatEligible(_ location: CLLocation) -> Bool {
+        return location.horizontalAccuracy >= 0 &&
+            location.horizontalAccuracy <= Self.maxHeartbeatAccuracyMeters
+    }
+
     private func handleLocationFix(_ location: CLLocation) {
+        if isStaleFix(location) {
+            return
+        }
         guard let session = store.loadSession() else {
             return
         }
@@ -366,6 +420,16 @@ final class CoreLocationActivityRecorder:
             ? rawMillis
             : Int64(Date().timeIntervalSince1970 * 1000)
 
+        if let previous = lastPointEpochMillis, effectiveMillis <= previous {
+            return
+        }
+        if let lastValid = lastValidGpsReceivedAtMillis, effectiveMillis <= lastValid {
+            return
+        }
+
+        let accurate = isTrackpointAccurate(location)
+        let heartbeatEligible = isHeartbeatEligible(location)
+
         // Feed the auto-pause detector before the accuracy/speed gates below,
         // so stillness timing advances from wall-clock progress on every fix
         // (including noisy ones the detector itself discounts as movement
@@ -378,44 +442,156 @@ final class CoreLocationActivityRecorder:
             transition = .none
         }
         if case .autoPause = transition {
+            if heartbeatEligible {
+                lastValidGpsReceivedAtMillis = effectiveMillis
+                ActivityRecorderCoordinator.shared.emitLocationFix(
+                    timestampIso: IsoTime.format(
+                        Date(timeIntervalSince1970: Double(effectiveMillis) / 1000)
+                    )
+                )
+            }
             transitionToAutoPaused(session, nowMillis: effectiveMillis)
             return
         }
 
-        guard location.horizontalAccuracy < 0 ||
-            location.horizontalAccuracy <= CoreLocationActivityRecorder.maxAccuracyMeters
-        else {
-            return
-        }
-        if let previous = lastPointEpochMillis,
-            effectiveMillis > previous,
-            location.speed >= 0,
-            location.speed > CoreLocationActivityRecorder.maxSpeedMetersPerSecond {
+        guard accurate else {
+            if heartbeatEligible {
+                lastValidGpsReceivedAtMillis = effectiveMillis
+                ActivityRecorderCoordinator.shared.emitLocationFix(
+                    timestampIso: IsoTime.format(
+                        Date(timeIntervalSince1970: Double(effectiveMillis) / 1000)
+                    )
+                )
+            }
             return
         }
 
-        var segmentIndex = session.currentSegmentIndex
-        var isNewSegment = false
-        if resumedFromPause {
-            if lastPointEpochMillis != nil {
-                segmentIndex += 1
-                isNewSegment = true
-            }
-            resumedFromPause = false
-        } else if let previous = lastPointEpochMillis,
-            effectiveMillis - previous > CoreLocationActivityRecorder.maxTimeGapMillis {
-            segmentIndex += 1
-            isNewSegment = true
+        let isNewSegmentFromPause = resumedFromPause && lastPointEpochMillis != nil
+        let isNewSegmentFromOutage: Bool
+        if !resumedFromPause,
+            let lastValid = lastValidGpsReceivedAtMillis,
+            effectiveMillis - lastValid > CoreLocationActivityRecorder.maxTimeGapMillis {
+            isNewSegmentFromOutage = true
+        } else {
+            isNewSegmentFromOutage = false
         }
-        lastPointEpochMillis = effectiveMillis
+        var isNewSegment = isNewSegmentFromPause || isNewSegmentFromOutage
+
+        let hasPreviousPoint = !isNewSegment &&
+            lastPointEpochMillis != nil &&
+            lastPointLatitude != nil &&
+            lastPointLongitude != nil
+        if !hasPreviousPoint {
+            if location.speed >= 0,
+                location.speed > CoreLocationActivityRecorder.maxJumpSpeedMetersPerSecond {
+                return
+            }
+        } else if let previousMillis = lastPointEpochMillis,
+            let previousLat = lastPointLatitude,
+            let previousLon = lastPointLongitude {
+            let distanceMeters = MovementAutoPauseDetector.haversineMeters(
+                previousLat,
+                previousLon,
+                location.coordinate.latitude,
+                location.coordinate.longitude
+            )
+            let dtSeconds = max(
+                Double(effectiveMillis - previousMillis) / 1000.0,
+                CoreLocationActivityRecorder.minSpeedIntervalSeconds
+            )
+            if distanceMeters / dtSeconds > CoreLocationActivityRecorder.maxJumpSpeedMetersPerSecond {
+                let consistentWithLastRejected: Bool
+                if let rejLat = lastRejectedJumpLat,
+                    let rejLon = lastRejectedJumpLon,
+                    let rejMillis = lastRejectedJumpMillis {
+                    let consistencyDistance = MovementAutoPauseDetector.haversineMeters(
+                        rejLat,
+                        rejLon,
+                        location.coordinate.latitude,
+                        location.coordinate.longitude
+                    )
+                    let consistencyDt = max(
+                        Double(effectiveMillis - rejMillis) / 1000.0,
+                        CoreLocationActivityRecorder.minSpeedIntervalSeconds
+                    )
+                    consistentWithLastRejected =
+                        consistencyDistance / consistencyDt <= CoreLocationActivityRecorder.maxJumpSpeedMetersPerSecond
+                } else {
+                    consistentWithLastRejected = false
+                }
+                if consistentWithLastRejected {
+                    if consecutiveJumpDrops >= CoreLocationActivityRecorder.maxConsecutiveJumpDrops {
+                        isNewSegment = true
+                        consecutiveJumpDrops = 0
+                        lastRejectedJumpLat = nil
+                        lastRejectedJumpLon = nil
+                        lastRejectedJumpMillis = nil
+                    } else {
+                        consecutiveJumpDrops += 1
+                        lastRejectedJumpLat = location.coordinate.latitude
+                        lastRejectedJumpLon = location.coordinate.longitude
+                        lastRejectedJumpMillis = effectiveMillis
+                        return
+                    }
+                } else {
+                    consecutiveJumpDrops = 1
+                    lastRejectedJumpLat = location.coordinate.latitude
+                    lastRejectedJumpLon = location.coordinate.longitude
+                    lastRejectedJumpMillis = effectiveMillis
+                    return
+                }
+            }
+        }
+        consecutiveJumpDrops = 0
+        lastRejectedJumpLat = nil
+        lastRejectedJumpLon = nil
+        lastRejectedJumpMillis = nil
+
+        lastValidGpsReceivedAtMillis = effectiveMillis
+        let timestampIso = IsoTime.format(
+            Date(timeIntervalSince1970: Double(effectiveMillis) / 1000)
+        )
+        ActivityRecorderCoordinator.shared.emitLocationFix(timestampIso: timestampIso)
+
+        if !isNewSegment,
+            let previousLat = lastPointLatitude,
+            let previousLon = lastPointLongitude {
+            let jitterRadius: Double
+            if location.horizontalAccuracy >= 0 {
+                jitterRadius = min(
+                    CoreLocationActivityRecorder.stationaryMaxRadiusMeters,
+                    max(
+                        CoreLocationActivityRecorder.stationaryMinRadiusMeters,
+                        CoreLocationActivityRecorder.stationaryAccuracyFactor * location.horizontalAccuracy
+                    )
+                )
+            } else {
+                jitterRadius = CoreLocationActivityRecorder.stationaryMinRadiusMeters
+            }
+            let distanceFromLast = MovementAutoPauseDetector.haversineMeters(
+                previousLat,
+                previousLon,
+                location.coordinate.latitude,
+                location.coordinate.longitude
+            )
+            let isLowSpeed = location.speed < 0 ||
+                location.speed < CoreLocationActivityRecorder.stationaryMaxSpeedMps
+            if distanceFromLast < jitterRadius && isLowSpeed {
+                resumedFromPause = false
+                return
+            }
+        }
+
+        let segmentIndex = isNewSegment
+            ? session.currentSegmentIndex + 1
+            : session.currentSegmentIndex
+        resumedFromPause = false
 
         let point = makePoint(location, millis: effectiveMillis, segmentIndex: segmentIndex)
 
         // Persist the advanced segment index before the point so session
         // metadata is never behind the stored points across a crash/restart
-        // boundary. A crash between the two only leaves the session one
-        // segment ahead of an unwritten point, which recovery continues
-        // cleanly.
+        // boundary.
         if isNewSegment {
             guard store.saveSession(session.copyWith(currentSegmentIndex: segmentIndex)) else {
                 stopCollection()
@@ -430,6 +606,10 @@ final class CoreLocationActivityRecorder:
             return
         }
 
+        lastPointEpochMillis = effectiveMillis
+        lastPointLatitude = point.latitude
+        lastPointLongitude = point.longitude
+
         ActivityRecorderCoordinator.shared.emitPointBatch(
             [point],
             localSessionId: session.localSessionId,
@@ -441,8 +621,8 @@ final class CoreLocationActivityRecorder:
 
     /// Feeds a fix received while auto-paused. Core Location keeps running
     /// (never stopped for an automatic pause) so movement can resume the
-    /// recording without user interaction, but no point is persisted until
-    /// hysteresis confirms movement has resumed.
+    /// recording without user interaction. Moving candidate fixes are buffered
+    /// (up to 2) so resuming does not lose the start of movement.
     private func handleAutoPausedLocationFix(
         _ session: ActiveActivitySessionData,
         _ location: CLLocation
@@ -454,10 +634,17 @@ final class CoreLocationActivityRecorder:
         let effectiveMillis = rawMillis > 0
             ? rawMillis
             : Int64(Date().timeIntervalSince1970 * 1000)
+        if let previous = lastPointEpochMillis, effectiveMillis <= previous {
+            return
+        }
+        if let lastValid = lastValidGpsReceivedAtMillis, effectiveMillis <= lastValid {
+            return
+        }
         let transition = detector.onAutoPausedPoint(movementSample(location, millis: effectiveMillis))
-        let accurate = location.horizontalAccuracy < 0 ||
-            location.horizontalAccuracy <= CoreLocationActivityRecorder.maxAccuracyMeters
-        if accurate {
+        let accurate = isTrackpointAccurate(location)
+        let heartbeatEligible = isHeartbeatEligible(location)
+        if heartbeatEligible {
+            lastValidGpsReceivedAtMillis = effectiveMillis
             ActivityRecorderCoordinator.shared.emitLocationFix(
                 timestampIso: IsoTime.format(
                     Date(timeIntervalSince1970: Double(effectiveMillis) / 1000)
@@ -465,33 +652,179 @@ final class CoreLocationActivityRecorder:
             )
         }
         guard case .autoResume = transition else {
+            if detector.consecutiveMovingSamples == 0 {
+                autoResumeCandidateBuffer.removeAll()
+            } else if accurate {
+                let speedOk = location.speed < 0 ||
+                    location.speed <= CoreLocationActivityRecorder.maxJumpSpeedMetersPerSecond
+                let prevBuffered = autoResumeCandidateBuffer.last
+                let refLat = prevBuffered?.point.latitude ?? lastPointLatitude
+                let refLon = prevBuffered?.point.longitude ?? lastPointLongitude
+                let refMillis = prevBuffered?.timestampMillis ?? lastPointEpochMillis
+                let jumpOk: Bool
+                if let refLat = refLat, let refLon = refLon, let refMillis = refMillis {
+                    let dist = MovementAutoPauseDetector.haversineMeters(
+                        refLat,
+                        refLon,
+                        location.coordinate.latitude,
+                        location.coordinate.longitude
+                    )
+                    let dt = max(
+                        Double(effectiveMillis - refMillis) / 1000.0,
+                        CoreLocationActivityRecorder.minSpeedIntervalSeconds
+                    )
+                    jumpOk = effectiveMillis > refMillis &&
+                        (dist / dt) <= CoreLocationActivityRecorder.maxJumpSpeedMetersPerSecond
+                } else {
+                    jumpOk = true
+                }
+                if speedOk && jumpOk {
+                    let candidate = makePoint(location, millis: effectiveMillis, segmentIndex: 0)
+                    while autoResumeCandidateBuffer.count >= CoreLocationActivityRecorder.autoResumeBufferCapacity {
+                        autoResumeCandidateBuffer.removeFirst()
+                    }
+                    autoResumeCandidateBuffer.append(
+                        BufferedResumeFix(timestampMillis: effectiveMillis, point: candidate)
+                    )
+                }
+            }
             return
+        }
+        let buffered = autoResumeCandidateBuffer
+        autoResumeCandidateBuffer.removeAll()
+        let isNewSegment = lastPointEpochMillis != nil
+        let targetSegmentIndex = isNewSegment
+            ? session.currentSegmentIndex + 1
+            : session.currentSegmentIndex
+
+        var pointsToWrite: [RecordedActivityPointData] = []
+        var lastBufferedMillis: Int64?
+        for item in buffered {
+            let p = item.point
+            pointsToWrite.append(RecordedActivityPointData(
+                timestamp: p.timestamp,
+                latitude: p.latitude,
+                longitude: p.longitude,
+                segmentIndex: targetSegmentIndex,
+                elevationMeters: p.elevationMeters,
+                horizontalAccuracyMeters: p.horizontalAccuracyMeters,
+                verticalAccuracyMeters: p.verticalAccuracyMeters,
+                headingDegrees: p.headingDegrees,
+                headingAccuracyDegrees: p.headingAccuracyDegrees,
+                speedMetersPerSecond: p.speedMetersPerSecond,
+                speedAccuracyMetersPerSecond: p.speedAccuracyMetersPerSecond,
+                heartRateBpm: p.heartRateBpm,
+                powerWatts: p.powerWatts,
+                cadenceRpm: p.cadenceRpm
+            ))
+            lastBufferedMillis = item.timestampMillis
+        }
+        var lastWrittenMillis = lastBufferedMillis ?? effectiveMillis
+        if accurate {
+            let triggerOk: Bool
+            if let prevPoint = pointsToWrite.last, let prevMillis = lastBufferedMillis {
+                let dist = MovementAutoPauseDetector.haversineMeters(
+                    prevPoint.latitude,
+                    prevPoint.longitude,
+                    location.coordinate.latitude,
+                    location.coordinate.longitude
+                )
+                let dt = max(
+                    Double(effectiveMillis - prevMillis) / 1000.0,
+                    CoreLocationActivityRecorder.minSpeedIntervalSeconds
+                )
+                triggerOk = effectiveMillis > prevMillis &&
+                    (dist / dt) <= CoreLocationActivityRecorder.maxJumpSpeedMetersPerSecond
+            } else {
+                let speedOk = location.speed < 0 ||
+                    location.speed <= CoreLocationActivityRecorder.maxJumpSpeedMetersPerSecond
+                let jumpOk: Bool
+                if let prevLat = lastPointLatitude,
+                    let prevLon = lastPointLongitude,
+                    let prevMillis = lastPointEpochMillis {
+                    let dist = MovementAutoPauseDetector.haversineMeters(
+                        prevLat,
+                        prevLon,
+                        location.coordinate.latitude,
+                        location.coordinate.longitude
+                    )
+                    let dt = max(
+                        Double(effectiveMillis - prevMillis) / 1000.0,
+                        CoreLocationActivityRecorder.minSpeedIntervalSeconds
+                    )
+                    jumpOk = effectiveMillis > prevMillis &&
+                        (dist / dt) <= CoreLocationActivityRecorder.maxJumpSpeedMetersPerSecond
+                } else {
+                    jumpOk = true
+                }
+                triggerOk = speedOk && jumpOk
+            }
+            if triggerOk {
+                pointsToWrite.append(
+                    makePoint(location, millis: effectiveMillis, segmentIndex: targetSegmentIndex)
+                )
+                lastWrittenMillis = effectiveMillis
+            }
+        }
+        let hasPointsToWrite = !pointsToWrite.isEmpty
+        let newSegmentIndex = (hasPointsToWrite && isNewSegment)
+            ? session.currentSegmentIndex + 1
+            : session.currentSegmentIndex
+        let resumeAnchorMillis: Int64
+        if hasPointsToWrite, let firstMillis = IsoTime.toEpochMillis(pointsToWrite.first!.timestamp) {
+            resumeAnchorMillis = firstMillis
+        } else {
+            resumeAnchorMillis = effectiveMillis
         }
         let resumed = session.copyWith(
             status: ActiveActivitySessionData.statusRecording,
-            resumedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(effectiveMillis) / 1000))),
+            resumedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(resumeAnchorMillis) / 1000))),
             pausedAt: .some(nil),
+            currentSegmentIndex: newSegmentIndex,
             pausedAutomatically: false
         )
         guard store.saveSession(resumed) else {
             stopAfterPersistenceFailure()
             return
         }
-        resumedFromPause = true
         ActivityRecorderCoordinator.shared.emitSession(
             type: ActivityRecorderCoordinator.eventAutoResumed,
             session: resumed
         )
         // Queue the state cue before this fix can enqueue a progress update.
         speakTransitionCue(autoPaused: false)
-        // Persist this same triggering fix as the first point of the new
-        // segment, matching the manual resume flow (`resumedFromPause` forces
-        // a segment break above).
-        handleActiveLocationFix(resumed, location)
+
+        if hasPointsToWrite {
+            do {
+                try store.appendPoints(pointsToWrite)
+            } catch {
+                stopAfterPersistenceFailure()
+                return
+            }
+            let lastWritten = pointsToWrite.last!
+            lastPointEpochMillis = lastWrittenMillis
+            lastPointLatitude = lastWritten.latitude
+            lastPointLongitude = lastWritten.longitude
+            resumedFromPause = false
+            ActivityRecorderCoordinator.shared.emitPointBatch(
+                pointsToWrite,
+                localSessionId: resumed.localSessionId,
+                pointOffset: nextPointOffset
+            )
+            nextPointOffset += pointsToWrite.count
+            var flags = Array(repeating: false, count: pointsToWrite.count)
+            if isNewSegment {
+                flags[0] = true
+            }
+            announceForBatch(pointsToWrite, isNewSegmentFlags: flags, session: resumed)
+        } else {
+            resumedFromPause = isNewSegment
+        }
         scheduleNextTimeAnnouncement()
     }
 
     private func transitionToAutoPaused(_ session: ActiveActivitySessionData, nowMillis: Int64) {
+        autoResumeCandidateBuffer.removeAll()
         // Back-date the pause to when movement last stopped so the stillness
         // delay is not counted as recorded time.
         let anchorMillis = IsoTime.toEpochMillis(session.resumedAt ?? session.startedAt)
@@ -543,10 +876,13 @@ final class CoreLocationActivityRecorder:
             timestampMillis: millis,
             latitude: location.coordinate.latitude,
             longitude: location.coordinate.longitude,
-            speedMetersPerSecond: location.speed >= 0 ? location.speed : nil,
+            speedMetersPerSecond: (location.speed >= 0 &&
+                location.speed <= CoreLocationActivityRecorder.maxJumpSpeedMetersPerSecond)
+                ? location.speed
+                : nil,
             horizontalAccuracyMeters: location.horizontalAccuracy >= 0
                 ? location.horizontalAccuracy
-                : nil
+                : Double.infinity
         )
     }
 
@@ -735,7 +1071,8 @@ final class CoreLocationActivityRecorder:
             longitude: location.coordinate.longitude,
             segmentIndex: segmentIndex,
             elevationMeters: location.verticalAccuracy >= 0 ? location.altitude : nil,
-            horizontalAccuracyMeters: location.horizontalAccuracy >= 0
+            horizontalAccuracyMeters: (location.horizontalAccuracy.isFinite &&
+                location.horizontalAccuracy >= 0)
                 ? location.horizontalAccuracy
                 : nil,
             verticalAccuracyMeters: location.verticalAccuracy >= 0
@@ -743,7 +1080,10 @@ final class CoreLocationActivityRecorder:
                 : nil,
             headingDegrees: location.course >= 0 ? location.course : nil,
             headingAccuracyDegrees: headingAccuracy,
-            speedMetersPerSecond: location.speed >= 0 ? location.speed : nil,
+            speedMetersPerSecond: (location.speed >= 0 &&
+                location.speed <= CoreLocationActivityRecorder.maxJumpSpeedMetersPerSecond)
+                ? location.speed
+                : nil,
             speedAccuracyMetersPerSecond: location.speedAccuracy >= 0
                 ? location.speedAccuracy
                 : nil,

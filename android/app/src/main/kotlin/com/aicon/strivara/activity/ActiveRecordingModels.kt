@@ -288,21 +288,37 @@ object IsoTime {
     }
 
     /**
-     * Parses an ISO-8601 UTC timestamp to epoch millis at second precision.
-     *
-     * The Dart side always emits `...Z` UTC strings, so fractional seconds and
-     * the trailing `Z` are stripped before parsing. Returns `null` on any
-     * malformed input.
+     * Parses an ISO-8601 UTC timestamp to epoch millis, preserving millisecond
+     * precision (handles 1 to 6+ fractional digits such as `.5Z`, `.456Z`, or
+     * Dart's `.456789Z`). Returns `null` on any malformed input.
      */
     fun toEpochMillis(iso: String?): Long? {
         if (iso.isNullOrEmpty()) {
             return null
         }
         return try {
-            val core = iso.substringBefore('.').removeSuffix("Z")
-            val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
-            formatter.timeZone = TimeZone.getTimeZone("UTC")
-            formatter.parse(core)?.time
+            val stripped = iso.removeSuffix("Z")
+            val dotIndex = stripped.indexOf('.')
+            val core: String
+            val millisPart: Long
+            if (dotIndex >= 0) {
+                core = stripped.substring(0, dotIndex)
+                val fraction = stripped.substring(dotIndex + 1)
+                if (fraction.isEmpty() || !fraction.all { it in '0'..'9' }) {
+                    return null
+                }
+                val padded = fraction.take(3).padEnd(3, '0')
+                millisPart = padded.toLong()
+            } else {
+                core = stripped
+                millisPart = 0L
+            }
+            val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply {
+                isLenient = false
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+            val baseMillis = formatter.parse(core)?.time ?: return null
+            baseMillis + millisPart
         } catch (_: Exception) {
             null
         }

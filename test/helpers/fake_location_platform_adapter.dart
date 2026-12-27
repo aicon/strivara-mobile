@@ -7,11 +7,12 @@ Position testPosition({
   double latitude = 41.0,
   double longitude = -8.0,
   double heading = 0,
+  DateTime? timestamp,
 }) {
   return Position(
     latitude: latitude,
     longitude: longitude,
-    timestamp: DateTime.utc(2026),
+    timestamp: timestamp ?? DateTime.utc(2026),
     accuracy: 5,
     altitude: 10,
     altitudeAccuracy: 1,
