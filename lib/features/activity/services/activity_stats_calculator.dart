@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:strivara/features/activity/models/activity_recording_stats.dart';
+import 'package:strivara/features/activity/models/activity_track_point.dart';
 import 'package:strivara/features/activity/models/activity_track_segment.dart';
 import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/activity/services/activity_track_outlier_filter.dart';
@@ -30,6 +31,10 @@ class ActivityStatsCalculator {
   /// Keep in sync with the backend's max speed calculation.
   static const int _maxSpeedMedianWindow = 5;
 
+  /// How long a recorded point's speed stays live without a newer point when
+  /// the GPS heartbeat ([calculate]'s `asOf` clock) keeps advancing.
+  static const Duration liveSpeedStaleAfter = Duration(seconds: 5);
+
   /// Windows and threshold used by the backend's elevation smoothing pipeline.
   /// Keep in sync with `compute_elevation_gain_and_loss` on the server; both
   /// are verified against the shared fixture in `activity_stats_calculator_test`.
@@ -46,9 +51,15 @@ class ActivityStatsCalculator {
   /// the same way they are before the GPX is uploaded.
   ///
   /// Passing an empty list returns zero stats.
+  ///
+  /// When [asOf] is supplied for live display and is at least
+  /// [liveSpeedStaleAfter] after the latest recorded point's timestamp,
+  /// `currentSpeedMetersPerSecond` expires to `0.0` so stationary jitter
+  /// suppression never freezes the live readout. Summary metrics are unaffected.
   ActivityRecordingStats calculate(
     List<ActivityTrackSegment> rawSegments, {
     ActivityType? activityType,
+    DateTime? asOf,
   }) {
     final segments = _outlierFilter.filter(rawSegments, activityType);
     if (segments.isEmpty) {
@@ -74,9 +85,13 @@ class ActivityStatsCalculator {
     final powers = <int>[];
     final cadences = <int>[];
     final elevations = <double>[];
+    ActivityTrackPoint? lastPoint;
 
     for (final segment in segments) {
       final points = segment.points;
+      if (points.isNotEmpty) {
+        lastPoint = points.last;
+      }
 
       for (final point in points) {
         // A zero reading means the sensor dropped out, not a real measurement.
@@ -150,11 +165,13 @@ class ActivityStatsCalculator {
     // The live readout prefers the GPS-reported speed of the last point because
     // it reacts faster; summary metrics stay position-derived so that they
     // agree with what the server computes from the uploaded GPX.
-    final lastSegment = segments.last;
-    if (lastSegment.points.isNotEmpty) {
+    if (lastPoint != null) {
       currentSpeedMetersPerSecond =
-          lastSegment.points.last.speedMetersPerSecond ??
-          currentSpeedMetersPerSecond;
+          lastPoint.speedMetersPerSecond ?? currentSpeedMetersPerSecond;
+      if (asOf != null &&
+          asOf.difference(lastPoint.timestamp) >= liveSpeedStaleAfter) {
+        currentSpeedMetersPerSecond = 0.0;
+      }
     }
 
     return ActivityRecordingStats(

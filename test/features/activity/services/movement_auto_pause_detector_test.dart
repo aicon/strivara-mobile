@@ -102,6 +102,45 @@ void main() {
         );
       });
 
+      test('sustained moderate-poor accuracy does not falsely auto-pause', () {
+        final detector = MovementAutoPauseDetector(
+          config: const MovementAutoPauseConfig(
+            enabled: true,
+            pauseDelay: Duration(seconds: 5),
+            maxAccuracyMeters: 30,
+          ),
+        )..reset(movementAt: base);
+
+        expect(
+          detector.onActivePoint(point(second: 6, speed: 0, accuracy: 45)),
+          MovementAutoPauseTransition.none,
+        );
+        expect(
+          detector.onActivePoint(point(second: 10, speed: 2.5, accuracy: 45)),
+          MovementAutoPauseTransition.none,
+        );
+      });
+
+      test('negative accuracy is rejected as unreliable', () {
+        final detector = MovementAutoPauseDetector(
+          config: const MovementAutoPauseConfig(
+            enabled: true,
+            pauseDelay: Duration(seconds: 5),
+            maxAccuracyMeters: 30,
+            consecutiveMovingSamplesToResume: 1,
+          ),
+        )..reset(movementAt: base);
+
+        expect(
+          detector.onActivePoint(point(second: 6, speed: 0, accuracy: -1)),
+          MovementAutoPauseTransition.none,
+        );
+        expect(
+          detector.onAutoPausedPoint(point(second: 7, speed: 5, accuracy: -1)),
+          MovementAutoPauseTransition.none,
+        );
+      });
+
       test(
         'displacement-derived speed is used when reported speed is absent',
         () {
@@ -113,23 +152,48 @@ void main() {
             ),
           )..reset(movementAt: base);
 
-          // ~0.0009 degrees of latitude is roughly 100 meters; moving that far
-          // in one second is far above the 0.6 m/s threshold, so the timer
+          // ~0.0002 degrees of latitude is roughly 22 meters; moving that far
+          // in one second is above the 0.6 m/s threshold and combined 10 m
+          // uncertainty while staying under the 50 m/s cap, so the timer
           // resets.
           detector.onActivePoint(point(second: 0, latitude: 38.7));
           expect(
-            detector.onActivePoint(point(second: 1, latitude: 38.7009)),
+            detector.onActivePoint(point(second: 1, latitude: 38.7002)),
             MovementAutoPauseTransition.none,
           );
-          // Two stationary (displacement ~0) fixes after that should reach the
-          // configured delay and auto-pause.
-          detector.onActivePoint(point(second: 2, latitude: 38.7009));
+          // Stationary (displacement ~0) fixes after that must wait until
+          // t=6 to reach the 5-second delay.
+          detector.onActivePoint(point(second: 2, latitude: 38.7002));
           expect(
-            detector.onActivePoint(point(second: 6, latitude: 38.7009)),
+            detector.onActivePoint(point(second: 5, latitude: 38.7002)),
+            MovementAutoPauseTransition.none,
+          );
+          expect(
+            detector.onActivePoint(point(second: 6, latitude: 38.7002)),
             MovementAutoPauseTransition.autoPause,
           );
         },
       );
+
+      test('speedless jumps above 50 m/s do not reset the stillness timer', () {
+        final detector = MovementAutoPauseDetector(
+          config: const MovementAutoPauseConfig(
+            enabled: true,
+            pauseDelay: Duration(seconds: 5),
+          ),
+        )..reset(movementAt: base);
+
+        // ~0.001 degrees of latitude is ~111 m in 1 s (~111 m/s > 50 m/s).
+        detector.onActivePoint(point(second: 0, latitude: 38.7));
+        expect(
+          detector.onActivePoint(point(second: 1, latitude: 38.701)),
+          MovementAutoPauseTransition.none,
+        );
+        expect(
+          detector.onActivePoint(point(second: 5, latitude: 38.701)),
+          MovementAutoPauseTransition.autoPause,
+        );
+      });
 
       test('speedless jitter within the accuracy radius is not movement', () {
         final detector = MovementAutoPauseDetector(
@@ -199,6 +263,28 @@ void main() {
           MovementAutoPauseTransition.autoResume,
         );
       });
+
+      test(
+        'consecutive speedless multipath jumps above 50 m/s never auto-resume',
+        () {
+          final detector = MovementAutoPauseDetector(
+            config: const MovementAutoPauseConfig(
+              enabled: true,
+              consecutiveMovingSamplesToResume: 3,
+            ),
+          )..reset(movementAt: base);
+
+          for (var step = 0; step <= 3; step++) {
+            expect(
+              detector.onAutoPausedPoint(
+                point(second: step, latitude: 38.7 + step * 0.01),
+              ),
+              MovementAutoPauseTransition.none,
+            );
+          }
+          expect(detector.consecutiveMovingSamples, 0);
+        },
+      );
     });
 
     test('reset clears stillness and consecutive-movement history', () {

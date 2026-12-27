@@ -371,26 +371,38 @@ enum IsoTime {
         return formatter.string(from: date)
     }
 
-    /// Parses an ISO-8601 UTC timestamp to epoch millis at second precision.
-    ///
-    /// The Dart side always emits `...Z` UTC strings, so fractional seconds and
-    /// the trailing `Z` are stripped before parsing. Returns nil on malformed
-    /// input.
+    /// Parses an ISO-8601 UTC timestamp to epoch millis, preserving
+    /// millisecond precision (handling 1 to 6+ fractional digits such as
+    /// `.5Z`, `.456Z`, or Dart's `.456789Z`). Returns nil on malformed input.
     static func toEpochMillis(_ iso: String?) -> Int64? {
         guard let iso = iso, !iso.isEmpty else {
             return nil
         }
-        var core = iso
-        if let dotIndex = core.firstIndex(of: ".") {
-            core = String(core[..<dotIndex])
+        var stripped = iso
+        if stripped.hasSuffix("Z") {
+            stripped.removeLast()
         }
-        if core.hasSuffix("Z") {
-            core.removeLast()
+        let core: String
+        var millisPart: Int64 = 0
+        if let dotIndex = stripped.firstIndex(of: ".") {
+            core = String(stripped[..<dotIndex])
+            let fractionStart = stripped.index(after: dotIndex)
+            let fraction = stripped[fractionStart...]
+            guard !fraction.isEmpty, fraction.allSatisfy({ $0 >= "0" && $0 <= "9" }) else {
+                return nil
+            }
+            let padded = String(fraction.prefix(3)).padding(toLength: 3, withPad: "0", startingAt: 0)
+            guard let parsedMillis = Int64(padded) else {
+                return nil
+            }
+            millisPart = parsedMillis
+        } else {
+            core = stripped
         }
         guard let date = secondFormatter.date(from: core) else {
             return nil
         }
-        return Int64(date.timeIntervalSince1970 * 1000)
+        return Int64(date.timeIntervalSince1970 * 1000) + millisPart
     }
 
     private static let formatter: DateFormatter = {

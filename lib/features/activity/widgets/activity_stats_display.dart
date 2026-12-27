@@ -12,10 +12,18 @@ class ActivityStatsDisplay extends StatelessWidget {
     required this.state,
     ActivityStatsCalculator? calculator,
     this.formatter,
-  }) : calculator = calculator ?? ActivityStatsCalculator();
+    DateTime Function()? now,
+  }) : calculator = calculator ?? ActivityStatsCalculator(),
+       _now = now ?? DateTime.now;
+
+  /// Wall-clock GPS dropout threshold matching `HomeWidgetController` and
+  /// `RecordingCueEngine.freshness`. Live speed only zeros once a known
+  /// heartbeat is at least this old, leaving minor GNSS clock skew untouched.
+  static const Duration gpsDropoutAfter = Duration(seconds: 15);
 
   final ActivityRecordingState state;
   final ActivityStatsCalculator calculator;
+  final DateTime Function() _now;
 
   /// Optional override (tests). When null the formatter is resolved from the
   /// active locale and unit preference.
@@ -30,10 +38,31 @@ class ActivityStatsDisplay extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final formatter = this.formatter ?? context.statsFormatter;
+    final isRecording = state.status == ActivityRecordingStatus.recording;
+    final isPaused = state.status == ActivityRecordingStatus.paused;
     final stats = calculator.calculate(
       state.segments,
       activityType: state.activityType,
+      asOf: isRecording ? state.lastLocationFixAt : null,
     );
+    final awaitingFirstSegmentPoint =
+        isRecording &&
+        state.segments.isNotEmpty &&
+        state.segments.last.points.isEmpty;
+    final isGpsDropped =
+        isRecording &&
+        state.lastLocationFixAt != null &&
+        _now().difference(state.lastLocationFixAt!) >= gpsDropoutAfter;
+    final double? displayedSpeedMetersPerSecond;
+    if (state.points.isEmpty) {
+      displayedSpeedMetersPerSecond = null;
+    } else if (isPaused || awaitingFirstSegmentPoint || isGpsDropped) {
+      displayedSpeedMetersPerSecond = 0.0;
+    } else {
+      displayedSpeedMetersPerSecond =
+          stats.currentSpeedMetersPerSecond ??
+          stats.averageSpeedMetersPerSecond;
+    }
     final durationSeconds = stats.durationSeconds > state.elapsedDurationSeconds
         ? stats.durationSeconds
         : state.elapsedDurationSeconds;
@@ -62,13 +91,9 @@ class ActivityStatsDisplay extends StatelessWidget {
               ? l10n.activityStatPace
               : l10n.activityStatSpeed,
           value: state.activityType == ActivityType.run
-              ? formatter.formatPace(
-                  stats.currentSpeedMetersPerSecond ??
-                      stats.averageSpeedMetersPerSecond,
-                )
+              ? formatter.formatPace(displayedSpeedMetersPerSecond)
               : formatter.formatSpeed(
-                  stats.currentSpeedMetersPerSecond ??
-                      stats.averageSpeedMetersPerSecond,
+                  displayedSpeedMetersPerSecond,
                   locale: locale,
                 ),
         ),

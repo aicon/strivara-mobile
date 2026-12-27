@@ -54,6 +54,8 @@ struct MovementSample {
 /// accuracy and no usable previous fix is never treated as movement, so noisy
 /// fixes cannot mask genuine stillness.
 final class MovementAutoPauseDetector {
+    static let maxDisplacementSpeedMetersPerSecond = 50.0
+
     private let config: MovementAutoPauseConfig
 
     private var lastReliableSample: MovementSample?
@@ -61,7 +63,7 @@ final class MovementAutoPauseDetector {
     /// it to back-date an auto-pause so the stillness delay is not counted as
     /// recorded time.
     private(set) var lastMovementAtMillis: Int64?
-    private var consecutiveMovingSamples = 0
+    private(set) var consecutiveMovingSamples = 0
 
     init(config: MovementAutoPauseConfig) {
         self.config = config
@@ -83,6 +85,9 @@ final class MovementAutoPauseDetector {
     /// auto-pause is disabled.
     func onActivePoint(_ sample: MovementSample) -> MovementAutoPauseTransition {
         guard config.enabled else {
+            return .none
+        }
+        guard hasReliableAccuracy(sample) else {
             return .none
         }
         let isMoving = isReliableMovement(sample)
@@ -123,7 +128,7 @@ final class MovementAutoPauseDetector {
         guard let accuracy = sample.horizontalAccuracyMeters else {
             return true
         }
-        return accuracy <= config.maxAccuracyMeters
+        return accuracy.isFinite && accuracy >= 0.0 && accuracy <= config.maxAccuracyMeters
     }
 
     private func isReliableMovement(_ sample: MovementSample) -> Bool {
@@ -153,7 +158,9 @@ final class MovementAutoPauseDetector {
         if meters <= uncertainty {
             return false
         }
-        return (meters / seconds) >= config.movingSpeedThresholdMetersPerSecond
+        let derivedSpeed = meters / seconds
+        return derivedSpeed >= config.movingSpeedThresholdMetersPerSecond
+            && derivedSpeed <= MovementAutoPauseDetector.maxDisplacementSpeedMetersPerSecond
     }
 
     private static let earthRadiusMeters = 6_371_000.0

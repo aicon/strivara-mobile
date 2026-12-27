@@ -146,6 +146,39 @@ class ActivePointsLogTest {
         assertEquals(0, log.count())
     }
 
+    @Test
+    fun appendInsertsNewlineAfterCrashTruncatedTrailingLine() {
+        val (log, file) = newLog()
+        log.append(listOf(point(0, segment = 0)))
+        // Simulate a crash mid-write: partial JSON without trailing newline.
+        file.appendText("{\"t\":\"2023-11-14T22:13:30.000Z\",\"lat\":38.7")
+
+        assertEquals(1, log.count())
+        assertEquals(0, log.last()?.segmentIndex)
+
+        log.append(listOf(point(30, segment = 2)), sync = true)
+        log.sync()
+
+        assertEquals(2, log.count())
+        assertEquals(listOf(0, 2), log.read().map { it.segmentIndex })
+        assertEquals(2, log.last()?.segmentIndex)
+    }
+
+    @Test
+    fun resetStateReverifiesNewlineAfterTruncatedRewrite() {
+        val (log, file) = newLog()
+        log.append(listOf(point(0, segment = 0)))
+        log.append(listOf(point(10, segment = 1)))
+        assertEquals(2, log.count())
+
+        // Reset and simulate crash-truncated rewrite.
+        log.resetState()
+        file.writeText("{\"t\":\"2023-11-14T22:13:30.000Z\",\"lat\":38.7")
+        log.append(listOf(point(30, segment = 3)))
+
+        assertEquals(listOf(3), log.read().map { it.segmentIndex })
+    }
+
     private companion object {
         // Fixed, deterministic epoch (2023-11-14T22:13:20Z) so timestamp math
         // in the tests never depends on the wall clock.

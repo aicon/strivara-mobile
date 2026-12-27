@@ -1,5 +1,3 @@
-import 'dart:collection';
-
 import 'package:strivara/core/utils/copy_with.dart';
 import 'package:strivara/features/activity/models/activity_recording_error.dart';
 import 'package:strivara/features/activity/models/activity_track_segment.dart';
@@ -49,6 +47,24 @@ class ActivityRecordingState {
          segments.isEmpty ? points : _flattenSegments(segments),
        );
 
+  const ActivityRecordingState._({
+    this.status = ActivityRecordingStatus.idle,
+    this.activityType,
+    this.startedAt,
+    this.endedAt,
+    this.localActivityId,
+    this.lastError,
+    this.elapsedDurationSeconds = 0,
+    this.currentHeartRateBpm,
+    this.currentPowerWatts,
+    this.currentCadenceRpm,
+    this.isAutoPaused = false,
+    this.lastLocationFixAt,
+    required List<ActivityTrackPoint> points,
+    required List<ActivityTrackSegment> segments,
+  }) : _points = points,
+       _segments = segments;
+
   final ActivityRecordingStatus status;
   final ActivityType? activityType;
   final DateTime? startedAt;
@@ -90,9 +106,9 @@ class ActivityRecordingState {
   final List<ActivityTrackPoint> _points;
   final List<ActivityTrackSegment> _segments;
 
-  List<ActivityTrackPoint> get points => UnmodifiableListView(_points);
+  List<ActivityTrackPoint> get points => _points;
 
-  List<ActivityTrackSegment> get segments => UnmodifiableListView(_segments);
+  List<ActivityTrackSegment> get segments => _segments;
 
   bool get isActive {
     return status == ActivityRecordingStatus.starting ||
@@ -121,36 +137,70 @@ class ActivityRecordingState {
     List<ActivityTrackPoint>? points,
     List<ActivityTrackSegment>? segments,
   }) {
+    final resolvedStatus = status ?? this.status;
+    final resolvedActivityType = identical(activityType, kUnset)
+        ? this.activityType
+        : activityType as ActivityType?;
+    final resolvedStartedAt = identical(startedAt, kUnset)
+        ? this.startedAt
+        : startedAt as DateTime?;
+    final resolvedEndedAt = identical(endedAt, kUnset)
+        ? this.endedAt
+        : endedAt as DateTime?;
+    final resolvedLocalActivityId = identical(localActivityId, kUnset)
+        ? this.localActivityId
+        : localActivityId as String?;
+    final resolvedLastError = identical(lastError, kUnset)
+        ? this.lastError
+        : lastError as ActivityRecordingError?;
+    final resolvedElapsed =
+        elapsedDurationSeconds ?? this.elapsedDurationSeconds;
+    final resolvedHr = identical(currentHeartRateBpm, kUnset)
+        ? this.currentHeartRateBpm
+        : currentHeartRateBpm as int?;
+    final resolvedPower = identical(currentPowerWatts, kUnset)
+        ? this.currentPowerWatts
+        : currentPowerWatts as int?;
+    final resolvedCadence = identical(currentCadenceRpm, kUnset)
+        ? this.currentCadenceRpm
+        : currentCadenceRpm as int?;
+    final resolvedAutoPaused = isAutoPaused ?? this.isAutoPaused;
+    final resolvedLastLocationFixAt = identical(lastLocationFixAt, kUnset)
+        ? this.lastLocationFixAt
+        : lastLocationFixAt as DateTime?;
+
+    if (points == null && segments == null) {
+      return ActivityRecordingState._(
+        status: resolvedStatus,
+        activityType: resolvedActivityType,
+        startedAt: resolvedStartedAt,
+        endedAt: resolvedEndedAt,
+        localActivityId: resolvedLocalActivityId,
+        lastError: resolvedLastError,
+        elapsedDurationSeconds: resolvedElapsed,
+        currentHeartRateBpm: resolvedHr,
+        currentPowerWatts: resolvedPower,
+        currentCadenceRpm: resolvedCadence,
+        isAutoPaused: resolvedAutoPaused,
+        lastLocationFixAt: resolvedLastLocationFixAt,
+        points: _points,
+        segments: _segments,
+      );
+    }
+
     return ActivityRecordingState(
-      status: status ?? this.status,
-      activityType: identical(activityType, kUnset)
-          ? this.activityType
-          : activityType as ActivityType?,
-      startedAt: identical(startedAt, kUnset)
-          ? this.startedAt
-          : startedAt as DateTime?,
-      endedAt: identical(endedAt, kUnset) ? this.endedAt : endedAt as DateTime?,
-      localActivityId: identical(localActivityId, kUnset)
-          ? this.localActivityId
-          : localActivityId as String?,
-      lastError: identical(lastError, kUnset)
-          ? this.lastError
-          : lastError as ActivityRecordingError?,
-      elapsedDurationSeconds:
-          elapsedDurationSeconds ?? this.elapsedDurationSeconds,
-      currentHeartRateBpm: identical(currentHeartRateBpm, kUnset)
-          ? this.currentHeartRateBpm
-          : currentHeartRateBpm as int?,
-      currentPowerWatts: identical(currentPowerWatts, kUnset)
-          ? this.currentPowerWatts
-          : currentPowerWatts as int?,
-      currentCadenceRpm: identical(currentCadenceRpm, kUnset)
-          ? this.currentCadenceRpm
-          : currentCadenceRpm as int?,
-      isAutoPaused: isAutoPaused ?? this.isAutoPaused,
-      lastLocationFixAt: identical(lastLocationFixAt, kUnset)
-          ? this.lastLocationFixAt
-          : lastLocationFixAt as DateTime?,
+      status: resolvedStatus,
+      activityType: resolvedActivityType,
+      startedAt: resolvedStartedAt,
+      endedAt: resolvedEndedAt,
+      localActivityId: resolvedLocalActivityId,
+      lastError: resolvedLastError,
+      elapsedDurationSeconds: resolvedElapsed,
+      currentHeartRateBpm: resolvedHr,
+      currentPowerWatts: resolvedPower,
+      currentCadenceRpm: resolvedCadence,
+      isAutoPaused: resolvedAutoPaused,
+      lastLocationFixAt: resolvedLastLocationFixAt,
       points: points ?? _points,
       segments: segments ?? (points == null ? _segments : const []),
     );

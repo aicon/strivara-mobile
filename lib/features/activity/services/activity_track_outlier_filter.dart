@@ -74,38 +74,90 @@ class ActivityTrackOutlierFilter {
       return [points];
     }
     var start = 0;
-    // A bad first fix has no predecessor to be compared with, so judge it
-    // against the two fixes after it: it is bad if it is the only one that
-    // breaks the speed limit.
-    while (points.length - start >= 3 &&
-        _exceeds(points[start], points[start + 1], cap) &&
-        !_exceeds(points[start + 1], points[start + 2], cap)) {
-      start += 1;
+    if (points.length >= 3 &&
+        !_isForwardStepValid(points[0], points[1], cap)) {
+      var lastValidPairStart = -1;
+      for (var i = points.length - 2; i >= 1; i -= 1) {
+        if (_isForwardStepValid(points[i], points[i + 1], cap)) {
+          lastValidPairStart = i;
+          break;
+        }
+      }
+      // Handle one or more bad starting fixes without discarding a valid first
+      // fix that happens to be followed by a single spike. When points[start+1]
+      // already begins a valid trajectory (points[start+1] -> points[start+2]),
+      // points[start] is a cold-start glitch and must be dropped.
+      while (points.length - start >= 3 &&
+          !_isForwardStepValid(points[start], points[start + 1], cap)) {
+        if (lastValidPairStart < start + 1) {
+          break;
+        }
+        // A non-monotonic P1 (timestamp <= P0) is an out-of-order fix rather
+        // than the start of a valid trajectory, so still let startConnectsLater
+        // rescue P0 and leave P1 for the main loop to drop.
+        final nextIsMonotonic = points[start + 1].timestamp.isAfter(
+          points[start].timestamp,
+        );
+        final nextStepValid =
+            nextIsMonotonic &&
+            _isForwardStepValid(points[start + 1], points[start + 2], cap);
+        if (!nextStepValid) {
+          final lookaheadEnd = (start + maxConsecutiveDrops + 1) < points.length
+              ? (start + maxConsecutiveDrops + 1)
+              : points.length - 1;
+          var startConnectsLater = false;
+          for (var k = start + 2; k <= lookaheadEnd; k += 1) {
+            if (_isForwardStepValid(points[start], points[k], cap)) {
+              startConnectsLater = true;
+              break;
+            }
+          }
+          if (startConnectsLater) {
+            break;
+          }
+        }
+        start += 1;
+      }
     }
 
     final filtered = <List<ActivityTrackPoint>>[];
     var kept = <ActivityTrackPoint>[points[start]];
-    var drops = 0;
+    final rejectedCandidates = <ActivityTrackPoint>[];
     for (var index = start + 1; index < points.length; index += 1) {
       final candidate = points[index];
-      final exceeds = _exceeds(kept.last, candidate, cap);
-      if (drops < maxConsecutiveDrops && exceeds) {
-        drops += 1;
+      final secondsFromKept =
+          candidate.timestamp.difference(kept.last.timestamp).inMicroseconds /
+          Duration.microsecondsPerSecond;
+      if (secondsFromKept <= 0) {
         continue;
       }
-      if (exceeds) {
+      if (_isForwardStepValid(kept.last, candidate, cap)) {
+        kept.add(candidate);
+        rejectedCandidates.clear();
+        continue;
+      }
+      if (rejectedCandidates.isNotEmpty &&
+          !_isForwardStepValid(rejectedCandidates.last, candidate, cap)) {
+        rejectedCandidates
+          ..clear()
+          ..add(candidate);
+      } else if (rejectedCandidates.length >= maxConsecutiveDrops) {
         filtered.add(kept);
         kept = [candidate];
+        rejectedCandidates.clear();
       } else {
-        kept.add(candidate);
+        rejectedCandidates.add(candidate);
       }
-      drops = 0;
     }
     filtered.add(kept);
     return filtered;
   }
 
-  bool _exceeds(ActivityTrackPoint from, ActivityTrackPoint to, double cap) {
+  bool _isForwardStepValid(
+    ActivityTrackPoint from,
+    ActivityTrackPoint to,
+    double cap,
+  ) {
     final seconds =
         to.timestamp.difference(from.timestamp).inMicroseconds /
         Duration.microsecondsPerSecond;
@@ -121,6 +173,6 @@ class ActivityTrackOutlierFilter {
     final effectiveSeconds = seconds < minimumIntervalSeconds
         ? minimumIntervalSeconds
         : seconds;
-    return meters / effectiveSeconds > cap;
+    return meters / effectiveSeconds <= cap;
   }
 }

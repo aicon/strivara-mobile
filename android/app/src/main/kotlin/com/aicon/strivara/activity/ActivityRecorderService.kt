@@ -36,13 +36,30 @@ import java.util.Date
  * `drain` on reattach.
  */
 class ActivityRecorderService : Service() {
+    private data class BufferedResumeFix(
+        val timestampMillis: Long,
+        val point: RecordedActivityPointData,
+    )
+
     private lateinit var store: ActiveActivityStore
     private var locationManager: LocationManager? = null
     private var locationListener: LocationListener? = null
     private var collectingSessionId: String? = null
+    private var currentProviders: List<String> = emptyList()
     private var nextPointOffset = 0
+    @Volatile
+    private var cachedSession: ActiveActivitySessionData? = null
 
+    private var usingGpsProvider = false
     private var lastPointEpochMillis: Long? = null
+    private var lastPointLatitude: Double? = null
+    private var lastPointLongitude: Double? = null
+    private var lastValidGpsReceivedAtMillis: Long? = null
+    private var consecutiveJumpDrops = 0
+    private var lastRejectedJumpLat: Double? = null
+    private var lastRejectedJumpLon: Double? = null
+    private var lastRejectedJumpMillis: Long? = null
+    private val autoResumeCandidateBuffer = ArrayDeque<BufferedResumeFix>()
     private var activeNotificationTitle: String? = null
     private var activeNotificationText: String? = null
     private var resumedFromPause = false
@@ -82,8 +99,18 @@ class ActivityRecorderService : Service() {
         return START_STICKY
     }
 
+    private fun loadCachedSession(): ActiveActivitySessionData? {
+        return cachedSession ?: store.loadSession()?.also { cachedSession = it }
+    }
+
+    private fun saveSession(session: ActiveActivitySessionData) {
+        store.saveSession(session)
+        cachedSession = session
+    }
+
     private fun handleStart(intent: Intent) {
         announcementStateCache.reset()
+        cachedSession = store.loadSession()
         val title = intent.getStringExtra(EXTRA_TITLE) ?: defaultTitle()
         val text = intent.getStringExtra(EXTRA_TEXT) ?: defaultText()
         activeNotificationTitle = title
@@ -108,6 +135,7 @@ class ActivityRecorderService : Service() {
 
     private fun handleResume() {
         val session = store.loadSession()
+        cachedSession = session
         resumedFromPause = session != null
         if (!hasAnyLocationPermission()) {
             persistFailure()
@@ -134,6 +162,7 @@ class ActivityRecorderService : Service() {
         AudioAnnouncer.stop()
         flushAnnouncementState()
         stopCollection()
+        store.syncPoints()
         // Keep the foreground notification so recording can resume cheaply.
         // Barometer stays registered so pause/resume does not re-anchor.
     }
@@ -141,9 +170,11 @@ class ActivityRecorderService : Service() {
     private fun handleStop() {
         AudioAnnouncer.stop()
         stopCollection()
+        store.syncPoints()
         stopSensorCapture()
         stopBarometer()
         resumedFromPause = false
+        cachedSession = null
         stopForegroundCompat()
         stopSelf()
     }
@@ -151,6 +182,7 @@ class ActivityRecorderService : Service() {
     /** Restores collection after process death when movement is still needed. */
     private fun handleRestart(rebaseTime: Boolean = true) {
         val session = store.loadSession()
+        cachedSession = session
         if (session == null || !session.isActive) {
             stopSelf()
             return
@@ -176,7 +208,7 @@ class ActivityRecorderService : Service() {
         }
         if (session.requiresLocationMonitoring) {
             if (rebaseTime && session.status == ActiveActivitySessionData.STATUS_RECORDING) {
-                store.saveSession(
+                saveSession(
                     SessionTiming.afterInterruption(
                         session,
                         store.lastPoint()?.timestamp?.let(IsoTime::toEpochMillis),
@@ -243,7 +275,19 @@ class ActivityRecorderService : Service() {
         }
         locationListener = listener
         val session = store.loadSession()
-        lastPointEpochMillis = store.lastPoint()?.timestamp?.let(IsoTime::toEpochMillis)
+        cachedSession = session
+        usingGpsProvider = providers.contains(LocationManager.GPS_PROVIDER)
+        val lastStored = store.lastPoint()
+        val lastStoredMillis = lastStored?.timestamp?.let(IsoTime::toEpochMillis)
+        lastPointEpochMillis = lastStoredMillis
+        lastPointLatitude = lastStored?.latitude
+        lastPointLongitude = lastStored?.longitude
+        lastValidGpsReceivedAtMillis = lastStoredMillis
+        consecutiveJumpDrops = 0
+        lastRejectedJumpLat = null
+        lastRejectedJumpLon = null
+        lastRejectedJumpMillis = null
+        autoResumeCandidateBuffer.clear()
         // Anchor stillness to this collection (re)start, not the last stored
         // point: that point can predate a manual pause or provider restart,
         // which would let the first slow fix auto-pause immediately.
@@ -253,11 +297,10 @@ class ActivityRecorderService : Service() {
                 pauseDelayMillis = (session?.autoPauseDelaySeconds ?: 5) * 1000L,
             ),
         ).also { it.reset(System.currentTimeMillis()) }
-        val minUpdateDistanceMeters = if (session?.autoPauseEnabled == true) {
-            0f
-        } else {
-            MIN_UPDATE_DISTANCE_METERS
-        }
+        // Always request distance-unfiltered updates during active collection
+        // so stationary heartbeats stay alive even when auto-pause is off;
+        // software jitter gating suppresses noisy track points.
+        val minUpdateDistanceMeters = MIN_UPDATE_DISTANCE_METERS
         nextPointOffset = store.pointCount()
         var registeredProvider = false
         var permissionFailure = false
@@ -289,7 +332,8 @@ class ActivityRecorderService : Service() {
             )
             return
         }
-        collectingSessionId = store.loadSession()?.localSessionId
+        collectingSessionId = session?.localSessionId
+        currentProviders = providers
         acquireWakeLock()
         scheduleNextTimeAnnouncement()
     }
@@ -346,10 +390,10 @@ class ActivityRecorderService : Service() {
     * dropped while Flutter was detached. Points and session ownership remain.
      */
     private fun persistFailure() {
-        val session = store.loadSession() ?: return
+        val session = loadCachedSession() ?: return
         if (session.isActive) {
             val nowMillis = System.currentTimeMillis()
-            store.saveSession(
+            saveSession(
                 session.copy(
                     status = ActiveActivitySessionData.STATUS_FAILED,
                     pausedAt = IsoTime.format(Date(nowMillis)),
@@ -361,6 +405,14 @@ class ActivityRecorderService : Service() {
 
     private fun stopCollection() {
         collectingSessionId = null
+        currentProviders = emptyList()
+        usingGpsProvider = false
+        autoResumeCandidateBuffer.clear()
+        consecutiveJumpDrops = 0
+        lastRejectedJumpLat = null
+        lastRejectedJumpLon = null
+        lastRejectedJumpMillis = null
+        lastValidGpsReceivedAtMillis = null
         // Released first and unconditionally: the listener may already be null
         // (e.g. a start that never registered a provider), and the wake lock
         // must never outlive collection.
@@ -412,6 +464,9 @@ class ActivityRecorderService : Service() {
             stopSelf()
             return
         }
+        if (remaining == currentProviders) {
+            return
+        }
         // Re-subscribe so a GPS<->network provider switch takes effect.
         beginCollection()
     }
@@ -429,8 +484,25 @@ class ActivityRecorderService : Service() {
         // No-op: activity stop must not disconnect SensorBleService.
     }
 
+    private fun isStaleFix(location: Location): Boolean {
+        val elapsedNanos = location.elapsedRealtimeNanos
+        if (elapsedNanos > 0L) {
+            val ageNanos = SystemClock.elapsedRealtimeNanos() - elapsedNanos
+            if (ageNanos > MAX_FIX_AGE_NANOS) {
+                return true
+            }
+        }
+        return false
+    }
+
     private fun onLocationFix(location: Location) {
-        val session = store.loadSession() ?: return
+        if (usingGpsProvider && location.provider == LocationManager.NETWORK_PROVIDER) {
+            return
+        }
+        if (isStaleFix(location)) {
+            return
+        }
+        val session = loadCachedSession() ?: return
         when (session.status) {
             ActiveActivitySessionData.STATUS_RECORDING -> onActiveLocationFix(session, location)
             ActiveActivitySessionData.STATUS_PAUSED -> {
@@ -446,8 +518,32 @@ class ActivityRecorderService : Service() {
         }
     }
 
+    private fun isTrackpointAccurate(location: Location): Boolean {
+        return !location.hasAccuracy() ||
+            (location.accuracy >= 0f && location.accuracy <= MAX_ACCURACY_METERS)
+    }
+
+    private fun isHeartbeatEligible(location: Location, accurate: Boolean): Boolean {
+        if (accurate) {
+            return true
+        }
+        return location.provider == LocationManager.GPS_PROVIDER &&
+            location.hasAccuracy() &&
+            location.accuracy >= 0f &&
+            location.accuracy <= MAX_HEARTBEAT_ACCURACY_METERS
+    }
+
     private fun onActiveLocationFix(session: ActiveActivitySessionData, location: Location) {
         val nowMillis = if (location.time > 0) location.time else System.currentTimeMillis()
+        if (lastPointEpochMillis != null && nowMillis <= lastPointEpochMillis!!) {
+            return
+        }
+        if (lastValidGpsReceivedAtMillis != null && nowMillis <= lastValidGpsReceivedAtMillis!!) {
+            return
+        }
+
+        val accurate = isTrackpointAccurate(location)
+        val heartbeatEligible = isHeartbeatEligible(location, accurate)
 
         // Feed the auto-pause detector before the accuracy/speed gates below,
         // so stillness timing advances from wall-clock progress on every fix
@@ -456,6 +552,10 @@ class ActivityRecorderService : Service() {
         val transition = autoPauseDetector?.onActivePoint(movementSample(location, nowMillis))
             ?: MovementAutoPauseTransition.NONE
         if (transition == MovementAutoPauseTransition.AUTO_PAUSE) {
+            if (heartbeatEligible) {
+                lastValidGpsReceivedAtMillis = nowMillis
+                ActivityRecorderCoordinator.emitLocationFix(IsoTime.format(Date(nowMillis)))
+            }
             transitionToAutoPaused(session, nowMillis)
             return
         }
@@ -463,33 +563,157 @@ class ActivityRecorderService : Service() {
         // Drop low-accuracy fixes (e.g. network-provider triangulation) before
         // they enter the track. Without this, ghost points far from the real
         // route are persisted and bridged into the recorded line.
-        if (location.hasAccuracy() && location.accuracy > MAX_ACCURACY_METERS) {
-            return
-        }
-        val previous = lastPointEpochMillis
-        if (previous != null && nowMillis > previous && location.hasSpeed() &&
-            location.speed > MAX_SPEED_METERS_PER_SECOND
-        ) {
-            return
-        }
-        var segmentIndex = session.currentSegmentIndex
-        var isNewSegment = false
-        if (resumedFromPause) {
-            if (previous != null) {
-                segmentIndex += 1
-                isNewSegment = true
-                store.saveSession(session.copy(currentSegmentIndex = segmentIndex))
+        // Moderate GPS fixes (31–80 m) still refresh the heartbeat so forests
+        // and cold starts do not cause false "GPS lost" cues or outage splits.
+        if (!accurate) {
+            if (heartbeatEligible) {
+                lastValidGpsReceivedAtMillis = nowMillis
+                ActivityRecorderCoordinator.emitLocationFix(IsoTime.format(Date(nowMillis)))
             }
-            resumedFromPause = false
-        } else if (previous != null && nowMillis - previous > MAX_TIME_GAP_MILLIS) {
-            // Large time gap: start a new segment to avoid bridging a false line.
-            segmentIndex += 1
-            isNewSegment = true
-            store.saveSession(session.copy(currentSegmentIndex = segmentIndex))
+            return
+        }
+
+        val isNewSegmentFromPause = resumedFromPause && lastPointEpochMillis != null
+        val isNewSegmentFromOutage = !resumedFromPause &&
+            lastValidGpsReceivedAtMillis != null &&
+            (nowMillis - lastValidGpsReceivedAtMillis!! > MAX_TIME_GAP_MILLIS)
+        var isNewSegment = isNewSegmentFromPause || isNewSegmentFromOutage
+
+        val hasPreviousPoint = !isNewSegment &&
+            lastPointEpochMillis != null &&
+            lastPointLatitude != null &&
+            lastPointLongitude != null
+        if (!hasPreviousPoint) {
+            if (location.hasSpeed() && location.speed > MAX_JUMP_SPEED_METERS_PER_SECOND) {
+                return
+            }
+        } else {
+            val distanceMeters = GeoDistance.haversineMeters(
+                lastPointLatitude!!,
+                lastPointLongitude!!,
+                location.latitude,
+                location.longitude,
+            )
+            val dtSeconds = maxOf(
+                (nowMillis - lastPointEpochMillis!!) / 1000.0,
+                MIN_SPEED_INTERVAL_SECONDS,
+            )
+            if (distanceMeters / dtSeconds > MAX_JUMP_SPEED_METERS_PER_SECOND) {
+                val consistentWithLastRejected =
+                    lastRejectedJumpLat != null &&
+                    lastRejectedJumpLon != null &&
+                    lastRejectedJumpMillis != null &&
+                    run {
+                        val consistencyDistance = GeoDistance.haversineMeters(
+                            lastRejectedJumpLat!!,
+                            lastRejectedJumpLon!!,
+                            location.latitude,
+                            location.longitude,
+                        )
+                        val consistencyDt = maxOf(
+                            (nowMillis - lastRejectedJumpMillis!!) / 1000.0,
+                            MIN_SPEED_INTERVAL_SECONDS,
+                        )
+                        consistencyDistance / consistencyDt <= MAX_JUMP_SPEED_METERS_PER_SECOND
+                    }
+                if (consistentWithLastRejected) {
+                    if (consecutiveJumpDrops >= MAX_CONSECUTIVE_JUMP_DROPS) {
+                        isNewSegment = true
+                        consecutiveJumpDrops = 0
+                        lastRejectedJumpLat = null
+                        lastRejectedJumpLon = null
+                        lastRejectedJumpMillis = null
+                    } else {
+                        consecutiveJumpDrops += 1
+                        lastRejectedJumpLat = location.latitude
+                        lastRejectedJumpLon = location.longitude
+                        lastRejectedJumpMillis = nowMillis
+                        return
+                    }
+                } else {
+                    consecutiveJumpDrops = 1
+                    lastRejectedJumpLat = location.latitude
+                    lastRejectedJumpLon = location.longitude
+                    lastRejectedJumpMillis = nowMillis
+                    return
+                }
+            }
+        }
+        consecutiveJumpDrops = 0
+        lastRejectedJumpLat = null
+        lastRejectedJumpLon = null
+        lastRejectedJumpMillis = null
+
+        lastValidGpsReceivedAtMillis = nowMillis
+        val timestampIso = IsoTime.format(Date(nowMillis))
+        ActivityRecorderCoordinator.emitLocationFix(timestampIso)
+
+        if (!isNewSegment && lastPointLatitude != null && lastPointLongitude != null) {
+            val jitterRadiusMeters = if (location.hasAccuracy()) {
+                minOf(
+                    STATIONARY_MAX_RADIUS_METERS,
+                    maxOf(
+                        STATIONARY_MIN_RADIUS_METERS,
+                        STATIONARY_ACCURACY_FACTOR * location.accuracy.toDouble(),
+                    ),
+                )
+            } else {
+                STATIONARY_MIN_RADIUS_METERS
+            }
+            val distanceFromLast = GeoDistance.haversineMeters(
+                lastPointLatitude!!,
+                lastPointLongitude!!,
+                location.latitude,
+                location.longitude,
+            )
+            val isLowSpeed = !location.hasSpeed() || location.speed < STATIONARY_MAX_SPEED_MPS
+            if (distanceFromLast < jitterRadiusMeters && isLowSpeed) {
+                resumedFromPause = false
+                return
+            }
+        }
+
+        val segmentIndex = if (isNewSegment) {
+            session.currentSegmentIndex + 1
+        } else {
+            session.currentSegmentIndex
+        }
+        resumedFromPause = false
+        if (isNewSegment) {
+            saveSession(session.copy(currentSegmentIndex = segmentIndex))
+        }
+
+        val point = buildRecordedPoint(location, nowMillis, segmentIndex)
+        try {
+            store.appendPoints(listOf(point), sync = isNewSegment)
+        } catch (_: Exception) {
+            persistFailure()
+            ActivityRecorderCoordinator.emitFailed(
+                ActivityRecorderCoordinator.REASON_PERSISTENCE_FAILED,
+            )
+            stopCollection()
+            stopForegroundCompat()
+            stopSelf()
+            return
         }
         lastPointEpochMillis = nowMillis
+        lastPointLatitude = point.latitude
+        lastPointLongitude = point.longitude
+        ActivityRecorderCoordinator.emitPointBatch(
+            listOf(point),
+            session.localSessionId,
+            nextPointOffset,
+        )
+        nextPointOffset += 1
+        announceIfDue(nowMillis, point.latitude, point.longitude, isNewSegment)
+    }
 
-        val point = RecordedActivityPointData(
+    private fun buildRecordedPoint(
+        location: Location,
+        nowMillis: Long,
+        segmentIndex: Int,
+    ): RecordedActivityPointData {
+        return RecordedActivityPointData(
             timestamp = IsoTime.format(Date(nowMillis)),
             latitude = location.latitude,
             longitude = location.longitude,
@@ -500,7 +724,14 @@ class ActivityRecorderService : Service() {
             verticalAccuracyMeters = verticalAccuracy(location),
             headingDegrees = if (location.hasBearing()) location.bearing.toDouble() else null,
             headingAccuracyDegrees = bearingAccuracy(location),
-            speedMetersPerSecond = if (location.hasSpeed()) location.speed.toDouble() else null,
+            speedMetersPerSecond = if (location.hasSpeed() &&
+                location.speed >= 0f &&
+                location.speed <= MAX_JUMP_SPEED_METERS_PER_SECOND
+            ) {
+                location.speed.toDouble()
+            } else {
+                null
+            },
             speedAccuracyMetersPerSecond = speedAccuracy(location),
             heartRateBpm = SensorMeasurementStore.getFresh(
                 SensorMeasurementStore.KIND_HEART_RATE,
@@ -515,39 +746,25 @@ class ActivityRecorderService : Service() {
                 nowEpochMs = nowMillis,
             )?.value,
         )
-        try {
-            store.appendPoints(listOf(point))
-        } catch (_: Exception) {
-            persistFailure()
-            ActivityRecorderCoordinator.emitFailed(
-                ActivityRecorderCoordinator.REASON_PERSISTENCE_FAILED,
-            )
-            stopCollection()
-            stopForegroundCompat()
-            stopSelf()
-            return
-        }
-        ActivityRecorderCoordinator.emitPointBatch(
-            listOf(point),
-            session.localSessionId,
-            nextPointOffset,
-        )
-        nextPointOffset += 1
-        announceIfDue(nowMillis, location, isNewSegment)
     }
 
     /** Advances announcement progress and speaks threshold crossings. */
-    private fun announceIfDue(nowMillis: Long, location: Location, isNewSegment: Boolean) {
+    private fun announceIfDue(
+        nowMillis: Long,
+        latitude: Double,
+        longitude: Double,
+        isNewSegment: Boolean,
+    ) {
         val announcementState = currentAnnouncementState() ?: return
         if (!announcementState.enabled) {
             return
         }
-        val session = store.loadSession() ?: return
+        val session = loadCachedSession() ?: return
         val elapsedSeconds = SessionTiming.elapsedSeconds(session, nowMillis)
         val result = AnnouncementScheduler.onFix(
             state = announcementState,
-            latitude = location.latitude,
-            longitude = location.longitude,
+            latitude = latitude,
+            longitude = longitude,
             elapsedSeconds = elapsedSeconds,
             isNewSegment = isNewSegment,
         )
@@ -581,7 +798,7 @@ class ActivityRecorderService : Service() {
         ) {
             return
         }
-        val session = store.loadSession() ?: return
+        val session = loadCachedSession() ?: return
         if (session.status != ActiveActivitySessionData.STATUS_RECORDING) {
             return
         }
@@ -606,7 +823,7 @@ class ActivityRecorderService : Service() {
         if (!announcementState.enabled || !announcementState.isTimeBased) {
             return
         }
-        val session = store.loadSession() ?: return
+        val session = loadCachedSession() ?: return
         if (session.status != ActiveActivitySessionData.STATUS_RECORDING) {
             return
         }
@@ -685,42 +902,191 @@ class ActivityRecorderService : Service() {
     /**
      * Feeds a fix received while auto-paused. Collection keeps running (the
      * location listener is never unregistered for an automatic pause) so
-     * movement can resume the recording without user interaction, but no
-     * point is persisted until hysteresis confirms movement has resumed.
+     * movement can resume the recording without user interaction. Up to 2
+     * moving candidates are buffered so resuming does not drop the start of
+     * movement.
      */
     private fun onAutoPausedLocationFix(session: ActiveActivitySessionData, location: Location) {
         val detector = autoPauseDetector ?: return
         val nowMillis = if (location.time > 0) location.time else System.currentTimeMillis()
+        if (lastPointEpochMillis != null && nowMillis <= lastPointEpochMillis!!) {
+            return
+        }
+        if (lastValidGpsReceivedAtMillis != null && nowMillis <= lastValidGpsReceivedAtMillis!!) {
+            return
+        }
         val transition = detector.onAutoPausedPoint(movementSample(location, nowMillis))
-        val accurate = !location.hasAccuracy() || location.accuracy <= MAX_ACCURACY_METERS
-        if (accurate) {
+        val accurate = isTrackpointAccurate(location)
+        val heartbeatEligible = isHeartbeatEligible(location, accurate)
+        if (heartbeatEligible) {
+            lastValidGpsReceivedAtMillis = nowMillis
             ActivityRecorderCoordinator.emitLocationFix(IsoTime.format(Date(nowMillis)))
         }
         if (transition != MovementAutoPauseTransition.AUTO_RESUME) {
+            if (detector.consecutiveMovingSamples == 0) {
+                autoResumeCandidateBuffer.clear()
+            } else if (accurate) {
+                val speedOk = !location.hasSpeed() ||
+                    location.speed <= MAX_JUMP_SPEED_METERS_PER_SECOND
+                val prevBuffered = autoResumeCandidateBuffer.lastOrNull()
+                val refLat = prevBuffered?.point?.latitude ?: lastPointLatitude
+                val refLon = prevBuffered?.point?.longitude ?: lastPointLongitude
+                val refMillis = prevBuffered?.timestampMillis ?: lastPointEpochMillis
+                val jumpOk = if (refLat != null && refLon != null && refMillis != null) {
+                    val dist = GeoDistance.haversineMeters(
+                        refLat,
+                        refLon,
+                        location.latitude,
+                        location.longitude,
+                    )
+                    val dt = maxOf(
+                        (nowMillis - refMillis) / 1000.0,
+                        MIN_SPEED_INTERVAL_SECONDS,
+                    )
+                    nowMillis > refMillis && (dist / dt) <= MAX_JUMP_SPEED_METERS_PER_SECOND
+                } else {
+                    true
+                }
+                if (speedOk && jumpOk) {
+                    val candidate = buildRecordedPoint(location, nowMillis, segmentIndex = 0)
+                    while (autoResumeCandidateBuffer.size >= AUTO_RESUME_BUFFER_CAPACITY) {
+                        autoResumeCandidateBuffer.removeFirst()
+                    }
+                    autoResumeCandidateBuffer.addLast(BufferedResumeFix(nowMillis, candidate))
+                }
+            }
             return
+        }
+        val buffered = autoResumeCandidateBuffer.toList()
+        autoResumeCandidateBuffer.clear()
+        val isNewSegment = lastPointEpochMillis != null
+        val targetSegmentIndex = if (isNewSegment) {
+            session.currentSegmentIndex + 1
+        } else {
+            session.currentSegmentIndex
+        }
+
+        val pointsToWrite = ArrayList<RecordedActivityPointData>(buffered.size + 1)
+        var lastBufferedMillis: Long? = null
+        for (item in buffered) {
+            pointsToWrite.add(item.point.copy(segmentIndex = targetSegmentIndex))
+            lastBufferedMillis = item.timestampMillis
+        }
+        var lastWrittenMillis = lastBufferedMillis ?: nowMillis
+        if (accurate) {
+            val triggerOk = when {
+                pointsToWrite.isNotEmpty() && lastBufferedMillis != null -> {
+                    val prev = pointsToWrite.last()
+                    val dist = GeoDistance.haversineMeters(
+                        prev.latitude,
+                        prev.longitude,
+                        location.latitude,
+                        location.longitude,
+                    )
+                    val dt = maxOf(
+                        (nowMillis - lastBufferedMillis) / 1000.0,
+                        MIN_SPEED_INTERVAL_SECONDS,
+                    )
+                    nowMillis > lastBufferedMillis &&
+                        (dist / dt) <= MAX_JUMP_SPEED_METERS_PER_SECOND
+                }
+                else -> {
+                    val speedOk = !location.hasSpeed() ||
+                        location.speed <= MAX_JUMP_SPEED_METERS_PER_SECOND
+                    val prevLat = lastPointLatitude
+                    val prevLon = lastPointLongitude
+                    val prevMillis = lastPointEpochMillis
+                    val jumpOk = if (prevLat != null && prevLon != null && prevMillis != null) {
+                        val dist = GeoDistance.haversineMeters(
+                            prevLat,
+                            prevLon,
+                            location.latitude,
+                            location.longitude,
+                        )
+                        val dt = maxOf(
+                            (nowMillis - prevMillis) / 1000.0,
+                            MIN_SPEED_INTERVAL_SECONDS,
+                        )
+                        nowMillis > prevMillis &&
+                            (dist / dt) <= MAX_JUMP_SPEED_METERS_PER_SECOND
+                    } else {
+                        true
+                    }
+                    speedOk && jumpOk
+                }
+            }
+            if (triggerOk) {
+                pointsToWrite.add(buildRecordedPoint(location, nowMillis, targetSegmentIndex))
+                lastWrittenMillis = nowMillis
+            }
+        }
+        val hasPointsToWrite = pointsToWrite.isNotEmpty()
+        val newSegmentIndex = if (hasPointsToWrite && isNewSegment) {
+            session.currentSegmentIndex + 1
+        } else {
+            session.currentSegmentIndex
+        }
+        val resumeAnchorMillis = if (hasPointsToWrite) {
+            IsoTime.toEpochMillis(pointsToWrite.first().timestamp) ?: nowMillis
+        } else {
+            nowMillis
         }
         val resumed = session.copy(
             status = ActiveActivitySessionData.STATUS_RECORDING,
-            resumedAt = IsoTime.format(Date(nowMillis)),
+            resumedAt = IsoTime.format(Date(resumeAnchorMillis)),
             pausedAt = null,
+            currentSegmentIndex = newSegmentIndex,
             pausedAutomatically = false,
         )
-        store.saveSession(resumed)
-        resumedFromPause = true
+        saveSession(resumed)
         ActivityRecorderCoordinator.emitSession(
             ActivityRecorderCoordinator.TYPE_AUTO_RESUMED,
             resumed,
         )
         // Queue the state cue before this fix can enqueue a progress update.
         speakTransitionCue(autoPaused = false)
-        // Persist this same triggering fix as the first point of the new
-        // segment, matching the manual resume flow (`resumedFromPause` forces
-        // a segment break above).
-        onActiveLocationFix(resumed, location)
+
+        if (hasPointsToWrite) {
+            try {
+                store.appendPoints(pointsToWrite, sync = true)
+            } catch (_: Exception) {
+                persistFailure()
+                ActivityRecorderCoordinator.emitFailed(
+                    ActivityRecorderCoordinator.REASON_PERSISTENCE_FAILED,
+                )
+                stopCollection()
+                stopForegroundCompat()
+                stopSelf()
+                return
+            }
+            val lastWritten = pointsToWrite.last()
+            lastPointEpochMillis = lastWrittenMillis
+            lastPointLatitude = lastWritten.latitude
+            lastPointLongitude = lastWritten.longitude
+            resumedFromPause = false
+            ActivityRecorderCoordinator.emitPointBatch(
+                pointsToWrite,
+                resumed.localSessionId,
+                nextPointOffset,
+            )
+            nextPointOffset += pointsToWrite.size
+            for ((index, point) in pointsToWrite.withIndex()) {
+                val pointMillis = IsoTime.toEpochMillis(point.timestamp) ?: lastWrittenMillis
+                announceIfDue(
+                    pointMillis,
+                    point.latitude,
+                    point.longitude,
+                    isNewSegment = isNewSegment && index == 0,
+                )
+            }
+        } else {
+            resumedFromPause = isNewSegment
+        }
         scheduleNextTimeAnnouncement()
     }
 
     private fun transitionToAutoPaused(session: ActiveActivitySessionData, nowMillis: Long) {
+        autoResumeCandidateBuffer.clear()
         // Back-date the pause to when movement last stopped so the stillness
         // delay is not counted as recorded time.
         val anchorMillis = IsoTime.toEpochMillis(session.resumedAt ?: session.startedAt)
@@ -733,7 +1099,8 @@ class ActivityRecorderService : Service() {
             elapsedDurationSeconds = session.elapsedSecondsAt(pausedAtMillis),
             pausedAutomatically = true,
         )
-        store.saveSession(paused)
+        saveSession(paused)
+        store.syncPoints()
         ActivityRecorderCoordinator.emitSession(
             ActivityRecorderCoordinator.TYPE_AUTO_PAUSED,
             paused,
@@ -761,11 +1128,20 @@ class ActivityRecorderService : Service() {
     }
 
     private fun movementSample(location: Location, nowMillis: Long): MovementSample {
+        val speed = if (location.hasSpeed() &&
+            location.speed.isFinite() &&
+            location.speed >= 0f &&
+            location.speed <= MAX_JUMP_SPEED_METERS_PER_SECOND
+        ) {
+            location.speed.toDouble()
+        } else {
+            null
+        }
         return MovementSample(
             timestampMillis = nowMillis,
             latitude = location.latitude,
             longitude = location.longitude,
-            speedMetersPerSecond = if (location.hasSpeed()) location.speed.toDouble() else null,
+            speedMetersPerSecond = speed,
             horizontalAccuracyMeters =
                 if (location.hasAccuracy()) location.accuracy.toDouble() else null,
         )
@@ -897,7 +1273,7 @@ class ActivityRecorderService : Service() {
             // `location` is always required; `connectedDevice` is added only
             // when it is both needed and permitted (see the doc above).
             var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
-            if (canDeclareConnectedDeviceType(store.loadSession())) {
+            if (canDeclareConnectedDeviceType(loadCachedSession())) {
                 types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
             }
             startForeground(NOTIFICATION_ID, notification, types)
@@ -989,15 +1365,17 @@ class ActivityRecorderService : Service() {
 
     override fun onDestroy() {
         AudioAnnouncer.stop()
-        if (store.loadSession()?.isActive == true) {
+        if (loadCachedSession()?.isActive == true) {
             flushAnnouncementState()
         }
+        store.syncPoints()
         stopCollection()
         stopSensorCapture()
         stopBarometer()
         demReader?.close()
         demReader = null
         releaseWakeLock()
+        cachedSession = null
         if (activeInstance === this) {
             activeInstance = null
         }
@@ -1007,6 +1385,7 @@ class ActivityRecorderService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        @Volatile
         private var activeInstance: ActivityRecorderService? = null
 
         const val ACTION_START = "com.aicon.strivara.activity.action.START"
@@ -1026,13 +1405,26 @@ class ActivityRecorderService : Service() {
 
         // Mirror the Dart location/segment policy constants.
         private const val MIN_UPDATE_INTERVAL_MS = 1000L
-        private const val MIN_UPDATE_DISTANCE_METERS = 3f
+        private const val MIN_UPDATE_DISTANCE_METERS = 0f
         private const val MAX_TIME_GAP_MILLIS = 30_000L
-        private const val MAX_ACCURACY_METERS = 100f
-        private const val MAX_SPEED_METERS_PER_SECOND = 90f
+        private const val MAX_ACCURACY_METERS = 30f
+        private const val MAX_HEARTBEAT_ACCURACY_METERS = 80f
+        private const val MAX_FIX_AGE_NANOS = 15_000_000_000L
+        private const val MAX_JUMP_SPEED_METERS_PER_SECOND = 50.0
+        private const val MIN_SPEED_INTERVAL_SECONDS = 1.0
+        private const val MAX_CONSECUTIVE_JUMP_DROPS = 3
+        private const val STATIONARY_MIN_RADIUS_METERS = 2.5
+        private const val STATIONARY_MAX_RADIUS_METERS = 5.0
+        private const val STATIONARY_ACCURACY_FACTOR = 0.25
+        private const val STATIONARY_MAX_SPEED_MPS = 0.45f
+        private const val AUTO_RESUME_BUFFER_CAPACITY = 2
         private const val MIN_TIME_ANNOUNCEMENT_INTERVAL_SECONDS = 60
         private const val MAX_TIME_ANNOUNCEMENT_INTERVAL_SECONDS = 3600
         private const val TIME_ANNOUNCEMENT_RETRY_MILLIS = 1000L
+
+        internal fun onSessionUpdated(session: ActiveActivitySessionData?) {
+            activeInstance?.cachedSession = session
+        }
 
         private fun baseIntent(context: Context, action: String): Intent {
             return Intent(context, ActivityRecorderService::class.java).setAction(action)
@@ -1048,6 +1440,7 @@ class ActivityRecorderService : Service() {
                     endedAt = null,
                 )
                 store.saveSession(paused)
+                onSessionUpdated(paused)
                 activeInstance?.handlePause()
                 return paused
             }
@@ -1062,6 +1455,7 @@ class ActivityRecorderService : Service() {
                 System.currentTimeMillis(),
             )
             store.saveSession(recovered)
+            onSessionUpdated(recovered)
             try {
                 ContextCompat.startForegroundService(
                     context,
@@ -1073,6 +1467,7 @@ class ActivityRecorderService : Service() {
                     pausedAt = IsoTime.nowUtc(),
                 )
                 store.saveSession(paused)
+                onSessionUpdated(paused)
                 ActivityRecorderCoordinator.emitFailed(
                     ActivityRecorderCoordinator.REASON_LOCATION_STREAM_FAILED,
                 )

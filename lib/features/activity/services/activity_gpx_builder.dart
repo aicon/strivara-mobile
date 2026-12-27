@@ -43,11 +43,16 @@ class ActivityGpxBuilder {
     ActivityRecordingState state,
     List<ActivityTrackPoint> heldSensorPoints,
   ) {
-    final segments = <List<GpxTrackPoint>>[
+    final gpsSegments = <List<GpxTrackPoint>>[
       for (final segment in _segmentsForGpx(state))
         if (segment.points.isNotEmpty)
           segment.points.map(_toGpxPoint).toList(growable: false),
-      for (final point in heldSensorPoints) [_toGpxPoint(point)],
+    ];
+    final segments = <List<GpxTrackPoint>>[
+      ...gpsSegments,
+      for (final point in heldSensorPoints)
+        if (!_overlapsAnyGpsSegment(point.timestamp, gpsSegments))
+          [_toGpxPoint(point)],
     ]..sort((left, right) {
         final leftTime = left.first.time;
         final rightTime = right.first.time;
@@ -57,6 +62,22 @@ class ActivityGpxBuilder {
       return const <List<GpxTrackPoint>>[<GpxTrackPoint>[]];
     }
     return segments;
+  }
+
+  bool _overlapsAnyGpsSegment(
+    DateTime timestamp,
+    List<List<GpxTrackPoint>> gpsSegments,
+  ) {
+    for (final segment in gpsSegments) {
+      if (segment.isEmpty) {
+        continue;
+      }
+      if (!timestamp.isBefore(segment.first.time) &&
+          !timestamp.isAfter(segment.last.time)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   GpxTrackPoint _toGpxPoint(ActivityTrackPoint point) => GpxTrackPoint(

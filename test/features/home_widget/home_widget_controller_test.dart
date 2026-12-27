@@ -452,6 +452,228 @@ void main() {
       await controller.refresh();
       expect(weekPlatform.lastSnapshot?.weeklyDistanceLabel, '0.0 km');
     });
+
+    test(
+      'gpsActive uses lastLocationFixAt heartbeat and tolerates small negative skew',
+      () async {
+        final recorder = _WidgetRecorder();
+        final location = LocationService(
+          platformAdapter: RecordingLocationPlatformAdapter(),
+        );
+        final service = ActivityRecordingService(
+          recorder: recorder,
+          locationService: location,
+        );
+        final localRecording = ActivityRecordingController(
+          recordingService: service,
+          localActivityRepository: localActivities,
+        );
+        final prefs = FakePreferencesStore();
+        final localPlatform = NoopHomeWidgetPlatform()
+          ..configured[1] = ActivityType.walk.id;
+        final now = DateTime.utc(2026, 11, 22, 15, 41);
+        final controller = HomeWidgetController(
+          recording: localRecording,
+          localActivities: localActivities,
+          activityTypes: ActivityTypeSettingsRepository(preferences: prefs),
+          measurement: MeasurementSystemController(
+            repository: MeasurementSettingsRepository(preferences: prefs),
+          ),
+          tabs: tabs,
+          heartRateSensor: heartRate,
+          l10nProvider: () => lookupAppLocalizations(const Locale('en')),
+          localeTagProvider: () => 'en',
+          platform: localPlatform,
+          now: () => now,
+        );
+        addTearDown(() async {
+          controller.dispose();
+          localRecording.dispose();
+        });
+
+        await controller.start();
+        await localRecording.start(ActivityType.walk);
+        await pumpEventQueue();
+        recorder.emitAutoPaused();
+        await _settleWidget(controller);
+
+        // No points and no heartbeat yet -> inactive.
+        expect(localPlatform.lastSnapshot!.gpsActive, isFalse);
+
+        // Fresh heartbeat with no stored points -> active.
+        recorder.emitLocationFix(now.subtract(const Duration(seconds: 4)));
+        await _settleWidget(controller);
+        expect(localPlatform.lastSnapshot!.gpsActive, isTrue);
+
+        // Heartbeat slightly ahead of wall clock (-3s) -> still active.
+        recorder.emitLocationFix(now.add(const Duration(seconds: 3)));
+        await _settleWidget(controller);
+        expect(localPlatform.lastSnapshot!.gpsActive, isTrue);
+
+        // Stale heartbeat (> 15s old) -> inactive.
+        recorder.emitLocationFix(now.subtract(const Duration(seconds: 16)));
+        await _settleWidget(controller);
+        expect(localPlatform.lastSnapshot!.gpsActive, isFalse);
+      },
+    );
+
+    test(
+      'manual pause and post-resume keep speed at 0.0 km/h until new point lands',
+      () async {
+        final recorder = _WidgetRecorder();
+        final location = LocationService(
+          platformAdapter: RecordingLocationPlatformAdapter(),
+        );
+        final service = ActivityRecordingService(
+          recorder: recorder,
+          locationService: location,
+        );
+        final localRecording = ActivityRecordingController(
+          recordingService: service,
+          localActivityRepository: localActivities,
+        );
+        final prefs = FakePreferencesStore();
+        final localPlatform = NoopHomeWidgetPlatform()
+          ..configured[1] = ActivityType.ride.id;
+        final now = DateTime.utc(2026, 11, 22, 15, 41);
+        final controller = HomeWidgetController(
+          recording: localRecording,
+          localActivities: localActivities,
+          activityTypes: ActivityTypeSettingsRepository(preferences: prefs),
+          measurement: MeasurementSystemController(
+            repository: MeasurementSettingsRepository(preferences: prefs),
+          ),
+          tabs: tabs,
+          heartRateSensor: heartRate,
+          l10nProvider: () => lookupAppLocalizations(const Locale('en')),
+          localeTagProvider: () => 'en',
+          platform: localPlatform,
+          now: () => now,
+        );
+        addTearDown(() async {
+          controller.dispose();
+          localRecording.dispose();
+        });
+
+        await controller.start();
+        await localRecording.start(ActivityType.ride);
+        await pumpEventQueue();
+        recorder.emitPoints(
+          localRecording.state.localActivityId ?? '',
+          [
+            RecordedActivityPoint(
+              timestamp: now.subtract(const Duration(seconds: 10)),
+              latitude: 41.1,
+              longitude: -8.6,
+              segmentIndex: 0,
+              speedMetersPerSecond: 5,
+            ),
+            RecordedActivityPoint(
+              timestamp: now.subtract(const Duration(seconds: 2)),
+              latitude: 41.1003,
+              longitude: -8.6,
+              segmentIndex: 0,
+              speedMetersPerSecond: 5,
+            ),
+          ],
+          service.localSessionId!,
+        );
+        await _settleWidget(controller);
+        expect(localPlatform.lastSnapshot!.speedLabel, '18.0 km/h');
+
+        await localRecording.pause();
+        await _settleWidget(controller);
+        expect(localPlatform.lastSnapshot!.mode, HomeWidgetMode.paused);
+        expect(localPlatform.lastSnapshot!.speedLabel, '0.0 km/h');
+
+        await localRecording.resume();
+        await _settleWidget(controller);
+        expect(localPlatform.lastSnapshot!.mode, HomeWidgetMode.recording);
+        expect(localPlatform.lastSnapshot!.speedLabel, '0.0 km/h');
+      },
+    );
+
+    test(
+      'recording zeros speed on real GPS dropout (> 15s) while keeping minor skew',
+      () async {
+        final recorder = _WidgetRecorder();
+        final location = LocationService(
+          platformAdapter: RecordingLocationPlatformAdapter(),
+        );
+        final service = ActivityRecordingService(
+          recorder: recorder,
+          locationService: location,
+        );
+        final localRecording = ActivityRecordingController(
+          recordingService: service,
+          localActivityRepository: localActivities,
+        );
+        final prefs = FakePreferencesStore();
+        final localPlatform = NoopHomeWidgetPlatform()
+          ..configured[1] = ActivityType.ride.id;
+        var now = DateTime.utc(2026, 11, 22, 15, 41);
+        final controller = HomeWidgetController(
+          recording: localRecording,
+          localActivities: localActivities,
+          activityTypes: ActivityTypeSettingsRepository(preferences: prefs),
+          measurement: MeasurementSystemController(
+            repository: MeasurementSettingsRepository(preferences: prefs),
+          ),
+          tabs: tabs,
+          heartRateSensor: heartRate,
+          l10nProvider: () => lookupAppLocalizations(const Locale('en')),
+          localeTagProvider: () => 'en',
+          platform: localPlatform,
+          now: () => now,
+        );
+        addTearDown(() async {
+          controller.dispose();
+          localRecording.dispose();
+        });
+
+        await controller.start();
+        await localRecording.start(ActivityType.ride);
+        await pumpEventQueue();
+        final fixAt = now;
+        recorder.emitPoints(
+          localRecording.state.localActivityId ?? '',
+          [
+            RecordedActivityPoint(
+              timestamp: fixAt.subtract(const Duration(seconds: 10)),
+              latitude: 41.1,
+              longitude: -8.6,
+              segmentIndex: 0,
+              speedMetersPerSecond: 5,
+            ),
+            RecordedActivityPoint(
+              timestamp: fixAt,
+              latitude: 41.1003,
+              longitude: -8.6,
+              segmentIndex: 0,
+              speedMetersPerSecond: 5,
+            ),
+          ],
+          service.localSessionId!,
+        );
+
+        // Fresh (+4s) and negative skew (-3s) retain live speed.
+        now = fixAt.add(const Duration(seconds: 4));
+        await _settleWidget(controller);
+        expect(localPlatform.lastSnapshot!.gpsActive, isTrue);
+        expect(localPlatform.lastSnapshot!.speedLabel, '18.0 km/h');
+
+        now = fixAt.subtract(const Duration(seconds: 3));
+        await _settleWidget(controller);
+        expect(localPlatform.lastSnapshot!.gpsActive, isTrue);
+        expect(localPlatform.lastSnapshot!.speedLabel, '18.0 km/h');
+
+        // Real GPS dropout (> 15s) clears gpsActive and zeros speed.
+        now = fixAt.add(const Duration(seconds: 16));
+        await _settleWidget(controller);
+        expect(localPlatform.lastSnapshot!.gpsActive, isFalse);
+        expect(localPlatform.lastSnapshot!.speedLabel, '0.0 km/h');
+      },
+    );
   });
 }
 
@@ -498,6 +720,25 @@ class _WidgetRecorder implements ActivityLocationRecorder {
   void emitAutoPaused() {
     _events.add(
       const ActivityRecorderEvent(type: ActivityRecorderEventType.autoPaused),
+    );
+  }
+
+  void emitLocationFix(DateTime at) {
+    _events.add(ActivityRecorderEvent.locationFix(at));
+  }
+
+  void emitPoints(
+    String _,
+    List<RecordedActivityPoint> points,
+    String localSessionId, {
+    int pointOffset = 0,
+  }) {
+    _events.add(
+      ActivityRecorderEvent.pointBatchAvailable(
+        points,
+        localSessionId: localSessionId,
+        pointOffset: pointOffset,
+      ),
     );
   }
 }

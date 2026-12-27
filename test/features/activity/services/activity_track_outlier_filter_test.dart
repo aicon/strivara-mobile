@@ -95,5 +95,114 @@ void main() {
       expect(result, hasLength(2));
       expect(result[1].points, hasLength(1));
     });
+
+    test('drops multiple bad starting fixes of a segment', () {
+      final points = [
+        point(500, 0),
+        point(300, 1),
+        point(0, 2),
+        point(3, 3),
+        point(6, 4),
+      ];
+      final kept = run(points);
+      expect(kept.map((p) => p.timestamp.second), [2, 3, 4]);
+    });
+
+    test('keeps a valid first fix when the second fix is a single spike', () {
+      final points = [point(0, 0), point(500, 1), point(6, 2), point(9, 3)];
+      final kept = run(points);
+      expect(kept.map((p) => p.timestamp.second), [0, 2, 3]);
+    });
+
+    test('drops duplicate and backward timestamps', () {
+      final points = [
+        point(0, 0),
+        point(3, 1),
+        point(500, 1), // duplicate timestamp
+        point(4, 0.5), // backward timestamp
+        point(6, 2),
+      ];
+      final kept = run(points);
+      expect(kept.map((p) => p.timestamp.second), [0, 1, 2]);
+    });
+
+    test('wild multipath glitches do not poison anchor or split the track', () {
+      final points = [
+        point(0, 0),
+        point(3, 1),
+        point(400, 2),
+        point(900, 3),
+        point(1500, 4),
+        point(2200, 5),
+        point(18, 6), // back on track: 15m in 5s = 3 m/s from anchor
+        point(21, 7),
+      ];
+      final segments = filter.filter([
+        ActivityTrackSegment(points: points),
+      ], ActivityType.run);
+      expect(segments, hasLength(1));
+      expect(segments.single.points.map((p) => p.timestamp.second), [
+        0,
+        1,
+        6,
+        7,
+      ]);
+    });
+
+    test('bridges a brief GPS shadow without splitting or losing distance', () {
+      final points = [
+        point(0, 0),
+        point(3, 1),
+        point(200, 2), // noisy shadow jump
+        point(400, 3), // noisy shadow jump
+        point(700, 4), // noisy shadow jump
+        point(15, 5), // back on realistic trajectory: 12m in 4s = 3 m/s
+        point(18, 6),
+      ];
+      final segments = filter.filter([
+        ActivityTrackSegment(points: points),
+      ], ActivityType.run);
+      expect(segments, hasLength(1));
+      expect(segments.single.points.map((p) => p.timestamp.second), [
+        0,
+        1,
+        5,
+        6,
+      ]);
+    });
+
+    test('drops bad cold-start P0 even when P0->P2 would look valid', () {
+      final points = [
+        point(20, 0), // 20m off -> P0->P1 invalid (20 m/s), P0->P2 looks valid (8.5 m/s)
+        point(0, 1), // valid track begins here: P1->P2 = 3 m/s
+        point(3, 2),
+        point(6, 3),
+      ];
+      final kept = run(points);
+      expect(kept.map((p) => p.timestamp.second), [1, 2, 3]);
+    });
+
+    test('chaotic multipath glitches reset rejected chain without splitting', () {
+      final points = [
+        point(0, 0),
+        point(3, 1),
+        point(400, 2),
+        point(900, 3),
+        point(1500, 4),
+        point(1503, 5), // only 1 consistent step after chaotic reset
+        point(18, 6), // back on track: 15m in 5s = 3 m/s from anchor
+        point(21, 7),
+      ];
+      final segments = filter.filter([
+        ActivityTrackSegment(points: points),
+      ], ActivityType.run);
+      expect(segments, hasLength(1));
+      expect(segments.single.points.map((p) => p.timestamp.second), [
+        0,
+        1,
+        6,
+        7,
+      ]);
+    });
   });
 }

@@ -125,6 +125,29 @@ void main() {
       expect(state.segments.first.points, [firstPoint]);
       expect(state.segments.last.points, [secondPoint]);
     });
+
+    test('preserves segment and point references across non-track copyWith', () {
+      final segment = ActivityTrackSegment(points: [_point()]);
+      final state = ActivityRecordingState(
+        status: ActivityRecordingStatus.recording,
+        segments: [segment],
+      );
+
+      expect(identical(state.segments, state.segments), isTrue);
+      expect(identical(state.points, state.points), isTrue);
+
+      final ticked = state.copyWith(elapsedDurationSeconds: 10);
+      final withHr = ticked.copyWith(currentHeartRateBpm: 145);
+      final withFix = withHr.copyWith(
+        lastLocationFixAt: DateTime.utc(2026, 5, 30, 10, 0, 10),
+      );
+
+      expect(identical(ticked.segments, state.segments), isTrue);
+      expect(identical(ticked.points, state.points), isTrue);
+      expect(identical(withHr.segments, state.segments), isTrue);
+      expect(identical(withFix.segments, state.segments), isTrue);
+      expect(identical(withFix.points, state.points), isTrue);
+    });
   });
 }
 

@@ -42,9 +42,10 @@
       "config": { "enabled": true, "pauseDelaySeconds": 5 },
       "steps": [
         { "mode": "active", "t": 0, "lat": 38.7, "expect": "none" },
-        { "mode": "active", "t": 1, "lat": 38.7009, "expect": "none" },
-        { "mode": "active", "t": 2, "lat": 38.7009, "expect": "none" },
-        { "mode": "active", "t": 6, "lat": 38.7009, "expect": "autoPause" }
+        { "mode": "active", "t": 1, "lat": 38.7002, "expect": "none" },
+        { "mode": "active", "t": 2, "lat": 38.7002, "expect": "none" },
+        { "mode": "active", "t": 5, "lat": 38.7002, "expect": "none" },
+        { "mode": "active", "t": 6, "lat": 38.7002, "expect": "autoPause" }
       ]
     },
     {
@@ -86,6 +87,16 @@
         { "mode": "paused", "t": 2, "speed": 5, "accuracy": 500, "expect": "none" },
         { "mode": "paused", "t": 3, "speed": 5, "accuracy": 500, "expect": "none" },
         { "mode": "paused", "t": 4, "speed": 5, "accuracy": 500, "expect": "none" }
+      ]
+    },
+    {
+      "name": "implausible speedless jumps above 50 m/s are not counted as movement",
+      "config": { "enabled": true, "pauseDelaySeconds": 5, "consecutiveMovingSamplesToResume": 3 },
+      "steps": [
+        { "mode": "paused", "t": 0, "lat": 38.7, "expect": "none" },
+        { "mode": "paused", "t": 1, "lat": 38.71, "expect": "none" },
+        { "mode": "paused", "t": 2, "lat": 38.72, "expect": "none" },
+        { "mode": "paused", "t": 3, "lat": 38.73, "expect": "none" }
       ]
     }
   ]

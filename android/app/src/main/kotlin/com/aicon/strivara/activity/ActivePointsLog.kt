@@ -1,6 +1,8 @@
 package com.aicon.strivara.activity
 
 import java.io.File
+import java.io.FileOutputStream
+import java.io.RandomAccessFile
 
 /**
  * Append-only, file-backed log of recorded points for the active recording.
@@ -20,9 +22,17 @@ import java.io.File
  * all access under its process-wide lock.
  */
 internal class ActivePointsLog(private val pointsFile: File) {
+    private var verifiedTrailingNewline = false
+    private var lastWrittenLength = -1L
+
+    /** Resets cached trailing-newline verification after external deletion or clear. */
+    fun resetState() {
+        verifiedTrailingNewline = false
+        lastWrittenLength = -1L
+    }
 
     /** Appends [points] as one JSON line each. No-op for an empty list. */
-    fun append(points: List<RecordedActivityPointData>) {
+    fun append(points: List<RecordedActivityPointData>, sync: Boolean = false) {
         if (points.isEmpty()) {
             return
         }
@@ -31,11 +41,48 @@ internal class ActivePointsLog(private val pointsFile: File) {
                 parent.mkdirs()
             }
         }
+        val shouldCheckNewline = !verifiedTrailingNewline ||
+            (pointsFile.exists() && pointsFile.length() != lastWrittenLength)
         val builder = StringBuilder()
+        if (shouldCheckNewline && needsLeadingNewline()) {
+            builder.append('\n')
+        }
         for (point in points) {
             builder.append(point.toJsonLine()).append('\n')
         }
-        pointsFile.appendText(builder.toString())
+        FileOutputStream(pointsFile, true).use { output ->
+            output.write(builder.toString().toByteArray(Charsets.UTF_8))
+            output.flush()
+            if (sync) {
+                output.fd.sync()
+            }
+        }
+        verifiedTrailingNewline = true
+        lastWrittenLength = pointsFile.length()
+    }
+
+    /** Flushes OS file buffers for `points.jsonl` to stable storage. */
+    fun sync() {
+        if (!pointsFile.exists()) {
+            return
+        }
+        FileOutputStream(pointsFile, true).use { output ->
+            output.fd.sync()
+        }
+    }
+
+    private fun needsLeadingNewline(): Boolean {
+        if (!pointsFile.exists()) {
+            return false
+        }
+        val length = pointsFile.length()
+        if (length <= 0L) {
+            return false
+        }
+        return RandomAccessFile(pointsFile, "r").use { raf ->
+            raf.seek(length - 1L)
+            raf.read() != '\n'.code
+        }
     }
 
     /**

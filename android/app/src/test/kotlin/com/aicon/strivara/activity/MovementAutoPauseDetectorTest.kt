@@ -111,6 +111,32 @@ class MovementAutoPauseDetectorTest {
     }
 
     @Test
+    fun unreliableAndNegativeAccuracyNeverTriggerFalseAutoPauseOrResume() {
+        val detector = MovementAutoPauseDetector(
+            MovementAutoPauseConfig(
+                enabled = true,
+                pauseDelayMillis = 5_000L,
+                maxAccuracyMeters = 30.0,
+                consecutiveMovingSamplesToResume = 1,
+            ),
+        )
+        detector.reset(baseMillis)
+
+        assertEquals(
+            MovementAutoPauseTransition.NONE,
+            detector.onActivePoint(sample(6, speed = 0.0, accuracy = 45.0)),
+        )
+        assertEquals(
+            MovementAutoPauseTransition.NONE,
+            detector.onActivePoint(sample(7, speed = 0.0, accuracy = -1.0)),
+        )
+        assertEquals(
+            MovementAutoPauseTransition.NONE,
+            detector.onAutoPausedPoint(sample(8, speed = 5.0, accuracy = -1.0)),
+        )
+    }
+
+    @Test
     fun displacementDerivedSpeedIsUsedWhenReportedSpeedIsAbsent() {
         val detector = MovementAutoPauseDetector(
             MovementAutoPauseConfig(
@@ -121,19 +147,43 @@ class MovementAutoPauseDetectorTest {
         )
         detector.reset(baseMillis)
 
-        // ~0.0009 degrees of latitude is roughly 100 meters; moving that far in
-        // one second is far above the 0.6 m/s threshold, so the timer resets.
+        // ~0.0002 degrees of latitude is roughly 22 meters; moving that far in
+        // one second is above the 0.6 m/s threshold and combined 10 m
+        // uncertainty while staying under the 50 m/s cap, so the timer resets.
         detector.onActivePoint(sample(0, lat = 38.7, speed = null))
         assertEquals(
             MovementAutoPauseTransition.NONE,
-            detector.onActivePoint(sample(1, lat = 38.7009, speed = null)),
+            detector.onActivePoint(sample(1, lat = 38.7002, speed = null)),
         )
-        // Two stationary (displacement ~0) fixes after that should reach the
-        // configured delay and auto-pause.
-        detector.onActivePoint(sample(2, lat = 38.7009, speed = null))
+        // Stationary (displacement ~0) fixes after that must wait until t=6
+        // to reach the configured 5-second delay.
+        detector.onActivePoint(sample(2, lat = 38.7002, speed = null))
+        assertEquals(
+            MovementAutoPauseTransition.NONE,
+            detector.onActivePoint(sample(5, lat = 38.7002, speed = null)),
+        )
         assertEquals(
             MovementAutoPauseTransition.AUTO_PAUSE,
-            detector.onActivePoint(sample(6, lat = 38.7009, speed = null)),
+            detector.onActivePoint(sample(6, lat = 38.7002, speed = null)),
+        )
+    }
+
+    @Test
+    fun speedlessJumpsAbove50MpsDoNotResetStillnessTimer() {
+        val detector = MovementAutoPauseDetector(
+            MovementAutoPauseConfig(enabled = true, pauseDelayMillis = 5_000L),
+        )
+        detector.reset(baseMillis)
+
+        // ~0.001 degrees of latitude is ~111 m in 1 s (~111 m/s > 50 m/s).
+        detector.onActivePoint(sample(0, lat = 38.7, speed = null))
+        assertEquals(
+            MovementAutoPauseTransition.NONE,
+            detector.onActivePoint(sample(1, lat = 38.701, speed = null)),
+        )
+        assertEquals(
+            MovementAutoPauseTransition.AUTO_PAUSE,
+            detector.onActivePoint(sample(5, lat = 38.701, speed = null)),
         )
     }
 
@@ -207,6 +257,27 @@ class MovementAutoPauseDetectorTest {
             MovementAutoPauseTransition.AUTO_RESUME,
             detector.onAutoPausedPoint(sample(6, speed = 2.0)),
         )
+    }
+
+    @Test
+    fun consecutiveSpeedlessMultipathJumpsAbove50MpsNeverAutoResume() {
+        val detector = MovementAutoPauseDetector(
+            MovementAutoPauseConfig(
+                enabled = true,
+                consecutiveMovingSamplesToResume = 3,
+            ),
+        )
+        detector.reset(baseMillis)
+
+        for (step in 0..3) {
+            assertEquals(
+                MovementAutoPauseTransition.NONE,
+                detector.onAutoPausedPoint(
+                    sample(step, lat = 38.7 + step * 0.01, speed = null),
+                ),
+            )
+        }
+        assertEquals(0, detector.consecutiveMovingSamples)
     }
 
     @Test

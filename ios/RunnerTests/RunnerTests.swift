@@ -308,7 +308,7 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     XCTAssertEqual(manager.stopCount, 0)
     recorder.locationManager(
       manager,
-      didUpdateLocations: [location(firstTime.addingTimeInterval(1), latitude: 41.2)]
+      didUpdateLocations: [location(firstTime.addingTimeInterval(1), latitude: 41.10005)]
     )
     let points = try store.readPoints()
     XCTAssertEqual(points.count, 2)
@@ -429,6 +429,257 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     XCTAssertEqual(store.pointCount(), 1)
     XCTAssertEqual(store.loadSession()?.currentSegmentIndex, 0)
     XCTAssertEqual(manager.stopCount, 1)
+  }
+
+  func testRejectsNegativeAndPoorHorizontalAccuracy() throws {
+    let store = makeStore()
+    XCTAssertTrue(store.saveSession(session()))
+    let manager = RecoveryLocationManager()
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager)
+    defer { recorder.stopCollection() }
+    XCTAssertTrue(recorder.startCollection())
+    let base = Date()
+    let negativeAcc = CLLocation(
+      coordinate: CLLocationCoordinate2D(latitude: 41.1, longitude: -8),
+      altitude: 100,
+      horizontalAccuracy: -1,
+      verticalAccuracy: 5,
+      timestamp: base
+    )
+    let poorAcc = CLLocation(
+      coordinate: CLLocationCoordinate2D(latitude: 41.1, longitude: -8),
+      altitude: 100,
+      horizontalAccuracy: 35,
+      verticalAccuracy: 5,
+      timestamp: base.addingTimeInterval(1)
+    )
+    let valid = location(base.addingTimeInterval(2), latitude: 41.1)
+    recorder.locationManager(manager, didUpdateLocations: [negativeAcc, poorAcc, valid])
+    XCTAssertEqual(store.pointCount(), 1)
+  }
+
+  func testDisabledAutoPauseUsesNoDistanceFilterWithoutKeepalive() throws {
+    let store = makeStore()
+    XCTAssertTrue(store.saveSession(session()))
+    let manager = RecoveryLocationManager()
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager)
+    defer { recorder.stopCollection() }
+    XCTAssertTrue(recorder.startCollection())
+    XCTAssertEqual(manager.distanceFilter, kCLDistanceFilterNone)
+
+    let base = Date()
+    recorder.locationManager(manager, didUpdateLocations: [location(base, latitude: 41.1)])
+    // Jitter within min(5.0, max(2.5, 0.25 * 5)) = 2.5m at +5s and +15s -> suppressed, no keepalive.
+    recorder.locationManager(
+      manager,
+      didUpdateLocations: [location(base.addingTimeInterval(5), latitude: 41.100005)]
+    )
+    recorder.locationManager(
+      manager,
+      didUpdateLocations: [location(base.addingTimeInterval(15), latitude: 41.100005)]
+    )
+    XCTAssertEqual(store.pointCount(), 1)
+
+    // Real departure lands cleanly in segment 0.
+    recorder.locationManager(
+      manager,
+      didUpdateLocations: [location(base.addingTimeInterval(16), latitude: 41.10006)]
+    )
+    let points = try store.readPoints()
+    XCTAssertEqual(points.count, 2)
+    XCTAssertEqual(points.map { $0.segmentIndex }, [0, 0])
+  }
+
+  func testDropsStaleFixesAndFiltersInvalidAutoResumeCandidates() throws {
+    let store = makeStore()
+    let autoPauseSession = ActiveActivitySessionData(
+      localSessionId: "auto_resume_filter_session",
+      activityType: "run",
+      status: ActiveActivitySessionData.statusRecording,
+      startedAt: IsoTime.format(Date().addingTimeInterval(-60)),
+      autoPauseEnabled: true,
+      autoPauseDelaySeconds: 5
+    )
+    XCTAssertTrue(store.saveSession(autoPauseSession))
+    let manager = RecoveryLocationManager()
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager)
+    defer { recorder.stopCollection() }
+    XCTAssertTrue(recorder.startCollection())
+
+    let baseTime = Date()
+    // Stale fix (> 15s old) is ignored.
+    let staleFix = location(baseTime.addingTimeInterval(-20), latitude: 41.1)
+    recorder.locationManager(manager, didUpdateLocations: [staleFix])
+    XCTAssertEqual(store.pointCount(), 0)
+
+    func fixAt(_ seconds: TimeInterval, lat: Double, speed: Double, acc: Double = 5) -> CLLocation {
+      CLLocation(
+        coordinate: CLLocationCoordinate2D(latitude: lat, longitude: -8),
+        altitude: 100,
+        horizontalAccuracy: acc,
+        verticalAccuracy: 5,
+        course: 0,
+        speed: speed,
+        timestamp: baseTime.addingTimeInterval(seconds)
+      )
+    }
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(0, lat: 41.1, speed: 0)])
+    // Moderate accuracy (45m) emits no trackpoint and does not falsely pause.
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(6, lat: 41.1, speed: 0, acc: 45)])
+    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusRecording)
+    XCTAssertEqual(store.pointCount(), 1)
+
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(7, lat: 41.1, speed: 0)])
+    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusPaused)
+
+    // First moving fix is a jump (> 50 m/s) -> filtered out of buffer.
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(8, lat: 41.11, speed: 3)])
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(9, lat: 41.10003, speed: 3)])
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(10, lat: 41.10006, speed: 3)])
+    let points = try store.readPoints()
+    XCTAssertEqual(points.map { $0.segmentIndex }, [0, 1, 1])
+    XCTAssertEqual(points[1].latitude, 41.10003, accuracy: 1e-6)
+    XCTAssertEqual(points[2].latitude, 41.10006, accuracy: 1e-6)
+  }
+
+  func testAutoPauseResumeBuffersFirstTwoMovingFixes() throws {
+    let store = makeStore()
+    let autoPauseSession = ActiveActivitySessionData(
+      localSessionId: "auto_resume_session",
+      activityType: "run",
+      status: ActiveActivitySessionData.statusRecording,
+      startedAt: IsoTime.format(Date().addingTimeInterval(-60)),
+      autoPauseEnabled: true,
+      autoPauseDelaySeconds: 5
+    )
+    XCTAssertTrue(store.saveSession(autoPauseSession))
+    let manager = RecoveryLocationManager()
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager)
+    defer { recorder.stopCollection() }
+    XCTAssertTrue(recorder.startCollection())
+
+    let baseTime = Date()
+    func fixAt(_ seconds: TimeInterval, lat: Double, speed: Double) -> CLLocation {
+      CLLocation(
+        coordinate: CLLocationCoordinate2D(latitude: lat, longitude: -8),
+        altitude: 100,
+        horizontalAccuracy: 5,
+        verticalAccuracy: 5,
+        course: 0,
+        speed: speed,
+        timestamp: baseTime.addingTimeInterval(seconds)
+      )
+    }
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(0, lat: 41.1, speed: 0)])
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(6, lat: 41.1, speed: 0)])
+    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusPaused)
+    XCTAssertEqual(store.pointCount(), 1)
+
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(7, lat: 41.10003, speed: 3)])
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(8, lat: 41.10006, speed: 3)])
+    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusPaused)
+    XCTAssertEqual(store.pointCount(), 1)
+
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(9, lat: 41.10009, speed: 3)])
+    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusRecording)
+    let points = try store.readPoints()
+    XCTAssertEqual(points.count, 4)
+    XCTAssertEqual(points.map { $0.segmentIndex }, [0, 1, 1, 1])
+    XCTAssertEqual(points[1].latitude, 41.10003, accuracy: 1e-6)
+    XCTAssertEqual(points[2].latitude, 41.10006, accuracy: 1e-6)
+    XCTAssertEqual(points[3].latitude, 41.10009, accuracy: 1e-6)
+  }
+
+  func testAutoResumeWithEmptyBufferRejectsThirdConsecutiveJumpFix() throws {
+    let store = makeStore()
+    let autoPauseSession = ActiveActivitySessionData(
+      localSessionId: "auto_resume_jump_reject_session",
+      activityType: "run",
+      status: ActiveActivitySessionData.statusRecording,
+      startedAt: IsoTime.format(Date().addingTimeInterval(-60)),
+      autoPauseEnabled: true,
+      autoPauseDelaySeconds: 5
+    )
+    XCTAssertTrue(store.saveSession(autoPauseSession))
+    let manager = RecoveryLocationManager()
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager)
+    defer { recorder.stopCollection() }
+    XCTAssertTrue(recorder.startCollection())
+
+    let baseTime = Date()
+    func fixAt(_ seconds: TimeInterval, lat: Double, speed: Double) -> CLLocation {
+      CLLocation(
+        coordinate: CLLocationCoordinate2D(latitude: lat, longitude: -8),
+        altitude: 100,
+        horizontalAccuracy: 5,
+        verticalAccuracy: 5,
+        course: 0,
+        speed: speed,
+        timestamp: baseTime.addingTimeInterval(seconds)
+      )
+    }
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(0, lat: 41.10000, speed: 0)])
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(6, lat: 41.10000, speed: 0)])
+    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusPaused)
+
+    // Three consecutive ~1 km glitches with realistic chip speed: first two are
+    // dropped from the buffer; the third triggers auto-resume with an empty
+    // buffer and must also be rejected.
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(7, lat: 41.11000, speed: 3)])
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(8, lat: 41.12000, speed: 3)])
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(9, lat: 41.13000, speed: 3)])
+    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusRecording)
+    XCTAssertEqual(store.loadSession()?.currentSegmentIndex, 0)
+    XCTAssertEqual(store.pointCount(), 1)
+
+    // Next valid fix opens segment 1 cleanly.
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(10, lat: 41.10003, speed: 3)])
+    let points = try store.readPoints()
+    XCTAssertEqual(points.map { $0.segmentIndex }, [0, 1])
+    XCTAssertEqual(points[1].latitude, 41.10003, accuracy: 1e-6)
+  }
+
+  func testAutoResumeWithEmptyBufferAllowsNormalRelocationAfterLongPause() throws {
+    let store = makeStore()
+    let autoPauseSession = ActiveActivitySessionData(
+      localSessionId: "auto_resume_relocation_session",
+      activityType: "run",
+      status: ActiveActivitySessionData.statusRecording,
+      startedAt: IsoTime.format(Date().addingTimeInterval(-60)),
+      autoPauseEnabled: true,
+      autoPauseDelaySeconds: 5
+    )
+    XCTAssertTrue(store.saveSession(autoPauseSession))
+    let manager = RecoveryLocationManager()
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager)
+    defer { recorder.stopCollection() }
+    XCTAssertTrue(recorder.startCollection())
+
+    let baseTime = Date()
+    func fixAt(_ seconds: TimeInterval, lat: Double, speed: Double) -> CLLocation {
+      CLLocation(
+        coordinate: CLLocationCoordinate2D(latitude: lat, longitude: -8),
+        altitude: 100,
+        horizontalAccuracy: 5,
+        verticalAccuracy: 5,
+        course: 0,
+        speed: speed,
+        timestamp: baseTime.addingTimeInterval(seconds)
+      )
+    }
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(0, lat: 41.10000, speed: 0)])
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(6, lat: 41.10000, speed: 0)])
+    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusPaused)
+
+    // ~500 m walk over 120 s (~4.4 m/s): first two fixes carry bogus chip
+    // speed (80 m/s) so movementSample nulls speed and advances via
+    // displacement <= 50 m/s while speedOk skips buffering.
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(120, lat: 41.10450, speed: 80)])
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(121, lat: 41.10465, speed: 80)])
+    recorder.locationManager(manager, didUpdateLocations: [fixAt(122, lat: 41.10480, speed: 3)])
+    let points = try store.readPoints()
+    XCTAssertEqual(points.map { $0.segmentIndex }, [0, 1])
+    XCTAssertEqual(points[1].latitude, 41.10480, accuracy: 1e-6)
   }
 }
 
@@ -869,6 +1120,18 @@ final class ActiveRecordingModelsTests: XCTestCase {
     XCTAssertNil(IsoTime.toEpochMillis(nil))
     XCTAssertNil(IsoTime.toEpochMillis(""))
     XCTAssertNil(IsoTime.toEpochMillis("not-a-timestamp"))
+    XCTAssertNil(IsoTime.toEpochMillis("2026-07-15T10:00:00.abcZ"))
+  }
+
+  func testIsoTimePreservesMilliseconds() {
+    XCTAssertEqual(
+      IsoTime.toEpochMillis("2026-07-15T10:00:00.456Z"), 1_784_109_600_456)
+    XCTAssertEqual(
+      IsoTime.toEpochMillis("2026-07-15T10:00:00.456789Z"), 1_784_109_600_456)
+    XCTAssertEqual(
+      IsoTime.toEpochMillis("2026-07-15T10:00:00.5Z"), 1_784_109_600_500)
+    XCTAssertEqual(
+      IsoTime.toEpochMillis("2026-07-15T10:00:00Z"), 1_784_109_600_000)
   }
 
   // MARK: - JsonScalar

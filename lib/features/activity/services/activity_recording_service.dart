@@ -401,6 +401,7 @@ class ActivityRecordingService {
         status: ActivityRecordingStatus.recording,
         isAutoPaused: false,
         lastError: null,
+        lastLocationFixAt: null,
       ),
     );
     _recordBreadcrumb(
@@ -711,7 +712,13 @@ class ActivityRecordingService {
       return;
     }
     _loggedSampleDuringAutoPause = false;
-    _recordingSegmentStartedAt = event.session?.resumedAt ?? _now();
+    final resumedAt = event.session?.resumedAt;
+    if (resumedAt != null) {
+      _heldSensorPoints.removeWhere(
+        (point) => !point.timestamp.isBefore(resumedAt),
+      );
+    }
+    _recordingSegmentStartedAt = resumedAt ?? _now();
     _emit(
       _state.startNewSegment().copyWith(
         status: ActivityRecordingStatus.recording,
@@ -879,14 +886,38 @@ class ActivityRecordingService {
     }
 
     DateTime? fixAt = _state.lastLocationFixAt;
+    DateTime? latestOpenedSegmentTimestamp;
     for (final recordedPoint in points.skip(skipCount)) {
       if (_lastRecordedSegmentIndex != recordedPoint.segmentIndex &&
           segmentPoints.last.isNotEmpty) {
         segmentPoints.add(<ActivityTrackPoint>[]);
+        latestOpenedSegmentTimestamp = recordedPoint.timestamp;
+      } else if (segmentPoints.last.isEmpty && segmentPoints.length > 1) {
+        latestOpenedSegmentTimestamp = recordedPoint.timestamp;
       }
       segmentPoints.last.add(_toTrackPointWithSensors(recordedPoint));
       _lastRecordedSegmentIndex = recordedPoint.segmentIndex;
-      fixAt = recordedPoint.timestamp;
+      if (fixAt == null || recordedPoint.timestamp.isAfter(fixAt)) {
+        fixAt = recordedPoint.timestamp;
+      }
+    }
+    if (_heldSensorPoints.isNotEmpty) {
+      _heldSensorPoints.removeWhere((held) {
+        if (latestOpenedSegmentTimestamp != null &&
+            !held.timestamp.isBefore(latestOpenedSegmentTimestamp)) {
+          return true;
+        }
+        for (final pts in segmentPoints) {
+          if (pts.isEmpty) {
+            continue;
+          }
+          if (!held.timestamp.isBefore(pts.first.timestamp) &&
+              !held.timestamp.isAfter(pts.last.timestamp)) {
+            return true;
+          }
+        }
+        return false;
+      });
     }
     _nextPointOffset = pointOffset + points.length;
 

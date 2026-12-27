@@ -35,7 +35,7 @@ class ActivitySegmentPolicy {
   const ActivitySegmentPolicy({
     this.maxTimeGap = const Duration(seconds: 30),
     this.maxSpeedMetersPerSecond = 90,
-    this.maxAccuracyMeters = 100,
+    this.maxAccuracyMeters = 30,
   });
 
   /// Maximum time between consecutive points before a gap is assumed.
