@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.6] - 2026-12-27
+
+### Changed
+
+- Version name is `1.0.6`. The Android version code is `10016` (`v1.0.6+10016`), so this signed APK installs over the published `1.0.5` (`10015`).
+- Tightened GPS tracking filters: lowered native trackpoint accuracy threshold from `100 m` to `30 m`, excluded `NETWORK_PROVIDER` fixes while `GPS_PROVIDER` is active, rejected stale (`> 15 s`) and non-monotonic fixes, fixed iOS `horizontalAccuracy < 0` validation, added displacement-speed (`<= 50 m/s`) multipath filtering, and suppressed stationary jitter (`<= 5 m`).
+- Eliminated false GPS disconnect cues when Auto-Pause is off by keeping `distanceFilter = 0`, separating `0–80 m` GPS heartbeats from `<= 30 m` trackpoints, tolerating small negative GNSS clock skew (`-5 s`) in `RecordingCueMonitor`, and aligning `HomeWidgetController` with `lastLocationFixAt`.
+- Preserved start distance on Auto-Pause resume via a 2-sample candidate buffer with `<= 50 m/s` displacement protection and empty-buffer jump validation, kept GPX export timestamps monotonic with BLE heart rate, and zeroed stale live speed (`>= 5 s` stationary, manual pause, or `>= 15 s` GPS dropout) in the live stats display and home widget.
+- Improved UI/map rendering stability on 1 Hz timer/BLE updates and optimized Android session/points persistence with in-memory session caching, crash-safe newline handling, `fd.sync()` at boundaries, and millisecond precision in `IsoTime.toEpochMillis`.
+
 ## [1.0.5] - 2026-12-01
 
 ### Changed
