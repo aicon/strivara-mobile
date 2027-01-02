@@ -1562,4 +1562,35 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get connectionCuesBleNoPulse =>
       'The heart rate monitor is not detecting a pulse';
+
+  @override
+  String get healthSyncBadgeAlreadyRecorded => 'Jau įrašyta';
+
+  @override
+  String get healthSyncWriteWorkoutsTitle =>
+      'Įrašyti treniruotes į Health Connect';
+
+  @override
+  String get healthSyncWriteWorkoutsSubtitle =>
+      'Išsaugoti užbaigtus Strivara įrašus į Health Connect.';
+
+  @override
+  String get healthSyncWriteWorkoutsTitleIos =>
+      'Įrašyti treniruotes į Apple Health';
+
+  @override
+  String get healthSyncWriteWorkoutsSubtitleIos =>
+      'Išsaugoti užbaigtus Strivara įrašus į Apple Health.';
+
+  @override
+  String get healthAccessReadPermissions => 'Skaitymo leidimai';
+
+  @override
+  String get healthAccessWritePermissions => 'Rašymo leidimai';
+
+  @override
+  String get healthAccessWriteWorkouts => 'Treniruočių įrašymas';
+
+  @override
+  String get healthAccessWriteWorkoutRoutes => 'Treniruočių maršrutų įrašymas';
 }

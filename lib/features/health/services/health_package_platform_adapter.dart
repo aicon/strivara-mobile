@@ -10,6 +10,7 @@ import 'package:strivara/features/health/models/health_workout.dart';
 import 'package:strivara/features/health/models/health_workout_type.dart';
 import 'package:strivara/features/health/models/health_workout_write_request.dart';
 import 'package:strivara/features/activity/services/activity_recording_metrics.dart';
+import 'package:strivara/features/health/repositories/health_write_provenance_repository.dart';
 import 'package:strivara/features/health/services/activity_type_health_mapper.dart';
 import 'package:strivara/features/health/services/health_connect_write_client.dart';
 import 'package:strivara/features/health/services/health_platform_adapter.dart';
@@ -17,6 +18,7 @@ import 'package:strivara/features/health/services/health_recording_method.dart';
 import 'package:strivara/features/health/services/health_settings_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 const _coreReadTypes = [
   HealthDataType.WORKOUT,
@@ -76,6 +78,8 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     Health? health,
     DiagnosticsRecorder? diagnostics,
     Future<ActivityBodyMetrics> Function()? resolveBodyMetrics,
+    HealthWriteProvenanceRepository? writeProvenance,
+    Future<String?> Function()? resolveOwnPackageName,
     HealthSettingsClient? healthSettingsClient,
     HealthConnectWriteClient? healthConnectWriteClient,
     TargetPlatform Function()? targetPlatform,
@@ -83,6 +87,9 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   }) : _health = health ?? Health(),
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
        _resolveBodyMetrics = resolveBodyMetrics,
+       _writeProvenance = writeProvenance,
+       _resolveOwnPackageName =
+           resolveOwnPackageName ?? _defaultResolveOwnPackageName,
        _healthSettings = healthSettingsClient ?? HealthSettingsClient(),
        _healthConnectWrite =
            healthConnectWriteClient ?? HealthConnectWriteClient(),
@@ -92,14 +99,51 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   final Health _health;
   final DiagnosticsRecorder _diagnostics;
   final Future<ActivityBodyMetrics> Function()? _resolveBodyMetrics;
+  final HealthWriteProvenanceRepository? _writeProvenance;
+  final Future<String?> Function() _resolveOwnPackageName;
   final HealthSettingsClient _healthSettings;
   final HealthConnectWriteClient _healthConnectWrite;
   final TargetPlatform Function() _targetPlatform;
   final DateTime Function() _now;
   int _routeConsentDeniedCount = 0;
   Future<void>? _configureOnce;
+  String? _cachedOwnPackageName;
+  Future<String?>? _ownPackageNameInFlight;
 
   static TargetPlatform _defaultTargetPlatform() => defaultTargetPlatform;
+
+  static Future<String?> _defaultResolveOwnPackageName() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      final name = info.packageName.trim();
+      return name.isEmpty ? null : name;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> _ownPackageName() {
+    final cached = _cachedOwnPackageName;
+    if (cached != null) return Future.value(cached);
+    final inFlight = _ownPackageNameInFlight;
+    if (inFlight != null) return inFlight;
+
+    final future = Future<String?>.sync(_resolveOwnPackageName).then(
+      (value) {
+        final normalized = value?.trim().toLowerCase();
+        if (normalized == null || normalized.isEmpty) return null;
+        _cachedOwnPackageName = normalized;
+        return normalized;
+      },
+      onError: (_) => null,
+    );
+    _ownPackageNameInFlight = future;
+    return future.whenComplete(() {
+      if (identical(_ownPackageNameInFlight, future)) {
+        _ownPackageNameInFlight = null;
+      }
+    });
+  }
 
   List<HealthDataType> get _readTypes => [
     ..._coreReadTypes,
@@ -241,9 +285,33 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     }
 
     try {
+      final granted = await _healthSettings.getGrantedPermissions();
+      if (granted != null) {
+        return HealthDataAccessDetails(
+          canInspectIndividualPermissions: true,
+          workouts: _accessStatus(_hasPermission(granted, 'READ_EXERCISE')),
+          workoutRoutes: _accessStatus(
+            _hasPermission(granted, 'READ_EXERCISE_ROUTES'),
+          ),
+          heartRate: _accessStatus(_hasPermission(granted, 'READ_HEART_RATE')),
+          distance: _accessStatus(_hasPermission(granted, 'READ_DISTANCE')),
+          calories: _accessStatus(
+            _hasPermission(granted, 'READ_ACTIVE_CALORIES_BURNED') ||
+                _hasPermission(granted, 'READ_TOTAL_CALORIES_BURNED'),
+          ),
+          steps: _accessStatus(_hasPermission(granted, 'READ_STEPS')),
+          writeWorkouts: _accessStatus(
+            _hasPermission(granted, 'WRITE_EXERCISE'),
+          ),
+          writeWorkoutRoutes: _accessStatus(
+            _hasPermission(granted, 'WRITE_EXERCISE_ROUTE'),
+          ),
+        );
+      }
+
       await _ensureConfigured();
-      // Inspect categories individually so the access screen can list calories
-      // and steps even when the combined read grant is partial.
+      // Fallback when the native HealthSettingsChannel is unavailable:
+      // inspect categories individually via the health plugin.
       final results = await Future.wait([
         _health.hasPermissions(
           [HealthDataType.WORKOUT],
@@ -262,18 +330,24 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
           permissions: const [HealthDataAccess.READ],
         ),
         _health.hasPermissions(
-          [
-            HealthDataType.ACTIVE_ENERGY_BURNED,
-            HealthDataType.TOTAL_CALORIES_BURNED,
-          ],
-          permissions: const [
-            HealthDataAccess.READ,
-            HealthDataAccess.READ,
-          ],
+          [HealthDataType.ACTIVE_ENERGY_BURNED],
+          permissions: const [HealthDataAccess.READ],
+        ),
+        _health.hasPermissions(
+          [HealthDataType.TOTAL_CALORIES_BURNED],
+          permissions: const [HealthDataAccess.READ],
         ),
         _health.hasPermissions(
           [HealthDataType.STEPS],
           permissions: const [HealthDataAccess.READ],
+        ),
+        _health.hasPermissions(
+          [HealthDataType.WORKOUT],
+          permissions: const [HealthDataAccess.WRITE],
+        ),
+        _health.hasPermissions(
+          [HealthDataType.WORKOUT_ROUTE],
+          permissions: const [HealthDataAccess.WRITE],
         ),
       ]);
       return HealthDataAccessDetails(
@@ -282,14 +356,21 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         workoutRoutes: _accessStatus(results[1]),
         heartRate: _accessStatus(results[2]),
         distance: _accessStatus(results[3]),
-        calories: _accessStatus(results[4]),
-        steps: _accessStatus(results[5]),
+        calories: _accessStatus(results[4] == true || results[5] == true),
+        steps: _accessStatus(results[6]),
+        writeWorkouts: _accessStatus(results[7]),
+        writeWorkoutRoutes: _accessStatus(results[8]),
       );
     } catch (_) {
       return const HealthDataAccessDetails(
         canInspectIndividualPermissions: true,
       );
     }
+  }
+
+  bool _hasPermission(Set<String> granted, String permission) {
+    return granted.contains('android.permission.health.$permission') ||
+        granted.contains(permission);
   }
 
   HealthDataAccessStatus _accessStatus(bool? granted) {
@@ -352,11 +433,15 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
 
       // Step 2 — Per-workout route + HR (avoids holding the whole discovery
       // window's samples in memory at once — OOM risk on large histories).
+      final ownPackageName = await _ownPackageName();
       final workouts = <HealthWorkout>[];
       var routeSampleCount = 0;
       var routeLocationCount = 0;
       var routesWithUuid = 0;
       for (final pt in workoutPoints) {
+        if (await _isOwnEchoWorkout(pt, ownPackageName: ownPackageName)) {
+          continue;
+        }
         final workoutStart = pt.dateFrom.toUtc();
         final workoutEnd = pt.dateTo.toUtc();
         final scopedStart = workoutStart.subtract(_workoutScopedReadPad);
@@ -480,13 +565,11 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   @override
   Future<String?> writeWorkout(HealthWorkoutWriteRequest request) async {
     try {
-      await _ensureConfigured();
       final platform = _targetPlatform();
       final activityType = healthWorkoutActivityTypeFor(
         request.activityType,
         platform: platform,
       );
-      final distance = request.distanceMeters?.round();
       final energy = request.energyKilocalories;
       // Title = activity name only (e.g. "Délutáni Séta"). HC writers show the
       // Health Connect heart on map thumbnails (Fitbit / Google Health style).
@@ -495,35 +578,110 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
           ? title
           : activityType.name;
 
-      final String? uuid;
       if (platform == TargetPlatform.android) {
-        // Native path: Metadata.activelyRecorded(Device.TYPE_PHONE) — avoids
-        // health 13.3.2 plugin active↔manual switch quirk.
-        uuid = await _healthConnectWrite.writeExerciseSession(
-          exerciseType: activityType.name,
+        // Native atomic batch path: Metadata.activelyRecorded(Device.TYPE_PHONE),
+        // route, metrics, HR, and speed are written in one native call. Never
+        // invoke plugin _writeRoute or _writeSessionSamples on Android.
+        final distanceMeters = request.distanceMeters;
+        final activeEnergy = request.activeEnergyKilocalories;
+        final steps = request.stepsCount;
+        final routePoints = <Map<String, Object?>>[
+          for (final point in request.route)
+            {
+              'timeMs': point.time.toUtc().millisecondsSinceEpoch,
+              'latitude': point.latitude,
+              'longitude': point.longitude,
+              if (point.horizontalAccuracyMeters != null)
+                'horizontalAccuracyMeters': point.horizontalAccuracyMeters,
+              if (point.verticalAccuracyMeters != null)
+                'verticalAccuracyMeters': point.verticalAccuracyMeters,
+              if (point.elevation != null) 'altitudeMeters': point.elevation,
+            },
+        ];
+        final heartRateSamples = <Map<String, Object?>>[
+          for (final point in request.route)
+            if (point.heartRate != null && point.heartRate! > 0)
+              {
+                'timeMs': point.time.toUtc().millisecondsSinceEpoch,
+                'beatsPerMinute': point.heartRate,
+              },
+        ];
+        final speedSamples = <Map<String, Object?>>[
+          for (final point in request.route)
+            if (point.speedMetersPerSecond != null &&
+                point.speedMetersPerSecond!.isFinite &&
+                point.speedMetersPerSecond! >= 0)
+              {
+                'timeMs': point.time.toUtc().millisecondsSinceEpoch,
+                'metersPerSecond': point.speedMetersPerSecond,
+              },
+        ];
+
+        final result = await _healthConnectWrite.writeExerciseSessionDetailed(
+          exerciseType: request.activityType.apiValue.toUpperCase(),
           start: request.startedAt,
           end: request.endedAt,
           title: resolvedTitle,
           clientRecordId: request.clientRecordId,
-          totalDistanceMeters: distance != null && distance > 0
-              ? distance
+          totalDistanceMeters:
+              distanceMeters != null &&
+                  distanceMeters.isFinite &&
+                  distanceMeters > 0
+              ? distanceMeters
               : null,
           totalEnergyKilocalories: energy != null && energy > 0
-              ? energy
+              ? energy.toDouble()
               : null,
+          activeEnergyKilocalories:
+              activeEnergy != null && activeEnergy.isFinite && activeEnergy > 0
+              ? activeEnergy
+              : null,
+          stepsCount: steps != null && steps > 0 ? steps : null,
+          startZoneOffsetSeconds: request.startZoneOffsetSeconds,
+          endZoneOffsetSeconds: request.endZoneOffsetSeconds,
+          routePoints: routePoints,
+          heartRateSamples: heartRateSamples,
+          speedSamples: speedSamples,
           activelyRecorded: true,
         );
-      } else {
-        uuid = await _health.writeWorkoutDataUUID(
-          activityType: activityType,
-          start: request.startedAt,
-          end: request.endedAt,
-          totalDistance: distance != null && distance > 0 ? distance : null,
-          totalEnergyBurned: energy != null && energy > 0 ? energy : null,
-          title: resolvedTitle,
-          recordingMethod: RecordingMethod.automatic,
-        );
+        if (!result.isSuccess ||
+            result.sessionUuid == null ||
+            result.sessionUuid!.isEmpty) {
+          _diagnostics.recordBreadcrumbSync(
+            DiagnosticsEvents.healthWriteWorkoutFailed,
+            details: {
+              'platform': 'android',
+              'error_code': result.errorCode ?? 'unknown',
+              if (result.errorMessage != null &&
+                  result.errorMessage!.isNotEmpty)
+                'error_message': result.errorMessage,
+            },
+          );
+          return null;
+        }
+        return result.sessionUuid;
       }
+
+      // iOS HealthKit path (unchanged plugin write + route + samples).
+      await _ensureConfigured();
+      final distanceMeters = request.distanceMeters;
+      final totalDistance =
+          distanceMeters != null &&
+              distanceMeters.isFinite &&
+              distanceMeters > 0
+          ? distanceMeters.round()
+          : null;
+      final uuid = await _health.writeWorkoutDataUUID(
+        activityType: activityType,
+        start: request.startedAt,
+        end: request.endedAt,
+        totalDistance: totalDistance != null && totalDistance > 0
+            ? totalDistance
+            : null,
+        totalEnergyBurned: energy != null && energy > 0 ? energy : null,
+        title: resolvedTitle,
+        recordingMethod: RecordingMethod.automatic,
+      );
       if (uuid == null || uuid.isEmpty || uuid == 'null') {
         return null;
       }
@@ -538,7 +696,6 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         await _writeRoute(workoutUuid: uuid, route: clampedRoute);
       }
 
-      // Ancillary samples via plugin: remap only on Android (health 13.3.2).
       final sampleMethod = healthPluginRecordingMethod(
         activelyRecorded: true,
         platform: platform,
@@ -595,11 +752,11 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       }
     }
 
-    final energy = request.energyKilocalories;
-    if (energy != null && energy > 0) {
+    final activeEnergy = request.activeEnergyKilocalories;
+    if (activeEnergy != null && activeEnergy.isFinite && activeEnergy > 0) {
       try {
         await _health.writeHealthData(
-          value: energy.toDouble(),
+          value: activeEnergy,
           type: HealthDataType.ACTIVE_ENERGY_BURNED,
           unit: HealthDataUnit.KILOCALORIE,
           startTime: start,
@@ -769,6 +926,25 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     }
   }
 
+  Future<bool> _isOwnEchoWorkout(
+    HealthDataPoint point, {
+    required String? ownPackageName,
+  }) async {
+    if (ownPackageName != null) {
+      final sourceName = point.sourceName.trim().toLowerCase();
+      final sourceId = point.sourceId.trim().toLowerCase();
+      if (sourceName == ownPackageName || sourceId == ownPackageName) {
+        return true;
+      }
+    }
+    final provenance = _writeProvenance;
+    if (provenance != null &&
+        await provenance.isWrittenPlatformUuid(point.uuid)) {
+      return true;
+    }
+    return false;
+  }
+
   /// Maps a WORKOUT [HealthDataPoint] into a [HealthWorkout].
   ///
   /// Returns `null` when the data point is not a workout type (should not
@@ -874,7 +1050,12 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         );
         return metrics;
       }
-      final energy = await _sumEnergyKilocalories(start: start, end: end);
+      final energyResult = await _sumEnergyKilocalories(
+        start: start,
+        end: end,
+      );
+      final energy = energyResult?.kcal;
+      final energyIsTotal = energyResult?.isTotal ?? false;
       final stepsRaw = await _sumNumericSamples(
         type: HealthDataType.STEPS,
         start: start,
@@ -883,6 +1064,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       final steps = stepsRaw != null && stepsRaw > 0 ? stepsRaw.round() : null;
       return HealthSessionMetrics(
         energyKilocalories: energy,
+        energyIsTotal: energyIsTotal,
         stepsCount: steps,
         energySource: energy == null ? null : 'raw_platform_records',
         stepsSource: steps == null ? null : 'raw_platform_records',
@@ -993,9 +1175,13 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         // Multi-origin overlap detected: Health Connect aggregate blindly sums
         // all origins (e.g. Google Fit + Samsung Health = 1028 kcal).
         // Fall back to sample deduplication prioritizing dedicated fitness apps.
-        final deduplicatedEnergy = await _sumEnergyKilocalories(start: start, end: end);
-        if (deduplicatedEnergy != null && deduplicatedEnergy > 0) {
-          energy = deduplicatedEnergy;
+        final deduplicatedEnergy = await _sumEnergyKilocalories(
+          start: start,
+          end: end,
+        );
+        if (deduplicatedEnergy != null && deduplicatedEnergy.kcal > 0) {
+          energy = deduplicatedEnergy.kcal;
+          energyIsTotal = deduplicatedEnergy.isTotal;
           energySource = 'hc_deduplicated_origin';
         }
         final deduplicatedSteps = await _sumNumericSamples(
@@ -1010,8 +1196,15 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       }
     } else {
       if (energy == null || energy <= 0) {
-        energy = await _sumEnergyKilocalories(start: start, end: end);
-        energySource = 'raw_platform_records';
+        final summedEnergy = await _sumEnergyKilocalories(
+          start: start,
+          end: end,
+        );
+        if (summedEnergy != null && summedEnergy.kcal > 0) {
+          energy = summedEnergy.kcal;
+          energyIsTotal = summedEnergy.isTotal;
+          energySource = 'raw_platform_records';
+        }
       }
       if (steps == null || steps <= 0) {
         final summed = await _sumNumericSamples(
@@ -1107,7 +1300,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     return seconds;
   }
 
-  Future<double?> _sumEnergyKilocalories({
+  Future<({double kcal, bool isTotal})?> _sumEnergyKilocalories({
     required DateTime start,
     required DateTime end,
   }) async {
@@ -1116,13 +1309,17 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       start: start,
       end: end,
     );
-    if (active != null && active > 0) return active;
+    if (active != null && active > 0) {
+      return (kcal: active, isTotal: false);
+    }
     final total = await _sumNumericSamples(
       type: HealthDataType.TOTAL_CALORIES_BURNED,
       start: start,
       end: end,
     );
-    if (total != null && total > 0) return total;
+    if (total != null && total > 0) {
+      return (kcal: total, isTotal: true);
+    }
     return null;
   }
 

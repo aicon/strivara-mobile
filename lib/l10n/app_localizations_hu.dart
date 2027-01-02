@@ -1576,4 +1576,34 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connectionCuesBleNoPulse => 'A pulzusmérő nem érzékel pulzust';
+
+  @override
+  String get healthSyncBadgeAlreadyRecorded => 'Már rögzítve';
+
+  @override
+  String get healthSyncWriteWorkoutsTitle => 'Edzések írása Health Connectbe';
+
+  @override
+  String get healthSyncWriteWorkoutsSubtitle =>
+      'A befejezett Strivara edzések mentése a Health Connectbe.';
+
+  @override
+  String get healthSyncWriteWorkoutsTitleIos =>
+      'Edzések írása az Apple Healthbe';
+
+  @override
+  String get healthSyncWriteWorkoutsSubtitleIos =>
+      'A befejezett Strivara edzések mentése az Apple Healthbe.';
+
+  @override
+  String get healthAccessReadPermissions => 'Olvasási jogosultságok';
+
+  @override
+  String get healthAccessWritePermissions => 'Írási jogosultságok';
+
+  @override
+  String get healthAccessWriteWorkouts => 'Edzések írása';
+
+  @override
+  String get healthAccessWriteWorkoutRoutes => 'Edzés útvonalak írása';
 }

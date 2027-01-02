@@ -13,8 +13,10 @@ class FakeHealthSyncService implements HealthSyncService {
   HealthSdkStatus sdkStatus;
   HealthAuthorizationStatus authStatus;
   List<HealthWorkout> workouts;
+  Set<String> overlappingSourceIds;
   int routeConsentDeniedCountValue;
   bool autoSyncOnResumeEnabled = false;
+  bool writeWorkoutsEnabled = true;
   HealthDataAccessDetails accessDetailsValue;
   DateTime? lastSyncAtValue;
   List<HealthImportedWorkout> importedWorkouts = const [];
@@ -43,6 +45,7 @@ class FakeHealthSyncService implements HealthSyncService {
     this.sdkStatus = HealthSdkStatus.available,
     this.authStatus = HealthAuthorizationStatus.notDetermined,
     this.workouts = const [],
+    this.overlappingSourceIds = const {},
     this.routeConsentDeniedCountValue = 0,
     this.accessDetailsValue = const HealthDataAccessDetails.systemManaged(),
   });
@@ -112,6 +115,7 @@ class FakeHealthSyncService implements HealthSyncService {
     return HealthWorkoutPage(
       items: List.of(workouts),
       hasMore: availableHasMore,
+      overlappingSourceIds: Set.of(overlappingSourceIds),
     );
   }
 
@@ -119,7 +123,11 @@ class FakeHealthSyncService implements HealthSyncService {
   Future<HealthWorkoutPage> loadMoreAvailable() async {
     _maybeThrow();
     loadMoreAvailableCallCount++;
-    return HealthWorkoutPage(items: List.of(workouts), hasMore: false);
+    return HealthWorkoutPage(
+      items: List.of(workouts),
+      hasMore: false,
+      overlappingSourceIds: Set.of(overlappingSourceIds),
+    );
   }
 
   @override
@@ -176,11 +184,21 @@ class FakeHealthSyncService implements HealthSyncService {
   }
 
   @override
+  Future<bool> isWriteWorkoutsEnabled() async => writeWorkoutsEnabled;
+
+  @override
+  Future<void> setWriteWorkoutsEnabled(bool enabled) async {
+    _maybeThrow();
+    writeWorkoutsEnabled = enabled;
+  }
+
+  @override
   Future<void> disconnect() async {
     _maybeThrow();
     disconnectCallCount++;
     authStatus = HealthAuthorizationStatus.notDetermined;
     autoSyncOnResumeEnabled = false;
+    writeWorkoutsEnabled = true;
   }
 
   @override

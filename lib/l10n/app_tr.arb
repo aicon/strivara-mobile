@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "Zaten kaydedildi",
+  "healthSyncWriteWorkoutsTitle": "Antrenmanları Health Connect’e yaz",
+  "healthSyncWriteWorkoutsSubtitle": "Tamamlanan Strivara kayıtlarını Health Connect’e kaydet.",
+  "healthSyncWriteWorkoutsTitleIos": "Antrenmanları Apple Sağlık’a yaz",
+  "healthSyncWriteWorkoutsSubtitleIos": "Tamamlanan Strivara kayıtlarını Apple Sağlık’a kaydet.",
+  "healthAccessReadPermissions": "Okuma izinleri",
+  "healthAccessWritePermissions": "Yazma izinleri",
+  "healthAccessWriteWorkouts": "Antrenman yazma",
+  "healthAccessWriteWorkoutRoutes": "Antrenman rotası yazma"
 }

@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "Al vastgelegd",
+  "healthSyncWriteWorkoutsTitle": "Work-outs naar Health Connect schrijven",
+  "healthSyncWriteWorkoutsSubtitle": "Voltooide Strivara-opnamen opslaan in Health Connect.",
+  "healthSyncWriteWorkoutsTitleIos": "Work-outs naar Apple Gezondheid schrijven",
+  "healthSyncWriteWorkoutsSubtitleIos": "Voltooide Strivara-opnamen opslaan in Apple Gezondheid.",
+  "healthAccessReadPermissions": "Leesrechten",
+  "healthAccessWritePermissions": "Schrijfrechten",
+  "healthAccessWriteWorkouts": "Work-outs schrijven",
+  "healthAccessWriteWorkoutRoutes": "Work-outroutes schrijven"
 }

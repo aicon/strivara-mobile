@@ -9,20 +9,38 @@ enum HealthWorkoutType {
   run,
   trailRun,
   ride,
+  indoorRide,
   walk,
+  indoorWalk,
   hike,
   lapSwimming,
   openWaterSwimming,
   yoga,
   rowing,
   kayaking,
+  standUpPaddling,
+  surf,
+  windsurf,
+  sailing,
   strengthTraining,
+  cardioTraining,
   hiit,
   crossfit,
+  jumpRope,
   tennis,
+  tableTennis,
+  badminton,
+  squash,
+  racquetball,
+  pickleball,
+  padel,
+  soccer,
   alpineSki,
   nordicSki,
   snowboard,
+  snowShoeing,
+  iceSkate,
+  inlineSkating,
   treadmill,
   other;
 
@@ -32,20 +50,38 @@ enum HealthWorkoutType {
       HealthWorkoutType.run => ActivityType.run,
       HealthWorkoutType.trailRun => ActivityType.trailRun,
       HealthWorkoutType.ride => ActivityType.ride,
+      HealthWorkoutType.indoorRide => ActivityType.indoorRide,
       HealthWorkoutType.walk => ActivityType.walk,
+      HealthWorkoutType.indoorWalk => ActivityType.indoorWalk,
       HealthWorkoutType.hike => ActivityType.hike,
       HealthWorkoutType.lapSwimming => ActivityType.lapSwimming,
       HealthWorkoutType.openWaterSwimming => ActivityType.openWaterSwimming,
       HealthWorkoutType.yoga => ActivityType.yoga,
       HealthWorkoutType.rowing => ActivityType.rowing,
       HealthWorkoutType.kayaking => ActivityType.kayaking,
+      HealthWorkoutType.standUpPaddling => ActivityType.standUpPaddling,
+      HealthWorkoutType.surf => ActivityType.surf,
+      HealthWorkoutType.windsurf => ActivityType.windsurf,
+      HealthWorkoutType.sailing => ActivityType.sailing,
       HealthWorkoutType.strengthTraining => ActivityType.strengthTraining,
+      HealthWorkoutType.cardioTraining => ActivityType.cardioTraining,
       HealthWorkoutType.hiit => ActivityType.hiit,
       HealthWorkoutType.crossfit => ActivityType.crossfit,
+      HealthWorkoutType.jumpRope => ActivityType.jumpRope,
       HealthWorkoutType.tennis => ActivityType.tennis,
+      HealthWorkoutType.tableTennis => ActivityType.tableTennis,
+      HealthWorkoutType.badminton => ActivityType.badminton,
+      HealthWorkoutType.squash => ActivityType.squash,
+      HealthWorkoutType.racquetball => ActivityType.racquetball,
+      HealthWorkoutType.pickleball => ActivityType.pickleball,
+      HealthWorkoutType.padel => ActivityType.padel,
+      HealthWorkoutType.soccer => ActivityType.soccer,
       HealthWorkoutType.alpineSki => ActivityType.alpineSki,
       HealthWorkoutType.nordicSki => ActivityType.nordicSki,
       HealthWorkoutType.snowboard => ActivityType.snowboard,
+      HealthWorkoutType.snowShoeing => ActivityType.snowShoeing,
+      HealthWorkoutType.iceSkate => ActivityType.iceSkate,
+      HealthWorkoutType.inlineSkating => ActivityType.inlineSkating,
       HealthWorkoutType.treadmill => ActivityType.treadmill,
       HealthWorkoutType.other => ActivityType.other,
     };
@@ -57,63 +93,142 @@ enum HealthWorkoutType {
     if (value == null) {
       return HealthWorkoutType.other;
     }
-    final lower = value.toLowerCase();
+    final normalized = value
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[\s\-_]+'), '');
+    if (normalized.isEmpty) {
+      return HealthWorkoutType.other;
+    }
 
-    if (lower.contains('trail') && lower.contains('run')) {
+    if (normalized.contains('trail') && normalized.contains('run')) {
       return HealthWorkoutType.trailRun;
     }
-    if (lower.contains('treadmill')) {
+    if (normalized.contains('walk') && normalized.contains('treadmill')) {
+      return HealthWorkoutType.indoorWalk;
+    }
+    if (normalized.contains('treadmill')) {
       return HealthWorkoutType.treadmill;
     }
-    if (lower.contains('run') || lower.contains('jogging')) {
+    if (normalized.contains('run') || normalized.contains('jogging')) {
       return HealthWorkoutType.run;
     }
-    if (lower.contains('cycl') ||
-        lower.contains('bik') ||
-        lower.contains('ride')) {
+    if ((normalized.contains('indoor') || normalized.contains('stationary')) &&
+        (normalized.contains('cycl') ||
+            normalized.contains('bik') ||
+            normalized.contains('ride'))) {
+      return HealthWorkoutType.indoorRide;
+    }
+    if (normalized.contains('cycl') ||
+        normalized.contains('bik') ||
+        normalized.contains('ride')) {
       return HealthWorkoutType.ride;
     }
-    if (lower.contains('open') && lower.contains('swim')) {
+    if (normalized.contains('open') && normalized.contains('swim')) {
       return HealthWorkoutType.openWaterSwimming;
     }
-    if (lower.contains('swim')) {
+    if (normalized.contains('swim')) {
       return HealthWorkoutType.lapSwimming;
     }
-    if (lower.contains('hik')) {
+    if (normalized.contains('hik')) {
       return HealthWorkoutType.hike;
     }
-    if (lower.contains('walk')) {
+    if (normalized.contains('indoor') && normalized.contains('walk')) {
+      return HealthWorkoutType.indoorWalk;
+    }
+    if (normalized.contains('walk')) {
       return HealthWorkoutType.walk;
     }
-    if (lower.contains('yoga')) {
+    if (normalized.contains('yoga')) {
       return HealthWorkoutType.yoga;
     }
-    if (lower.contains('kayak')) {
+    if (normalized.contains('kayak')) {
       return HealthWorkoutType.kayaking;
     }
-    if (lower.contains('row')) {
+    if (normalized.contains('standuppaddle') ||
+        normalized.contains('paddlesport')) {
+      return HealthWorkoutType.standUpPaddling;
+    }
+    if (normalized.contains('windsurf')) {
+      return HealthWorkoutType.windsurf;
+    }
+    if (normalized.contains('surf')) {
+      return HealthWorkoutType.surf;
+    }
+    if (normalized.contains('sail')) {
+      return HealthWorkoutType.sailing;
+    }
+    if (normalized.contains('row')) {
       return HealthWorkoutType.rowing;
     }
-    if (lower.contains('strength') || lower.contains('weight')) {
-      return HealthWorkoutType.strengthTraining;
-    }
-    if (lower.contains('hiit') || lower.contains('highintensity')) {
+    if (normalized.contains('hiit') || normalized.contains('highintensity')) {
       return HealthWorkoutType.hiit;
     }
-    if (lower.contains('crossfit')) {
+    if (normalized.contains('crossfit')) {
       return HealthWorkoutType.crossfit;
     }
-    if (lower.contains('tennis')) {
+    if (normalized.contains('strength') ||
+        normalized.contains('weight') ||
+        normalized.contains('calisthenics')) {
+      return HealthWorkoutType.strengthTraining;
+    }
+    if (normalized.contains('cardio')) {
+      return HealthWorkoutType.cardioTraining;
+    }
+    if (normalized.contains('jumprope') || normalized.contains('jumpingrope')) {
+      return HealthWorkoutType.jumpRope;
+    }
+    if (normalized.contains('tabletennis') || normalized.contains('pingpong')) {
+      return HealthWorkoutType.tableTennis;
+    }
+    if (normalized.contains('tennis')) {
       return HealthWorkoutType.tennis;
     }
-    if (lower.contains('snowboard')) {
+    if (normalized.contains('badminton')) {
+      return HealthWorkoutType.badminton;
+    }
+    if (normalized.contains('squash')) {
+      return HealthWorkoutType.squash;
+    }
+    if (normalized.contains('racquetball')) {
+      return HealthWorkoutType.racquetball;
+    }
+    if (normalized.contains('pickleball')) {
+      return HealthWorkoutType.pickleball;
+    }
+    if (normalized.contains('padel')) {
+      return HealthWorkoutType.padel;
+    }
+    if (normalized.contains('soccer')) {
+      return HealthWorkoutType.soccer;
+    }
+    if (normalized.contains('snowshoe')) {
+      return HealthWorkoutType.snowShoeing;
+    }
+    if (normalized.contains('snowboard')) {
       return HealthWorkoutType.snowboard;
     }
-    if (lower.contains('downhill') || lower.contains('alpineski')) {
+    if (normalized.contains('nordic') ||
+        normalized.contains('crosscountryski')) {
+      return HealthWorkoutType.nordicSki;
+    }
+    if (normalized.contains('waterski')) {
+      return HealthWorkoutType.other;
+    }
+    if (normalized.contains('downhill') ||
+        normalized.contains('alpineski') ||
+        normalized.contains('ski')) {
       return HealthWorkoutType.alpineSki;
     }
-    if (lower.contains('nordic') || lower.contains('crosscountryski')) {
-      return HealthWorkoutType.nordicSki;
+    if (normalized.contains('skateboard')) {
+      return HealthWorkoutType.other;
+    }
+    if ((normalized.contains('inline') || normalized.contains('roller')) &&
+        normalized.contains('skat')) {
+      return HealthWorkoutType.inlineSkating;
+    }
+    if (normalized.contains('skat')) {
+      return HealthWorkoutType.iceSkate;
     }
     return HealthWorkoutType.other;
   }

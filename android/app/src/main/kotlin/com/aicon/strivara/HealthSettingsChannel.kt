@@ -1,13 +1,24 @@
 package com.aicon.strivara
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.util.Log
+import androidx.health.connect.client.HealthConnectClient
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Opens Health Connect focused on **this app's** permissions.
@@ -19,16 +30,31 @@ import io.flutter.plugin.common.MethodChannel
  */
 class HealthSettingsChannel(
     private val activity: Activity,
+    private val sdkIntProvider: () -> Int = { Build.VERSION.SDK_INT },
+    private val sdkStatusProvider: (Context) -> Int = { HealthConnectClient.getSdkStatus(it) },
+    private val grantedPermissionsProvider: suspend (Context) -> Set<String> = { appContext ->
+        HealthConnectClient.getOrCreate(appContext)
+            .permissionController
+            .getGrantedPermissions()
+    },
+    private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : MethodChannel.MethodCallHandler {
     private var channel: MethodChannel? = null
+    private var scope: CoroutineScope? = null
 
     fun register(messenger: BinaryMessenger) {
+        scope?.cancel()
+        scope = CoroutineScope(SupervisorJob() + mainDispatcher)
+        channel?.setMethodCallHandler(null)
         channel = MethodChannel(messenger, CHANNEL_NAME).also {
             it.setMethodCallHandler(this)
         }
     }
 
     fun unregister() {
+        scope?.cancel()
+        scope = null
         channel?.setMethodCallHandler(null)
         channel = null
     }
@@ -36,7 +62,46 @@ class HealthSettingsChannel(
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             METHOD_OPEN -> result.success(openHealthConnectSettings())
+            METHOD_GET_GRANTED_PERMISSIONS -> handleGetGrantedPermissions(result)
             else -> result.notImplemented()
+        }
+    }
+
+    private fun handleGetGrantedPermissions(result: MethodChannel.Result) {
+        if (sdkIntProvider() < Build.VERSION_CODES.O) {
+            result.success(null)
+            return
+        }
+        val appContext = activity.applicationContext
+        val sdkStatus = try {
+            sdkStatusProvider(appContext)
+        } catch (error: Exception) {
+            Log.w(TAG, "Failed to check Health Connect SDK status", error)
+            result.success(null)
+            return
+        }
+        if (sdkStatus != HealthConnectClient.SDK_AVAILABLE) {
+            result.success(null)
+            return
+        }
+        val activeScope = scope?.takeIf { it.isActive }
+        if (activeScope == null) {
+            result.success(null)
+            return
+        }
+        activeScope.launch {
+            try {
+                val granted = withContext(ioDispatcher) {
+                    grantedPermissionsProvider(appContext).toList()
+                }
+                result.success(granted)
+            } catch (error: CancellationException) {
+                result.success(null)
+                throw error
+            } catch (error: Exception) {
+                Log.w(TAG, "Failed to read Health Connect granted permissions", error)
+                result.success(null)
+            }
         }
     }
 
@@ -101,6 +166,7 @@ class HealthSettingsChannel(
         private const val TAG = "HealthSettingsChannel"
         const val CHANNEL_NAME = "strivara/health_settings"
         const val METHOD_OPEN = "openHealthConnectSettings"
+        const val METHOD_GET_GRANTED_PERMISSIONS = "getGrantedPermissions"
         private const val ACTION_MANAGE_HEALTH_PERMISSIONS =
             "android.health.connect.action.MANAGE_HEALTH_PERMISSIONS"
         private const val EXTRA_PACKAGE_NAME_ALT =

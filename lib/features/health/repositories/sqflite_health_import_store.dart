@@ -47,6 +47,14 @@ class SqfliteHealthImportStore implements HealthImportStore {
 
   static DatabaseFactory _platformFactory() => databaseFactorySqflitePlugin;
 
+  Future<void> close() async {
+    final db = _db;
+    _db = null;
+    if (db != null) {
+      await db.close();
+    }
+  }
+
   Future<Database> _open() async {
     if (_db != null) return _db!;
     final path =

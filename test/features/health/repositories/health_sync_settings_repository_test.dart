@@ -67,17 +67,37 @@ void main() {
       });
     });
 
-    test('clearForProfile removes both settings for that profile', () async {
+    group('isWriteWorkoutsEnabled', () {
+      test('defaults to true when no value is stored', () async {
+        final repo = makeRepo();
+        expect(await repo.isWriteWorkoutsEnabled(profileA), isTrue);
+      });
+
+      test('setWriteWorkoutsEnabled round-trips per profile', () async {
+        final repo = makeRepo();
+        await repo.setWriteWorkoutsEnabled(profileA, false);
+        expect(await repo.isWriteWorkoutsEnabled(profileA), isFalse);
+        expect(await repo.isWriteWorkoutsEnabled(profileB), isTrue);
+        await repo.setWriteWorkoutsEnabled(profileA, true);
+        expect(await repo.isWriteWorkoutsEnabled(profileA), isTrue);
+      });
+    });
+
+    test('clearForProfile removes all settings for that profile', () async {
       final repo = makeRepo();
       await repo.setConnected(profileA, true);
       await repo.setAutoSyncOnResumeEnabled(profileA, true);
+      await repo.setWriteWorkoutsEnabled(profileA, false);
       await repo.setConnected(profileB, true);
+      await repo.setWriteWorkoutsEnabled(profileB, false);
 
       await repo.clearForProfile(profileA);
 
       expect(await repo.isConnected(profileA), isFalse);
       expect(await repo.isAutoSyncOnResumeEnabled(profileA), isFalse);
+      expect(await repo.isWriteWorkoutsEnabled(profileA), isTrue);
       expect(await repo.isConnected(profileB), isTrue);
+      expect(await repo.isWriteWorkoutsEnabled(profileB), isFalse);
     });
   });
 }

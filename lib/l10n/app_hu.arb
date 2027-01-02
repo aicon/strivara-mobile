@@ -604,5 +604,14 @@
   "heartRateAlertBpmValue": "{bpm} bpm",
   "heartRateAlertHoldValue": "{seconds} mp",
   "heartRateAlertSpoken": "A pulzusod {bpm}, {seconds} másodperce {limit} fölött van.",
-  "heartRateAlertRecovered": "A pulzusod {bpm}, a {limit} alá került."
+  "heartRateAlertRecovered": "A pulzusod {bpm}, a {limit} alá került.",
+  "healthSyncBadgeAlreadyRecorded": "Már rögzítve",
+  "healthSyncWriteWorkoutsTitle": "Edzések írása Health Connectbe",
+  "healthSyncWriteWorkoutsSubtitle": "A befejezett Strivara edzések mentése a Health Connectbe.",
+  "healthSyncWriteWorkoutsTitleIos": "Edzések írása az Apple Healthbe",
+  "healthSyncWriteWorkoutsSubtitleIos": "A befejezett Strivara edzések mentése az Apple Healthbe.",
+  "healthAccessReadPermissions": "Olvasási jogosultságok",
+  "healthAccessWritePermissions": "Írási jogosultságok",
+  "healthAccessWriteWorkouts": "Edzések írása",
+  "healthAccessWriteWorkoutRoutes": "Edzés útvonalak írása"
 }

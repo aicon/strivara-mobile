@@ -310,6 +310,46 @@ class SqfliteActivityStore implements LocalActivityStore {
   }
 
   @override
+  Future<List<LocalActivityRecord>> listOverlapping({
+    required DateTime start,
+    required DateTime end,
+    String? profileId,
+  }) async {
+    final db = await _open();
+    // Pad the SQL ISO-8601 range by +/-1 s because Dart's toIso8601String()
+    // varies fractional precision (.000Z vs .000001Z), which can skew
+    // lexicographical string comparisons at sub-second boundaries. Exact
+    // DateTime filtering is applied in Dart below.
+    final startUtc = start.toUtc();
+    final endUtc = end.toUtc();
+    final startIso = startUtc
+        .subtract(const Duration(seconds: 1))
+        .toUtcIso8601();
+    final endIso = endUtc.add(const Duration(seconds: 1)).toUtcIso8601();
+    final where = profileId == null
+        ? 'ended_at >= ? AND started_at <= ?'
+        : 'ended_at >= ? AND started_at <= ? '
+              'AND (connection_profile_id = ? OR connection_profile_id IS NULL)';
+    final whereArgs = profileId == null
+        ? <Object>[startIso, endIso]
+        : <Object>[startIso, endIso, profileId];
+    final rows = await db.query(
+      _tableActivity,
+      where: where,
+      whereArgs: whereArgs,
+      orderBy: 'ended_at DESC',
+    );
+    return rows
+        .map(_fromRow)
+        .where(
+          (record) =>
+              !record.endedAt.toUtc().isBefore(startUtc) &&
+              !record.startedAt.toUtc().isAfter(endUtc),
+        )
+        .toList();
+  }
+
+  @override
   Future<int> count() async {
     final db = await _open();
     final result = await db.rawQuery(

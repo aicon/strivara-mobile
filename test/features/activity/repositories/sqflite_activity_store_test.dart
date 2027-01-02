@@ -595,6 +595,134 @@ void main() {
       expect(fresh?.elevationGainMeters, 88.0);
       await store.close();
     });
+
+    test('listOverlapping filters by time range and profileId', () async {
+      final store = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: inMemoryDatabasePath,
+      );
+      final base = DateTime.utc(2026, 6, 2, 10, 0);
+      // 10:00 - 10:30 for profile A (overlaps 10:15 - 10:45)
+      await store.upsert(
+        _record(id: 'overlap-a', endedAt: base.add(const Duration(minutes: 30)))
+            .copyWith(
+              startedAt: base,
+              connectionOrigin: 'https://a.example',
+              connectionProfileId: 'https://a.example#1',
+            ),
+      );
+      // 10:05 - 10:25 guest record (null profileId, should be included)
+      await store.upsert(
+        _record(id: 'overlap-guest', endedAt: base.add(const Duration(minutes: 25)))
+            .copyWith(startedAt: base.add(const Duration(minutes: 5))),
+      );
+      // 10:00 - 10:30 for profile B (should be excluded when querying profile A)
+      await store.upsert(
+        _record(id: 'overlap-b', endedAt: base.add(const Duration(minutes: 30)))
+            .copyWith(
+              startedAt: base,
+              connectionOrigin: 'https://b.example',
+              connectionProfileId: 'https://b.example#2',
+            ),
+      );
+      // 08:00 - 08:30 for profile A (non-overlapping)
+      await store.upsert(
+        _record(id: 'earlier-a', endedAt: base.subtract(const Duration(minutes: 90)))
+            .copyWith(
+              startedAt: base.subtract(const Duration(minutes: 120)),
+              connectionOrigin: 'https://a.example',
+              connectionProfileId: 'https://a.example#1',
+            ),
+      );
+
+      final forProfileA = await store.listOverlapping(
+        start: base.add(const Duration(minutes: 15)),
+        end: base.add(const Duration(minutes: 45)),
+        profileId: 'https://a.example#1',
+      );
+      expect(
+        forProfileA.map((r) => r.id),
+        unorderedEquals(['overlap-a', 'overlap-guest']),
+      );
+
+      final allProfiles = await store.listOverlapping(
+        start: base.add(const Duration(minutes: 15)),
+        end: base.add(const Duration(minutes: 45)),
+      );
+      expect(
+        allProfiles.map((r) => r.id),
+        unorderedEquals(['overlap-a', 'overlap-guest', 'overlap-b']),
+      );
+
+      await store.close();
+    });
+
+    test(
+      'listOverlapping handles exact boundaries, microsecond precision, and deletions',
+      () async {
+        final store = SqfliteActivityStore(
+          databaseFactory: databaseFactoryFfi,
+          databasePath: inMemoryDatabasePath,
+        );
+        final windowStart = DateTime.utc(2026, 6, 2, 10, 0, 0);
+        final windowEnd = DateTime.utc(2026, 6, 2, 11, 0, 0);
+
+        // Touching left boundary: endedAt == windowStart (included)
+        await store.upsert(
+          _record(id: 'touch-left', endedAt: windowStart).copyWith(
+            startedAt: windowStart.subtract(const Duration(minutes: 10)),
+          ),
+        );
+        // Touching right boundary: startedAt == windowEnd (included)
+        await store.upsert(
+          _record(
+            id: 'touch-right',
+            endedAt: windowEnd.add(const Duration(minutes: 10)),
+          ).copyWith(startedAt: windowEnd),
+        );
+        // Microsecond precision: ends 1 microsecond AFTER windowStart
+        // ('2026-06-02T10:00:00.000001Z' < '2026-06-02T10:00:00.000Z' lexicographically!)
+        await store.upsert(
+          _record(
+            id: 'micro-after-start',
+            endedAt: windowStart.add(const Duration(microseconds: 1)),
+          ).copyWith(
+            startedAt: windowStart.subtract(const Duration(minutes: 5)),
+          ),
+        );
+        // Microsecond precision: ends 1 microsecond BEFORE windowStart (excluded)
+        await store.upsert(
+          _record(
+            id: 'micro-before-start',
+            endedAt: windowStart.subtract(const Duration(microseconds: 1)),
+          ).copyWith(
+            startedAt: windowStart.subtract(const Duration(minutes: 5)),
+          ),
+        );
+
+        final found = await store.listOverlapping(
+          start: windowStart,
+          end: windowEnd,
+        );
+        expect(
+          found.map((r) => r.id),
+          unorderedEquals(['touch-left', 'touch-right', 'micro-after-start']),
+        );
+
+        // Deleted activity must no longer be returned.
+        await store.delete('touch-left');
+        final afterDelete = await store.listOverlapping(
+          start: windowStart,
+          end: windowEnd,
+        );
+        expect(
+          afterDelete.map((r) => r.id),
+          unorderedEquals(['touch-right', 'micro-after-start']),
+        );
+
+        await store.close();
+      },
+    );
   });
 }
 

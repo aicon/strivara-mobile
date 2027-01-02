@@ -244,6 +244,8 @@ class DiagnosticsEvents {
   static const String healthLoadStatusFailed = 'health.load_status_failed';
   static const String healthAutoSyncSettingFailed =
       'health.auto_sync_setting_failed';
+  static const String healthWriteWorkoutsSettingFailed =
+      'health.write_workouts_setting_failed';
   static const String healthRequestAccessFailed =
       'health.request_access_failed';
   static const String healthInstallProviderFailed =

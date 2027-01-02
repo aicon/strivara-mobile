@@ -41,7 +41,10 @@ void main() {
     distanceMeters: distanceMeters ?? (hasRoute ? 5000 : null),
     energyKilocalories: energyKilocalories,
     route: hasRoute
-        ? [HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start)]
+        ? [
+            HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
+            HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: end),
+          ]
         : const [],
   );
 
@@ -207,11 +210,21 @@ void main() {
 
       // Workouts load automatically on mount — no manual "find" tap.
       expect(find.byType(AdaptiveCheckboxListTile), findsNWidgets(2));
+      await tester.scrollUntilVisible(
+        find.text(l10n.healthSyncImportSelected(0)),
+        200,
+      );
       expect(find.text(l10n.healthSyncImportSelected(0)), findsOneWidget);
 
+      await tester.ensureVisible(find.byType(AdaptiveCheckboxListTile).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(AdaptiveCheckboxListTile).first);
       await tester.pumpAndSettle();
 
+      await tester.scrollUntilVisible(
+        find.text(l10n.healthSyncImportSelected(1)),
+        200,
+      );
       expect(find.text(l10n.healthSyncImportSelected(1)), findsOneWidget);
       addTearDown(controller.dispose);
     });
@@ -238,7 +251,7 @@ void main() {
       addTearDown(controller.dispose);
     });
 
-    testWidgets('no-route workouts with calories are selectable', (
+    testWidgets('no-route workouts with calories are not selectable', (
       tester,
     ) async {
       service = FakeHealthSyncService(
@@ -256,10 +269,12 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('320 kcal'), findsOneWidget);
+      expect(find.text(l10n.healthSyncBadgeNonImportable), findsOneWidget);
       final tile = tester.widget<AdaptiveCheckboxListTile>(
         find.byType(AdaptiveCheckboxListTile),
       );
-      expect(tile.onChanged, isNotNull);
+      expect(tile.onChanged, isNull);
+      expect(tile.showControl, isFalse);
       addTearDown(controller.dispose);
     });
 
@@ -351,6 +366,7 @@ void main() {
             endedAt: end,
             route: [
               HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
+              HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: end),
             ],
           ),
         ],
@@ -374,9 +390,14 @@ void main() {
       await pumpScreen(tester);
       final l10n = l10nOf(tester);
 
+      await tester.ensureVisible(find.byType(AdaptiveCheckboxListTile).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(AdaptiveCheckboxListTile).first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.healthSyncImportSelected(1)));
+      final importAction = find.text(l10n.healthSyncImportSelected(1));
+      await tester.scrollUntilVisible(importAction, 200);
+      await tester.pumpAndSettle();
+      await tester.tap(importAction);
       await tester.pumpAndSettle();
 
       expect(service.importWorkoutsCallCount, 1);
@@ -395,7 +416,7 @@ void main() {
       await tester.tap(find.text(l10n.healthSyncSelectAll));
       await tester.pumpAndSettle();
       final importAction = find.text(l10n.healthSyncImportSelected(1));
-      await tester.ensureVisible(importAction);
+      await tester.scrollUntilVisible(importAction, 200);
       await tester.pumpAndSettle();
       await tester.tap(importAction);
       await tester.pumpAndSettle();
@@ -424,7 +445,10 @@ void main() {
       expect(service.lastRange, const HealthImportRange.last3Months());
       expect(find.text(l10n.healthSyncRange3Months), findsOneWidget);
 
-      await tester.tap(find.text(l10n.activityHistoryLoadMore));
+      final loadMore = find.text(l10n.activityHistoryLoadMore);
+      await tester.scrollUntilVisible(loadMore, 200);
+      await tester.pumpAndSettle();
+      await tester.tap(loadMore);
       await tester.pumpAndSettle();
 
       expect(service.loadMoreAvailableCallCount, 1);
@@ -497,7 +521,9 @@ void main() {
 
       expect(find.text(l10n.healthSyncAutoSyncTitle), findsOneWidget);
       await tester.tap(
-        find.byWidgetPredicate((w) => w is Switch || w is CupertinoSwitch),
+        find
+            .byWidgetPredicate((w) => w is Switch || w is CupertinoSwitch)
+            .first,
       );
       await tester.pumpAndSettle();
 
@@ -505,6 +531,46 @@ void main() {
       expect(controller.state.autoSyncOnResume, isTrue);
       addTearDown(controller.dispose);
     });
+
+    testWidgets(
+      'shows Already recorded badge for overlapping workout and toggles HC write',
+      (tester) async {
+        service = FakeHealthSyncService(
+          sdkStatus: HealthSdkStatus.available,
+          authStatus: HealthAuthorizationStatus.granted,
+          workouts: [makeWorkout('w-fresh'), makeWorkout('w-overlap')],
+          overlappingSourceIds: {'w-overlap'},
+        );
+        await pumpScreen(tester);
+        final l10n = l10nOf(tester);
+
+        // HC write toggle defaults to on and persists when toggled off.
+        expect(find.text(l10n.healthSyncWriteWorkoutsTitle), findsOneWidget);
+        expect(controller.state.writeWorkoutsEnabled, isTrue);
+        await tester.tap(
+          find
+              .byWidgetPredicate((w) => w is Switch || w is CupertinoSwitch)
+              .last,
+        );
+        await tester.pumpAndSettle();
+        expect(service.writeWorkoutsEnabled, isFalse);
+        expect(controller.state.writeWorkoutsEnabled, isFalse);
+
+        // Overlapping row renders "Already recorded" badge with disabled checkbox.
+        expect(find.text(l10n.healthSyncBadgeAlreadyRecorded), findsOneWidget);
+        final checkboxes = tester
+            .widgetList<AdaptiveCheckboxListTile>(
+              find.byType(AdaptiveCheckboxListTile),
+            )
+            .toList();
+        expect(checkboxes, hasLength(2));
+        expect(checkboxes[0].showControl, isTrue);
+        expect(checkboxes[0].onChanged, isNotNull);
+        expect(checkboxes[1].showControl, isFalse);
+        expect(checkboxes[1].onChanged, isNull);
+        addTearDown(controller.dispose);
+      },
+    );
 
     testWidgets('pull-to-refresh reloads the importable workouts', (
       tester,

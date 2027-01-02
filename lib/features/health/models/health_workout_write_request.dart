@@ -14,7 +14,10 @@ class HealthWorkoutWriteRequest {
     required this.endedAt,
     this.distanceMeters,
     this.energyKilocalories,
+    this.activeEnergyKilocalories,
     this.stepsCount,
+    this.startZoneOffsetSeconds,
+    this.endZoneOffsetSeconds,
     this.title,
     this.route = const [],
   });
@@ -27,7 +30,10 @@ class HealthWorkoutWriteRequest {
   final DateTime endedAt;
   final double? distanceMeters;
   final int? energyKilocalories;
+  final double? activeEnergyKilocalories;
   final int? stepsCount;
+  final int? startZoneOffsetSeconds;
+  final int? endZoneOffsetSeconds;
   final String? title;
 
   /// GPS (+ optional HR) points; empty for indoor / no-GPS sessions.

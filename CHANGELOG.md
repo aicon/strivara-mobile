@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.7] - 2027-01-02
+
+### Added
+
+- **Native Android Health Connect Atomic Writer & Integration (Phase 3A & 3B):**
+  - Consolidated `HealthConnectWriteChannel` into atomic `insertRecords` batches writing `ExerciseSessionRecord` (with embedded, strictly increasing, clamped, max-3600-point `ExerciseRoute`), chunked 500-sample `HeartRateRecord` and `SpeedRecord` series, `DistanceRecord` with `Double` precision, `TotalCaloriesBurnedRecord`, `ActiveCaloriesBurnedRecord` (computed via `ActivityRecordingMetrics.activeCaloriesFromTotal`), and `StepsRecord`.
+  - Added idempotent `clientRecordId` suffixes across all record types, `ZoneOffset` preservation, full 47+ `ActivityType` / `HealthWorkoutActivityType` coverage, pre-flight write-permission filtering so denied optional permissions never fail the session write, structured error codes (`PERMISSION_DENIED`, `HC_UNAVAILABLE`, etc.), lifecycle-safe coroutine scope handling, and IEEE 754 `-0.0` normalization.
+  - Wired the Android 0-plugin native workout write path while keeping the iOS HealthKit write pipeline unchanged, backed by comprehensive Kotlin and Dart unit tests.
+- **Time-Overlap Deduplication, Write Toggle & Native Permissions (Phase 2):**
+  - Added local and multi-origin Health Connect time-overlap filtering (`>= 60%` overlap with matching activity type) that excludes duplicates from `autoSyncOnResume`, `importWorkouts`, `importAll`, and `selectAll`, with dimmed UI rows and "Already recorded" badges.
+  - Added a per-profile `writeWorkoutsToHealth` toggle (default `true`, soft-fail gated) and native Android `HealthSettingsChannel.getGrantedPermissions` permission inspection surfaced in `HealthAccessScreen` with read and write status details, plus localization updates across all 30 languages.
+
+### Changed
+
+- Version name is `1.0.7`. The Android version code is `10017` (`v1.0.7+10017`), so this signed APK installs over the published `1.0.6` (`10016`).
+- **Echo Protection & Sync Stability (Phase 1):**
+  - Added a reverse platform UUID provenance index with lazy backfill for legacy records to prevent echoing Strivara-written workouts back on import.
+  - Enforced strict GPS route validation (`>= 2` valid, strictly increasing points and a no-GPS guard), full `HealthWorkoutType` platform normalization, Health Connect BMR double-counting fix, an isolated `autoSyncOnResume` cursor with a 60 s post-success cooldown, 30-minute cached body metrics (`HealthBodyMetricsCache`, without caching empty responses), and `SqfliteHealthImportStore.close()` cleanup.
+
 ## [1.0.6] - 2026-12-27
 
 ### Changed

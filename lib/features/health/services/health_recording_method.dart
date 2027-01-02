@@ -16,7 +16,7 @@ import 'package:health/health.dart';
 /// `1 → Metadata.manualEntry()` and `3 → Metadata.activelyRecorded()`.
 /// So passing Dart [RecordingMethod.active] ends up as **kézi bevitel** in HC.
 ///
-/// Prefer the native [HealthConnectWriteClient] for ExerciseSessionRecord
+/// Prefer the native `HealthConnectWriteClient` for ExerciseSessionRecord
 /// (correct `Metadata.activelyRecorded(Device.TYPE_PHONE)`). Use this helper
 /// only when writing ancillary samples through the plugin, and **only on
 /// Android**. iOS must keep automatic/manual (HealthKit rejects `active`).

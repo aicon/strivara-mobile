@@ -6,6 +6,7 @@ import 'package:strivara/core/utils/dialog_utils.dart';
 import 'package:strivara/core/utils/error_localizations.dart';
 import 'package:strivara/features/health/controllers/health_sync_controller.dart';
 import 'package:strivara/features/health/models/health_authorization_status.dart';
+import 'package:strivara/features/health/models/health_data_access_details.dart';
 import 'package:strivara/features/health/models/health_sdk_status.dart';
 import 'package:strivara/l10n/app_localizations.dart';
 import 'package:strivara/shared/adaptive/adaptive.dart';
@@ -89,7 +90,9 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
 
   Widget _buildAvailableBody(AppLocalizations l10n) {
     final isIos = defaultTargetPlatform == TargetPlatform.iOS;
-    final auth = _controller.state.authStatus;
+    final state = _controller.state;
+    final auth = state.authStatus;
+    final details = state.accessDetails;
     final statusText = switch (auth) {
       HealthAuthorizationStatus.granted => l10n.deviceAccessHealthSetUp,
       HealthAuthorizationStatus.denied => l10n.deviceAccessHealthNeedsAttention,
@@ -127,7 +130,7 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
               unawaited(_controller.openHealthConnectForApp());
             },
           ),
-        if (_controller.state.error case final error?) ...[
+        if (state.error case final error?) ...[
           const SizedBox(height: UIConstants.paddingSmall),
           Text(
             localizedErrorMessage(error, l10n),
@@ -136,12 +139,92 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
           ),
         ],
         const SizedBox(height: UIConstants.paddingLarge),
+        if (details.canInspectIndividualPermissions) ...[
+          AdaptiveListSection(
+            header: l10n.healthAccessReadPermissions,
+            children: [
+              _PermissionStatusRow(
+                label: l10n.healthAccessWorkouts,
+                status: details.workouts,
+              ),
+              _PermissionStatusRow(
+                label: l10n.healthAccessWorkoutRoutes,
+                status: details.workoutRoutes,
+              ),
+              _PermissionStatusRow(
+                label: l10n.healthAccessHeartRate,
+                status: details.heartRate,
+              ),
+              _PermissionStatusRow(
+                label: l10n.healthAccessDistance,
+                status: details.distance,
+              ),
+              _PermissionStatusRow(
+                label: l10n.healthAccessCalories,
+                status: details.calories,
+              ),
+              _PermissionStatusRow(
+                label: l10n.healthAccessSteps,
+                status: details.steps,
+              ),
+            ],
+          ),
+          const SizedBox(height: UIConstants.paddingStandard),
+          AdaptiveListSection(
+            header: l10n.healthAccessWritePermissions,
+            children: [
+              _PermissionStatusRow(
+                label: l10n.healthAccessWriteWorkouts,
+                status: details.writeWorkouts,
+              ),
+              _PermissionStatusRow(
+                label: l10n.healthAccessWriteWorkoutRoutes,
+                status: details.writeWorkoutRoutes,
+              ),
+            ],
+          ),
+          const SizedBox(height: UIConstants.paddingLarge),
+        ] else ...[
+          Text(
+            l10n.healthAccessSystemManagedNotice,
+            style: Theme.of(context).textTheme.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: UIConstants.paddingLarge),
+        ],
         Text(
           l10n.healthAccessDisconnectInProviderHint,
           style: Theme.of(context).textTheme.bodySmall,
           textAlign: TextAlign.center,
         ),
       ],
+    );
+  }
+}
+
+class _PermissionStatusRow extends StatelessWidget {
+  const _PermissionStatusRow({
+    required this.label,
+    required this.status,
+  });
+
+  final String label;
+  final HealthDataAccessStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final allowed = status == HealthDataAccessStatus.allowed;
+    return AdaptiveListTile(
+      leading: Icon(
+        allowed ? Icons.check_circle_outline : Icons.error_outline,
+        color: allowed ? scheme.primary : scheme.onSurfaceVariant,
+      ),
+      title: label,
+      subtitle: allowed
+          ? l10n.healthAccessAllowed
+          : l10n.healthAccessNeedsAttention,
     );
   }
 }

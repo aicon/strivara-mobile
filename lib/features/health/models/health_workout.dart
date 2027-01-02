@@ -59,24 +59,34 @@ class HealthWorkout {
   /// `true` when this workout has at least one GPS route point.
   bool get hasRoute => route.isNotEmpty;
 
+  /// Valid GPS trackpoints with finite, in-range WGS-84 coordinates and
+  /// strictly increasing timestamps, matching the server GPX parser's
+  /// `filter_track_points` requirements.
+  List<HealthRoutePoint> get validRoutePoints {
+    final valid = <HealthRoutePoint>[];
+    DateTime? lastTime;
+    for (final point in route) {
+      if (!_isValidRoutePoint(point)) continue;
+      if (lastTime != null && !point.time.isAfter(lastTime)) continue;
+      valid.add(point);
+      lastTime = point.time;
+    }
+    return valid;
+  }
+
   /// `true` when the workout can be uploaded to Strivara as GPX.
   ///
-  /// Route-bearing workouts always qualify. No-route workouts qualify when
-  /// the platform provided calories, distance, or steps (empty track segment
-  /// + track-level Calories extension) — never invent metrics.
-  bool get isImportable {
-    if (hasRoute) {
-      return true;
-    }
-    if (energyKilocalories != null && energyKilocalories! > 0) {
-      return true;
-    }
-    if (distanceMeters != null && distanceMeters! > 0) {
-      return true;
-    }
-    if (stepsCount != null && stepsCount! > 0) {
-      return true;
-    }
-    return false;
+  /// Requires an importable GPS route with at least 2 valid trackpoints with
+  /// strictly increasing timestamps so the server GPX parser accepts it
+  /// without failing.
+  bool get isImportable => validRoutePoints.length >= 2;
+
+  static bool _isValidRoutePoint(HealthRoutePoint point) {
+    return point.latitude.isFinite &&
+        point.longitude.isFinite &&
+        point.latitude >= -90 &&
+        point.latitude <= 90 &&
+        point.longitude >= -180 &&
+        point.longitude <= 180;
   }
 }

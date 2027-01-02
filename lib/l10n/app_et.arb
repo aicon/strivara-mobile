@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "Juba salvestatud",
+  "healthSyncWriteWorkoutsTitle": "Kirjuta treeningud Health Connecti",
+  "healthSyncWriteWorkoutsSubtitle": "Salvesta lõpetatud Strivara salvestused Health Connecti.",
+  "healthSyncWriteWorkoutsTitleIos": "Kirjuta treeningud Apple Healthi",
+  "healthSyncWriteWorkoutsSubtitleIos": "Salvesta lõpetatud Strivara salvestused Apple Healthi.",
+  "healthAccessReadPermissions": "Lugemisload",
+  "healthAccessWritePermissions": "Kirjutamisload",
+  "healthAccessWriteWorkouts": "Treeningute kirjutamine",
+  "healthAccessWriteWorkoutRoutes": "Treeningumarsruutide kirjutamine"
 }

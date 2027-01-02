@@ -25,6 +25,7 @@ class HealthSyncState {
     this.isLoadingWorkouts = false,
     this.isImporting = false,
     this.importableWorkouts = const [],
+    this.overlappingSourceIds = const {},
     this.importedWorkouts = const [],
     this.selectedSourceIds = const {},
     this.selectedRange = HealthImportRange.defaultRange,
@@ -35,6 +36,8 @@ class HealthSyncState {
     this.isLoadingImported = false,
     this.isUpdatingAutoSync = false,
     this.autoSyncOnResume = false,
+    this.isUpdatingWriteWorkouts = false,
+    this.writeWorkoutsEnabled = true,
     this.lastSyncAt,
     this.importedCount = 0,
     this.failedImportCount = 0,
@@ -65,6 +68,10 @@ class HealthSyncState {
   /// Includes no-route workouts; selection uses [HealthWorkout.isImportable]
   /// (route or usable metrics such as calories/distance/steps).
   final List<HealthWorkout> importableWorkouts;
+
+  /// Source IDs in [importableWorkouts] that overlap an existing local
+  /// recording or a more complete/longer duplicate in the same batch.
+  final Set<String> overlappingSourceIds;
   final List<HealthImportedWorkout> importedWorkouts;
 
   /// Source IDs the user has selected for the next import.
@@ -81,6 +88,11 @@ class HealthSyncState {
 
   /// Whether new workouts are imported automatically when the app resumes.
   final bool autoSyncOnResume;
+
+  final bool isUpdatingWriteWorkouts;
+
+  /// Whether completed Strivara recordings are written to Health Connect.
+  final bool writeWorkoutsEnabled;
 
   /// UTC timestamp of the last successful import, or `null` if never synced.
   final DateTime? lastSyncAt;
@@ -111,6 +123,7 @@ class HealthSyncState {
     bool? isLoadingWorkouts,
     bool? isImporting,
     List<HealthWorkout>? importableWorkouts,
+    Set<String>? overlappingSourceIds,
     List<HealthImportedWorkout>? importedWorkouts,
     Set<String>? selectedSourceIds,
     HealthImportRange? selectedRange,
@@ -121,6 +134,8 @@ class HealthSyncState {
     bool? isLoadingImported,
     bool? isUpdatingAutoSync,
     bool? autoSyncOnResume,
+    bool? isUpdatingWriteWorkouts,
+    bool? writeWorkoutsEnabled,
     Object? lastSyncAt = _unset,
     int? importedCount,
     int? failedImportCount,
@@ -135,6 +150,8 @@ class HealthSyncState {
       isLoadingWorkouts: isLoadingWorkouts ?? this.isLoadingWorkouts,
       isImporting: isImporting ?? this.isImporting,
       importableWorkouts: importableWorkouts ?? this.importableWorkouts,
+      overlappingSourceIds:
+          overlappingSourceIds ?? this.overlappingSourceIds,
       importedWorkouts: importedWorkouts ?? this.importedWorkouts,
       selectedSourceIds: selectedSourceIds ?? this.selectedSourceIds,
       selectedRange: selectedRange ?? this.selectedRange,
@@ -146,6 +163,9 @@ class HealthSyncState {
       isLoadingImported: isLoadingImported ?? this.isLoadingImported,
       isUpdatingAutoSync: isUpdatingAutoSync ?? this.isUpdatingAutoSync,
       autoSyncOnResume: autoSyncOnResume ?? this.autoSyncOnResume,
+      isUpdatingWriteWorkouts:
+          isUpdatingWriteWorkouts ?? this.isUpdatingWriteWorkouts,
+      writeWorkoutsEnabled: writeWorkoutsEnabled ?? this.writeWorkoutsEnabled,
       lastSyncAt: lastSyncAt == _unset
           ? this.lastSyncAt
           : lastSyncAt as DateTime?,

@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "Déjà enregistré",
+  "healthSyncWriteWorkoutsTitle": "Écrire les entraînements dans Health Connect",
+  "healthSyncWriteWorkoutsSubtitle": "Enregistrer les séances Strivara terminées dans Health Connect.",
+  "healthSyncWriteWorkoutsTitleIos": "Écrire les entraînements dans Apple Santé",
+  "healthSyncWriteWorkoutsSubtitleIos": "Enregistrer les séances Strivara terminées dans Apple Santé.",
+  "healthAccessReadPermissions": "Autorisations de lecture",
+  "healthAccessWritePermissions": "Autorisations d’écriture",
+  "healthAccessWriteWorkouts": "Écrire les entraînements",
+  "healthAccessWriteWorkoutRoutes": "Écrire les itinéraires d’entraînement"
 }

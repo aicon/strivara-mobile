@@ -19,9 +19,42 @@ void main() {
         workouts: HealthDataAccessStatus.allowed,
         workoutRoutes: HealthDataAccessStatus.allowed,
         heartRate: HealthDataAccessStatus.allowed,
+        distance: HealthDataAccessStatus.allowed,
+        calories: HealthDataAccessStatus.allowed,
+        steps: HealthDataAccessStatus.allowed,
+        writeWorkouts: HealthDataAccessStatus.allowed,
+        writeWorkoutRoutes: HealthDataAccessStatus.allowed,
       );
 
       expect(details.hasItemsNeedingAttention, isFalse);
+    });
+
+    test('reports needing attention when write permissions are missing', () {
+      const missingWriteWorkouts = HealthDataAccessDetails(
+        canInspectIndividualPermissions: true,
+        workouts: HealthDataAccessStatus.allowed,
+        workoutRoutes: HealthDataAccessStatus.allowed,
+        heartRate: HealthDataAccessStatus.allowed,
+        distance: HealthDataAccessStatus.allowed,
+        calories: HealthDataAccessStatus.allowed,
+        steps: HealthDataAccessStatus.allowed,
+        writeWorkouts: HealthDataAccessStatus.needsAttention,
+        writeWorkoutRoutes: HealthDataAccessStatus.allowed,
+      );
+      const missingWriteRoutes = HealthDataAccessDetails(
+        canInspectIndividualPermissions: true,
+        workouts: HealthDataAccessStatus.allowed,
+        workoutRoutes: HealthDataAccessStatus.allowed,
+        heartRate: HealthDataAccessStatus.allowed,
+        distance: HealthDataAccessStatus.allowed,
+        calories: HealthDataAccessStatus.allowed,
+        steps: HealthDataAccessStatus.allowed,
+        writeWorkouts: HealthDataAccessStatus.allowed,
+        writeWorkoutRoutes: HealthDataAccessStatus.needsAttention,
+      );
+
+      expect(missingWriteWorkouts.hasItemsNeedingAttention, isTrue);
+      expect(missingWriteRoutes.hasItemsNeedingAttention, isTrue);
     });
   });
 }
