@@ -53,23 +53,21 @@ void main() {
       );
     });
 
-    test('emits empty trkseg and Calories for no-route importable workout', () {
+    test('throws healthGpxBuildFailed for no-route workout even with calories', () {
       final workout = makeWorkout(
         route: const [],
         energyKilocalories: 312.6,
       );
-      final gpx = builder.build(
-        workout,
-        trackName: 'Morning Run',
+      expect(
+        () => builder.build(workout, trackName: 'Morning Run'),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.healthGpxBuildFailed,
+          ),
+        ),
       );
-
-      expect(gpx, contains('<name>Morning Run</name>'));
-      expect(gpx, contains('<type>run</type>'));
-      expect(gpx, contains('<trkseg>'));
-      expect(gpx, contains('</trkseg>'));
-      expect(gpx, isNot(contains('<trkpt')));
-      expect(gpx, isNot(contains('<bounds')));
-      expect(gpx, contains('<gpxtpx:Calories>313</gpxtpx:Calories>'));
     });
 
     test('produces valid GPX XML for a workout with route', () {
@@ -129,7 +127,12 @@ void main() {
     });
 
     test('omits gpxtpx namespace when no heart rate data', () {
-      final workout = makeWorkout(route: [makePoint(offsetSeconds: 0)]);
+      final workout = makeWorkout(
+        route: [
+          makePoint(offsetSeconds: 0),
+          makePoint(lat: 38.72, lon: -9.14, offsetSeconds: 30),
+        ],
+      );
       final gpx = builder.build(workout);
 
       expect(gpx, isNot(contains('gpxtpx')));
@@ -138,7 +141,10 @@ void main() {
     test('uses activityType apiValue as track type', () {
       final workout = makeWorkout(
         type: HealthWorkoutType.ride,
-        route: [makePoint()],
+        route: [
+          makePoint(offsetSeconds: 0),
+          makePoint(lat: 38.72, lon: -9.14, offsetSeconds: 30),
+        ],
       );
       final gpx = builder.build(workout);
 
@@ -150,7 +156,10 @@ void main() {
       final workout = makeWorkout(
         type: HealthWorkoutType.walk,
         energyKilocalories: 421.4,
-        route: [makePoint()],
+        route: [
+          makePoint(offsetSeconds: 0),
+          makePoint(lat: 38.72, lon: -9.14, offsetSeconds: 30),
+        ],
       );
       final gpx = builder.build(
         workout,
@@ -163,18 +172,72 @@ void main() {
     });
 
     test('omits ele element when elevation is null', () {
-      final workout = makeWorkout(route: [makePoint(ele: null)]);
+      final workout = makeWorkout(
+        route: [
+          makePoint(ele: null, offsetSeconds: 0),
+          makePoint(lat: 38.72, lon: -9.14, ele: null, offsetSeconds: 30),
+        ],
+      );
       final gpx = builder.build(workout);
 
       expect(gpx, isNot(contains('<ele>')));
     });
 
     test('output is valid XML (no unescaped characters)', () {
-      final workout = makeWorkout(route: [makePoint()]);
+      final workout = makeWorkout(
+        route: [
+          makePoint(offsetSeconds: 0),
+          makePoint(lat: 38.72, lon: -9.14, offsetSeconds: 30),
+        ],
+      );
       final gpx = builder.build(workout);
 
       // Spot-check no bare & or < in content (outside tags)
       expect(gpx, isNot(matches(r'>[^<]*&[^;a-zA-Z#][^<]*<')));
+    });
+
+    test('filters invalid coordinates and non-increasing timestamps from GPX', () {
+      final workout = makeWorkout(
+        route: [
+          makePoint(lat: 38.71, lon: -9.13, offsetSeconds: 0),
+          makePoint(lat: double.nan, lon: -9.135, offsetSeconds: 10),
+          makePoint(lat: 95.0, lon: -9.135, offsetSeconds: 20),
+          makePoint(lat: 38.715, lon: -9.135, offsetSeconds: 0),
+          makePoint(lat: 38.72, lon: -9.14, offsetSeconds: 30),
+        ],
+      );
+      final gpx = builder.build(workout);
+
+      expect(gpx, isNot(contains('NaN')));
+      expect(gpx, isNot(contains('95')));
+      expect(gpx, isNot(contains('38.715')));
+      expect(
+        gpx,
+        contains(
+          '<bounds minlat="38.71" minlon="-9.14" '
+          'maxlat="38.72" maxlon="-9.13" />',
+        ),
+      );
+      expect('<trkpt '.allMatches(gpx).length, 2);
+    });
+
+    test('throws healthGpxBuildFailed when 2 points have identical timestamps', () {
+      final workout = makeWorkout(
+        route: [
+          makePoint(lat: 38.71, lon: -9.13, offsetSeconds: 0),
+          makePoint(lat: 38.72, lon: -9.14, offsetSeconds: 0),
+        ],
+      );
+      expect(
+        () => builder.build(workout),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.healthGpxBuildFailed,
+          ),
+        ),
+      );
     });
   });
 }

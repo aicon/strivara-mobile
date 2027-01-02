@@ -5,7 +5,7 @@ class FakePreferencesStore extends AppPreferencesStore {
   FakePreferencesStore() : super(backend: _InMemoryPreferencesBackend());
 }
 
-class _InMemoryPreferencesBackend implements AppPreferencesBackend {
+class _InMemoryPreferencesBackend implements KeyListingPreferencesBackend {
   final Map<String, String> _map = {
     'strivara.preferences_json_migration_complete': 'true',
   };
@@ -22,4 +22,7 @@ class _InMemoryPreferencesBackend implements AppPreferencesBackend {
   Future<void> delete(String key) async {
     _map.remove(key);
   }
+
+  @override
+  Future<Set<String>> keys() async => _map.keys.toSet();
 }

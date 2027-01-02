@@ -54,9 +54,24 @@ void main() {
       expect(workout.energyKilocalories, 450);
     });
 
-    test('isImportable is true with route', () {
+    test('isImportable is false for 0 route points even with metrics', () {
       final workout = HealthWorkout(
         sourceId: 'uuid-4',
+        type: HealthWorkoutType.walk,
+        startedAt: start,
+        endedAt: end,
+        route: const [],
+        distanceMeters: 5000,
+        energyKilocalories: 320,
+        stepsCount: 6000,
+      );
+      expect(workout.hasRoute, isFalse);
+      expect(workout.isImportable, isFalse);
+    });
+
+    test('isImportable is false for 1 route point', () {
+      final workout = HealthWorkout(
+        sourceId: 'uuid-5',
         type: HealthWorkoutType.run,
         startedAt: start,
         endedAt: end,
@@ -64,30 +79,68 @@ void main() {
           HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
         ],
       );
-      expect(workout.isImportable, isTrue);
+      expect(workout.hasRoute, isTrue);
+      expect(workout.isImportable, isFalse);
     });
 
-    test('isImportable is true for no-route with calories', () {
+    test('isImportable is false when fewer than 2 route points are valid', () {
       final workout = HealthWorkout(
-        sourceId: 'uuid-5',
-        type: HealthWorkoutType.walk,
+        sourceId: 'uuid-5b',
+        type: HealthWorkoutType.run,
         startedAt: start,
         endedAt: end,
-        route: const [],
-        energyKilocalories: 120,
+        route: [
+          HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
+          HealthRoutePoint(latitude: double.nan, longitude: -9.1, time: end),
+          HealthRoutePoint(latitude: 95.0, longitude: -9.1, time: end),
+        ],
       );
-      expect(workout.hasRoute, isFalse);
-      expect(workout.isImportable, isTrue);
+      expect(workout.isImportable, isFalse);
     });
 
-    test('isImportable is false for empty no-route workout', () {
+    test('isImportable is true for 2 or more valid route points', () {
       final workout = HealthWorkout(
         sourceId: 'uuid-6',
-        type: HealthWorkoutType.other,
+        type: HealthWorkoutType.run,
         startedAt: start,
         endedAt: end,
-        route: const [],
+        route: [
+          HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
+          HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: end),
+        ],
       );
+      expect(workout.hasRoute, isTrue);
+      expect(workout.isImportable, isTrue);
+      expect(workout.validRoutePoints, hasLength(2));
+    });
+
+    test('isImportable is false when 2 valid coordinate points have identical timestamps', () {
+      final workout = HealthWorkout(
+        sourceId: 'uuid-7',
+        type: HealthWorkoutType.run,
+        startedAt: start,
+        endedAt: end,
+        route: [
+          HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
+          HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: start),
+        ],
+      );
+      expect(workout.validRoutePoints, hasLength(1));
+      expect(workout.isImportable, isFalse);
+    });
+
+    test('isImportable is false when 2 valid coordinate points have decreasing timestamps', () {
+      final workout = HealthWorkout(
+        sourceId: 'uuid-8',
+        type: HealthWorkoutType.run,
+        startedAt: start,
+        endedAt: end,
+        route: [
+          HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: end),
+          HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: start),
+        ],
+      );
+      expect(workout.validRoutePoints, hasLength(1));
       expect(workout.isImportable, isFalse);
     });
   });

@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-/// Dart bridge for [HealthSettingsChannel] on Android.
+/// Dart bridge for `HealthSettingsChannel` on Android.
 ///
 /// Opens the system Health Connect UI so the user can review or change
 /// permissions. Returns `false` when no suitable activity is available

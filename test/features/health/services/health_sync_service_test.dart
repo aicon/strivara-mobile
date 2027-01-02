@@ -59,11 +59,15 @@ void main() {
     startedAt: start,
     endedAt: end,
     route: hasRoute
-        ? [HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start)]
+        ? [
+            HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
+            HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: end),
+          ]
         : const [],
   );
 
   late Directory tempDir;
+  late SqfliteActivityStore activityStore;
   late LocalActivityRepository localActivities;
   late FakeHealthImportStore importStore;
   late FakeHealthPlatformAdapter adapter;
@@ -84,7 +88,7 @@ void main() {
     healthPrefs = FakePreferencesStore();
     healthStorage = SecureStorageService();
     tempDir = await Directory.systemTemp.createTemp('health_sync_test_');
-    final activityStore = SqfliteActivityStore(
+    activityStore = SqfliteActivityStore(
       databaseFactory: databaseFactoryFfiNoIsolate,
       databasePath: '${tempDir.path}${Platform.pathSeparator}activity.db',
     );
@@ -114,7 +118,10 @@ void main() {
   });
 
   tearDown(() async {
-    await tempDir.delete(recursive: true);
+    await activityStore.close();
+    if (tempDir.existsSync()) {
+      await tempDir.delete(recursive: true);
+    }
   });
 
   // ── I1: Feature flag ───────────────────────────────────────────────────────
@@ -414,7 +421,7 @@ void main() {
       );
     });
 
-    test('imports no-route workouts with calories', () async {
+    test('skips no-route workouts even when they have calories', () async {
       adapter.workouts = [
         HealthWorkout(
           sourceId: 'w-cal',
@@ -428,10 +435,10 @@ void main() {
       await service.listImportable();
 
       final result = await service.importWorkouts(['w-cal']);
-      expect(result.imported, 1);
+      expect(result.imported, 0);
       expect(
         await importStore.isImported(profileId: profile.id, sourceId: 'w-cal'),
-        isTrue,
+        isFalse,
       );
     });
 
@@ -572,6 +579,168 @@ void main() {
         ),
         lessThanOrEqualTo(const Duration(days: 30)),
       );
+    });
+
+    test(
+      'does not overwrite the shared UI discovery cursor or pagination range',
+      () async {
+        await service.setAutoSyncOnResumeEnabled(true);
+        final olderWorkout = HealthWorkout(
+          sourceId: 'older-w1',
+          type: HealthWorkoutType.run,
+          startedAt: DateTime.utc(2025, 4, 15, 9),
+          endedAt: DateTime.utc(2025, 4, 15, 10),
+          route: [
+            HealthRoutePoint(
+              latitude: 38.0,
+              longitude: -9.0,
+              time: DateTime.utc(2025, 4, 15, 9),
+            ),
+            HealthRoutePoint(
+              latitude: 38.01,
+              longitude: -9.01,
+              time: DateTime.utc(2025, 4, 15, 10),
+            ),
+          ],
+        );
+        adapter.workouts = [makeWorkout('recent-w1')];
+
+        // UI loads first page of a 3-month range (hasMore == true).
+        final firstPage = await service.loadAvailable(
+          range: const HealthImportRange.last3Months(),
+        );
+        expect(firstPage.hasMore, isTrue);
+        expect(firstPage.items.map((w) => w.sourceId), ['recent-w1']);
+
+        // Background autoSyncOnResume runs while UI cursor is active.
+        final autoResult = await service.autoSyncOnResume();
+        expect(autoResult?.imported, 1);
+
+        // Next UI page must still continue the 3-month cursor rather than
+        // being reset to the 30-day default range.
+        adapter.workouts = [olderWorkout];
+        final secondPage = await service.loadMoreAvailable();
+        expect(secondPage.items.map((w) => w.sourceId), [
+          'recent-w1',
+          'older-w1',
+        ]);
+        expect(secondPage.hasMore, isTrue);
+      },
+    );
+
+    test(
+      'enforces cooldown between resume runs and single-flight for concurrent calls',
+      () async {
+        var currentTime = DateTime.utc(2025, 6, 1, 11, 0);
+        final timedService = HealthSyncService(
+          adapter: adapter,
+          importRepository: HealthImportRepository(store: importStore),
+          localActivities: localActivities,
+          uploadQueue: uploadQueue,
+          gpxBuilder: const HealthWorkoutGpxBuilder(),
+          syncSettings: makeSyncSettings(),
+          diagnostics: const NoopDiagnosticsRecorder(),
+          healthSyncEnabled: true,
+          activeConnectionProfile: () async => profile,
+          now: () => currentTime,
+          autoSyncCooldown: const Duration(seconds: 60),
+        );
+        await timedService.setAutoSyncOnResumeEnabled(true);
+        adapter.workouts = [makeWorkout('w1')];
+
+        // Concurrent calls share one in-flight execution.
+        final firstFuture = timedService.autoSyncOnResume();
+        final secondFuture = timedService.autoSyncOnResume();
+        final results = await Future.wait([firstFuture, secondFuture]);
+        expect(results[0]?.imported, 1);
+        expect(results[1]?.imported, 1);
+        expect(adapter.readWorkoutsCallCount, 1);
+
+        // Another call 30 seconds later is skipped by cooldown.
+        currentTime = currentTime.add(const Duration(seconds: 30));
+        adapter.workouts = [makeWorkout('w2')];
+        final skipped = await timedService.autoSyncOnResume();
+        expect(skipped, isNull);
+        expect(adapter.readWorkoutsCallCount, 1);
+
+        // After 60 seconds have elapsed, auto-sync runs again.
+        currentTime = currentTime.add(const Duration(seconds: 30));
+        final allowed = await timedService.autoSyncOnResume();
+        expect(allowed?.imported, 1);
+        expect(adapter.readWorkoutsCallCount, 2);
+      },
+    );
+
+    test(
+      'does not arm cooldown when autoSyncOnResume fails and allows immediate retry',
+      () async {
+        var currentTime = DateTime.utc(2025, 6, 1, 11, 0);
+        final timedService = HealthSyncService(
+          adapter: adapter,
+          importRepository: HealthImportRepository(store: importStore),
+          localActivities: localActivities,
+          uploadQueue: uploadQueue,
+          gpxBuilder: const HealthWorkoutGpxBuilder(),
+          syncSettings: makeSyncSettings(),
+          diagnostics: const NoopDiagnosticsRecorder(),
+          healthSyncEnabled: true,
+          activeConnectionProfile: () async => profile,
+          now: () => currentTime,
+          autoSyncCooldown: const Duration(seconds: 60),
+        );
+        await timedService.setAutoSyncOnResumeEnabled(true);
+        adapter.readWorkoutsError = const AppException(
+          AppErrorCode.healthReadFailed,
+        );
+
+        await expectLater(
+          timedService.autoSyncOnResume(),
+          throwsA(
+            isA<AppException>().having(
+              (error) => error.code,
+              'code',
+              AppErrorCode.healthReadFailed,
+            ),
+          ),
+        );
+
+        // Immediate retry (within 60s) must run instead of being suppressed by cooldown.
+        adapter.readWorkoutsError = null;
+        adapter.workouts = [makeWorkout('w-retry')];
+        currentTime = currentTime.add(const Duration(seconds: 5));
+        final retried = await timedService.autoSyncOnResume();
+        expect(retried?.imported, 1);
+        expect(adapter.readWorkoutsCallCount, 2);
+      },
+    );
+
+    test('negative clock jump does not block autoSyncOnResume cooldown', () async {
+      var currentTime = DateTime.utc(2025, 6, 1, 11, 0);
+      final timedService = HealthSyncService(
+        adapter: adapter,
+        importRepository: HealthImportRepository(store: importStore),
+        localActivities: localActivities,
+        uploadQueue: uploadQueue,
+        gpxBuilder: const HealthWorkoutGpxBuilder(),
+        syncSettings: makeSyncSettings(),
+        diagnostics: const NoopDiagnosticsRecorder(),
+        healthSyncEnabled: true,
+        activeConnectionProfile: () async => profile,
+        now: () => currentTime,
+        autoSyncCooldown: const Duration(seconds: 60),
+      );
+      await timedService.setAutoSyncOnResumeEnabled(true);
+      adapter.workouts = [makeWorkout('w1')];
+
+      final first = await timedService.autoSyncOnResume();
+      expect(first?.imported, 1);
+
+      // Clock moves backward by 10 minutes -> must not lock out auto-sync.
+      currentTime = currentTime.subtract(const Duration(minutes: 10));
+      adapter.workouts = [makeWorkout('w2')];
+      final afterClockJump = await timedService.autoSyncOnResume();
+      expect(afterClockJump?.imported, 1);
+      expect(adapter.readWorkoutsCallCount, 2);
     });
 
     test('rejects a profile switch while authorization is in flight', () async {

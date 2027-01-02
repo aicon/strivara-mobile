@@ -6,9 +6,9 @@ import 'package:strivara/features/health/models/health_workout.dart';
 /// Converts a [HealthWorkout] into a GPX 1.1 string for upload to the
 /// Strivara server.
 ///
-/// Route-bearing workouts emit track points (with optional HR). No-route
-/// importable workouts emit an empty `<trkseg>` plus optional track-level
-/// `Calories` (no synthetic lat/lon).
+/// Serializes [HealthWorkout.validRoutePoints] (valid WGS-84 coordinates with
+/// strictly increasing timestamps) plus optional heart rate and track-level
+/// `Calories` / `Steps` extensions.
 ///
 /// Throws [AppException] with [AppErrorCode.healthGpxBuildFailed] if the
 /// workout is not [HealthWorkout.isImportable].
@@ -26,7 +26,8 @@ class HealthWorkoutGpxBuilder {
     int? caloriesKcal,
     int? stepsCount,
   }) {
-    if (!workout.isImportable) {
+    final validRoute = workout.validRoutePoints;
+    if (validRoute.length < 2) {
       throw AppException(
         AppErrorCode.healthGpxBuildFailed,
         details: 'workout is not importable: ${workout.sourceId}',
@@ -38,26 +39,15 @@ class HealthWorkoutGpxBuilder {
       final kcal =
           caloriesKcal ?? workout.energyKilocalories?.round();
       final steps = stepsCount ?? workout.stepsCount;
-      if (workout.hasRoute) {
-        final points = workout.route.map(_toGpxPoint).toList(growable: false);
-        return buildGpxDocument(
-          name: trackName ?? trackType,
-          type: trackType,
-          metadataTime: workout.startedAt,
-          bounds: GpxBounds.fromPoints(points),
-          caloriesKcal: kcal,
-          stepsCount: steps,
-          segments: [points],
-        );
-      }
-      // No GPS: empty segment, track-level stats/name only (no fake coords).
+      final points = validRoute.map(_toGpxPoint).toList(growable: false);
       return buildGpxDocument(
         name: trackName ?? trackType,
         type: trackType,
         metadataTime: workout.startedAt,
+        bounds: GpxBounds.fromPoints(points),
         caloriesKcal: kcal,
         stepsCount: steps,
-        segments: const [<GpxTrackPoint>[]],
+        segments: [points],
       );
     } catch (e) {
       if (e is AppException) rethrow;

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:strivara/core/models/app_exception.dart';
+import 'package:strivara/core/models/auth_session.dart';
 import 'package:strivara/core/services/app_infrastructure.dart';
 import 'package:strivara/core/services/modules/activity_module.dart';
 import 'package:strivara/core/services/modules/auth_module.dart';
@@ -10,6 +11,7 @@ import 'package:strivara/features/health/controllers/health_sync_controller.dart
 import 'package:strivara/features/health/repositories/health_import_repository.dart';
 import 'package:strivara/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:strivara/features/health/repositories/health_write_provenance_repository.dart';
+import 'package:strivara/features/health/services/health_body_metrics_cache.dart';
 import 'package:strivara/features/health/services/health_package_platform_adapter.dart';
 import 'package:strivara/features/health/services/health_platform_adapter.dart';
 import 'package:strivara/features/health/services/health_sync_service.dart';
@@ -102,9 +104,18 @@ class HealthModule {
     return service;
   }
 
+  late final HealthBodyMetricsCache _bodyMetricsCache = HealthBodyMetricsCache(
+    loader: _loadBodyMetricsForProfile,
+  );
+
   Future<ActivityBodyMetrics> _resolveBodyMetrics() async {
     final connection = await _auth.session.getConnectionProfile();
-    if (connection == null) return const ActivityBodyMetrics();
+    return _bodyMetricsCache.resolve(connection);
+  }
+
+  Future<ActivityBodyMetrics> _loadBodyMetricsForProfile(
+    ConnectionProfile connection,
+  ) async {
     final key = scopedStorageKey('activity_body_metrics', connection.id);
     Map<String, dynamic> cached = {};
     try {
@@ -195,6 +206,7 @@ class HealthModule {
         health: Health(),
         diagnostics: _infra.diagnostics,
         resolveBodyMetrics: _resolveBodyMetrics,
+        writeProvenance: writeProvenance,
       );
     }
     return const UnsupportedHealthPlatformAdapter();

@@ -3,11 +3,14 @@ import 'package:flutter/foundation.dart';
 import 'package:strivara/features/health/models/health_authorization_status.dart';
 import 'package:strivara/features/health/models/health_sdk_status.dart';
 import 'package:strivara/features/health/models/health_workout_type.dart';
+import 'package:strivara/features/health/repositories/health_write_provenance_repository.dart';
 import 'package:strivara/features/health/services/health_package_platform_adapter.dart';
 import 'package:strivara/features/health/services/health_platform_adapter.dart';
 import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/health/models/health_workout.dart';
 import 'package:health/health.dart';
+
+import '../../../helpers/fake_preferences_store.dart';
 
 // These tests verify the adapter contract using the
 // UnsupportedHealthPlatformAdapter and the HealthWorkoutType mapping logic.
@@ -655,6 +658,255 @@ void main() {
     expect(workouts.length, 1);
     expect(workouts.first.energyKilocalories, 560);
   });
+
+  group('HealthPackagePlatformAdapter own-origin echo protection (C1)', () {
+    final start = DateTime.utc(2026, 7, 1, 9);
+    final end = DateTime.utc(2026, 7, 1, 10);
+
+    test(
+      'filters out own packageName (case-insensitive) and known written provenance UUIDs while keeping third-party workouts',
+      () async {
+        final provenance = HealthWriteProvenanceRepository(
+          preferences: FakePreferencesStore(),
+        );
+        await provenance.markWritten(
+          localActivityId: 'local-42',
+          platformUuid: 'written-uuid-1',
+        );
+
+        final health = _FakeHealth(
+          hasPermissionsResult: true,
+          dataByType: {
+            HealthDataType.WORKOUT: [
+              _workoutPoint(
+                uuid: 'own-pkg-workout',
+                sourceName: 'COM.AICON.STRIVARA',
+                start: start,
+                end: end,
+              ),
+              _workoutPoint(
+                uuid: 'written-uuid-1',
+                sourceName: 'com.other.retagged',
+                start: start,
+                end: end,
+              ),
+              _workoutPoint(
+                uuid: 'google-fit-workout',
+                sourceName: 'com.google.android.apps.fitness',
+                start: start,
+                end: end,
+              ),
+            ],
+          },
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          targetPlatform: () => TargetPlatform.android,
+          now: () => end,
+          resolveOwnPackageName: () async => 'com.aicon.strivara',
+          writeProvenance: provenance,
+        );
+
+        final workouts = await adapter.readWorkouts(start: start, end: end);
+
+        expect(workouts.map((w) => w.sourceId).toList(), [
+          'google-fit-workout',
+        ]);
+      },
+    );
+
+    test(
+      'filters own echo workout matched by sourceId (iOS bundle ID) and legacy health_write_uuid_* keys',
+      () async {
+        final start = DateTime.utc(2026, 7, 1, 9);
+        final end = DateTime.utc(2026, 7, 1, 10);
+        final prefs = FakePreferencesStore();
+        // Simulate a pre-update provenance entry (forward key only, no reverse index).
+        await prefs.write(
+          key: 'health_write_uuid_legacy-local-1',
+          value: 'legacy-written-uuid',
+        );
+        final provenance = HealthWriteProvenanceRepository(preferences: prefs);
+
+        final health = _FakeHealth(
+          hasPermissionsResult: true,
+          dataByType: {
+            HealthDataType.WORKOUT: [
+              _workoutPoint(
+                uuid: 'ios-bundle-echo',
+                sourceName: 'Strivara',
+                sourceId: 'com.aicon.strivara',
+                start: start,
+                end: end,
+              ),
+              _workoutPoint(
+                uuid: 'legacy-written-uuid',
+                sourceName: 'com.other.retagged',
+                sourceId: 'com.other.retagged',
+                start: start,
+                end: end,
+              ),
+              _workoutPoint(
+                uuid: 'external-workout',
+                sourceName: 'Garmin Connect',
+                sourceId: 'com.garmin.connect.mobile',
+                start: start,
+                end: end,
+              ),
+            ],
+          },
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          targetPlatform: () => TargetPlatform.iOS,
+          now: () => end,
+          resolveOwnPackageName: () async => 'com.aicon.strivara',
+          writeProvenance: provenance,
+        );
+
+        final workouts = await adapter.readWorkouts(start: start, end: end);
+
+        expect(workouts.map((w) => w.sourceId).toList(), ['external-workout']);
+        // Reverse index was lazily backfilled.
+        expect(
+          await provenance.isWrittenPlatformUuid('legacy-written-uuid'),
+          isTrue,
+        );
+      },
+    );
+
+    test(
+      'does not permanently cache null when resolveOwnPackageName fails transiently',
+      () async {
+        final start = DateTime.utc(2026, 7, 1, 9);
+        final end = DateTime.utc(2026, 7, 1, 10);
+        var resolveCalls = 0;
+
+        final health = _FakeHealth(
+          hasPermissionsResult: true,
+          dataByType: {
+            HealthDataType.WORKOUT: [
+              _workoutPoint(
+                uuid: 'own-workout',
+                sourceName: 'com.aicon.strivara',
+                start: start,
+                end: end,
+              ),
+              _workoutPoint(
+                uuid: 'fit-workout',
+                sourceName: 'com.google.android.apps.fitness',
+                start: start,
+                end: end,
+              ),
+            ],
+          },
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          targetPlatform: () => TargetPlatform.android,
+          now: () => end,
+          resolveOwnPackageName: () async {
+            resolveCalls++;
+            if (resolveCalls == 1) {
+              throw StateError('plugin not ready');
+            }
+            return 'com.aicon.strivara';
+          },
+        );
+
+        // First call fails to resolve package name -> returns both workouts.
+        final first = await adapter.readWorkouts(start: start, end: end);
+        expect(first.map((w) => w.sourceId), ['own-workout', 'fit-workout']);
+
+        // Second call retries package name resolution -> succeeds and filters echo.
+        final second = await adapter.readWorkouts(start: start, end: end);
+        expect(second.map((w) => w.sourceId), ['fit-workout']);
+
+        // Third call uses cached valid package name without re-invoking resolver.
+        final third = await adapter.readWorkouts(start: start, end: end);
+        expect(third.map((w) => w.sourceId), ['fit-workout']);
+        expect(resolveCalls, 2);
+      },
+    );
+  });
+
+  group('HealthPackagePlatformAdapter multi-origin TOTAL_CALORIES_BURNED (H4)', () {
+    test(
+      'does not add BMR a second time when multi-origin deduplication falls back to TOTAL_CALORIES_BURNED',
+      () async {
+        final start = DateTime.utc(2026, 7, 1, 9);
+        final end = DateTime.utc(2026, 7, 1, 10);
+
+        final health = _FakeHealth(
+          hasPermissionsResult: true,
+          dataByType: {
+            HealthDataType.WORKOUT: [
+              _workoutPoint(
+                uuid: 'multi-origin-total',
+                sourceName: 'com.google.android.apps.fitness',
+                start: start,
+                end: end,
+              ),
+            ],
+            HealthDataType.ACTIVE_ENERGY_BURNED: const [],
+            HealthDataType.TOTAL_CALORIES_BURNED: [
+              HealthDataPoint(
+                uuid: 'total-garmin',
+                value: NumericHealthValue(numericValue: 500),
+                type: HealthDataType.TOTAL_CALORIES_BURNED,
+                unit: HealthDataUnit.KILOCALORIE,
+                dateFrom: start,
+                dateTo: end,
+                sourcePlatform: HealthPlatformType.googleHealthConnect,
+                sourceDeviceId: 'watch',
+                sourceId: 'com.garmin.android.apps.connectmobile',
+                sourceName: 'com.garmin.android.apps.connectmobile',
+              ),
+              HealthDataPoint(
+                uuid: 'total-fit',
+                value: NumericHealthValue(numericValue: 480),
+                type: HealthDataType.TOTAL_CALORIES_BURNED,
+                unit: HealthDataUnit.KILOCALORIE,
+                dateFrom: start,
+                dateTo: end,
+                sourcePlatform: HealthPlatformType.googleHealthConnect,
+                sourceDeviceId: 'phone',
+                sourceId: 'com.google.android.apps.fitness',
+                sourceName: 'com.google.android.apps.fitness',
+              ),
+            ],
+          },
+          aggregateDataByType: {
+            // Multi-origin active aggregate triggers deduplication fallback,
+            // which then finds no raw ACTIVE_ENERGY_BURNED samples and falls
+            // back to raw TOTAL_CALORIES_BURNED (500 kcal from Garmin).
+            HealthDataType.ACTIVE_ENERGY_BURNED: [
+              _aggregatePoint(
+                type: HealthDataType.ACTIVE_ENERGY_BURNED,
+                value: 920,
+                unit: HealthDataUnit.KILOCALORIE,
+                sourceName:
+                    'com.garmin.android.apps.connectmobile,com.google.android.apps.fitness',
+              ),
+            ],
+          },
+        );
+
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          targetPlatform: () => TargetPlatform.android,
+          now: () => end,
+          resolveOwnPackageName: () async => 'com.aicon.strivara',
+        );
+
+        final workouts = await adapter.readWorkouts(start: start, end: end);
+
+        expect(workouts, hasLength(1));
+        // Must remain exact gross 500 kcal (no double-BMR added on top).
+        expect(workouts.first.energyKilocalories, 500);
+      },
+    );
+  });
 }
 
 class _FakeHealth extends Health {
@@ -774,11 +1026,14 @@ HealthDataPoint _aggregatePoint({
 }
 
 HealthDataPoint _workoutPoint({
+  String uuid = 'workout-1',
+  String sourceName = 'source',
+  String sourceId = 'source',
   required DateTime start,
   required DateTime end,
 }) {
   return HealthDataPoint(
-    uuid: 'workout-1',
+    uuid: uuid,
     value: WorkoutHealthValue(
       workoutActivityType: HealthWorkoutActivityType.RUNNING,
     ),
@@ -788,8 +1043,8 @@ HealthDataPoint _workoutPoint({
     dateTo: end,
     sourcePlatform: HealthPlatformType.googleHealthConnect,
     sourceDeviceId: 'device',
-    sourceId: 'source',
-    sourceName: 'source',
+    sourceId: sourceId,
+    sourceName: sourceName,
   );
 }
 

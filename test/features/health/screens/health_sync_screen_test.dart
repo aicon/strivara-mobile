@@ -41,7 +41,10 @@ void main() {
     distanceMeters: distanceMeters ?? (hasRoute ? 5000 : null),
     energyKilocalories: energyKilocalories,
     route: hasRoute
-        ? [HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start)]
+        ? [
+            HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
+            HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: end),
+          ]
         : const [],
   );
 
@@ -238,7 +241,7 @@ void main() {
       addTearDown(controller.dispose);
     });
 
-    testWidgets('no-route workouts with calories are selectable', (
+    testWidgets('no-route workouts with calories are not selectable', (
       tester,
     ) async {
       service = FakeHealthSyncService(
@@ -256,10 +259,12 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('320 kcal'), findsOneWidget);
+      expect(find.text(l10n.healthSyncBadgeNonImportable), findsOneWidget);
       final tile = tester.widget<AdaptiveCheckboxListTile>(
         find.byType(AdaptiveCheckboxListTile),
       );
-      expect(tile.onChanged, isNotNull);
+      expect(tile.onChanged, isNull);
+      expect(tile.showControl, isFalse);
       addTearDown(controller.dispose);
     });
 
@@ -351,6 +356,7 @@ void main() {
             endedAt: end,
             route: [
               HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
+              HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: end),
             ],
           ),
         ],

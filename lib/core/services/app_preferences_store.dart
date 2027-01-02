@@ -48,6 +48,18 @@ class AppPreferencesStore {
     await _backend.delete(key);
   }
 
+  /// Returns all stored keys starting with [prefix], or `null` when the
+  /// underlying backend does not support key enumeration.
+  Future<Set<String>?> keysWithPrefix(String prefix) async {
+    await _migration;
+    final backend = _backend;
+    if (backend is! KeyListingPreferencesBackend) {
+      return null;
+    }
+    final allKeys = await backend.keys();
+    return allKeys.where((key) => key.startsWith(prefix)).toSet();
+  }
+
   Future<void> _migrateLegacyPreferences() async {
     if (await _backend.read(_migrationKey) != null) {
       return;
@@ -97,8 +109,16 @@ abstract interface class AppPreferencesBackend {
   Future<void> delete(String key);
 }
 
+/// Optional capability for [AppPreferencesBackend] implementations that can
+/// enumerate stored keys (used for backward-compatible lazy backfills).
+abstract interface class KeyListingPreferencesBackend
+    implements AppPreferencesBackend {
+  Future<Set<String>> keys();
+}
+
 /// [AppPreferencesBackend] backed by the official asynchronous plugin API.
-final class SharedPreferencesAsyncBackend implements AppPreferencesBackend {
+final class SharedPreferencesAsyncBackend
+    implements KeyListingPreferencesBackend {
   SharedPreferencesAsyncBackend({SharedPreferencesAsync? preferences})
     : _injected = preferences;
 
@@ -126,4 +146,7 @@ final class SharedPreferencesAsyncBackend implements AppPreferencesBackend {
   Future<void> delete(String key) {
     return _preferences.remove(key);
   }
+
+  @override
+  Future<Set<String>> keys() => _preferences.getKeys();
 }

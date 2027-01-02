@@ -460,7 +460,7 @@ class _WorkoutRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final importable = workout.isImportable;
     final l10n = AppLocalizations.of(context)!;
-    final subtitleText = !workout.hasRoute
+    final subtitleText = !importable
         ? [
             ?subtitle,
             noRouteLabel,
@@ -486,7 +486,7 @@ class _WorkoutRow extends StatelessWidget {
           ? null
           : Text(
               subtitleText,
-              style: !workout.hasRoute
+              style: !importable
                   ? TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     )

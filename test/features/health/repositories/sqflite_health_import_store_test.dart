@@ -212,6 +212,7 @@ void main() {
           return tick;
         },
       );
+      addTearDown(store.close);
       await store.markImported(
         profileId: profileA,
         sourceId: 'uuid-1',
@@ -276,6 +277,7 @@ void main() {
           databaseFactory: databaseFactoryFfi,
           databasePath: dbPath,
         );
+        addTearDown(store.close);
         // Force the database open + migrations by issuing a query.
         await store.isImported(profileId: profileA, sourceId: 'any');
 
@@ -346,6 +348,7 @@ void main() {
         databaseFactory: databaseFactoryFfi,
         databasePath: dbPath,
       );
+      addTearDown(store.close);
       expect(
         await store.localActivityIdFor(profileId: profileA, sourceId: 'uuid-1'),
         'local-a',

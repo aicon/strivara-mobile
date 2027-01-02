@@ -12,7 +12,7 @@ import 'package:strivara/features/health/models/health_session_metrics.dart';
 import 'package:strivara/features/health/repositories/health_write_provenance_repository.dart';
 import 'package:strivara/features/health/services/health_workout_write_service.dart';
 import 'package:strivara/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../fakes/fake_health_platform_adapter.dart';
 
@@ -147,18 +147,13 @@ void main() {
       startedAt: start,
       endedAt: end,
       points: [
-        ActivityTrackPoint(
-          latitude: 38.71,
-          longitude: -9.13,
-          timestamp: start,
-          cadenceRpm: 160,
-        ),
-        ActivityTrackPoint(
-          latitude: 38.72,
-          longitude: -9.14,
-          timestamp: start.add(const Duration(minutes: 10)),
-          cadenceRpm: 160,
-        ),
+        for (var i = 0; i <= 120; i++)
+          ActivityTrackPoint(
+            latitude: 38.71 + i * 0.00008,
+            longitude: -9.13 - i * 0.00008,
+            timestamp: start.add(Duration(seconds: i * 5)),
+            cadenceRpm: 160,
+          ),
       ],
     );
 

@@ -33,7 +33,10 @@ void main() {
     startedAt: start,
     endedAt: end,
     route: hasRoute
-        ? [HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start)]
+        ? [
+            HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
+            HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: end),
+          ]
         : const [],
     energyKilocalories: energyKilocalories,
     distanceMeters: distanceMeters,
@@ -332,14 +335,14 @@ void main() {
         expect(controller.state.selectedSourceIds, isEmpty);
       });
 
-      test('selects no-route workouts that have calories', () async {
+      test('ignores no-route workouts even when they have calories', () async {
         service.workouts = [
           makeWorkout('w1', hasRoute: false, energyKilocalories: 250),
         ];
         await controller.loadImportableWorkouts();
 
         controller.toggleSelection('w1');
-        expect(controller.state.selectedSourceIds, contains('w1'));
+        expect(controller.state.selectedSourceIds, isEmpty);
       });
     });
 
@@ -356,8 +359,10 @@ void main() {
         controller.selectAll();
         expect(
           controller.state.selectedSourceIds,
-          containsAll(['w1', 'w2', 'w4']),
+          containsAll(['w1', 'w2']),
         );
+        expect(controller.state.selectedSourceIds, isNot(contains('w3')));
+        expect(controller.state.selectedSourceIds, isNot(contains('w4')));
         expect(controller.state.selectedSourceIds, isNot(contains('w3')));
       });
 

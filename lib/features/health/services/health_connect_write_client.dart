@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 
-/// Dart bridge for [HealthConnectWriteChannel] — Android-only HC session write
-/// with correct [Metadata.activelyRecorded] + phone device (bypasses health
+/// Dart bridge for `HealthConnectWriteChannel` — Android-only HC session write
+/// with correct `Metadata.activelyRecorded` + phone device (bypasses health
 /// 13.3.2 plugin recordingMethod switch quirk).
 class HealthConnectWriteClient {
   HealthConnectWriteClient({MethodChannel? methodChannel})
@@ -14,7 +14,7 @@ class HealthConnectWriteClient {
 
   final MethodChannel _methodChannel;
 
-  /// Inserts an [ExerciseSessionRecord] (+ optional distance/calories).
+  /// Inserts an `ExerciseSessionRecord` (+ optional distance/calories).
   ///
   /// Returns the session UUID, or `null` when unavailable / failed.
   Future<String?> writeExerciseSession({
@@ -54,7 +54,7 @@ class HealthConnectWriteClient {
     }
   }
 
-  /// Ground-truth check: newest Strivara [ExerciseSessionRecord] metadata.
+  /// Ground-truth check: newest Strivara `ExerciseSessionRecord` metadata.
   ///
   /// Returns packageName / recordingMethod / deviceType / clientRecordId /
   /// title as stored in Health Connect (not Fit Journal rendering).

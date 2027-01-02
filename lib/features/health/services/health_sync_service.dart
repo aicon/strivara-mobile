@@ -23,6 +23,7 @@ import 'package:strivara/features/health/services/health_platform_adapter.dart';
 import 'package:strivara/features/health/services/health_workout_gpx_builder.dart';
 
 const Duration _discoveryPageWindow = Duration(days: 30);
+const Duration _defaultAutoSyncCooldown = Duration(seconds: 60);
 const int _defaultImportedPageSize = 20;
 
 /// Orchestrates the health import pipeline.
@@ -44,10 +45,12 @@ class HealthSyncService {
     required Future<ConnectionProfile?> Function() activeConnectionProfile,
     AppLocalizations Function()? resolveLocalizations,
     DateTime Function()? now,
+    Duration autoSyncCooldown = _defaultAutoSyncCooldown,
   }) : _importRepo = importRepository,
        _activeConnectionProfile = activeConnectionProfile,
        _resolveLocalizations = resolveLocalizations,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _autoSyncCooldown = autoSyncCooldown;
 
   final HealthPlatformAdapter _adapter;
   final HealthImportRepository _importRepo;
@@ -60,10 +63,13 @@ class HealthSyncService {
   final Future<ConnectionProfile?> Function() _activeConnectionProfile;
   final AppLocalizations Function()? _resolveLocalizations;
   final DateTime Function() _now;
+  final Duration _autoSyncCooldown;
   final ActivityTitleFormatter _titleFormatter = const ActivityTitleFormatter();
 
   final _DiscoveryCursor _cursor = _DiscoveryCursor();
   final SerialTaskQueue _queue = SerialTaskQueue();
+  Future<({int imported, int failed})?>? _inFlightAutoSync;
+  final Map<String, DateTime> _lastAutoSyncAtByProfile = {};
 
   /// Number of workouts in the latest read whose route data could not be read.
   int get routeConsentDeniedCount => _cursor.routeConsentDeniedCount;
@@ -211,6 +217,7 @@ class HealthSyncService {
       await _adapter.revokePermissions();
       await _syncSettings.clearForProfile(profile.id);
       await _importRepo.clearForProfile(profile.id);
+      _lastAutoSyncAtByProfile.remove(profile.id);
       _cursor.reset();
     });
   }
@@ -461,6 +468,13 @@ class HealthSyncService {
         .where((w) => sourceIds.contains(w.sourceId) && w.isImportable)
         .toList();
 
+    return _importWorkoutsList(profile, toImport);
+  }
+
+  Future<({int imported, int failed})> _importWorkoutsList(
+    ConnectionProfile profile,
+    List<HealthWorkout> toImport,
+  ) async {
     var imported = 0;
     var failed = 0;
 
@@ -515,10 +529,18 @@ class HealthSyncService {
 
   /// Runs the optional resume import against one pinned connection profile.
   ///
-  /// Returns `null` when auto-sync is disabled or authorization is unavailable.
+  /// Uses an isolated local discovery query so it never overwrites the UI's
+  /// shared [_cursor] pagination state, and enforces single-flight plus a
+  /// minimum cooldown between runs.
+  ///
+  /// Returns `null` when auto-sync is disabled, authorization is unavailable,
+  /// or the cooldown window has not elapsed.
   Future<({int imported, int failed})?> autoSyncOnResume() {
     if (!_healthSyncEnabled) return Future.value(null);
-    return _serialize(() async {
+    final inFlight = _inFlightAutoSync;
+    if (inFlight != null) return inFlight;
+
+    final run = _serialize(() async {
       final profile = await _requireActiveProfile();
       if (!await _syncSettings.isAutoSyncOnResumeEnabled(profile.id)) {
         return null;
@@ -526,7 +548,25 @@ class HealthSyncService {
       await _ensureProfileUnchanged(profile);
       final authorization = await _currentAuthorizationStatusFor(profile);
       if (authorization != HealthAuthorizationStatus.granted) return null;
-      return _importDefaultRangeForProfile(profile);
+
+      final now = _now();
+      final lastRun = _lastAutoSyncAtByProfile[profile.id];
+      if (lastRun != null) {
+        final elapsed = now.difference(lastRun);
+        if (elapsed >= Duration.zero && elapsed < _autoSyncCooldown) {
+          return null;
+        }
+      }
+      final result = await _importDefaultRangeIsolatedForProfile(profile);
+      _lastAutoSyncAtByProfile[profile.id] = _now();
+      return result;
+    });
+
+    _inFlightAutoSync = run;
+    return run.whenComplete(() {
+      if (identical(_inFlightAutoSync, run)) {
+        _inFlightAutoSync = null;
+      }
     });
   }
 
@@ -543,6 +583,44 @@ class HealthSyncService {
         .map((workout) => workout.sourceId)
         .toSet();
     return _importSelected(profile, ids);
+  }
+
+  Future<({int imported, int failed})> _importDefaultRangeIsolatedForProfile(
+    ConnectionProfile profile,
+  ) async {
+    final bounds = HealthImportRange.defaultRange.resolve(_now());
+    final pageEndExclusive = bounds.endExclusive;
+    if (!pageEndExclusive.isAfter(bounds.startInclusive)) {
+      return (imported: 0, failed: 0);
+    }
+    final proposedStart = pageEndExclusive.subtract(_discoveryPageWindow);
+    final pageStart = proposedStart.isBefore(bounds.startInclusive)
+        ? bounds.startInclusive
+        : proposedStart;
+    final pageEndInclusive = pageEndExclusive.subtract(
+      const Duration(microseconds: 1),
+    );
+
+    final all = await _readWorkouts(
+      profile: profile,
+      start: pageStart,
+      end: pageEndInclusive,
+    );
+
+    final toImport = <HealthWorkout>[];
+    for (final workout in all) {
+      if (!workout.isImportable) continue;
+      var importedLocalId = await _importRepo.localActivityIdFor(
+        profileId: profile.id,
+        sourceId: workout.sourceId,
+      );
+      importedLocalId ??= await _adoptStrayImport(profile, workout.sourceId);
+      if (importedLocalId != null) continue;
+      toImport.add(workout);
+    }
+
+    await _ensureProfileUnchanged(profile);
+    return _importWorkoutsList(profile, toImport);
   }
 
   // ── Private ─────────────────────────────────────────────────────────────
@@ -585,7 +663,7 @@ class HealthSyncService {
       endedAt: end,
       elapsedDurationSeconds: elapsedSeconds,
       distanceMeters: workout.distanceMeters ?? 0,
-      pointCount: workout.route.length,
+      pointCount: workout.validRoutePoints.length,
       gpxFileName: gpxFileName,
       uploadStatus: LocalActivityUploadStatus.pending,
       createdAt: _now(),
