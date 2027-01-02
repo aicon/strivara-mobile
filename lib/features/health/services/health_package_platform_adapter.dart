@@ -565,13 +565,11 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   @override
   Future<String?> writeWorkout(HealthWorkoutWriteRequest request) async {
     try {
-      await _ensureConfigured();
       final platform = _targetPlatform();
       final activityType = healthWorkoutActivityTypeFor(
         request.activityType,
         platform: platform,
       );
-      final distance = request.distanceMeters?.round();
       final energy = request.energyKilocalories;
       // Title = activity name only (e.g. "Délutáni Séta"). HC writers show the
       // Health Connect heart on map thumbnails (Fitbit / Google Health style).
@@ -580,35 +578,110 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
           ? title
           : activityType.name;
 
-      final String? uuid;
       if (platform == TargetPlatform.android) {
-        // Native path: Metadata.activelyRecorded(Device.TYPE_PHONE) — avoids
-        // health 13.3.2 plugin active↔manual switch quirk.
-        uuid = await _healthConnectWrite.writeExerciseSession(
-          exerciseType: activityType.name,
+        // Native atomic batch path: Metadata.activelyRecorded(Device.TYPE_PHONE),
+        // route, metrics, HR, and speed are written in one native call. Never
+        // invoke plugin _writeRoute or _writeSessionSamples on Android.
+        final distanceMeters = request.distanceMeters;
+        final activeEnergy = request.activeEnergyKilocalories;
+        final steps = request.stepsCount;
+        final routePoints = <Map<String, Object?>>[
+          for (final point in request.route)
+            {
+              'timeMs': point.time.toUtc().millisecondsSinceEpoch,
+              'latitude': point.latitude,
+              'longitude': point.longitude,
+              if (point.horizontalAccuracyMeters != null)
+                'horizontalAccuracyMeters': point.horizontalAccuracyMeters,
+              if (point.verticalAccuracyMeters != null)
+                'verticalAccuracyMeters': point.verticalAccuracyMeters,
+              if (point.elevation != null) 'altitudeMeters': point.elevation,
+            },
+        ];
+        final heartRateSamples = <Map<String, Object?>>[
+          for (final point in request.route)
+            if (point.heartRate != null && point.heartRate! > 0)
+              {
+                'timeMs': point.time.toUtc().millisecondsSinceEpoch,
+                'beatsPerMinute': point.heartRate,
+              },
+        ];
+        final speedSamples = <Map<String, Object?>>[
+          for (final point in request.route)
+            if (point.speedMetersPerSecond != null &&
+                point.speedMetersPerSecond!.isFinite &&
+                point.speedMetersPerSecond! >= 0)
+              {
+                'timeMs': point.time.toUtc().millisecondsSinceEpoch,
+                'metersPerSecond': point.speedMetersPerSecond,
+              },
+        ];
+
+        final result = await _healthConnectWrite.writeExerciseSessionDetailed(
+          exerciseType: request.activityType.apiValue.toUpperCase(),
           start: request.startedAt,
           end: request.endedAt,
           title: resolvedTitle,
           clientRecordId: request.clientRecordId,
-          totalDistanceMeters: distance != null && distance > 0
-              ? distance
+          totalDistanceMeters:
+              distanceMeters != null &&
+                  distanceMeters.isFinite &&
+                  distanceMeters > 0
+              ? distanceMeters
               : null,
           totalEnergyKilocalories: energy != null && energy > 0
-              ? energy
+              ? energy.toDouble()
               : null,
+          activeEnergyKilocalories:
+              activeEnergy != null && activeEnergy.isFinite && activeEnergy > 0
+              ? activeEnergy
+              : null,
+          stepsCount: steps != null && steps > 0 ? steps : null,
+          startZoneOffsetSeconds: request.startZoneOffsetSeconds,
+          endZoneOffsetSeconds: request.endZoneOffsetSeconds,
+          routePoints: routePoints,
+          heartRateSamples: heartRateSamples,
+          speedSamples: speedSamples,
           activelyRecorded: true,
         );
-      } else {
-        uuid = await _health.writeWorkoutDataUUID(
-          activityType: activityType,
-          start: request.startedAt,
-          end: request.endedAt,
-          totalDistance: distance != null && distance > 0 ? distance : null,
-          totalEnergyBurned: energy != null && energy > 0 ? energy : null,
-          title: resolvedTitle,
-          recordingMethod: RecordingMethod.automatic,
-        );
+        if (!result.isSuccess ||
+            result.sessionUuid == null ||
+            result.sessionUuid!.isEmpty) {
+          _diagnostics.recordBreadcrumbSync(
+            DiagnosticsEvents.healthWriteWorkoutFailed,
+            details: {
+              'platform': 'android',
+              'error_code': result.errorCode ?? 'unknown',
+              if (result.errorMessage != null &&
+                  result.errorMessage!.isNotEmpty)
+                'error_message': result.errorMessage,
+            },
+          );
+          return null;
+        }
+        return result.sessionUuid;
       }
+
+      // iOS HealthKit path (unchanged plugin write + route + samples).
+      await _ensureConfigured();
+      final distanceMeters = request.distanceMeters;
+      final totalDistance =
+          distanceMeters != null &&
+              distanceMeters.isFinite &&
+              distanceMeters > 0
+          ? distanceMeters.round()
+          : null;
+      final uuid = await _health.writeWorkoutDataUUID(
+        activityType: activityType,
+        start: request.startedAt,
+        end: request.endedAt,
+        totalDistance: totalDistance != null && totalDistance > 0
+            ? totalDistance
+            : null,
+        totalEnergyBurned: energy != null && energy > 0 ? energy : null,
+        title: resolvedTitle,
+        recordingMethod: RecordingMethod.automatic,
+      );
       if (uuid == null || uuid.isEmpty || uuid == 'null') {
         return null;
       }
@@ -623,7 +696,6 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         await _writeRoute(workoutUuid: uuid, route: clampedRoute);
       }
 
-      // Ancillary samples via plugin: remap only on Android (health 13.3.2).
       final sampleMethod = healthPluginRecordingMethod(
         activelyRecorded: true,
         platform: platform,
@@ -680,11 +752,11 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       }
     }
 
-    final energy = request.energyKilocalories;
-    if (energy != null && energy > 0) {
+    final activeEnergy = request.activeEnergyKilocalories;
+    if (activeEnergy != null && activeEnergy.isFinite && activeEnergy > 0) {
       try {
         await _health.writeHealthData(
-          value: energy.toDouble(),
+          value: activeEnergy,
           type: HealthDataType.ACTIVE_ENERGY_BURNED,
           unit: HealthDataUnit.KILOCALORIE,
           startTime: start,

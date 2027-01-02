@@ -8,6 +8,7 @@ import 'package:strivara/features/activity/models/activity_recording_state.dart'
 import 'package:strivara/features/activity/models/activity_track_point.dart';
 import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/activity/models/local_activity_record.dart';
+import 'package:strivara/features/activity/services/activity_recording_metrics.dart';
 import 'package:strivara/features/health/models/health_session_metrics.dart';
 import 'package:strivara/features/health/repositories/health_write_provenance_repository.dart';
 import 'package:strivara/features/health/services/health_workout_write_service.dart';
@@ -244,4 +245,323 @@ void main() {
     expect(adapter.writeWorkoutCallCount, 0);
     expect(await provenance.platformUuidFor('local-1'), isNull);
   });
+
+  test(
+    'populates gross and active calories, local zone offsets, and full-precision double distance',
+    () async {
+      final fractionalRecord = LocalActivityRecord(
+        id: 'local-fractional',
+        activityType: ActivityType.run,
+        startedAt: start,
+        endedAt: end,
+        elapsedDurationSeconds: 3600,
+        distanceMeters: 5123.75,
+        pointCount: 2,
+        gpxFileName: 'local-fractional.gpx',
+        uploadStatus: LocalActivityUploadStatus.pending,
+        createdAt: end,
+        updatedAt: end,
+      );
+
+      await service.writeCompletedRecording(
+        state: makeState(),
+        record: fractionalRecord,
+      );
+
+      final req = adapter.lastWriteRequest;
+      expect(req, isNotNull);
+      expect(req!.distanceMeters, 5123.75);
+      expect(req.startedAt.isUtc, isTrue);
+      expect(req.endedAt.isUtc, isTrue);
+      expect(
+        req.startZoneOffsetSeconds,
+        fractionalRecord.startedAt.toLocal().timeZoneOffset.inSeconds,
+      );
+      expect(
+        req.endZoneOffsetSeconds,
+        fractionalRecord.endedAt.toLocal().timeZoneOffset.inSeconds,
+      );
+      expect(req.energyKilocalories, isNotNull);
+      expect(req.energyKilocalories, greaterThan(0));
+      expect(req.activeEnergyKilocalories, isNotNull);
+      expect(req.activeEnergyKilocalories, greaterThan(0));
+      expect(
+        req.activeEnergyKilocalories,
+        lessThan(req.energyKilocalories!.toDouble()),
+      );
+    },
+  );
+
+  test(
+    'sets activeEnergyKilocalories to null when no positive gross energy is estimated',
+    () async {
+      final zeroDistanceRecord = LocalActivityRecord(
+        id: 'local-zero',
+        activityType: ActivityType.run,
+        startedAt: start,
+        endedAt: end,
+        elapsedDurationSeconds: 3600,
+        distanceMeters: 0,
+        pointCount: 0,
+        gpxFileName: 'local-zero.gpx',
+        uploadStatus: LocalActivityUploadStatus.pending,
+        createdAt: end,
+        updatedAt: end,
+      );
+      final emptyState = ActivityRecordingState(
+        status: ActivityRecordingStatus.completed,
+        activityType: ActivityType.run,
+        startedAt: start,
+        endedAt: end,
+      );
+
+      await service.writeCompletedRecording(
+        state: emptyState,
+        record: zeroDistanceRecord,
+      );
+
+      final req = adapter.lastWriteRequest;
+      expect(req, isNotNull);
+      expect(req!.distanceMeters, isNull);
+      expect(req.energyKilocalories, isNull);
+      expect(req.activeEnergyKilocalories, isNull);
+    },
+  );
+
+  test(
+    'omits both gross and active calories when gross energy rounds to zero (< 0.5 kcal)',
+    () async {
+      service = HealthWorkoutWriteService(
+        adapter: adapter,
+        provenance: provenance,
+        diagnostics: const NoopDiagnosticsRecorder(),
+        recordingMetrics: const _StubRecordingMetrics(
+          resolvedEnergy: 0.4,
+          activeCaloriesResult: 0.2,
+        ),
+      );
+
+      await service.writeCompletedRecording(
+        state: makeState(),
+        record: makeRecord(),
+      );
+
+      final req = adapter.lastWriteRequest;
+      expect(req, isNotNull);
+      expect(req!.energyKilocalories, isNull);
+      expect(req.activeEnergyKilocalories, isNull);
+    },
+  );
+
+  test(
+    'sets activeEnergyKilocalories to null when valid gross energy yields zero active calories',
+    () async {
+      service = HealthWorkoutWriteService(
+        adapter: adapter,
+        provenance: provenance,
+        diagnostics: const NoopDiagnosticsRecorder(),
+        recordingMetrics: const _StubRecordingMetrics(
+          resolvedEnergy: 12.0,
+          activeCaloriesResult: 0.0,
+        ),
+      );
+
+      await service.writeCompletedRecording(
+        state: makeState(),
+        record: makeRecord(),
+      );
+
+      final req = adapter.lastWriteRequest;
+      expect(req, isNotNull);
+      expect(req!.energyKilocalories, 12);
+      expect(req.activeEnergyKilocalories, isNull);
+    },
+  );
+
+  test(
+    'clamps activeEnergyKilocalories to rounded validGrossEnergy when computed exceeds it',
+    () async {
+      service = HealthWorkoutWriteService(
+        adapter: adapter,
+        provenance: provenance,
+        diagnostics: const NoopDiagnosticsRecorder(),
+        recordingMetrics: const _StubRecordingMetrics(
+          resolvedEnergy: 10.4,
+          activeCaloriesResult: 10.35,
+        ),
+      );
+
+      await service.writeCompletedRecording(
+        state: makeState(),
+        record: makeRecord(),
+      );
+
+      final req = adapter.lastWriteRequest;
+      expect(req, isNotNull);
+      expect(req!.energyKilocalories, 10);
+      expect(req.activeEnergyKilocalories, 10.0);
+    },
+  );
+
+  test(
+    'passes resolved body metrics into activeCaloriesFromTotal calculation',
+    () async {
+      const heavyMale = ActivityBodyMetrics(
+        weightKg: 95,
+        ageYears: 25,
+        heightCm: 190,
+        gender: 'male',
+      );
+      const lightFemale = ActivityBodyMetrics(
+        weightKg: 52,
+        ageYears: 45,
+        heightCm: 160,
+        gender: 'female',
+      );
+
+      final heavyService = HealthWorkoutWriteService(
+        adapter: adapter,
+        provenance: provenance,
+        diagnostics: const NoopDiagnosticsRecorder(),
+        recordingMetrics: const _StubRecordingMetrics(resolvedEnergy: 400.0),
+        resolveBodyMetrics: () async => heavyMale,
+      );
+      await heavyService.writeCompletedRecording(
+        state: makeState(),
+        record: LocalActivityRecord(
+          id: 'local-body-heavy',
+          activityType: ActivityType.run,
+          startedAt: start,
+          endedAt: end,
+          elapsedDurationSeconds: 3600,
+          distanceMeters: 5000,
+          pointCount: 2,
+          gpxFileName: 'local-body-heavy.gpx',
+          uploadStatus: LocalActivityUploadStatus.pending,
+          createdAt: end,
+          updatedAt: end,
+        ),
+      );
+      final heavyActive = adapter.lastWriteRequest!.activeEnergyKilocalories!;
+
+      final lightService = HealthWorkoutWriteService(
+        adapter: adapter,
+        provenance: provenance,
+        diagnostics: const NoopDiagnosticsRecorder(),
+        recordingMetrics: const _StubRecordingMetrics(resolvedEnergy: 400.0),
+        resolveBodyMetrics: () async => lightFemale,
+      );
+      await lightService.writeCompletedRecording(
+        state: makeState(),
+        record: LocalActivityRecord(
+          id: 'local-body-light',
+          activityType: ActivityType.run,
+          startedAt: start,
+          endedAt: end,
+          elapsedDurationSeconds: 3600,
+          distanceMeters: 5000,
+          pointCount: 2,
+          gpxFileName: 'local-body-light.gpx',
+          uploadStatus: LocalActivityUploadStatus.pending,
+          createdAt: end,
+          updatedAt: end,
+        ),
+      );
+      final lightActive = adapter.lastWriteRequest!.activeEnergyKilocalories!;
+
+      // Higher BMR subtracts more resting energy from the same 400 kcal gross.
+      expect(heavyActive, lessThan(lightActive));
+      expect(heavyActive, greaterThan(0));
+      expect(lightActive, lessThan(400.0));
+    },
+  );
+
+  test(
+    'safely drops NaN/Infinity calories and Infinity distance without failing the write',
+    () async {
+      for (final badEnergy in [double.nan, double.infinity]) {
+        final recordId = 'local-nonfinite-${badEnergy.isNaN ? 'nan' : 'inf'}';
+        service = HealthWorkoutWriteService(
+          adapter: adapter,
+          provenance: provenance,
+          diagnostics: const NoopDiagnosticsRecorder(),
+          recordingMetrics: _StubRecordingMetrics(resolvedEnergy: badEnergy),
+        );
+
+        await service.writeCompletedRecording(
+          state: makeState(),
+          record: LocalActivityRecord(
+            id: recordId,
+            activityType: ActivityType.run,
+            startedAt: start,
+            endedAt: end,
+            elapsedDurationSeconds: 3600,
+            distanceMeters: double.infinity,
+            pointCount: 2,
+            gpxFileName: '$recordId.gpx',
+            uploadStatus: LocalActivityUploadStatus.pending,
+            createdAt: end,
+            updatedAt: end,
+          ),
+        );
+
+        final req = adapter.lastWriteRequest;
+        expect(req, isNotNull);
+        expect(req!.clientRecordId, recordId);
+        expect(req.distanceMeters, isNull);
+        expect(req.energyKilocalories, isNull);
+        expect(req.activeEnergyKilocalories, isNull);
+        expect(await provenance.platformUuidFor(recordId), 'fake-hc-uuid');
+      }
+    },
+  );
+}
+
+class _StubRecordingMetrics extends ActivityRecordingMetrics {
+  const _StubRecordingMetrics({
+    this.resolvedEnergy,
+    this.activeCaloriesResult,
+  });
+
+  final double? resolvedEnergy;
+  final double? activeCaloriesResult;
+
+  @override
+  HealthSessionMetrics resolve({
+    required ActivityRecordingState state,
+    HealthSessionMetrics phone = HealthSessionMetrics.empty,
+    required double distanceMeters,
+    required int durationSeconds,
+    int? averageHeartRateBpm,
+    double? elevationGainMeters,
+    double? weightKg,
+    int? ageYears,
+    double? heightCm,
+    String? gender,
+  }) {
+    return HealthSessionMetrics(
+      energyKilocalories: resolvedEnergy,
+      stepsCount: 1000,
+    );
+  }
+
+  @override
+  double activeCaloriesFromTotal(
+    double totalKcal,
+    int movingSeconds, {
+    double? weightKg,
+    int? ageYears,
+    double? heightCm,
+    String? gender,
+  }) {
+    if (activeCaloriesResult != null) return activeCaloriesResult!;
+    return super.activeCaloriesFromTotal(
+      totalKcal,
+      movingSeconds,
+      weightKg: weightKg,
+      ageYears: ageYears,
+      heightCm: heightCm,
+      gender: gender,
+    );
+  }
 }

@@ -1,10 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/foundation.dart';
+import 'package:strivara/core/services/diagnostics_service.dart';
 import 'package:strivara/features/health/models/health_authorization_status.dart';
 import 'package:strivara/features/health/models/health_data_access_details.dart';
+import 'package:strivara/features/health/models/health_route_point.dart';
 import 'package:strivara/features/health/models/health_sdk_status.dart';
 import 'package:strivara/features/health/models/health_workout_type.dart';
+import 'package:strivara/features/health/models/health_workout_write_request.dart';
 import 'package:strivara/features/health/repositories/health_write_provenance_repository.dart';
+import 'package:strivara/features/health/services/health_connect_write_client.dart';
 import 'package:strivara/features/health/services/health_package_platform_adapter.dart';
 import 'package:strivara/features/health/services/health_platform_adapter.dart';
 import 'package:strivara/features/health/services/health_settings_client.dart';
@@ -1045,6 +1049,390 @@ void main() {
       },
     );
   });
+
+  group('HealthPackagePlatformAdapter.writeWorkout (Phase 3B)', () {
+    final start = DateTime.utc(2026, 7, 1, 8, 0);
+    final end = DateTime.utc(2026, 7, 1, 9, 0);
+
+    HealthWorkoutWriteRequest makeWriteRequest({
+      ActivityType activityType = ActivityType.run,
+    }) => HealthWorkoutWriteRequest(
+      clientRecordId: 'local-3b-1',
+      activityType: activityType,
+      startedAt: start,
+      endedAt: end,
+      distanceMeters: 5234.75,
+      energyKilocalories: 420,
+      activeEnergyKilocalories: 345.5,
+      stepsCount: 6420,
+      startZoneOffsetSeconds: 7200,
+      endZoneOffsetSeconds: 7200,
+      title: 'Morning Run',
+      route: [
+        HealthRoutePoint(
+          latitude: 47.4979,
+          longitude: 19.0402,
+          time: start.add(const Duration(seconds: 10)),
+          elevation: 102.5,
+          horizontalAccuracyMeters: 4.5,
+          verticalAccuracyMeters: 6.0,
+          speedMetersPerSecond: 3.2,
+          heartRate: 145,
+        ),
+        HealthRoutePoint(
+          latitude: 47.4985,
+          longitude: 19.0410,
+          time: start.add(const Duration(seconds: 20)),
+          elevation: 103.0,
+          speedMetersPerSecond: 0.0,
+          heartRate: 0, // ignored
+        ),
+        HealthRoutePoint(
+          latitude: 47.4990,
+          longitude: 19.0415,
+          time: start.add(const Duration(seconds: 30)),
+          speedMetersPerSecond: -1.0, // ignored
+          heartRate: 158,
+        ),
+      ],
+    );
+
+    test(
+      'Android uses native writeExerciseSessionDetailed atomically and never calls plugin route/sample writes',
+      () async {
+        final health = _FakeHealth(hasPermissionsResult: true);
+        final hcWrite = _FakeHealthConnectWriteClient(
+          detailedResult: const HealthConnectWriteResult(
+            sessionUuid: 'native-hc-uuid-1',
+          ),
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          healthConnectWriteClient: hcWrite,
+          targetPlatform: () => TargetPlatform.android,
+        );
+
+        final uuid = await adapter.writeWorkout(makeWriteRequest());
+
+        expect(uuid, 'native-hc-uuid-1');
+        expect(hcWrite.detailedCallCount, 1);
+        expect(hcWrite.legacyCallCount, 0);
+        expect(hcWrite.lastExerciseType, 'RUN');
+        expect(hcWrite.lastStart, start);
+        expect(hcWrite.lastEnd, end);
+        expect(hcWrite.lastTitle, 'Morning Run');
+        expect(hcWrite.lastClientRecordId, 'local-3b-1');
+        expect(hcWrite.lastTotalDistanceMeters, 5234.75);
+        expect(hcWrite.lastTotalEnergyKilocalories, 420.0);
+        expect(hcWrite.lastActiveEnergyKilocalories, 345.5);
+        expect(hcWrite.lastStepsCount, 6420);
+        expect(hcWrite.lastStartZoneOffsetSeconds, 7200);
+        expect(hcWrite.lastEndZoneOffsetSeconds, 7200);
+        expect(hcWrite.lastActivelyRecorded, isTrue);
+
+        expect(hcWrite.lastRoutePoints, hasLength(3));
+        expect(hcWrite.lastRoutePoints!.first, {
+          'timeMs': start.add(const Duration(seconds: 10)).millisecondsSinceEpoch,
+          'latitude': 47.4979,
+          'longitude': 19.0402,
+          'horizontalAccuracyMeters': 4.5,
+          'verticalAccuracyMeters': 6.0,
+          'altitudeMeters': 102.5,
+        });
+        expect(hcWrite.lastHeartRateSamples, [
+          {
+            'timeMs':
+                start.add(const Duration(seconds: 10)).millisecondsSinceEpoch,
+            'beatsPerMinute': 145,
+          },
+          {
+            'timeMs':
+                start.add(const Duration(seconds: 30)).millisecondsSinceEpoch,
+            'beatsPerMinute': 158,
+          },
+        ]);
+        expect(hcWrite.lastSpeedSamples, [
+          {
+            'timeMs':
+                start.add(const Duration(seconds: 10)).millisecondsSinceEpoch,
+            'metersPerSecond': 3.2,
+          },
+          {
+            'timeMs':
+                start.add(const Duration(seconds: 20)).millisecondsSinceEpoch,
+            'metersPerSecond': 0.0,
+          },
+        ]);
+
+        // Plugin route & sample writes must never be called on Android.
+        expect(health.configureCallCount, 0);
+        expect(health.writeWorkoutDataUuidCallCount, 0);
+        expect(health.startWorkoutRouteCallCount, 0);
+        expect(health.insertWorkoutRouteDataCallCount, 0);
+        expect(health.finishWorkoutRouteCallCount, 0);
+        expect(health.writeHealthDataCalls, isEmpty);
+      },
+    );
+
+    test(
+      'Android returns null, records structured diagnostics, and skips plugin fallback on native error',
+      () async {
+        final health = _FakeHealth(hasPermissionsResult: true);
+        final hcWrite = _FakeHealthConnectWriteClient(
+          detailedResult: const HealthConnectWriteResult(
+            errorCode: 'PERMISSION_DENIED',
+            errorMessage: 'Missing WRITE_EXERCISE',
+          ),
+        );
+        final diagnostics = _RecordingDiagnosticsRecorder();
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          healthConnectWriteClient: hcWrite,
+          diagnostics: diagnostics,
+          targetPlatform: () => TargetPlatform.android,
+        );
+
+        final uuid = await adapter.writeWorkout(makeWriteRequest());
+
+        expect(uuid, isNull);
+        expect(hcWrite.detailedCallCount, 1);
+        expect(health.writeWorkoutDataUuidCallCount, 0);
+        expect(health.startWorkoutRouteCallCount, 0);
+        expect(health.insertWorkoutRouteDataCallCount, 0);
+        expect(health.finishWorkoutRouteCallCount, 0);
+        expect(health.writeHealthDataCalls, isEmpty);
+        expect(diagnostics.breadcrumbs, hasLength(1));
+        expect(
+          diagnostics.breadcrumbs.single.event,
+          DiagnosticsEvents.healthWriteWorkoutFailed,
+        );
+        expect(
+          diagnostics.breadcrumbs.single.details['error_code'],
+          'PERMISSION_DENIED',
+        );
+      },
+    );
+
+    test(
+      'iOS never calls HealthConnectWriteClient and writes gross workout + route + active energy samples via plugin',
+      () async {
+        final health = _FakeHealth(
+          hasPermissionsResult: true,
+          writeWorkoutUuidResult: 'ios-hk-uuid-1',
+        );
+        final hcWrite = _FakeHealthConnectWriteClient(
+          detailedResult: const HealthConnectWriteResult(
+            sessionUuid: 'must-not-be-used',
+          ),
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          healthConnectWriteClient: hcWrite,
+          targetPlatform: () => TargetPlatform.iOS,
+        );
+
+        final uuid = await adapter.writeWorkout(makeWriteRequest());
+
+        expect(uuid, 'ios-hk-uuid-1');
+        expect(hcWrite.detailedCallCount, 0);
+        expect(hcWrite.legacyCallCount, 0);
+
+        expect(health.configureCallCount, 1);
+        expect(health.writeWorkoutDataUuidCallCount, 1);
+        expect(health.lastWriteWorkoutTotalDistance, 5235);
+        expect(health.lastWriteWorkoutTotalEnergyBurned, 420);
+        expect(health.startWorkoutRouteCallCount, 1);
+        expect(health.insertWorkoutRouteDataCallCount, 1);
+        expect(health.finishWorkoutRouteCallCount, 1);
+
+        final activeEnergyCalls = health.writeHealthDataCalls
+            .where((c) => c.type == HealthDataType.ACTIVE_ENERGY_BURNED)
+            .toList();
+        expect(activeEnergyCalls, hasLength(1));
+        expect(activeEnergyCalls.single.value, 345.5);
+
+        final stepsCalls = health.writeHealthDataCalls
+            .where((c) => c.type == HealthDataType.STEPS)
+            .toList();
+        expect(stepsCalls, hasLength(1));
+        expect(stepsCalls.single.value, 6420.0);
+
+        final hrCalls = health.writeHealthDataCalls
+            .where((c) => c.type == HealthDataType.HEART_RATE)
+            .toList();
+        expect(hrCalls.map((c) => c.value).toList(), [145.0, 158.0]);
+      },
+    );
+
+    test(
+      'Android filters NaN and Infinity for distance, active energy, and speed samples',
+      () async {
+        for (final badValue in [double.nan, double.infinity]) {
+          final hcWrite = _FakeHealthConnectWriteClient(
+            detailedResult: const HealthConnectWriteResult(
+              sessionUuid: 'native-hc-uuid-nonfinite',
+            ),
+          );
+          final adapter = HealthPackagePlatformAdapter(
+            health: _FakeHealth(hasPermissionsResult: true),
+            healthConnectWriteClient: hcWrite,
+            targetPlatform: () => TargetPlatform.android,
+          );
+
+          final uuid = await adapter.writeWorkout(
+            HealthWorkoutWriteRequest(
+              clientRecordId: 'local-3b-nonfinite',
+              activityType: ActivityType.run,
+              startedAt: start,
+              endedAt: end,
+              distanceMeters: badValue,
+              energyKilocalories: 300,
+              activeEnergyKilocalories: badValue,
+              route: [
+                HealthRoutePoint(
+                  latitude: 47.4979,
+                  longitude: 19.0402,
+                  time: start.add(const Duration(seconds: 10)),
+                  speedMetersPerSecond: badValue,
+                ),
+                HealthRoutePoint(
+                  latitude: 47.4985,
+                  longitude: 19.0410,
+                  time: start.add(const Duration(seconds: 20)),
+                  speedMetersPerSecond: 2.5,
+                ),
+              ],
+            ),
+          );
+
+          expect(uuid, 'native-hc-uuid-nonfinite');
+          expect(hcWrite.lastTotalDistanceMeters, isNull);
+          expect(hcWrite.lastTotalEnergyKilocalories, 300.0);
+          expect(hcWrite.lastActiveEnergyKilocalories, isNull);
+          expect(hcWrite.lastSpeedSamples, [
+            {
+              'timeMs':
+                  start.add(const Duration(seconds: 20)).millisecondsSinceEpoch,
+              'metersPerSecond': 2.5,
+            },
+          ]);
+        }
+      },
+    );
+
+    test(
+      'iOS guards NaN and Infinity distanceMeters without throwing',
+      () async {
+        for (final badDistance in [double.nan, double.infinity]) {
+          final health = _FakeHealth(
+            hasPermissionsResult: true,
+            writeWorkoutUuidResult: 'ios-hk-uuid-nonfinite',
+          );
+          final adapter = HealthPackagePlatformAdapter(
+            health: health,
+            healthConnectWriteClient: _FakeHealthConnectWriteClient(
+              detailedResult: const HealthConnectWriteResult(
+                sessionUuid: 'unused',
+              ),
+            ),
+            targetPlatform: () => TargetPlatform.iOS,
+          );
+
+          final uuid = await adapter.writeWorkout(
+            HealthWorkoutWriteRequest(
+              clientRecordId: 'local-3b-ios-nonfinite',
+              activityType: ActivityType.run,
+              startedAt: start,
+              endedAt: end,
+              distanceMeters: badDistance,
+              energyKilocalories: 250,
+              activeEnergyKilocalories: 190.0,
+            ),
+          );
+
+          expect(uuid, 'ios-hk-uuid-nonfinite');
+          expect(health.lastWriteWorkoutTotalDistance, isNull);
+          expect(health.lastWriteWorkoutTotalEnergyBurned, 250);
+        }
+      },
+    );
+
+    test(
+      'iOS skips ACTIVE_ENERGY_BURNED when activeEnergyKilocalories is null, <= 0, or NaN',
+      () async {
+        for (final activeValue in <double?>[null, 0.0, -5.0, double.nan]) {
+          final health = _FakeHealth(
+            hasPermissionsResult: true,
+            writeWorkoutUuidResult: 'ios-hk-uuid-no-active',
+          );
+          final adapter = HealthPackagePlatformAdapter(
+            health: health,
+            healthConnectWriteClient: _FakeHealthConnectWriteClient(
+              detailedResult: const HealthConnectWriteResult(
+                sessionUuid: 'unused',
+              ),
+            ),
+            targetPlatform: () => TargetPlatform.iOS,
+          );
+
+          final uuid = await adapter.writeWorkout(
+            HealthWorkoutWriteRequest(
+              clientRecordId: 'local-3b-ios-active',
+              activityType: ActivityType.walk,
+              startedAt: start,
+              endedAt: end,
+              distanceMeters: 1200.0,
+              energyKilocalories: 420,
+              activeEnergyKilocalories: activeValue,
+              stepsCount: 1500,
+            ),
+          );
+
+          expect(uuid, 'ios-hk-uuid-no-active');
+          expect(health.lastWriteWorkoutTotalEnergyBurned, 420);
+          final activeEnergyCalls = health.writeHealthDataCalls
+              .where((c) => c.type == HealthDataType.ACTIVE_ENERGY_BURNED)
+              .toList();
+          expect(activeEnergyCalls, isEmpty);
+          final stepsCalls = health.writeHealthDataCalls
+              .where((c) => c.type == HealthDataType.STEPS)
+              .toList();
+          expect(stepsCalls, hasLength(1));
+        }
+      },
+    );
+
+    test(
+      'Android maps non-trivial ActivityType values to uppercase apiValue exerciseType keys',
+      () async {
+        const expectedKeys = <ActivityType, String>{
+          ActivityType.trailRun: 'TRAIL_RUN',
+          ActivityType.ebikeMountainRide: 'EBIKE_MOUNTAIN_RIDE',
+          ActivityType.other: 'OTHER',
+        };
+
+        for (final entry in expectedKeys.entries) {
+          final hcWrite = _FakeHealthConnectWriteClient(
+            detailedResult: const HealthConnectWriteResult(
+              sessionUuid: 'native-hc-uuid-type',
+            ),
+          );
+          final adapter = HealthPackagePlatformAdapter(
+            health: _FakeHealth(hasPermissionsResult: true),
+            healthConnectWriteClient: hcWrite,
+            targetPlatform: () => TargetPlatform.android,
+          );
+
+          final uuid = await adapter.writeWorkout(
+            makeWriteRequest(activityType: entry.key),
+          );
+
+          expect(uuid, 'native-hc-uuid-type');
+          expect(hcWrite.lastExerciseType, entry.value);
+        }
+      },
+    );
+  });
 }
 
 class _FakeHealth extends Health {
@@ -1057,6 +1445,7 @@ class _FakeHealth extends Health {
     this.historyAvailable = false,
     this.historyAuthorized = false,
     this.requestHistoryResult = false,
+    this.writeWorkoutUuidResult = 'fake-workout-uuid',
   });
 
   final bool? hasPermissionsResult;
@@ -1071,10 +1460,19 @@ class _FakeHealth extends Health {
   final bool historyAvailable;
   final bool historyAuthorized;
   final bool requestHistoryResult;
+  final String? writeWorkoutUuidResult;
   int configureCallCount = 0;
   int historyAvailableCallCount = 0;
   int historyAuthorizedCallCount = 0;
   int requestHistoryCallCount = 0;
+  int writeWorkoutDataUuidCallCount = 0;
+  int? lastWriteWorkoutTotalDistance;
+  int? lastWriteWorkoutTotalEnergyBurned;
+  int startWorkoutRouteCallCount = 0;
+  int insertWorkoutRouteDataCallCount = 0;
+  int finishWorkoutRouteCallCount = 0;
+  int discardWorkoutRouteCallCount = 0;
+  final List<({HealthDataType type, double value})> writeHealthDataCalls = [];
   DateTime? lastWorkoutReadStart;
   List<HealthDataType>? lastHasPermissionTypes;
   List<HealthDataAccess>? lastHasPermissionAccess;
@@ -1149,6 +1547,70 @@ class _FakeHealth extends Health {
     int activitySegmentDuration = 1,
     bool includeManualEntry = true,
   }) async => [for (final type in types) ...?aggregateDataByType[type]];
+
+  @override
+  Future<String?> writeWorkoutDataUUID({
+    required HealthWorkoutActivityType activityType,
+    required DateTime start,
+    required DateTime end,
+    int? totalEnergyBurned,
+    HealthDataUnit totalEnergyBurnedUnit = HealthDataUnit.KILOCALORIE,
+    int? totalDistance,
+    HealthDataUnit totalDistanceUnit = HealthDataUnit.METER,
+    String? title,
+    RecordingMethod recordingMethod = RecordingMethod.automatic,
+  }) async {
+    writeWorkoutDataUuidCallCount++;
+    lastWriteWorkoutTotalDistance = totalDistance;
+    lastWriteWorkoutTotalEnergyBurned = totalEnergyBurned;
+    return writeWorkoutUuidResult;
+  }
+
+  @override
+  Future<String> startWorkoutRoute() async {
+    startWorkoutRouteCallCount++;
+    return 'builder-1';
+  }
+
+  @override
+  Future<bool> insertWorkoutRouteData({
+    required String builderId,
+    required List<WorkoutRouteLocation> locations,
+  }) async {
+    insertWorkoutRouteDataCallCount++;
+    return true;
+  }
+
+  @override
+  Future<String> finishWorkoutRoute({
+    required String builderId,
+    required String workoutUuid,
+    Map<String, dynamic>? metadata,
+  }) async {
+    finishWorkoutRouteCallCount++;
+    return 'route-uuid-1';
+  }
+
+  @override
+  Future<bool> discardWorkoutRoute(String builderId) async {
+    discardWorkoutRouteCallCount++;
+    return true;
+  }
+
+  @override
+  Future<bool> writeHealthData({
+    required double value,
+    HealthDataUnit? unit,
+    required HealthDataType type,
+    required DateTime startTime,
+    String? clientRecordId,
+    double? clientRecordVersion,
+    DateTime? endTime,
+    RecordingMethod recordingMethod = RecordingMethod.automatic,
+  }) async {
+    writeHealthDataCalls.add((type: type, value: value));
+    return true;
+  }
 }
 
 HealthDataPoint _aggregatePoint({
@@ -1227,4 +1689,100 @@ class _FakeHealthSettingsClient extends HealthSettingsClient {
     getGrantedPermissionsCallCount++;
     return grantedPermissions;
   }
+}
+
+class _FakeHealthConnectWriteClient extends HealthConnectWriteClient {
+  _FakeHealthConnectWriteClient({required this.detailedResult});
+
+  final HealthConnectWriteResult detailedResult;
+  int detailedCallCount = 0;
+  int legacyCallCount = 0;
+  String? lastExerciseType;
+  DateTime? lastStart;
+  DateTime? lastEnd;
+  String? lastTitle;
+  String? lastClientRecordId;
+  double? lastTotalDistanceMeters;
+  double? lastTotalEnergyKilocalories;
+  double? lastActiveEnergyKilocalories;
+  int? lastStepsCount;
+  int? lastStartZoneOffsetSeconds;
+  int? lastEndZoneOffsetSeconds;
+  List<Map<String, Object?>>? lastRoutePoints;
+  List<Map<String, Object?>>? lastHeartRateSamples;
+  List<Map<String, Object?>>? lastSpeedSamples;
+  bool? lastActivelyRecorded;
+
+  @override
+  Future<HealthConnectWriteResult> writeExerciseSessionDetailed({
+    required String exerciseType,
+    required DateTime start,
+    required DateTime end,
+    String? title,
+    String? clientRecordId,
+    int clientRecordVersion = 0,
+    double? totalDistanceMeters,
+    double? totalEnergyKilocalories,
+    double? activeEnergyKilocalories,
+    int? stepsCount,
+    int? startZoneOffsetSeconds,
+    int? endZoneOffsetSeconds,
+    List<Map<String, Object?>> routePoints = const [],
+    List<Map<String, Object?>> heartRateSamples = const [],
+    List<Map<String, Object?>> speedSamples = const [],
+    bool activelyRecorded = true,
+  }) async {
+    detailedCallCount++;
+    lastExerciseType = exerciseType;
+    lastStart = start;
+    lastEnd = end;
+    lastTitle = title;
+    lastClientRecordId = clientRecordId;
+    lastTotalDistanceMeters = totalDistanceMeters;
+    lastTotalEnergyKilocalories = totalEnergyKilocalories;
+    lastActiveEnergyKilocalories = activeEnergyKilocalories;
+    lastStepsCount = stepsCount;
+    lastStartZoneOffsetSeconds = startZoneOffsetSeconds;
+    lastEndZoneOffsetSeconds = endZoneOffsetSeconds;
+    lastRoutePoints = routePoints;
+    lastHeartRateSamples = heartRateSamples;
+    lastSpeedSamples = speedSamples;
+    lastActivelyRecorded = activelyRecorded;
+    return detailedResult;
+  }
+
+  @override
+  Future<String?> writeExerciseSession({
+    required String exerciseType,
+    required DateTime start,
+    required DateTime end,
+    String? title,
+    String? clientRecordId,
+    int clientRecordVersion = 0,
+    num? totalDistanceMeters,
+    num? totalEnergyKilocalories,
+    bool activelyRecorded = true,
+  }) async {
+    legacyCallCount++;
+    return null;
+  }
+}
+
+class _RecordingDiagnosticsRecorder implements DiagnosticsRecorder {
+  final List<({String event, Map<String, Object?> details})> breadcrumbs = [];
+
+  @override
+  void recordBreadcrumbSync(
+    String event, {
+    Map<String, Object?> details = const {},
+  }) {
+    breadcrumbs.add((event: event, details: details));
+  }
+
+  @override
+  void recordErrorSync(
+    Object error,
+    StackTrace stackTrace, {
+    String source = DiagnosticsSources.uncaught,
+  }) {}
 }

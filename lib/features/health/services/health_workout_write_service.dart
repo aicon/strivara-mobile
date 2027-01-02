@@ -165,16 +165,46 @@ class HealthWorkoutWriteService {
         gender: body.gender,
       );
       final distance = record.distanceMeters;
-      final energy = localOnly.energyKilocalories?.round();
+      final grossEnergyKcal = localOnly.energyKilocalories;
+      int? validGrossEnergy;
+      double? activeEnergy;
+      if (grossEnergyKcal != null &&
+          grossEnergyKcal.isFinite &&
+          grossEnergyKcal > 0) {
+        final energy = grossEnergyKcal.round();
+        if (energy > 0) {
+          validGrossEnergy = energy;
+          final computed = _recordingMetrics.activeCaloriesFromTotal(
+            grossEnergyKcal,
+            durationSeconds,
+            weightKg: body.weightKg,
+            ageYears: body.ageYears,
+            heightCm: body.heightCm,
+            gender: body.gender,
+          );
+          if (computed.isFinite && computed > 0) {
+            activeEnergy = computed
+                .clamp(0.0, validGrossEnergy.toDouble())
+                .toDouble();
+          }
+        }
+      }
       final steps = localOnly.stepsCount;
+      final startZoneOffsetSeconds =
+          record.startedAt.toLocal().timeZoneOffset.inSeconds;
+      final endZoneOffsetSeconds =
+          record.endedAt.toLocal().timeZoneOffset.inSeconds;
       final request = HealthWorkoutWriteRequest(
         clientRecordId: record.id,
         activityType: record.activityType,
         startedAt: record.startedAt.toUtc(),
         endedAt: record.endedAt.toUtc(),
-        distanceMeters: distance > 0 ? distance : null,
-        energyKilocalories: energy != null && energy > 0 ? energy : null,
+        distanceMeters: distance.isFinite && distance > 0 ? distance : null,
+        energyKilocalories: validGrossEnergy,
+        activeEnergyKilocalories: activeEnergy,
         stepsCount: steps != null && steps > 0 ? steps : null,
+        startZoneOffsetSeconds: startZoneOffsetSeconds,
+        endZoneOffsetSeconds: endZoneOffsetSeconds,
         // Activity name only — do not put the app brand in the title.
         title: _sessionTitle(record),
         route: _routePoints(state.points),
