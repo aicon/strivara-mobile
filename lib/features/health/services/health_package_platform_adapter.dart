@@ -285,9 +285,33 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     }
 
     try {
+      final granted = await _healthSettings.getGrantedPermissions();
+      if (granted != null) {
+        return HealthDataAccessDetails(
+          canInspectIndividualPermissions: true,
+          workouts: _accessStatus(_hasPermission(granted, 'READ_EXERCISE')),
+          workoutRoutes: _accessStatus(
+            _hasPermission(granted, 'READ_EXERCISE_ROUTES'),
+          ),
+          heartRate: _accessStatus(_hasPermission(granted, 'READ_HEART_RATE')),
+          distance: _accessStatus(_hasPermission(granted, 'READ_DISTANCE')),
+          calories: _accessStatus(
+            _hasPermission(granted, 'READ_ACTIVE_CALORIES_BURNED') ||
+                _hasPermission(granted, 'READ_TOTAL_CALORIES_BURNED'),
+          ),
+          steps: _accessStatus(_hasPermission(granted, 'READ_STEPS')),
+          writeWorkouts: _accessStatus(
+            _hasPermission(granted, 'WRITE_EXERCISE'),
+          ),
+          writeWorkoutRoutes: _accessStatus(
+            _hasPermission(granted, 'WRITE_EXERCISE_ROUTE'),
+          ),
+        );
+      }
+
       await _ensureConfigured();
-      // Inspect categories individually so the access screen can list calories
-      // and steps even when the combined read grant is partial.
+      // Fallback when the native HealthSettingsChannel is unavailable:
+      // inspect categories individually via the health plugin.
       final results = await Future.wait([
         _health.hasPermissions(
           [HealthDataType.WORKOUT],
@@ -306,18 +330,24 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
           permissions: const [HealthDataAccess.READ],
         ),
         _health.hasPermissions(
-          [
-            HealthDataType.ACTIVE_ENERGY_BURNED,
-            HealthDataType.TOTAL_CALORIES_BURNED,
-          ],
-          permissions: const [
-            HealthDataAccess.READ,
-            HealthDataAccess.READ,
-          ],
+          [HealthDataType.ACTIVE_ENERGY_BURNED],
+          permissions: const [HealthDataAccess.READ],
+        ),
+        _health.hasPermissions(
+          [HealthDataType.TOTAL_CALORIES_BURNED],
+          permissions: const [HealthDataAccess.READ],
         ),
         _health.hasPermissions(
           [HealthDataType.STEPS],
           permissions: const [HealthDataAccess.READ],
+        ),
+        _health.hasPermissions(
+          [HealthDataType.WORKOUT],
+          permissions: const [HealthDataAccess.WRITE],
+        ),
+        _health.hasPermissions(
+          [HealthDataType.WORKOUT_ROUTE],
+          permissions: const [HealthDataAccess.WRITE],
         ),
       ]);
       return HealthDataAccessDetails(
@@ -326,14 +356,21 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         workoutRoutes: _accessStatus(results[1]),
         heartRate: _accessStatus(results[2]),
         distance: _accessStatus(results[3]),
-        calories: _accessStatus(results[4]),
-        steps: _accessStatus(results[5]),
+        calories: _accessStatus(results[4] == true || results[5] == true),
+        steps: _accessStatus(results[6]),
+        writeWorkouts: _accessStatus(results[7]),
+        writeWorkoutRoutes: _accessStatus(results[8]),
       );
     } catch (_) {
       return const HealthDataAccessDetails(
         canInspectIndividualPermissions: true,
       );
     }
+  }
+
+  bool _hasPermission(Set<String> granted, String permission) {
+    return granted.contains('android.permission.health.$permission') ||
+        granted.contains(permission);
   }
 
   HealthDataAccessStatus _accessStatus(bool? granted) {

@@ -15,6 +15,8 @@ class HealthDataAccessDetails {
     this.distance = HealthDataAccessStatus.needsAttention,
     this.calories = HealthDataAccessStatus.needsAttention,
     this.steps = HealthDataAccessStatus.needsAttention,
+    this.writeWorkouts = HealthDataAccessStatus.needsAttention,
+    this.writeWorkoutRoutes = HealthDataAccessStatus.needsAttention,
   });
 
   const HealthDataAccessDetails.systemManaged()
@@ -24,7 +26,9 @@ class HealthDataAccessDetails {
       heartRate = HealthDataAccessStatus.needsAttention,
       distance = HealthDataAccessStatus.needsAttention,
       calories = HealthDataAccessStatus.needsAttention,
-      steps = HealthDataAccessStatus.needsAttention;
+      steps = HealthDataAccessStatus.needsAttention,
+      writeWorkouts = HealthDataAccessStatus.needsAttention,
+      writeWorkoutRoutes = HealthDataAccessStatus.needsAttention;
 
   final bool canInspectIndividualPermissions;
   final HealthDataAccessStatus workouts;
@@ -33,6 +37,8 @@ class HealthDataAccessDetails {
   final HealthDataAccessStatus distance;
   final HealthDataAccessStatus calories;
   final HealthDataAccessStatus steps;
+  final HealthDataAccessStatus writeWorkouts;
+  final HealthDataAccessStatus writeWorkoutRoutes;
 
   bool get hasItemsNeedingAttention =>
       workouts == HealthDataAccessStatus.needsAttention ||
@@ -40,5 +46,7 @@ class HealthDataAccessDetails {
       heartRate == HealthDataAccessStatus.needsAttention ||
       distance == HealthDataAccessStatus.needsAttention ||
       calories == HealthDataAccessStatus.needsAttention ||
-      steps == HealthDataAccessStatus.needsAttention;
+      steps == HealthDataAccessStatus.needsAttention ||
+      writeWorkouts == HealthDataAccessStatus.needsAttention ||
+      writeWorkoutRoutes == HealthDataAccessStatus.needsAttention;
 }

@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "Už zaznamenané",
+  "healthSyncWriteWorkoutsTitle": "Zapisovať tréningy do Health Connect",
+  "healthSyncWriteWorkoutsSubtitle": "Ukladať dokončené záznamy Strivara do Health Connect.",
+  "healthSyncWriteWorkoutsTitleIos": "Zapisovať tréningy do Apple Zdravie",
+  "healthSyncWriteWorkoutsSubtitleIos": "Ukladať dokončené záznamy Strivara do Apple Zdravie.",
+  "healthAccessReadPermissions": "Povolenia na čítanie",
+  "healthAccessWritePermissions": "Povolenia na zápis",
+  "healthAccessWriteWorkouts": "Zápis tréningov",
+  "healthAccessWriteWorkoutRoutes": "Zápis trás tréningov"
 }

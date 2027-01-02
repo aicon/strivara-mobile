@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "Вече е записано",
+  "healthSyncWriteWorkoutsTitle": "Записвай тренировки в Health Connect",
+  "healthSyncWriteWorkoutsSubtitle": "Запазвай завършените записи на Strivara в Health Connect.",
+  "healthSyncWriteWorkoutsTitleIos": "Записвай тренировки в Apple Health",
+  "healthSyncWriteWorkoutsSubtitleIos": "Запазвай завършените записи на Strivara в Apple Health.",
+  "healthAccessReadPermissions": "Разрешения за четене",
+  "healthAccessWritePermissions": "Разрешения за запис",
+  "healthAccessWriteWorkouts": "Запис на тренировки",
+  "healthAccessWriteWorkoutRoutes": "Запис на маршрути на тренировки"
 }

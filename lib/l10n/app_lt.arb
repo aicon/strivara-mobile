@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "Jau įrašyta",
+  "healthSyncWriteWorkoutsTitle": "Įrašyti treniruotes į Health Connect",
+  "healthSyncWriteWorkoutsSubtitle": "Išsaugoti užbaigtus Strivara įrašus į Health Connect.",
+  "healthSyncWriteWorkoutsTitleIos": "Įrašyti treniruotes į Apple Health",
+  "healthSyncWriteWorkoutsSubtitleIos": "Išsaugoti užbaigtus Strivara įrašus į Apple Health.",
+  "healthAccessReadPermissions": "Skaitymo leidimai",
+  "healthAccessWritePermissions": "Rašymo leidimai",
+  "healthAccessWriteWorkouts": "Treniruočių įrašymas",
+  "healthAccessWriteWorkoutRoutes": "Treniruočių maršrutų įrašymas"
 }

@@ -58,6 +58,12 @@ class LocalActivityRepository {
     Set<LocalActivityUploadStatus> statuses,
   ) => _store.listByUploadStatus(statuses);
 
+  Future<List<LocalActivityRecord>> listOverlapping({
+    required DateTime start,
+    required DateTime end,
+    String? profileId,
+  }) => _store.listOverlapping(start: start, end: end, profileId: profileId);
+
   Future<int> count() => _store.count();
 
   Future<int> bindUnassignedToProfile({

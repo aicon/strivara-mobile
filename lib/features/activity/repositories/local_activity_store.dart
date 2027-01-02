@@ -26,6 +26,16 @@ abstract interface class LocalActivityStore {
     Set<LocalActivityUploadStatus> statuses,
   );
 
+  /// Returns every record whose time range overlaps `[start, end]`
+  /// (`ended_at >= start AND started_at <= end`), optionally scoped to
+  /// [profileId] (including unassigned guest records where
+  /// `connection_profile_id IS NULL`).
+  Future<List<LocalActivityRecord>> listOverlapping({
+    required DateTime start,
+    required DateTime end,
+    String? profileId,
+  });
+
   /// Returns the total number of stored records.
   Future<int> count();
 

@@ -34,6 +34,7 @@ class HealthWorkoutWriteService {
     AppLocalizations Function()? resolveLocalizations,
     ActivityTitleFormatter titleFormatter = const ActivityTitleFormatter(),
     bool enabled = true,
+    Future<bool> Function()? isWriteEnabled,
   }) : _adapter = adapter,
        _provenance = provenance,
        _resolveBodyMetrics = resolveBodyMetrics,
@@ -42,7 +43,8 @@ class HealthWorkoutWriteService {
        _statsCalculator = statsCalculator ?? ActivityStatsCalculator(),
        _resolveLocalizations = resolveLocalizations,
        _titleFormatter = titleFormatter,
-       _enabled = enabled;
+       _enabled = enabled,
+       _isWriteEnabled = isWriteEnabled;
 
   final HealthPlatformAdapter _adapter;
   final HealthWriteProvenanceRepository _provenance;
@@ -53,6 +55,7 @@ class HealthWorkoutWriteService {
   final AppLocalizations Function()? _resolveLocalizations;
   final ActivityTitleFormatter _titleFormatter;
   final bool _enabled;
+  final Future<bool> Function()? _isWriteEnabled;
 
   /// Resolves calories + steps for GPX / HC write (HC + local fallbacks).
   Future<HealthSessionMetrics> resolveSessionMetrics(
@@ -123,6 +126,7 @@ class HealthWorkoutWriteService {
     if (!record.endedAt.isAfter(record.startedAt)) return;
 
     try {
+      if (_isWriteEnabled != null && !await _isWriteEnabled()) return;
       final existing = await _provenance.platformUuidFor(record.id);
       if (existing != null && existing.isNotEmpty) {
         _diagnostics.recordBreadcrumbSync(

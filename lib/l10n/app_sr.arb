@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "Već zabeleženo",
+  "healthSyncWriteWorkoutsTitle": "Upisuj treninge u Health Connect",
+  "healthSyncWriteWorkoutsSubtitle": "Sačuvaj završene Strivara snimke u Health Connect.",
+  "healthSyncWriteWorkoutsTitleIos": "Upiši treninge u Apple Health",
+  "healthSyncWriteWorkoutsSubtitleIos": "Sačuvaj završene Strivara snimke u Apple Health.",
+  "healthAccessReadPermissions": "Dozvole za čitanje",
+  "healthAccessWritePermissions": "Dozvole za upis",
+  "healthAccessWriteWorkouts": "Upis treninga",
+  "healthAccessWriteWorkoutRoutes": "Upis ruta treninga"
 }

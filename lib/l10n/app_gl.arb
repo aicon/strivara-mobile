@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "Xa rexistrado",
+  "healthSyncWriteWorkoutsTitle": "Escribir adestramentos en Health Connect",
+  "healthSyncWriteWorkoutsSubtitle": "Gardar as gravacións completadas de Strivara en Health Connect.",
+  "healthSyncWriteWorkoutsTitleIos": "Escribir adestramentos en Apple Health",
+  "healthSyncWriteWorkoutsSubtitleIos": "Gardar as gravacións completadas de Strivara en Apple Health.",
+  "healthAccessReadPermissions": "Permisos de lectura",
+  "healthAccessWritePermissions": "Permisos de escritura",
+  "healthAccessWriteWorkouts": "Escribir adestramentos",
+  "healthAccessWriteWorkoutRoutes": "Escribir rutas de adestramento"
 }

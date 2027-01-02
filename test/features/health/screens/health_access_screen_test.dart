@@ -114,6 +114,88 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+
+  testWidgets(
+    'Android displays read and write permission status breakdown',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      try {
+        final service = FakeHealthSyncService(
+          authStatus: HealthAuthorizationStatus.granted,
+          accessDetailsValue: const HealthDataAccessDetails(
+            canInspectIndividualPermissions: true,
+            workouts: HealthDataAccessStatus.allowed,
+            workoutRoutes: HealthDataAccessStatus.needsAttention,
+            heartRate: HealthDataAccessStatus.allowed,
+            distance: HealthDataAccessStatus.allowed,
+            calories: HealthDataAccessStatus.allowed,
+            steps: HealthDataAccessStatus.allowed,
+            writeWorkouts: HealthDataAccessStatus.allowed,
+            writeWorkoutRoutes: HealthDataAccessStatus.needsAttention,
+          ),
+        );
+        final controller = HealthSyncController(service: service);
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          AdaptiveApp(
+            title: 'Test',
+            home: HealthAccessScreen(controller: controller),
+          ),
+        );
+        await _pumpHealthAccess(tester);
+
+        expect(find.text(l10n.healthAccessReadPermissions), findsOneWidget);
+        expect(find.text(l10n.healthAccessWorkouts), findsOneWidget);
+        expect(find.text(l10n.healthAccessWorkoutRoutes), findsOneWidget);
+        expect(find.text(l10n.healthAccessHeartRate), findsOneWidget);
+        expect(find.text(l10n.healthAccessDistance), findsOneWidget);
+
+        await tester.scrollUntilVisible(
+          find.text(l10n.healthAccessWriteWorkoutRoutes),
+          200,
+        );
+        expect(find.text(l10n.healthAccessWritePermissions), findsOneWidget);
+        expect(find.text(l10n.healthAccessWriteWorkouts), findsOneWidget);
+        expect(find.text(l10n.healthAccessWriteWorkoutRoutes), findsOneWidget);
+        expect(find.text(l10n.healthAccessAllowed), findsWidgets);
+        expect(find.text(l10n.healthAccessNeedsAttention), findsWidgets);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    },
+  );
+
+  testWidgets(
+    'iOS hides individual read/write permission sections and shows system-managed notice',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        final service = FakeHealthSyncService(
+          authStatus: HealthAuthorizationStatus.granted,
+          accessDetailsValue: const HealthDataAccessDetails.systemManaged(),
+        );
+        final controller = HealthSyncController(service: service);
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          AdaptiveApp(
+            title: 'Test',
+            home: HealthAccessScreen(controller: controller),
+          ),
+        );
+        await _pumpHealthAccess(tester);
+
+        expect(find.text(l10n.healthAccessReadPermissions), findsNothing);
+        expect(find.text(l10n.healthAccessWritePermissions), findsNothing);
+        expect(find.text(l10n.healthAccessWriteWorkouts), findsNothing);
+        expect(find.text(l10n.healthAccessWriteWorkoutRoutes), findsNothing);
+        expect(find.text(l10n.healthAccessSystemManagedNotice), findsOneWidget);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    },
+  );
 }
 
 Future<void> _pumpHealthAccess(WidgetTester tester) async {

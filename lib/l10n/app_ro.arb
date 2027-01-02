@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "Deja înregistrat",
+  "healthSyncWriteWorkoutsTitle": "Scrie antrenamentele în Health Connect",
+  "healthSyncWriteWorkoutsSubtitle": "Salvează înregistrările finalizate Strivara în Health Connect.",
+  "healthSyncWriteWorkoutsTitleIos": "Scrie antrenamentele în Apple Sănătate",
+  "healthSyncWriteWorkoutsSubtitleIos": "Salvează înregistrările finalizate Strivara în Apple Sănătate.",
+  "healthAccessReadPermissions": "Permisiuni de citire",
+  "healthAccessWritePermissions": "Permisiuni de scriere",
+  "healthAccessWriteWorkouts": "Scriere antrenamente",
+  "healthAccessWriteWorkoutRoutes": "Scriere trasee de antrenament"
 }

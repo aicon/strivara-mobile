@@ -79,6 +79,7 @@ class HealthModule {
       diagnostics: _infra.diagnostics,
       resolveLocalizations: _resolveLocalizations,
       enabled: _infra.config.healthSyncEnabled,
+      isWriteEnabled: _isWriteWorkoutsEnabled,
     );
     _activity.recordingController.configureHealthSessionMetricsResolver(
       ({
@@ -102,6 +103,12 @@ class HealthModule {
           ),
     );
     return service;
+  }
+
+  Future<bool> _isWriteWorkoutsEnabled() async {
+    final profile = await _auth.session.getConnectionProfile();
+    if (profile == null) return true;
+    return syncSettings.isWriteWorkoutsEnabled(profile.id);
   }
 
   late final HealthBodyMetricsCache _bodyMetricsCache = HealthBodyMetricsCache(

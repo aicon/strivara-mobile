@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "Jo tallennettu",
+  "healthSyncWriteWorkoutsTitle": "Kirjoita harjoitukset Health Connectiin",
+  "healthSyncWriteWorkoutsSubtitle": "Tallenna valmiit Strivara-tallenteet Health Connectiin.",
+  "healthSyncWriteWorkoutsTitleIos": "Kirjoita harjoitukset Apple Healthiin",
+  "healthSyncWriteWorkoutsSubtitleIos": "Tallenna valmiit Strivara-tallenteet Apple Healthiin.",
+  "healthAccessReadPermissions": "Lukuoikeudet",
+  "healthAccessWritePermissions": "Kirjoitusoikeudet",
+  "healthAccessWriteWorkouts": "Harjoitusten kirjoitus",
+  "healthAccessWriteWorkoutRoutes": "Harjoitusreittien kirjoitus"
 }

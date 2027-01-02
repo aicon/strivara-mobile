@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_bg.dart';
@@ -105,8 +105,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -114,9 +113,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2869,6 +2866,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The heart rate monitor is not detecting a pulse'**
   String get connectionCuesBleNoPulse;
+
+  /// Badge on a workout row that overlaps an already recorded local activity or a fuller duplicate in the same batch - Used in: health_sync_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Already recorded'**
+  String get healthSyncBadgeAlreadyRecorded;
+
+  /// Toggle title for writing completed Strivara recordings to Health Connect - Used in: health_sync_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Write workouts to Health Connect'**
+  String get healthSyncWriteWorkoutsTitle;
+
+  /// Toggle subtitle for writing completed Strivara recordings to Health Connect - Used in: health_sync_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Save completed Strivara recordings to Health Connect.'**
+  String get healthSyncWriteWorkoutsSubtitle;
+
+  /// Toggle title on iOS for writing completed Strivara recordings to Apple Health - Used in: health_sync_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Write workouts to Apple Health'**
+  String get healthSyncWriteWorkoutsTitleIos;
+
+  /// Toggle subtitle on iOS for writing completed Strivara recordings to Apple Health - Used in: health_sync_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Save completed Strivara recordings to Apple Health.'**
+  String get healthSyncWriteWorkoutsSubtitleIos;
+
+  /// Section header for read health permissions on the Health Access screen - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Read permissions'**
+  String get healthAccessReadPermissions;
+
+  /// Section header for write health permissions on the Health Access screen - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Write permissions'**
+  String get healthAccessWritePermissions;
+
+  /// Row label for workout write permission status - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Write workouts'**
+  String get healthAccessWriteWorkouts;
+
+  /// Row label for workout GPS route write permission status - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Write workout routes'**
+  String get healthAccessWriteWorkoutRoutes;
 }
 
 class _AppLocalizationsDelegate

@@ -366,6 +366,82 @@ void main() {
         expect(controller.state.selectedSourceIds, isNot(contains('w3')));
       });
 
+      test('selectAll and toggleSelection exclude overlapping workouts', () async {
+        service.workouts = [makeWorkout('w1'), makeWorkout('w2')];
+        service.overlappingSourceIds = {'w2'};
+        await controller.loadImportableWorkouts();
+
+        controller.selectAll();
+        expect(controller.state.selectedSourceIds, {'w1'});
+
+        controller.toggleSelection('w2');
+        expect(controller.state.selectedSourceIds, {'w1'});
+      });
+
+      test('setWriteWorkoutsEnabled updates state and persists via service', () async {
+        await controller.loadStatus(discoverImportable: false);
+        expect(controller.state.writeWorkoutsEnabled, isTrue);
+
+        await controller.setWriteWorkoutsEnabled(false);
+        expect(controller.state.writeWorkoutsEnabled, isFalse);
+        expect(service.writeWorkoutsEnabled, isFalse);
+      });
+
+      test(
+        'setWriteWorkoutsEnabled records healthWriteWorkoutsSettingFailed on error',
+        () async {
+          final events = <String>[];
+          final recordingController = HealthSyncController(
+            service: service,
+            diagnostics: _RecordingDiagnostics(events),
+          );
+          addTearDown(recordingController.dispose);
+
+          await recordingController.loadStatus(discoverImportable: false);
+          service.nextError = const AppException(
+            AppErrorCode.notAuthenticated,
+          );
+
+          await recordingController.setWriteWorkoutsEnabled(false);
+
+          expect(recordingController.state.writeWorkoutsEnabled, isTrue);
+          expect(recordingController.state.isUpdatingWriteWorkouts, isFalse);
+          expect(
+            recordingController.state.error?.code,
+            AppErrorCode.notAuthenticated,
+          );
+          expect(
+            events,
+            contains(DiagnosticsEvents.healthWriteWorkoutsSettingFailed),
+          );
+        },
+      );
+
+      test(
+        'loadMoreAvailable removes newly overlapping items from selectedSourceIds',
+        () async {
+          service.workouts = [makeWorkout('w1'), makeWorkout('w2')];
+          service.availableHasMore = true;
+          await controller.loadImportableWorkouts();
+
+          controller.selectAll();
+          expect(controller.state.selectedSourceIds, {'w1', 'w2'});
+
+          // Next page introduces a fuller duplicate that makes w2 overlap.
+          service.workouts = [
+            makeWorkout('w1'),
+            makeWorkout('w2'),
+            makeWorkout('w3-fuller'),
+          ];
+          service.overlappingSourceIds = {'w2'};
+
+          await controller.loadMoreAvailable();
+
+          expect(controller.state.overlappingSourceIds, {'w2'});
+          expect(controller.state.selectedSourceIds, {'w1'});
+        },
+      );
+
       test('clearSelection empties the selection', () async {
         service.workouts = [makeWorkout('w1'), makeWorkout('w2')];
         await controller.loadImportableWorkouts();
@@ -419,4 +495,25 @@ void main() {
       );
     });
   });
+}
+
+class _RecordingDiagnostics implements DiagnosticsRecorder {
+  _RecordingDiagnostics(this.events);
+
+  final List<String> events;
+
+  @override
+  void recordBreadcrumbSync(
+    String event, {
+    Map<String, Object?> details = const {},
+  }) {
+    events.add(event);
+  }
+
+  @override
+  void recordErrorSync(
+    Object error,
+    StackTrace stackTrace, {
+    String source = DiagnosticsSources.uncaught,
+  }) {}
 }

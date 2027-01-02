@@ -1490,6 +1490,35 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get connectionCuesBleNoPulse =>
       'The heart rate monitor is not detecting a pulse';
+
+  @override
+  String get healthSyncBadgeAlreadyRecorded => '已记录';
+
+  @override
+  String get healthSyncWriteWorkoutsTitle => '将锻炼写入 Health Connect';
+
+  @override
+  String get healthSyncWriteWorkoutsSubtitle =>
+      '将已完成的 Strivara 记录保存到 Health Connect。';
+
+  @override
+  String get healthSyncWriteWorkoutsTitleIos => '将训练写入 Apple 健康';
+
+  @override
+  String get healthSyncWriteWorkoutsSubtitleIos =>
+      '将已完成的 Strivara 记录保存到 Apple 健康。';
+
+  @override
+  String get healthAccessReadPermissions => '读取权限';
+
+  @override
+  String get healthAccessWritePermissions => '写入权限';
+
+  @override
+  String get healthAccessWriteWorkouts => '写入锻炼';
+
+  @override
+  String get healthAccessWriteWorkoutRoutes => '写入锻炼路线';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2719,4 +2748,33 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   ) {
     return '距離$distance。時間$duration。本圈：$lapMetric。全程：$overallMetric。';
   }
+
+  @override
+  String get healthSyncBadgeAlreadyRecorded => '已記錄';
+
+  @override
+  String get healthSyncWriteWorkoutsTitle => '將運動寫入 Health Connect';
+
+  @override
+  String get healthSyncWriteWorkoutsSubtitle =>
+      '將已完成的 Strivara 記錄儲存至 Health Connect。';
+
+  @override
+  String get healthSyncWriteWorkoutsTitleIos => '將訓練寫入 Apple 健康';
+
+  @override
+  String get healthSyncWriteWorkoutsSubtitleIos =>
+      '將已完成的 Strivara 記錄儲存至 Apple 健康。';
+
+  @override
+  String get healthAccessReadPermissions => '讀取權限';
+
+  @override
+  String get healthAccessWritePermissions => '寫入權限';
+
+  @override
+  String get healthAccessWriteWorkouts => '寫入運動';
+
+  @override
+  String get healthAccessWriteWorkoutRoutes => '寫入運動路線';
 }

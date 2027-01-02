@@ -15,6 +15,8 @@ class HealthSyncSettingsRepository {
        _storage = storage;
 
   static const String _keyAutoSyncOnResume = 'health_auto_sync_on_resume';
+  static const String _keyWriteWorkoutsEnabled =
+      'health_write_workouts_enabled';
   static const String _keyConnected = 'health_connected';
 
   final AppPreferencesStore _preferences;
@@ -60,14 +62,36 @@ class HealthSyncSettingsRepository {
     );
   }
 
+  /// Whether completed Strivara recordings should be written to Health
+  /// Connect / HealthKit.
+  ///
+  /// Defaults to `true` when no preference has been saved yet.
+  Future<bool> isWriteWorkoutsEnabled(String profileId) async {
+    final value = await _preferences.read(key: _writeWorkoutsKey(profileId));
+    if (value == null) return true;
+    return value != 'false';
+  }
+
+  Future<void> setWriteWorkoutsEnabled(String profileId, bool enabled) {
+    return _preferences.write(
+      key: _writeWorkoutsKey(profileId),
+      value: enabled ? 'true' : 'false',
+    );
+  }
+
   Future<void> clearForProfile(String profileId) {
     return Future.wait([
       _preferences.delete(key: _autoSyncKey(profileId)),
+      _preferences.delete(key: _writeWorkoutsKey(profileId)),
       _storage.delete(key: scopedStorageKey(_keyConnected, profileId)),
     ]);
   }
 
   String _autoSyncKey(String profileId) {
     return scopedStorageKey(_keyAutoSyncOnResume, profileId);
+  }
+
+  String _writeWorkoutsKey(String profileId) {
+    return scopedStorageKey(_keyWriteWorkoutsEnabled, profileId);
   }
 }

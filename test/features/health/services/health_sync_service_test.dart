@@ -9,6 +9,7 @@ import 'package:strivara/core/models/app_exception.dart';
 import 'package:strivara/core/models/auth_session.dart';
 import 'package:strivara/core/services/diagnostics_service.dart';
 import 'package:strivara/core/services/secure_storage_service.dart';
+import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/activity/models/local_activity_record.dart';
 import 'package:strivara/features/activity/repositories/local_activity_repository.dart';
 import 'package:strivara/features/activity/repositories/sqflite_activity_store.dart';
@@ -52,19 +53,25 @@ void main() {
 
   final start = DateTime.utc(2025, 6, 1, 9, 0);
   final end = DateTime.utc(2025, 6, 1, 10, 0);
+  final workoutSlotById = <String, int>{};
 
-  HealthWorkout makeWorkout(String id, {bool hasRoute = true}) => HealthWorkout(
-    sourceId: id,
-    type: HealthWorkoutType.run,
-    startedAt: start,
-    endedAt: end,
-    route: hasRoute
-        ? [
-            HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
-            HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: end),
-          ]
-        : const [],
-  );
+  HealthWorkout makeWorkout(String id, {bool hasRoute = true}) {
+    final slot = workoutSlotById.putIfAbsent(id, () => workoutSlotById.length);
+    final wStart = start.subtract(Duration(hours: slot * 2));
+    final wEnd = end.subtract(Duration(hours: slot * 2));
+    return HealthWorkout(
+      sourceId: id,
+      type: HealthWorkoutType.run,
+      startedAt: wStart,
+      endedAt: wEnd,
+      route: hasRoute
+          ? [
+              HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: wStart),
+              HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: wEnd),
+            ]
+          : const [],
+    );
+  }
 
   late Directory tempDir;
   late SqfliteActivityStore activityStore;
@@ -84,6 +91,7 @@ void main() {
   }
 
   setUp(() async {
+    workoutSlotById.clear();
     FlutterSecureStorage.setMockInitialValues({});
     healthPrefs = FakePreferencesStore();
     healthStorage = SecureStorageService();
@@ -1007,5 +1015,376 @@ void main() {
         isTrue,
       );
     });
+  });
+
+  group('overlap filtering (M1)', () {
+    HealthWorkout workoutAt(
+      String id, {
+      required DateTime startedAt,
+      required DateTime endedAt,
+      HealthWorkoutType type = HealthWorkoutType.run,
+      int pointCount = 2,
+      double? distanceMeters,
+    }) {
+      final totalMs = endedAt.difference(startedAt).inMilliseconds;
+      final stepMs = pointCount > 1 ? totalMs ~/ (pointCount - 1) : 0;
+      return HealthWorkout(
+        sourceId: id,
+        type: type,
+        startedAt: startedAt,
+        endedAt: endedAt,
+        distanceMeters: distanceMeters,
+        route: [
+          for (var i = 0; i < pointCount; i++)
+            HealthRoutePoint(
+              latitude: 38.0 + i * 0.001,
+              longitude: -9.0 - i * 0.001,
+              time: startedAt.add(Duration(milliseconds: i * stepMs)),
+            ),
+        ],
+      );
+    }
+
+    Future<void> seedLocalActivity({
+      required String id,
+      required ActivityType type,
+      required DateTime startedAt,
+      required DateTime endedAt,
+      String? profileId,
+    }) async {
+      await localActivities.upsert(
+        LocalActivityRecord(
+          id: id,
+          activityType: type,
+          startedAt: startedAt,
+          endedAt: endedAt,
+          elapsedDurationSeconds: endedAt.difference(startedAt).inSeconds,
+          distanceMeters: 5000,
+          pointCount: 10,
+          gpxFileName: '$id.gpx',
+          uploadStatus: LocalActivityUploadStatus.uploaded,
+          createdAt: endedAt,
+          updatedAt: endedAt,
+          connectionOrigin: profileId == null ? null : origin,
+          connectionProfileId: profileId,
+        ),
+      );
+    }
+
+    test(
+      'marks >=60% local overlap and excludes it from autoSyncOnResume and import',
+      () async {
+        // Local run: 09:00 - 10:00 (60 min)
+        await seedLocalActivity(
+          id: 'local-run-1',
+          type: ActivityType.run,
+          startedAt: start,
+          endedAt: end,
+          profileId: profile.id,
+        );
+        // HC run overlapping 36 min / 60 min = 60% (09:24 - 10:24)
+        final overlapping = workoutAt(
+          'hc-overlap-60',
+          startedAt: start.add(const Duration(minutes: 24)),
+          endedAt: end.add(const Duration(minutes: 24)),
+        );
+        // HC run overlapping 35 min / 60 min = 58.3% (<60%, should be importable)
+        final underThreshold = workoutAt(
+          'hc-overlap-58',
+          startedAt: start.add(const Duration(minutes: 25)),
+          endedAt: end.add(const Duration(minutes: 25)),
+        );
+        // Different sport at identical time (ride vs run -> importable)
+        final differentSport = workoutAt(
+          'hc-cycling-same-time',
+          startedAt: start,
+          endedAt: end,
+          type: HealthWorkoutType.ride,
+        );
+
+        adapter.workouts = [overlapping, underThreshold, differentSport];
+
+        final page = await service.loadAvailable();
+        expect(page.overlappingSourceIds, {'hc-overlap-60'});
+
+        // Explicit importWorkouts excludes overlapping sourceId.
+        final selected = await service.importWorkouts([
+          'hc-overlap-60',
+          'hc-cycling-same-time',
+        ]);
+        expect(selected.imported, 1);
+        expect(
+          await importStore.isImported(
+            profileId: profile.id,
+            sourceId: 'hc-overlap-60',
+          ),
+          isFalse,
+        );
+        expect(
+          await importStore.isImported(
+            profileId: profile.id,
+            sourceId: 'hc-cycling-same-time',
+          ),
+          isTrue,
+        );
+
+        // autoSyncOnResume also excludes overlapping workout and imports the rest.
+        await service.setAutoSyncOnResumeEnabled(true);
+        adapter.authStatus = HealthAuthorizationStatus.granted;
+        final auto = await service.autoSyncOnResume();
+        expect(auto?.imported, 1);
+        expect(
+          await importStore.isImported(
+            profileId: profile.id,
+            sourceId: 'hc-overlap-58',
+          ),
+          isTrue,
+        );
+        expect(
+          await importStore.isImported(
+            profileId: profile.id,
+            sourceId: 'hc-overlap-60',
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'marks shorter multi-origin HC duplicate and keeps fuller/longer selectable',
+      () async {
+        // Longer / fuller run: 09:00 - 10:00 (60 min, 10 points)
+        final longer = workoutAt(
+          'hc-watch-full',
+          startedAt: start,
+          endedAt: end,
+          pointCount: 10,
+          distanceMeters: 10000,
+        );
+        // Shorter duplicate of the same run: 09:05 - 09:55 (50 min, 5 points)
+        final shorter = workoutAt(
+          'hc-phone-short',
+          startedAt: start.add(const Duration(minutes: 5)),
+          endedAt: end.subtract(const Duration(minutes: 5)),
+          pointCount: 5,
+          distanceMeters: 8500,
+        );
+
+        adapter.workouts = [shorter, longer];
+
+        final page = await service.loadAvailable();
+        expect(page.overlappingSourceIds, {'hc-phone-short'});
+
+        await service.setAutoSyncOnResumeEnabled(true);
+        adapter.authStatus = HealthAuthorizationStatus.granted;
+        final auto = await service.autoSyncOnResume();
+        expect(auto?.imported, 1);
+        expect(
+          await importStore.isImported(
+            profileId: profile.id,
+            sourceId: 'hc-watch-full',
+          ),
+          isTrue,
+        );
+        expect(
+          await importStore.isImported(
+            profileId: profile.id,
+            sourceId: 'hc-phone-short',
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'zero-duration overlap window matches within +-60s and excludes beyond 60s',
+      () async {
+        await seedLocalActivity(
+          id: 'local-zero',
+          type: ActivityType.run,
+          startedAt: start,
+          endedAt: start,
+          profileId: profile.id,
+        );
+
+        final within60s = workoutAt(
+          'hc-within-60s',
+          startedAt: start.add(const Duration(seconds: 60)),
+          endedAt: start.add(const Duration(seconds: 60)),
+          distanceMeters: 1000,
+        );
+        final outside60s = workoutAt(
+          'hc-outside-60s',
+          startedAt: start.add(const Duration(seconds: 61)),
+          endedAt: start.add(const Duration(seconds: 61)),
+          distanceMeters: 1000,
+        );
+
+        adapter.workouts = [within60s, outside60s];
+        final page = await service.loadAvailable();
+        expect(page.overlappingSourceIds, {'hc-within-60s'});
+      },
+    );
+
+    test('importAll excludes overlapping workouts', () async {
+      await seedLocalActivity(
+        id: 'local-run-all',
+        type: ActivityType.run,
+        startedAt: start,
+        endedAt: end,
+        profileId: profile.id,
+      );
+      final overlapping = workoutAt(
+        'hc-overlap-all',
+        startedAt: start,
+        endedAt: end,
+      );
+      final fresh = workoutAt(
+        'hc-fresh-all',
+        startedAt: start.add(const Duration(hours: 3)),
+        endedAt: end.add(const Duration(hours: 3)),
+      );
+
+      adapter.workouts = [overlapping, fresh];
+      final result = await service.importAll();
+
+      expect(result.imported, 1);
+      expect(result.failed, 0);
+      expect(
+        await importStore.isImported(
+          profileId: profile.id,
+          sourceId: 'hc-fresh-all',
+        ),
+        isTrue,
+      );
+      expect(
+        await importStore.isImported(
+          profileId: profile.id,
+          sourceId: 'hc-overlap-all',
+        ),
+        isFalse,
+      );
+    });
+
+    test(
+      'multi-origin tie-breaker is deterministic across points, metrics, sourceId, and input order',
+      () async {
+        // Equal duration: more route points wins.
+        final morePoints = workoutAt(
+          'z-more-points',
+          startedAt: start,
+          endedAt: end,
+          pointCount: 6,
+          distanceMeters: 5000,
+        );
+        final fewerPoints = workoutAt(
+          'a-fewer-points',
+          startedAt: start,
+          endedAt: end,
+          pointCount: 3,
+          distanceMeters: 5000,
+        );
+
+        // Equal duration & route points: richer metrics wins.
+        final t2Start = start.add(const Duration(hours: 3));
+        final t2End = end.add(const Duration(hours: 3));
+        final richerMetrics = HealthWorkout(
+          sourceId: 'z-richer-metrics',
+          type: HealthWorkoutType.run,
+          startedAt: t2Start,
+          endedAt: t2End,
+          distanceMeters: 5000,
+          energyKilocalories: 400,
+          stepsCount: 6000,
+          route: [
+            HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: t2Start),
+            HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: t2End),
+          ],
+        );
+        final leanerMetrics = HealthWorkout(
+          sourceId: 'a-leaner-metrics',
+          type: HealthWorkoutType.run,
+          startedAt: t2Start,
+          endedAt: t2End,
+          distanceMeters: 5000,
+          route: [
+            HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: t2Start),
+            HealthRoutePoint(latitude: 38.01, longitude: -9.01, time: t2End),
+          ],
+        );
+
+        // Equal duration, route points, and metrics: lexicographically smaller sourceId wins.
+        final t3Start = start.add(const Duration(hours: 6));
+        final t3End = end.add(const Duration(hours: 6));
+        final idA = workoutAt(
+          'hc-id-a',
+          startedAt: t3Start,
+          endedAt: t3End,
+          pointCount: 2,
+          distanceMeters: 3000,
+        );
+        final idB = workoutAt(
+          'hc-id-b',
+          startedAt: t3Start,
+          endedAt: t3End,
+          pointCount: 2,
+          distanceMeters: 3000,
+        );
+
+        final forward = [
+          fewerPoints,
+          morePoints,
+          leanerMetrics,
+          richerMetrics,
+          idB,
+          idA,
+        ];
+        adapter.workouts = forward;
+        final pageForward = await service.loadAvailable();
+        expect(
+          pageForward.overlappingSourceIds,
+          {'a-fewer-points', 'a-leaner-metrics', 'hc-id-b'},
+        );
+
+        adapter.workouts = forward.reversed.toList();
+        final pageReversed = await service.loadAvailable();
+        expect(
+          pageReversed.overlappingSourceIds,
+          pageForward.overlappingSourceIds,
+        );
+      },
+    );
+
+    test(
+      'marks second HC source overlapping a previously imported workout',
+      () async {
+        final primary = workoutAt(
+          'hc-garmin-1',
+          startedAt: start,
+          endedAt: end,
+          pointCount: 5,
+          distanceMeters: 10000,
+        );
+        final secondary = workoutAt(
+          'hc-fitbit-1',
+          startedAt: start.add(const Duration(minutes: 2)),
+          endedAt: end.subtract(const Duration(minutes: 2)),
+          pointCount: 4,
+          distanceMeters: 9800,
+        );
+
+        adapter.workouts = [primary];
+        await service.loadAvailable();
+        final imported = await service.importWorkouts(['hc-garmin-1']);
+        expect(imported.imported, 1);
+
+        // Now both appear from HC: primary is filtered as imported, and secondary
+        // overlaps the local activity created by the earlier import.
+        adapter.workouts = [primary, secondary];
+        final page = await service.loadAvailable();
+        expect(page.items.map((w) => w.sourceId), ['hc-fitbit-1']);
+        expect(page.overlappingSourceIds, {'hc-fitbit-1'});
+      },
+    );
   });
 }

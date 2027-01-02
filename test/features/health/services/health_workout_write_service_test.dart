@@ -209,4 +209,39 @@ void main() {
 
     expect(adapter.writeWorkoutCallCount, 0);
   });
+
+  test('no-ops and does not save provenance when isWriteEnabled returns false', () async {
+    service = HealthWorkoutWriteService(
+      adapter: adapter,
+      provenance: provenance,
+      isWriteEnabled: () async => false,
+    );
+
+    await service.writeCompletedRecording(
+      state: makeState(),
+      record: makeRecord(),
+    );
+
+    expect(adapter.writeWorkoutCallCount, 0);
+    expect(await provenance.platformUuidFor('local-1'), isNull);
+  });
+
+  test('soft-fails when isWriteEnabled throws an exception', () async {
+    service = HealthWorkoutWriteService(
+      adapter: adapter,
+      provenance: provenance,
+      isWriteEnabled: () async => throw StateError('storage unavailable'),
+    );
+
+    await expectLater(
+      service.writeCompletedRecording(
+        state: makeState(),
+        record: makeRecord(),
+      ),
+      completes,
+    );
+
+    expect(adapter.writeWorkoutCallCount, 0);
+    expect(await provenance.platformUuidFor('local-1'), isNull);
+  });
 }

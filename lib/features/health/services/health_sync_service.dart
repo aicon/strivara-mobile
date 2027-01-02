@@ -25,6 +25,8 @@ import 'package:strivara/features/health/services/health_workout_gpx_builder.dar
 const Duration _discoveryPageWindow = Duration(days: 30);
 const Duration _defaultAutoSyncCooldown = Duration(seconds: 60);
 const int _defaultImportedPageSize = 20;
+const double _overlapMinRatio = 0.60;
+const Duration _zeroDurationOverlapWindow = Duration(seconds: 60);
 
 /// Orchestrates the health import pipeline.
 ///
@@ -87,6 +89,21 @@ class HealthSyncService {
   Future<void> setAutoSyncOnResumeEnabled(bool enabled) async {
     final profile = await _requireActiveProfile();
     await _syncSettings.setAutoSyncOnResumeEnabled(profile.id, enabled);
+  }
+
+  /// Returns `true` when completed Strivara recordings should be written to
+  /// Health Connect / HealthKit. Defaults to `true`.
+  Future<bool> isWriteWorkoutsEnabled() async {
+    final profile = await _activeConnectionProfile();
+    if (profile == null) return true;
+    return _syncSettings.isWriteWorkoutsEnabled(profile.id);
+  }
+
+  /// Enables or disables writing completed Strivara recordings to Health
+  /// Connect / HealthKit.
+  Future<void> setWriteWorkoutsEnabled(bool enabled) async {
+    final profile = await _requireActiveProfile();
+    await _syncSettings.setWriteWorkoutsEnabled(profile.id, enabled);
   }
 
   // ── Status ──────────────────────────────────────────────────────────────
@@ -297,6 +314,7 @@ class HealthSyncService {
       return HealthWorkoutPage(
         items: List.unmodifiable(_cursor.candidates),
         hasMore: false,
+        overlappingSourceIds: _cursor.overlappingSourceIds,
       );
     }
 
@@ -338,6 +356,11 @@ class HealthSyncService {
     };
     _cursor.candidates = mergedById.values.toList()
       ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    _cursor.overlappingSourceIds = await _findOverlappingSourceIds(
+      profile,
+      _cursor.candidates,
+    );
+    await _ensureProfileUnchanged(profile);
     _cursor.nextPageEndExclusive = pageStart;
     _cursor.hasMore = pageStart.isAfter(bounds.startInclusive);
     _cursor.routeConsentDeniedCount += _adapter.routeConsentDeniedCount;
@@ -347,12 +370,14 @@ class HealthSyncService {
         'total': all.length,
         'importable': candidates.where((w) => w.isImportable).length,
         'no_route': candidates.where((w) => !w.hasRoute).length,
+        'overlapping': _cursor.overlappingSourceIds.length,
         'has_more': _cursor.hasMore,
       },
     );
     return HealthWorkoutPage(
       items: List.unmodifiable(_cursor.candidates),
       hasMore: _cursor.hasMore,
+      overlappingSourceIds: _cursor.overlappingSourceIds,
     );
   }
 
@@ -465,7 +490,12 @@ class HealthSyncService {
     final candidates = List<HealthWorkout>.of(_cursor.candidates);
 
     final toImport = candidates
-        .where((w) => sourceIds.contains(w.sourceId) && w.isImportable)
+        .where(
+          (w) =>
+              sourceIds.contains(w.sourceId) &&
+              w.isImportable &&
+              !_cursor.overlappingSourceIds.contains(w.sourceId),
+        )
         .toList();
 
     return _importWorkoutsList(profile, toImport);
@@ -579,7 +609,11 @@ class HealthSyncService {
       reset: true,
     );
     final ids = _cursor.candidates
-        .where((workout) => workout.isImportable)
+        .where(
+          (workout) =>
+              workout.isImportable &&
+              !_cursor.overlappingSourceIds.contains(workout.sourceId),
+        )
         .map((workout) => workout.sourceId)
         .toSet();
     return _importSelected(profile, ids);
@@ -619,8 +653,13 @@ class HealthSyncService {
       toImport.add(workout);
     }
 
+    final overlapping = await _findOverlappingSourceIds(profile, toImport);
+    final filtered = toImport
+        .where((workout) => !overlapping.contains(workout.sourceId))
+        .toList();
+
     await _ensureProfileUnchanged(profile);
-    return _importWorkoutsList(profile, toImport);
+    return _importWorkoutsList(profile, filtered);
   }
 
   // ── Private ─────────────────────────────────────────────────────────────
@@ -733,6 +772,129 @@ class HealthSyncService {
     return null;
   }
 
+  Future<Set<String>> _findOverlappingSourceIds(
+    ConnectionProfile profile,
+    List<HealthWorkout> workouts,
+  ) async {
+    if (workouts.isEmpty) return const {};
+
+    var minStart = workouts.first.startedAt.toUtc();
+    var maxEnd = workouts.first.endedAt.toUtc();
+    for (final workout in workouts.skip(1)) {
+      final start = workout.startedAt.toUtc();
+      final end = workout.endedAt.toUtc();
+      if (start.isBefore(minStart)) minStart = start;
+      if (end.isAfter(maxEnd)) maxEnd = end;
+    }
+
+    final localRecords = await _localActivities.listOverlapping(
+      start: minStart.subtract(_zeroDurationOverlapWindow),
+      end: maxEnd.add(_zeroDurationOverlapWindow),
+      profileId: profile.id,
+    );
+
+    final overlapping = <String>{};
+
+    // 1. Check each candidate against existing local recordings.
+    for (final workout in workouts) {
+      final workoutType = workout.type.toActivityType();
+      final overlapsLocal = localRecords.any(
+        (record) =>
+            record.activityType == workoutType &&
+            _hasTimeOverlap(
+              startA: workout.startedAt,
+              endA: workout.endedAt,
+              startB: record.startedAt,
+              endB: record.endedAt,
+            ),
+      );
+      if (overlapsLocal) {
+        overlapping.add(workout.sourceId);
+      }
+    }
+
+    // 2. Check multi-origin duplicates within the same HC batch among
+    // remaining importable workouts: keep the more complete / longer one.
+    final importable = workouts
+        .where((w) => w.isImportable && !overlapping.contains(w.sourceId))
+        .toList()
+      ..sort(_compareWorkoutCompleteness);
+    final kept = <HealthWorkout>[];
+    for (final workout in importable) {
+      final workoutType = workout.type.toActivityType();
+      final overlapsKept = kept.any(
+        (existing) =>
+            existing.type.toActivityType() == workoutType &&
+            _hasTimeOverlap(
+              startA: workout.startedAt,
+              endA: workout.endedAt,
+              startB: existing.startedAt,
+              endB: existing.endedAt,
+            ),
+      );
+      if (overlapsKept) {
+        overlapping.add(workout.sourceId);
+      } else {
+        kept.add(workout);
+      }
+    }
+
+    return Set.unmodifiable(overlapping);
+  }
+
+  static bool _hasTimeOverlap({
+    required DateTime startA,
+    required DateTime endA,
+    required DateTime startB,
+    required DateTime endB,
+  }) {
+    final aStart = startA.toUtc();
+    final aEnd = endA.toUtc();
+    final bStart = startB.toUtc();
+    final bEnd = endB.toUtc();
+    final durA = aEnd.difference(aStart).inMilliseconds / 1000.0;
+    final durB = bEnd.difference(bStart).inMilliseconds / 1000.0;
+    if (durA > 0 && durB > 0) {
+      final overlapStart = aStart.isAfter(bStart) ? aStart : bStart;
+      final overlapEnd = aEnd.isBefore(bEnd) ? aEnd : bEnd;
+      final overlapSeconds =
+          overlapEnd.difference(overlapStart).inMilliseconds / 1000.0;
+      if (overlapSeconds <= 0) return false;
+      final minDuration = durA < durB ? durA : durB;
+      return (overlapSeconds / minDuration) >= _overlapMinRatio;
+    }
+    final startDiffSeconds =
+        (aStart.difference(bStart).inMilliseconds / 1000.0).abs();
+    return startDiffSeconds <= _zeroDurationOverlapWindow.inSeconds;
+  }
+
+  static int _compareWorkoutCompleteness(HealthWorkout a, HealthWorkout b) {
+    final durA = a.endedAt.difference(a.startedAt).inMilliseconds;
+    final durB = b.endedAt.difference(b.startedAt).inMilliseconds;
+    final byDuration = durB.compareTo(durA);
+    if (byDuration != 0) return byDuration;
+
+    final byPoints = b.validRoutePoints.length.compareTo(
+      a.validRoutePoints.length,
+    );
+    if (byPoints != 0) return byPoints;
+
+    final byMetrics = _metricsRichness(b).compareTo(_metricsRichness(a));
+    if (byMetrics != 0) return byMetrics;
+
+    return a.sourceId.compareTo(b.sourceId);
+  }
+
+  static int _metricsRichness(HealthWorkout workout) {
+    var score = 0;
+    if (workout.distanceMeters != null && workout.distanceMeters! > 0) score++;
+    if (workout.energyKilocalories != null && workout.energyKilocalories! > 0) {
+      score++;
+    }
+    if (workout.stepsCount != null && workout.stepsCount! > 0) score++;
+    return score;
+  }
+
   Future<ConnectionProfile> _requireActiveProfile() async {
     final profile = await _activeConnectionProfile();
     if (profile == null) {
@@ -764,6 +926,7 @@ class HealthSyncService {
 /// route is torn down.
 class _DiscoveryCursor {
   List<HealthWorkout> candidates = const [];
+  Set<String> overlappingSourceIds = const {};
   String? profileId;
   HealthImportRange? range;
   HealthImportBounds? bounds;
@@ -778,6 +941,7 @@ class _DiscoveryCursor {
     required HealthImportBounds bounds,
   }) {
     candidates = const [];
+    overlappingSourceIds = const {};
     this.profileId = profileId;
     this.range = range;
     this.bounds = bounds;
@@ -789,6 +953,7 @@ class _DiscoveryCursor {
   /// Drops all cursor state so no route-scoped candidates linger.
   void reset() {
     candidates = const [];
+    overlappingSourceIds = const {};
     profileId = null;
     range = null;
     bounds = null;

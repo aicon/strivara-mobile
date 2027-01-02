@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/foundation.dart';
 import 'package:strivara/features/health/models/health_authorization_status.dart';
+import 'package:strivara/features/health/models/health_data_access_details.dart';
 import 'package:strivara/features/health/models/health_sdk_status.dart';
 import 'package:strivara/features/health/models/health_workout_type.dart';
 import 'package:strivara/features/health/repositories/health_write_provenance_repository.dart';
 import 'package:strivara/features/health/services/health_package_platform_adapter.dart';
 import 'package:strivara/features/health/services/health_platform_adapter.dart';
+import 'package:strivara/features/health/services/health_settings_client.dart';
 import 'package:strivara/features/activity/models/activity_type.dart';
 import 'package:strivara/features/health/models/health_workout.dart';
 import 'package:health/health.dart';
@@ -29,6 +31,142 @@ void main() {
         HealthAuthorizationStatus.granted,
       );
     });
+
+    test(
+      'getAccessDetails uses Android granted permissions set when available',
+      () async {
+        final health = _FakeHealth(hasPermissionsResult: false);
+        final settings = _FakeHealthSettingsClient(
+          grantedPermissions: {
+            'android.permission.health.READ_EXERCISE',
+            'android.permission.health.READ_EXERCISE_ROUTES',
+            'android.permission.health.WRITE_EXERCISE',
+            'android.permission.health.WRITE_EXERCISE_ROUTE',
+            'android.permission.health.READ_HEART_RATE',
+            'android.permission.health.READ_ACTIVE_CALORIES_BURNED',
+            'android.permission.health.READ_STEPS',
+          },
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          healthSettingsClient: settings,
+          targetPlatform: () => TargetPlatform.android,
+        );
+
+        final details = await adapter.getAccessDetails();
+
+        expect(details.canInspectIndividualPermissions, isTrue);
+        expect(details.workouts, HealthDataAccessStatus.allowed);
+        expect(details.workoutRoutes, HealthDataAccessStatus.allowed);
+        expect(details.heartRate, HealthDataAccessStatus.allowed);
+        expect(details.distance, HealthDataAccessStatus.needsAttention);
+        expect(details.calories, HealthDataAccessStatus.allowed);
+        expect(details.steps, HealthDataAccessStatus.allowed);
+        expect(details.writeWorkouts, HealthDataAccessStatus.allowed);
+        expect(details.writeWorkoutRoutes, HealthDataAccessStatus.allowed);
+        // Native channel succeeded — should not fall back to plugin configure.
+        expect(health.configureCallCount, 0);
+      },
+    );
+
+    test(
+      'getAccessDetails treats empty granted set as revoked without falling back',
+      () async {
+        final health = _FakeHealth(hasPermissionsResult: true);
+        final settings = _FakeHealthSettingsClient(grantedPermissions: const {});
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          healthSettingsClient: settings,
+          targetPlatform: () => TargetPlatform.android,
+        );
+
+        final details = await adapter.getAccessDetails();
+
+        expect(details.canInspectIndividualPermissions, isTrue);
+        expect(details.workouts, HealthDataAccessStatus.needsAttention);
+        expect(details.workoutRoutes, HealthDataAccessStatus.needsAttention);
+        expect(details.heartRate, HealthDataAccessStatus.needsAttention);
+        expect(details.distance, HealthDataAccessStatus.needsAttention);
+        expect(details.calories, HealthDataAccessStatus.needsAttention);
+        expect(details.steps, HealthDataAccessStatus.needsAttention);
+        expect(details.writeWorkouts, HealthDataAccessStatus.needsAttention);
+        expect(details.writeWorkoutRoutes, HealthDataAccessStatus.needsAttention);
+        expect(details.hasItemsNeedingAttention, isTrue);
+        expect(health.configureCallCount, 0);
+      },
+    );
+
+    test(
+      'getAccessDetails returns systemManaged on iOS without querying Android channel',
+      () async {
+        final health = _FakeHealth(hasPermissionsResult: true);
+        final settings = _FakeHealthSettingsClient(
+          grantedPermissions: {'android.permission.health.READ_EXERCISE'},
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          healthSettingsClient: settings,
+          targetPlatform: () => TargetPlatform.iOS,
+        );
+
+        final details = await adapter.getAccessDetails();
+
+        expect(details.canInspectIndividualPermissions, isFalse);
+        expect(settings.getGrantedPermissionsCallCount, 0);
+        expect(health.configureCallCount, 0);
+      },
+    );
+
+    test(
+      'getAccessDetails falls back to plugin hasPermissions with OR calories and write checks when native channel returns null',
+      () async {
+        final health = _FakeHealth(
+          hasPermissionsResult: false,
+          hasPermissionsHandler: (types, permissions) {
+            final type = types.single;
+            final access = permissions?.single;
+            if (type == HealthDataType.TOTAL_CALORIES_BURNED &&
+                access == HealthDataAccess.READ) {
+              return true;
+            }
+            if (type == HealthDataType.WORKOUT &&
+                access == HealthDataAccess.WRITE) {
+              return true;
+            }
+            if (type == HealthDataType.WORKOUT_ROUTE &&
+                access == HealthDataAccess.WRITE) {
+              return false;
+            }
+            if (access == HealthDataAccess.READ &&
+                type != HealthDataType.ACTIVE_ENERGY_BURNED) {
+              return true;
+            }
+            return false;
+          },
+        );
+        final settings = _FakeHealthSettingsClient(grantedPermissions: null);
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          healthSettingsClient: settings,
+          targetPlatform: () => TargetPlatform.android,
+        );
+
+        final details = await adapter.getAccessDetails();
+
+        expect(details.canInspectIndividualPermissions, isTrue);
+        expect(details.workouts, HealthDataAccessStatus.allowed);
+        expect(details.workoutRoutes, HealthDataAccessStatus.allowed);
+        expect(details.heartRate, HealthDataAccessStatus.allowed);
+        expect(details.distance, HealthDataAccessStatus.allowed);
+        // ACTIVE_ENERGY_BURNED=false, TOTAL_CALORIES_BURNED=true -> OR => allowed.
+        expect(details.calories, HealthDataAccessStatus.allowed);
+        expect(details.steps, HealthDataAccessStatus.allowed);
+        expect(details.writeWorkouts, HealthDataAccessStatus.allowed);
+        expect(details.writeWorkoutRoutes, HealthDataAccessStatus.needsAttention);
+        expect(details.hasItemsNeedingAttention, isTrue);
+        expect(health.configureCallCount, 1);
+      },
+    );
 
     test('maps hasPermissions=false to denied', () async {
       final adapter = HealthPackagePlatformAdapter(
@@ -912,6 +1050,7 @@ void main() {
 class _FakeHealth extends Health {
   _FakeHealth({
     required this.hasPermissionsResult,
+    this.hasPermissionsHandler,
     this.requestAuthorizationResult = false,
     this.dataByType = const {},
     this.aggregateDataByType = const {},
@@ -921,6 +1060,11 @@ class _FakeHealth extends Health {
   });
 
   final bool? hasPermissionsResult;
+  final bool? Function(
+    List<HealthDataType> types,
+    List<HealthDataAccess>? permissions,
+  )?
+  hasPermissionsHandler;
   final bool requestAuthorizationResult;
   final Map<HealthDataType, List<HealthDataPoint>> dataByType;
   final Map<HealthDataType, List<HealthDataPoint>> aggregateDataByType;
@@ -967,6 +1111,9 @@ class _FakeHealth extends Health {
   }) async {
     lastHasPermissionTypes = types;
     lastHasPermissionAccess = permissions;
+    if (hasPermissionsHandler != null) {
+      return hasPermissionsHandler!(types, permissions);
+    }
     return hasPermissionsResult;
   }
 
@@ -1067,4 +1214,17 @@ HealthDataPoint _routePoint({
     sourceName: 'source',
     metadata: metadata,
   );
+}
+
+class _FakeHealthSettingsClient extends HealthSettingsClient {
+  _FakeHealthSettingsClient({this.grantedPermissions});
+
+  final Set<String>? grantedPermissions;
+  int getGrantedPermissionsCallCount = 0;
+
+  @override
+  Future<Set<String>?> getGrantedPermissions() async {
+    getGrantedPermissionsCallCount++;
+    return grantedPermissions;
+  }
 }

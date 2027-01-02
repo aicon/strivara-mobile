@@ -566,5 +566,14 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "healthSyncBadgeAlreadyRecorded": "已记录",
+  "healthSyncWriteWorkoutsTitle": "将锻炼写入 Health Connect",
+  "healthSyncWriteWorkoutsSubtitle": "将已完成的 Strivara 记录保存到 Health Connect。",
+  "healthSyncWriteWorkoutsTitleIos": "将训练写入 Apple 健康",
+  "healthSyncWriteWorkoutsSubtitleIos": "将已完成的 Strivara 记录保存到 Apple 健康。",
+  "healthAccessReadPermissions": "读取权限",
+  "healthAccessWritePermissions": "写入权限",
+  "healthAccessWriteWorkouts": "写入锻炼",
+  "healthAccessWriteWorkoutRoutes": "写入锻炼路线"
 }

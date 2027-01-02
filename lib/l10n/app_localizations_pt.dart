@@ -1579,4 +1579,35 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get connectionCuesBleNoPulse =>
       'The heart rate monitor is not detecting a pulse';
+
+  @override
+  String get healthSyncBadgeAlreadyRecorded => 'Já registado';
+
+  @override
+  String get healthSyncWriteWorkoutsTitle =>
+      'Escrever treinos no Health Connect';
+
+  @override
+  String get healthSyncWriteWorkoutsSubtitle =>
+      'Guardar gravações concluídas do Strivara no Health Connect.';
+
+  @override
+  String get healthSyncWriteWorkoutsTitleIos =>
+      'Escrever treinos no Apple Saúde';
+
+  @override
+  String get healthSyncWriteWorkoutsSubtitleIos =>
+      'Guardar gravações concluídas do Strivara no Apple Saúde.';
+
+  @override
+  String get healthAccessReadPermissions => 'Permissões de leitura';
+
+  @override
+  String get healthAccessWritePermissions => 'Permissões de escrita';
+
+  @override
+  String get healthAccessWriteWorkouts => 'Escrever treinos';
+
+  @override
+  String get healthAccessWriteWorkoutRoutes => 'Escrever rotas de treino';
 }

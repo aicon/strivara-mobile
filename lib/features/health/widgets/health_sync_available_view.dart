@@ -60,6 +60,14 @@ class HealthSyncAvailableView extends StatelessWidget {
                     ? null
                     : controller.setAutoSyncOnResume,
               ),
+              AdaptiveSwitchListTile(
+                title: _writeWorkoutsTitle(l10n),
+                subtitle: _writeWorkoutsSubtitle(l10n),
+                value: state.writeWorkoutsEnabled,
+                onChanged: state.isImporting || state.isUpdatingWriteWorkouts
+                    ? null
+                    : controller.setWriteWorkoutsEnabled,
+              ),
             ],
           ),
           if (state.importedCount > 0) ...[
@@ -315,12 +323,30 @@ class HealthSyncAvailableView extends StatelessWidget {
     };
   }
 
+  String _writeWorkoutsTitle(AppLocalizations l10n) {
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => l10n.healthSyncWriteWorkoutsTitleIos,
+      _ => l10n.healthSyncWriteWorkoutsTitle,
+    };
+  }
+
+  String _writeWorkoutsSubtitle(AppLocalizations l10n) {
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => l10n.healthSyncWriteWorkoutsSubtitleIos,
+      _ => l10n.healthSyncWriteWorkoutsSubtitle,
+    };
+  }
+
   Widget _buildToolbar(
     BuildContext context,
     AppLocalizations l10n,
     HealthSyncState state,
   ) {
-    final hasImportable = state.importableWorkouts.any((w) => w.isImportable);
+    final hasImportable = state.importableWorkouts.any(
+      (w) =>
+          w.isImportable &&
+          !state.overlappingSourceIds.contains(w.sourceId),
+    );
     if (!hasImportable) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -359,15 +385,23 @@ class HealthSyncAvailableView extends StatelessWidget {
     return AdaptiveListSection(
       children: [
         for (final workout in state.importableWorkouts)
-          _WorkoutRow(
-            workout: workout,
-            title: _formatTitle(context, l10n, workout),
-            subtitle: _formatSubtitle(context, workout),
-            isSelected: state.selectedSourceIds.contains(workout.sourceId),
-            noRouteLabel: l10n.healthSyncNoRouteLabel,
-            onChanged: workout.isImportable && !state.isImporting
-                ? (_) => controller.toggleSelection(workout.sourceId)
-                : null,
+          Builder(
+            builder: (context) {
+              final isAlreadyRecorded = state.overlappingSourceIds
+                  .contains(workout.sourceId);
+              final canSelect = workout.isImportable && !isAlreadyRecorded;
+              return _WorkoutRow(
+                workout: workout,
+                title: _formatTitle(context, l10n, workout),
+                subtitle: _formatSubtitle(context, workout),
+                isSelected: state.selectedSourceIds.contains(workout.sourceId),
+                isAlreadyRecorded: isAlreadyRecorded,
+                noRouteLabel: l10n.healthSyncNoRouteLabel,
+                onChanged: canSelect && !state.isImporting
+                    ? (_) => controller.toggleSelection(workout.sourceId)
+                    : null,
+              );
+            },
           ),
       ],
     );
@@ -445,6 +479,7 @@ class _WorkoutRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.isSelected,
+    required this.isAlreadyRecorded,
     required this.noRouteLabel,
     this.onChanged,
   });
@@ -453,44 +488,53 @@ class _WorkoutRow extends StatelessWidget {
   final String title;
   final String? subtitle;
   final bool isSelected;
+  final bool isAlreadyRecorded;
   final String noRouteLabel;
   final ValueChanged<bool?>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final importable = workout.isImportable;
+    final selectable = importable && !isAlreadyRecorded;
     final l10n = AppLocalizations.of(context)!;
-    final subtitleText = !importable
+    final mutedColor = Theme.of(context).colorScheme.onSurfaceVariant;
+    final subtitleText = !importable && !isAlreadyRecorded
         ? [
             ?subtitle,
             noRouteLabel,
           ].join(' · ')
         : subtitle;
+    final badgeLabel = isAlreadyRecorded
+        ? l10n.healthSyncBadgeAlreadyRecorded
+        : (!importable ? l10n.healthSyncBadgeNonImportable : null);
     return AdaptiveCheckboxListTile(
-      value: importable ? isSelected : false,
+      value: selectable ? isSelected : false,
       onChanged: onChanged,
-      showControl: importable,
-      secondary: _workoutIcon(workout.type),
-      title: importable
+      showControl: selectable,
+      secondary: isAlreadyRecorded
+          ? Opacity(opacity: 0.5, child: _workoutIcon(workout.type))
+          : _workoutIcon(workout.type),
+      title: badgeLabel == null
           ? Text(title)
           : Wrap(
               spacing: UIConstants.paddingCompact,
               runSpacing: UIConstants.paddingSmall,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(title),
-                _NonImportableBadge(label: l10n.healthSyncBadgeNonImportable),
+                Text(
+                  title,
+                  style: isAlreadyRecorded
+                      ? TextStyle(color: mutedColor)
+                      : null,
+                ),
+                _NonImportableBadge(label: badgeLabel),
               ],
             ),
       subtitle: subtitleText == null
           ? null
           : Text(
               subtitleText,
-              style: !importable
-                  ? TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    )
-                  : null,
+              style: !selectable ? TextStyle(color: mutedColor) : null,
             ),
     );
   }

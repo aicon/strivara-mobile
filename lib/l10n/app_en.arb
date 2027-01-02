@@ -2116,5 +2116,41 @@
   "connectionCuesBleNoPulse": "The heart rate monitor is not detecting a pulse",
   "@connectionCuesBleNoPulse": {
     "description": "Spoken when the strap stays connected but the heart-rate reading is zero, missing, or stale - Used in: recording_cue_monitor.dart"
+  },
+  "healthSyncBadgeAlreadyRecorded": "Already recorded",
+  "@healthSyncBadgeAlreadyRecorded": {
+    "description": "Badge on a workout row that overlaps an already recorded local activity or a fuller duplicate in the same batch - Used in: health_sync_available_view.dart"
+  },
+  "healthSyncWriteWorkoutsTitle": "Write workouts to Health Connect",
+  "@healthSyncWriteWorkoutsTitle": {
+    "description": "Toggle title for writing completed Strivara recordings to Health Connect - Used in: health_sync_available_view.dart"
+  },
+  "healthSyncWriteWorkoutsSubtitle": "Save completed Strivara recordings to Health Connect.",
+  "@healthSyncWriteWorkoutsSubtitle": {
+    "description": "Toggle subtitle for writing completed Strivara recordings to Health Connect - Used in: health_sync_available_view.dart"
+  },
+  "healthSyncWriteWorkoutsTitleIos": "Write workouts to Apple Health",
+  "@healthSyncWriteWorkoutsTitleIos": {
+    "description": "Toggle title on iOS for writing completed Strivara recordings to Apple Health - Used in: health_sync_available_view.dart"
+  },
+  "healthSyncWriteWorkoutsSubtitleIos": "Save completed Strivara recordings to Apple Health.",
+  "@healthSyncWriteWorkoutsSubtitleIos": {
+    "description": "Toggle subtitle on iOS for writing completed Strivara recordings to Apple Health - Used in: health_sync_available_view.dart"
+  },
+  "healthAccessReadPermissions": "Read permissions",
+  "@healthAccessReadPermissions": {
+    "description": "Section header for read health permissions on the Health Access screen - Used in: health_access_screen.dart"
+  },
+  "healthAccessWritePermissions": "Write permissions",
+  "@healthAccessWritePermissions": {
+    "description": "Section header for write health permissions on the Health Access screen - Used in: health_access_screen.dart"
+  },
+  "healthAccessWriteWorkouts": "Write workouts",
+  "@healthAccessWriteWorkouts": {
+    "description": "Row label for workout write permission status - Used in: health_access_screen.dart"
+  },
+  "healthAccessWriteWorkoutRoutes": "Write workout routes",
+  "@healthAccessWriteWorkoutRoutes": {
+    "description": "Row label for workout GPS route write permission status - Used in: health_access_screen.dart"
   }
 }

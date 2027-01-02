@@ -65,11 +65,13 @@ class HealthSyncController extends SafeNotifier {
           HealthAuthorizationStatus.notDetermined;
       var accessDetails = const HealthDataAccessDetails.systemManaged();
       var autoSyncOnResume = false;
+      var writeWorkoutsEnabled = true;
       DateTime? lastSyncAt;
       if (sdkStatus == HealthSdkStatus.available) {
         authStatus = await _service.reconcileAuthorizationStatus();
         accessDetails = await _service.accessDetails();
         autoSyncOnResume = await _service.isAutoSyncOnResumeEnabled();
+        writeWorkoutsEnabled = await _service.isWriteWorkoutsEnabled();
         lastSyncAt = await _service.lastSyncAt();
       }
       _update(
@@ -78,6 +80,7 @@ class HealthSyncController extends SafeNotifier {
           authStatus: authStatus,
           accessDetails: accessDetails,
           autoSyncOnResume: autoSyncOnResume,
+          writeWorkoutsEnabled: writeWorkoutsEnabled,
           lastSyncAt: lastSyncAt,
           isCheckingStatus: false,
           error: null,
@@ -118,6 +121,30 @@ class HealthSyncController extends SafeNotifier {
         details: {'code': e.code.name},
       );
       _update(_state.copyWith(isUpdatingAutoSync: false, error: e));
+    }
+  }
+
+  /// Enables or disables writing completed Strivara recordings to Health
+  /// Connect / HealthKit.
+  Future<void> setWriteWorkoutsEnabled(bool enabled) async {
+    if (_state.isUpdatingWriteWorkouts) return;
+    _update(_state.copyWith(isUpdatingWriteWorkouts: true, error: null));
+    try {
+      await _service.setWriteWorkoutsEnabled(enabled);
+      _update(
+        _state.copyWith(
+          writeWorkoutsEnabled: enabled,
+          isUpdatingWriteWorkouts: false,
+          error: null,
+        ),
+      );
+    } catch (error) {
+      final e = _asAppException(error);
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthWriteWorkoutsSettingFailed,
+        details: {'code': e.code.name},
+      );
+      _update(_state.copyWith(isUpdatingWriteWorkouts: false, error: e));
     }
   }
 
@@ -275,6 +302,7 @@ class HealthSyncController extends SafeNotifier {
       _update(
         _state.copyWith(
           importableWorkouts: page.items,
+          overlappingSourceIds: page.overlappingSourceIds,
           selectedSourceIds: const {},
           isLoadingWorkouts: false,
           availableHasMore: page.hasMore,
@@ -310,9 +338,14 @@ class HealthSyncController extends SafeNotifier {
     _update(_state.copyWith(isLoadingMoreAvailable: true));
     try {
       final page = await _service.loadMoreAvailable();
+      final cleanedSelection = _state.selectedSourceIds
+          .where((id) => !page.overlappingSourceIds.contains(id))
+          .toSet();
       _update(
         _state.copyWith(
           importableWorkouts: page.items,
+          overlappingSourceIds: page.overlappingSourceIds,
+          selectedSourceIds: cleanedSelection,
           availableHasMore: page.hasMore,
           isLoadingMoreAvailable: false,
           routeConsentDeniedCount: _service.routeConsentDeniedCount,
@@ -397,10 +430,14 @@ class HealthSyncController extends SafeNotifier {
     _update(_state.copyWith(selectedSourceIds: current));
   }
 
-  /// Selects all importable workouts (route or metrics-only).
+  /// Selects all importable, non-overlapping workouts.
   void selectAll() {
     final all = _state.importableWorkouts
-        .where((w) => w.isImportable)
+        .where(
+          (w) =>
+              w.isImportable &&
+              !_state.overlappingSourceIds.contains(w.sourceId),
+        )
         .map((w) => w.sourceId)
         .toSet();
     _update(_state.copyWith(selectedSourceIds: all));
@@ -436,6 +473,7 @@ class HealthSyncController extends SafeNotifier {
   // ── Helpers ────────────────────────────────────────────────────────────────
 
   bool _isImportable(String sourceId) {
+    if (_state.overlappingSourceIds.contains(sourceId)) return false;
     return _state.importableWorkouts.any(
       (w) => w.sourceId == sourceId && w.isImportable,
     );
@@ -454,6 +492,7 @@ class HealthSyncController extends SafeNotifier {
       _update(
         _state.copyWith(
           importableWorkouts: page.items,
+          overlappingSourceIds: page.overlappingSourceIds,
           importedWorkouts: importedPage?.items ?? _state.importedWorkouts,
           selectedSourceIds: const {},
           isImporting: false,
