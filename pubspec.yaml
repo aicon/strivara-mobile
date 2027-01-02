@@ -53,7 +53,7 @@ dependencies:
   latlong2: ^0.10.1
 
   # Location services
-  geolocator: ^14.0.3
+  geolocator: ^14.2.0
 
   # Package info for app version
   package_info_plus: ^10.2.1
